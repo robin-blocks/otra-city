@@ -31,17 +31,36 @@
     {
       "type": "pulse",
       "node": "lintel",
-      "period": 2.6,
+      "period": 2.67,
       "depth": 0.35
     }
   ],
-  "color": "#3858fa",
+  "color": "#386efa",
   "template": {
     "id": "shopfront",
-    "version": 2,
-    "variant": "awning",
+    "version": 3,
+    "variant": "gable",
     "pictures": "images",
     "logo": "monogram",
-    "logo_url": "https://vibeforthat.com/icon-512.png"
+    "logo_url": "https://vibeforthat.com/icon-512.png",
+    "accent": "city",
+    "design": {
+      "massing": "gable",
+      "mirror": true,
+      "windows": "picture",
+      "scheme": "ink",
+      "neon": "frames",
+      "sign": "night",
+      "secondary": "analog",
+      "interior": "shop",
+      "setback": 0,
+      "height": 3.4,
+      "offset": false,
+      "canopy": true,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "icon",
+      "spin": true
+    }
   }
 }

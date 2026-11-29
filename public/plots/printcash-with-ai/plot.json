@@ -31,18 +31,43 @@
     {
       "type": "pulse",
       "node": "lintel",
-      "period": 2.6,
+      "period": 3.225,
       "depth": 0.35
+    },
+    {
+      "type": "blinker",
+      "node": "beacon",
+      "on": 1.1,
+      "off": 0.9
     }
   ],
   "color": "#c9a227",
   "template": {
     "id": "shopfront",
-    "version": 2,
-    "variant": "tower",
+    "version": 3,
+    "variant": "upper",
     "pictures": "images",
     "logo": "voxel",
     "logo_url": "https://printcashwithai.com/logo-machine-gold-v2.png",
-    "primary": "#0b0b0f"
+    "primary": "#0b0b0f",
+    "accent": "listing",
+    "design": {
+      "massing": "upper",
+      "mirror": false,
+      "windows": "pair",
+      "scheme": "custom",
+      "neon": "frames",
+      "sign": "night",
+      "secondary": "analog",
+      "interior": "lounge",
+      "setback": 0.75,
+      "height": 3.5,
+      "offset": false,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "mast",
+      "spin": true
+    }
   }
 }

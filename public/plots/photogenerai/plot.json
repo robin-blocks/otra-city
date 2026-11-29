@@ -29,18 +29,37 @@
     {
       "type": "pulse",
       "node": "lintel",
-      "period": 2.6,
+      "period": 2.288,
       "depth": 0.35
     }
   ],
   "color": "#7c5cff",
   "template": {
     "id": "shopfront",
-    "version": 2,
-    "variant": "shop",
+    "version": 3,
+    "variant": "vault",
     "pictures": "images",
     "logo": "voxel",
     "logo_url": "https://photogenerai.com/brand/logo-512.png",
-    "primary": "#1b1030"
+    "primary": "#1b1030",
+    "accent": "listing",
+    "design": {
+      "massing": "vault",
+      "mirror": false,
+      "windows": "slits",
+      "scheme": "custom",
+      "neon": "frames",
+      "sign": "night",
+      "secondary": "warm",
+      "interior": "lounge",
+      "setback": 0,
+      "height": 3.4,
+      "offset": true,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "skylight",
+      "spin": false
+    }
   }
 }

@@ -30,16 +30,35 @@
     {
       "type": "pulse",
       "node": "lintel",
-      "period": 2.6,
+      "period": 3.127,
       "depth": 0.35
     }
   ],
-  "color": "#38fafa",
+  "color": "#38faca",
   "template": {
     "id": "shopfront",
-    "version": 2,
-    "variant": "shop",
+    "version": 3,
+    "variant": "gable",
     "pictures": "og:image",
-    "logo": "monogram"
+    "logo": "monogram",
+    "accent": "city",
+    "design": {
+      "massing": "gable",
+      "mirror": true,
+      "windows": "picture",
+      "scheme": "ink",
+      "neon": "frames",
+      "sign": "lightbox",
+      "secondary": "analog",
+      "interior": "lounge",
+      "setback": 0,
+      "height": 3.4,
+      "offset": true,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "skylight",
+      "spin": false
+    }
   }
 }

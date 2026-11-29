@@ -30,16 +30,41 @@
     {
       "type": "pulse",
       "node": "lintel",
-      "period": 2.6,
+      "period": 3.599,
       "depth": 0.35
+    },
+    {
+      "type": "blinker",
+      "node": "beacon",
+      "on": 1.1,
+      "off": 0.9
     }
   ],
-  "color": "#3858fa",
+  "color": "#3841fa",
   "template": {
     "id": "shopfront",
-    "version": 2,
-    "variant": "awning",
+    "version": 3,
+    "variant": "pavilion",
     "pictures": "og:image",
-    "logo": "monogram"
+    "logo": "monogram",
+    "accent": "city",
+    "design": {
+      "massing": "pavilion",
+      "mirror": false,
+      "windows": "pair",
+      "scheme": "night",
+      "neon": "frames",
+      "sign": "night",
+      "secondary": "warm",
+      "interior": "shop",
+      "setback": 0,
+      "height": 3.6,
+      "offset": true,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "totem",
+      "roof": "mast",
+      "spin": true
+    }
   }
 }

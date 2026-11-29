@@ -29,17 +29,36 @@
     {
       "type": "pulse",
       "node": "lintel",
-      "period": 2.6,
+      "period": 3.199,
       "depth": 0.35
     }
   ],
   "color": "#304a9d",
   "template": {
     "id": "shopfront",
-    "version": 2,
-    "variant": "awning",
+    "version": 3,
+    "variant": "step",
     "pictures": "images",
     "logo": "monogram",
-    "primary": "#faf8f2"
+    "primary": "#faf8f2",
+    "accent": "listing",
+    "design": {
+      "massing": "step",
+      "mirror": false,
+      "windows": "pair",
+      "scheme": "custom",
+      "neon": "corner",
+      "sign": "plate",
+      "secondary": "complement",
+      "interior": "gallery",
+      "setback": 0,
+      "height": 3.6,
+      "offset": true,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "tower",
+      "roof": "none",
+      "spin": true
+    }
   }
 }
