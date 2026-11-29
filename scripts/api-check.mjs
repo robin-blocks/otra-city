@@ -22,7 +22,7 @@ import { tmpdir } from 'node:os';
 import handler, { buildListing, deriveTagline, submissionContract, refTag, withRef } from '../api/submit.mjs';
 import { CATEGORY_IDS } from '../public/js/categories.mjs';
 import { parseSiteMeta, imageKind } from '../lib/site-meta.mjs';
-import { renderLot, renderRoad, renderDirectory, esc } from '../api/pages.mjs';
+import pagesHandler, { renderLot, renderRoad, renderDirectory, renderShare, esc } from '../api/pages.mjs';
 import { pickLot, platLots } from '../public/js/city-map.mjs';
 import { needs, plan, districts } from '../lib/city-growth.mjs';
 import drain, { selectRecords, parseBatch } from '../api/log-drain.mjs';
@@ -125,6 +125,11 @@ check('a real domain passes', classifyUrl('https://4dgsx.com').ok);
   check('it hands back the badge, linking to that permalink',
     json.badge?.svg === `https://otra.city/badge/${SLUG}.svg` &&
     json.badge.markdown.endsWith(`](${json.permalink})`) && json.badge.html.includes(`href="${json.permalink}"`));
+  // a line for the owner to post — offered, and said in so many words to be
+  // nobody's step: an agent must not be able to read a post into the contract
+  check('it hands the owner a line to post, ending in the permalink',
+    json.share?.url === json.permalink && json.share.text.endsWith(json.permalink) && json.share.text.includes(bundle().plot.name));
+  check('...and says nothing asks for it', /^Optional/.test(json.share?.note || '') && /owner/.test(json.share.note));
 }
 // --- the wrapper and the wire format ----------------------------------------
 // The two shapes production saw fail with no explanation: listing fields sent
@@ -180,6 +185,7 @@ const postRaw = async (body, type) => {
   const { json } = await post(bundle({ url: `${site.origin}/bare.html` }));
   check('no permalink on the page is a rejection', json.accepted === false && json.result.backlink.ok === false);
   check('...and the rejection points at the badge snippet', /badge/.test(json.result.backlink.detail));
+  check('...and offers nothing to post: there is no listing to post about', json.share === null);
 }
 {
   const { json } = await post(bundle({ url: `${site.origin}/badge.html` }));
@@ -444,6 +450,55 @@ const listing = (over = {}) => ({
   check('a lot on notice says so, with both dates', hn.includes('NOTICE TO QUIT') && hn.includes('has not answered since 16 Oct 2026') &&
     hn.includes('eviction on 1 Nov 2026 unless it comes back') && hn.includes('HTTP 404 &lt;b&gt;') && !hn.includes('404 <b>'));
   check('its card on the road says so too', renderRoad(demo.road, served, plat).includes('notice to quit'));
+
+  // /s/<slug> — the client's own page with this listing's head (renderShare).
+  // The card is set by hand so these hold whether or not the pipeline has made
+  // one for the demo yet.
+  const shell = readFileSync(join(root, 'public/index.html'), 'utf8');
+  const carded = { ...manifest, lots: manifest.lots.map((l) => (l.slug === 'listing-demo' ? { ...l, card: '/posters/listing-demo-0123456789ab.jpg' } : l)) };
+  const hs = renderShare(demo.slug, carded, shell);
+  check('a permalink is titled and described as its own listing',
+    hs.includes(`<title>${esc(demo.name)} — ${esc(demo.address)} · otra.city</title>`) &&
+    hs.includes(`<meta property="og:title" content="${esc(demo.name)} — ${esc(demo.address)} · otra.city">`) &&
+    new RegExp(`<meta property="og:description" content="[^"]*${demo.address} in otra\\.city`).test(hs));
+  check('its og:url is the permalink and its canonical the listing page',
+    hs.includes(`<meta property="og:url" content="https://otra.city/s/${demo.slug}">`) &&
+    hs.includes(`<link rel="canonical" href="https://otra.city/lot/${demo.lot}">`));
+  check('its picture is the listing\'s card, at the card\'s size, and none of the city\'s is left',
+    hs.includes('<meta property="og:image" content="https://otra.city/posters/listing-demo-0123456789ab.jpg">') &&
+    hs.includes('<meta property="og:image:type" content="image/jpeg">') &&
+    hs.includes('<meta property="og:image:width" content="1200">') && hs.includes('<meta property="og:image:height" content="630">') &&
+    !hs.includes('/og/city.jpg') && (hs.match(/property="og:image:alt"/g) || []).length === 1);
+  const fromCard = (h) => h.slice(h.indexOf('<meta name="twitter:card"'));
+  check('everything after the head is the client, byte for byte', fromCard(hs) === fromCard(shell) && fromCard(hs).length > 30000);
+  const hh = renderShare(demo.slug, { ...carded, lots: carded.lots.map((l) => (l.slug === 'listing-demo'
+    ? { ...l, name: '</title><script>alert(1)</script>', description: '"><img src=x onerror=alert(1)>' } : l)) }, shell);
+  check('a hostile listing is text in the head, never markup',
+    !hh.includes('<script>alert') && !hh.includes('<img src=x') && hh.includes('&lt;script&gt;alert') && fromCard(hh) === fromCard(shell));
+  const hd$ = renderShare(demo.slug, { ...carded, lots: carded.lots.map((l) => (l.slug === 'listing-demo' ? { ...l, name: 'Pay$& $1 $`' } : l)) }, shell);
+  check('a `$` in a name is a `$`, not a pattern', hd$.includes('<title>Pay$&amp; $1 $` — '));
+  const bare = renderShare(demo.slug, { ...manifest, lots: manifest.lots.map((l) => (l.slug === 'listing-demo' ? { ...l, card: null, poster: null, media: null } : l)) }, shell);
+  check('a listing with no picture keeps the city\'s, whole', bare.includes('/og/city.jpg') && bare.includes('<meta property="og:image:width" content="1200">') &&
+    bare.includes(`<title>${esc(demo.name)} — `));
+  check('a slug nobody holds has no head of its own', renderShare('nobody-holds-this', manifest, shell) === null);
+  check('a page the head cannot be written on is refused, not half-written',
+    renderShare(demo.slug, carded, shell.replace('<link rel="canonical"', '<link data-moved rel="canonical"')) === null &&
+    renderShare(demo.slug, carded, shell.replace('</title>', '</title><title>two</title>')) === null);
+  // the route itself: the listing's head for a live slug, and the client
+  // untouched — never an error — for anything else that arrives at /s/
+  const hit = async (id) => {
+    const out = { headers: {} };
+    await pagesHandler({ url: `/api/pages?page=share&id=${encodeURIComponent(id)}` },
+      { setHeader: (k, v) => { out.headers[k] = v; }, end: (b) => { out.body = b; }, set statusCode(v) { out.status = v; } });
+    return out;
+  };
+  const live = await hit(demo.slug);
+  check('/s/<slug> answers 200 with the listing\'s head', live.status === 200 && live.body.includes(`<meta property="og:url" content="https://otra.city/s/${demo.slug}">`) &&
+    /text\/html/.test(live.headers['content-type']));
+  const unknown = await hit('nobody-holds-this');
+  const odd = await hit('../../etc/passwd<script>');
+  check('a slug that is not live gets the client as it is', unknown.status === 200 && unknown.body === shell);
+  check('...and so does anything that is not a slug at all', odd.status === 200 && odd.body === shell);
 }
 check('the tagline is cut at a word', deriveTagline('word '.repeat(30)).length <= 80 && !/\s…$/.test(deriveTagline('word '.repeat(30))));
 check('a short description is the tagline as is', deriveTagline('Short and sweet.') === 'Short and sweet.');

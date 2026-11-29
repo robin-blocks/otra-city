@@ -141,6 +141,7 @@
           "lot_url": { "type": ["string", "null"] },
           "status_url": { "type": "string" },
           "badge": { "description": "Ready-to-paste snippets carrying your permalink" },
+          "share": { "type": ["object", "null"], "description": "Set when accepted: {url, text, note} — an optional line for the project's owner to post; the link previews as this listing. Nothing asks for it" },
           "report": { "type": "string", "description": "Every check, one per line: PASS / FAIL / WARN, then VERDICT" },
           "result": { "type": "object" },
           "hint": { "type": "string" }

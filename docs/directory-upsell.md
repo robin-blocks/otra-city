@@ -90,6 +90,9 @@ and only mount the iframe once a visitor clicks.
 - **Always present, `null` when the plot has no image.** A key that is present
   and null says "no poster for this plot"; an absent key would only mean the
   manifest is older than posters. Fall back to your own image on `null`.
+- **`card` is the same picture as a 1200x630 JPEG** (`/posters/<slug>-<hash>.jpg`,
+  `null` until it is made) — the one to use as an `og:image`, since not every
+  link preview takes WebP. It is what `otra.city/s/<slug>` unfurls with.
 - **Content-addressed and immutable.** The filename carries a hash of the
   build, so the URL changes when the builder rebuilds — read it from the
   manifest on every fetch and never construct it. That also makes it safe to

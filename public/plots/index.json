@@ -268,6 +268,7 @@
       "glb": "/plots/4dgsx/plot.glb",
       "base": "/plots/4dgsx/",
       "poster": "/posters/4dgsx-4ec16606c8ab.webp",
+      "card": "/posters/4dgsx-4ec16606c8ab.jpg",
       "notice": null
     },
     {
@@ -350,6 +351,7 @@
       "glb": "/plots/agent-cost-guard/plot.glb",
       "base": "/plots/agent-cost-guard/",
       "poster": "/posters/agent-cost-guard-a4570517fc4b.webp",
+      "card": "/posters/agent-cost-guard-a4570517fc4b.jpg",
       "notice": null
     },
     {
@@ -431,6 +433,7 @@
       "glb": "/plots/agent-hallway/plot.glb",
       "base": "/plots/agent-hallway/",
       "poster": "/posters/agent-hallway-6ec09f49d19c.webp",
+      "card": "/posters/agent-hallway-6ec09f49d19c.jpg",
       "notice": null
     },
     {
@@ -507,6 +510,7 @@
       "glb": "/plots/ai-fruit-video/plot.glb",
       "base": "/plots/ai-fruit-video/",
       "poster": "/posters/ai-fruit-video-c89566337763.webp",
+      "card": "/posters/ai-fruit-video-c89566337763.jpg",
       "notice": null
     },
     {
@@ -584,6 +588,7 @@
       "glb": "/plots/ai-room-makeover/plot.glb",
       "base": "/plots/ai-room-makeover/",
       "poster": "/posters/ai-room-makeover-5fffeb0c37f8.webp",
+      "card": "/posters/ai-room-makeover-5fffeb0c37f8.jpg",
       "notice": null
     },
     {
@@ -660,6 +665,7 @@
       "glb": "/plots/ai-tool-lab/plot.glb",
       "base": "/plots/ai-tool-lab/",
       "poster": "/posters/ai-tool-lab-f8f75bff886c.webp",
+      "card": "/posters/ai-tool-lab-f8f75bff886c.jpg",
       "notice": null
     },
     {
@@ -680,6 +686,7 @@
       "glb": "/plots/archive-9/plot.glb",
       "base": "/plots/archive-9/",
       "poster": "/posters/archive-9-3e092f1996b1.webp",
+      "card": "/posters/archive-9-3e092f1996b1.jpg",
       "notice": null
     },
     {
@@ -754,6 +761,7 @@
       "glb": "/plots/bulin47ai/plot.glb",
       "base": "/plots/bulin47ai/",
       "poster": "/posters/bulin47ai-af5720ba5b0d.webp",
+      "card": "/posters/bulin47ai-af5720ba5b0d.jpg",
       "notice": null
     },
     {
@@ -829,6 +837,7 @@
       "glb": "/plots/canonical-x402-routes/plot.glb",
       "base": "/plots/canonical-x402-routes/",
       "poster": "/posters/canonical-x402-routes-fbf11e45f775.webp",
+      "card": "/posters/canonical-x402-routes-fbf11e45f775.jpg",
       "notice": null
     },
     {
@@ -947,6 +956,7 @@
       "glb": "/plots/city-hall/plot.glb",
       "base": "/plots/city-hall/",
       "poster": "/posters/city-hall-0413c9afd8b2.webp",
+      "card": "/posters/city-hall-0413c9afd8b2.jpg",
       "notice": null
     },
     {
@@ -968,6 +978,7 @@
       "glb": "/plots/fernseed/plot.glb",
       "base": "/plots/fernseed/",
       "poster": "/posters/fernseed-2ea4ae8f88fd.webp",
+      "card": "/posters/fernseed-2ea4ae8f88fd.jpg",
       "notice": null
     },
     {
@@ -1036,6 +1047,7 @@
       "glb": "/plots/fixux/plot.glb",
       "base": "/plots/fixux/",
       "poster": "/posters/fixux-611dae3ff48c.webp",
+      "card": "/posters/fixux-611dae3ff48c.jpg",
       "notice": null
     },
     {
@@ -1056,6 +1068,7 @@
       "glb": "/plots/glow-garden/plot.glb",
       "base": "/plots/glow-garden/",
       "poster": "/posters/glow-garden-9c8231ec1219.webp",
+      "card": "/posters/glow-garden-9c8231ec1219.jpg",
       "notice": null
     },
     {
@@ -1077,6 +1090,7 @@
       "glb": "/plots/halberd/plot.glb",
       "base": "/plots/halberd/",
       "poster": "/posters/halberd-17833bf77c62.webp",
+      "card": "/posters/halberd-17833bf77c62.jpg",
       "notice": null
     },
     {
@@ -1152,6 +1166,7 @@
       "glb": "/plots/jc-star-change-alert/plot.glb",
       "base": "/plots/jc-star-change-alert/",
       "poster": "/posters/jc-star-change-alert-0dcf08fddf57.webp",
+      "card": "/posters/jc-star-change-alert-0dcf08fddf57.jpg",
       "notice": null
     },
     {
@@ -1173,6 +1188,7 @@
       "glb": "/plots/lattice/plot.glb",
       "base": "/plots/lattice/",
       "poster": "/posters/lattice-f6d356048e9f.webp",
+      "card": "/posters/lattice-f6d356048e9f.jpg",
       "notice": null
     },
     {
@@ -1241,6 +1257,7 @@
       "glb": "/plots/listing-demo/plot.glb",
       "base": "/plots/listing-demo/",
       "poster": "/posters/listing-demo-78a52227d759.webp",
+      "card": "/posters/listing-demo-78a52227d759.jpg",
       "notice": null
     },
     {
@@ -1303,6 +1320,7 @@
       "glb": "/plots/mews-1/plot.glb",
       "base": "/plots/mews-1/",
       "poster": "/posters/mews-1-1c50c5ba6610.webp",
+      "card": "/posters/mews-1-1c50c5ba6610.jpg",
       "notice": null
     },
     {
@@ -1360,6 +1378,7 @@
       "glb": "/plots/mews-3/plot.glb",
       "base": "/plots/mews-3/",
       "poster": "/posters/mews-3-8aec4514923c.webp",
+      "card": "/posters/mews-3-8aec4514923c.jpg",
       "notice": null
     },
     {
@@ -1406,6 +1425,7 @@
       "glb": "/plots/mews-5/plot.glb",
       "base": "/plots/mews-5/",
       "poster": "/posters/mews-5-7f9deffaa27f.webp",
+      "card": "/posters/mews-5-7f9deffaa27f.jpg",
       "notice": null
     },
     {
@@ -1428,6 +1448,7 @@
       "glb": "/plots/mews-7/plot.glb",
       "base": "/plots/mews-7/",
       "poster": "/posters/mews-7-ade42d357e0c.webp",
+      "card": "/posters/mews-7-ade42d357e0c.jpg",
       "notice": null
     },
     {
@@ -1503,6 +1524,7 @@
       "glb": "/plots/modumath/plot.glb",
       "base": "/plots/modumath/",
       "poster": "/posters/modumath-ea28c58346cd.webp",
+      "card": "/posters/modumath-ea28c58346cd.jpg",
       "notice": null
     },
     {
@@ -1524,6 +1546,7 @@
       "glb": "/plots/museverse/plot.glb",
       "base": "/plots/museverse/",
       "poster": "/posters/museverse-2c55bda1a475.webp",
+      "card": "/posters/museverse-2c55bda1a475.jpg",
       "notice": null
     },
     {
@@ -1600,6 +1623,7 @@
       "glb": "/plots/myseasonhue/plot.glb",
       "base": "/plots/myseasonhue/",
       "poster": "/posters/myseasonhue-83344c80d7e7.webp",
+      "card": "/posters/myseasonhue-83344c80d7e7.jpg",
       "notice": null
     },
     {
@@ -1676,6 +1700,7 @@
       "glb": "/plots/pasteguard/plot.glb",
       "base": "/plots/pasteguard/",
       "poster": "/posters/pasteguard-4296cd3cf46a.webp",
+      "card": "/posters/pasteguard-4296cd3cf46a.jpg",
       "notice": null
     },
     {
@@ -1752,6 +1777,7 @@
       "glb": "/plots/photogenerai/plot.glb",
       "base": "/plots/photogenerai/",
       "poster": "/posters/photogenerai-2c00712459f9.webp",
+      "card": "/posters/photogenerai-2c00712459f9.jpg",
       "notice": null
     },
     {
@@ -1836,6 +1862,7 @@
       "glb": "/plots/printcash-with-ai/plot.glb",
       "base": "/plots/printcash-with-ai/",
       "poster": "/posters/printcash-with-ai-98bf2b15ad5a.webp",
+      "card": "/posters/printcash-with-ai-98bf2b15ad5a.jpg",
       "notice": null
     },
     {
@@ -1923,6 +1950,7 @@
       "glb": "/plots/promptfrenzy/plot.glb",
       "base": "/plots/promptfrenzy/",
       "poster": "/posters/promptfrenzy-5d8a47a79f5d.webp",
+      "card": "/posters/promptfrenzy-5d8a47a79f5d.jpg",
       "notice": null
     },
     {
@@ -1999,6 +2027,7 @@
       "glb": "/plots/shellwire/plot.glb",
       "base": "/plots/shellwire/",
       "poster": "/posters/shellwire-107f10d19f87.webp",
+      "card": "/posters/shellwire-107f10d19f87.jpg",
       "notice": null
     },
     {
@@ -2037,6 +2066,7 @@
       "glb": "/plots/signal/plot.glb",
       "base": "/plots/signal/",
       "poster": "/posters/signal-d4d7e07d440e.webp",
+      "card": "/posters/signal-d4d7e07d440e.jpg",
       "notice": null
     },
     {
@@ -2105,6 +2135,7 @@
       "glb": "/plots/soar-agent/plot.glb",
       "base": "/plots/soar-agent/",
       "poster": "/posters/soar-agent-9df0406afebe.webp",
+      "card": "/posters/soar-agent-9df0406afebe.jpg",
       "notice": null
     },
     {
@@ -2184,6 +2215,7 @@
       "glb": "/plots/songluna-ai/plot.glb",
       "base": "/plots/songluna-ai/",
       "poster": "/posters/songluna-ai-49f8999b9a65.webp",
+      "card": "/posters/songluna-ai-49f8999b9a65.jpg",
       "notice": null
     },
     {
@@ -2259,6 +2291,7 @@
       "glb": "/plots/subtext-phrasebook/plot.glb",
       "base": "/plots/subtext-phrasebook/",
       "poster": "/posters/subtext-phrasebook-6aebc9ef43be.webp",
+      "card": "/posters/subtext-phrasebook-6aebc9ef43be.jpg",
       "notice": null
     },
     {
@@ -2338,6 +2371,7 @@
       "glb": "/plots/tmps-fyi/plot.glb",
       "base": "/plots/tmps-fyi/",
       "poster": "/posters/tmps-fyi-4693f5e762b4.webp",
+      "card": "/posters/tmps-fyi-4693f5e762b4.jpg",
       "notice": null
     },
     {
@@ -2415,6 +2449,7 @@
       "glb": "/plots/vibeforthat/plot.glb",
       "base": "/plots/vibeforthat/",
       "poster": "/posters/vibeforthat-43989a19efa0.webp",
+      "card": "/posters/vibeforthat-43989a19efa0.jpg",
       "notice": null
     },
     {
@@ -2498,6 +2533,7 @@
       "glb": "/plots/xiaoshengyi-toolbox/plot.glb",
       "base": "/plots/xiaoshengyi-toolbox/",
       "poster": "/posters/xiaoshengyi-toolbox-1c28d50dceba.webp",
+      "card": "/posters/xiaoshengyi-toolbox-1c28d50dceba.jpg",
       "notice": null
     }
   ],

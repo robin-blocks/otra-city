@@ -4,6 +4,9 @@
 //   /directory      every listing, grouped by road, with the categories
 //   /road/<id>      one road: the categories it serves and what stands on it
 //   /lot/<id>       one lot: the listing (or a vacant lot and how to take it)
+//   /s/<slug>       the 3D client's own page, with that listing's head — the
+//                   link a listing carries on its site, so the one that gets
+//                   pasted, and it now previews as that listing (renderShare)
 //
 // vercel.json rewrites those paths here with ?page=&id=. The 3D client keeps
 // its spawn-outside-the-lot behaviour at /lot/<id>/walk and /s/<slug>.
@@ -15,10 +18,13 @@
 // would put markup in, and a plain link is the one thing a listing is for.
 import { readFileSync } from 'node:fs';
 import { CATEGORIES, categoryOf, categoryColor, DEFAULT_CATEGORY } from '../public/js/categories.mjs';
-import { badgeSnippets } from '../lib/badge.mjs';
+import { badgeSnippets, SLUG_RE } from '../lib/badge.mjs';
+import { CARD_SIZE } from '../lib/poster-paths.mjs';
 
 const MANIFEST = () => JSON.parse(readFileSync(new URL('../public/plots/index.json', import.meta.url), 'utf8'));
 const PLAT = () => JSON.parse(readFileSync(new URL('../public/city/lots.json', import.meta.url), 'utf8'));
+// the 3D client's page, as deployed: /s/<slug> is this with a listing's head
+const SHELL = () => readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
 const ORIGIN = 'https://otra.city';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -89,7 +95,7 @@ function page({ title, description, canonical, body, jsonld = null, image = null
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${esc(canonical)}">
 <meta property="og:type" content="website">
-${image ? `<meta property="og:image" content="${esc(image)}">\n<meta name="twitter:card" content="summary_large_image">` : ''}
+${image ? `${imageTags(image)}\n<meta name="twitter:card" content="summary_large_image">` : ''}
 ${GA}
 <style>${CSS}</style>
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>` : ''}
@@ -126,6 +132,23 @@ function pictureOf(p) {
   const pic = p.media?.pictures?.[0]?.file;
   return pic ? `${p.base}${pic}` : null;
 }
+
+// The picture a link to this listing previews with: the JPEG card the poster
+// pipeline makes (lib/poster-paths.mjs) — the one format every unfurler takes,
+// at a size it can be told in advance — and, until a listing has one, whatever
+// picture the page shows.
+function shareImage(p, alt) {
+  if (p.card) return { url: `${ORIGIN}${p.card}`, type: 'image/jpeg', ...CARD_SIZE, alt };
+  const img = pictureOf(p);
+  return img ? { url: `${ORIGIN}${img}`, alt } : null;
+}
+const imageTags = (image) => [
+  `<meta property="og:image" content="${esc(image.url)}">`,
+  image.type ? `<meta property="og:image:type" content="${esc(image.type)}">` : '',
+  image.width ? `<meta property="og:image:width" content="${esc(image.width)}">` : '',
+  image.height ? `<meta property="og:image:height" content="${esc(image.height)}">` : '',
+  image.alt ? `<meta property="og:image:alt" content="${esc(image.alt)}">` : '',
+].filter(Boolean).join('\n');
 
 // "16 Oct 2026" — a notice is read by people, so it says a date, not a timestamp
 export const longDate = (iso) => {
@@ -228,7 +251,57 @@ ${p.description ? `<p>${esc(p.description)}</p>` : ''}
 <p class="meta"><code>GET ${ORIGIN}/api/plots/${esc(p.slug)}</code> — this listing as JSON: position, permalink, poster, the plot as published. Resubmit the same slug from ${esc(host || 'the same host')} to update it; <a href="/claim#build">send a .glb</a> to replace the city's building with your own.</p>`;
   return page({ title: `${p.name} — ${lot.address} · otra.city`, canonical: `${ORIGIN}/lot/${id}`,
     description: p.description || p.tagline || `${p.name} in otra.city`, body, jsonld: listingLd(p),
-    image: img ? `${ORIGIN}${img}` : null });
+    image: shareImage(p, `${p.name} at ${lot.address}, otra.city, at night`) });
+}
+
+// /s/<slug> — the permalink a listing carries on its own site, and so the link
+// its owner pastes into a post. It is the 3D client's page: the visitor still
+// lands on the pavement outside the plot. Only the head changes, to say WHICH
+// plot — served as plain index.html every one of these links previewed as the
+// same picture of the whole city under the city's own name.
+//
+// Two urls on purpose. og:url is the permalink itself, because an unfurler
+// sends a click to og:url and the click belongs in the world. The canonical is
+// the listing's page at /lot/<id>, because that is the one with words on it —
+// the version of this listing a search engine should keep.
+//
+// Each edit must land exactly once. A page it cannot be made on — someone
+// reworded a tag in index.html — comes back null and the caller serves the
+// shell as it is: a generic preview, never a broken front door.
+// `npm run og:check` is where that shows up.
+const SHARE_HEAD = [
+  [/<title>[^<]*<\/title>/g, (v) => `<title>${esc(v.title)}</title>`],
+  [/<meta name="description" content="[^"]*">/g, (v) => `<meta name="description" content="${esc(v.description)}">`],
+  [/<link rel="canonical" href="[^"]*">/g, (v) => `<link rel="canonical" href="${esc(v.canonical)}">`],
+  [/<meta property="og:title" content="[^"]*">/g, (v) => `<meta property="og:title" content="${esc(v.title)}">`],
+  [/<meta property="og:description" content="[^"]*">/g, (v) => `<meta property="og:description" content="${esc(v.description)}">`],
+  [/<meta property="og:url" content="[^"]*">/g, (v) => `<meta property="og:url" content="${esc(v.url)}">`],
+  // the picture and everything said about it (type, size, alt) go together:
+  // the city's size on a listing's picture is a lie an unfurler acts on
+  [/<meta property="og:image" content="[^"]*">(?:\s*<meta property="og:image:[a-z]+" content="[^"]*">)*/g,
+    (v) => (v.image ? imageTags(v.image) : null)],
+];
+
+export function renderShare(slug, manifest, shell) {
+  const p = (manifest.lots || []).find((l) => l.slug === slug);
+  if (!p) return null;
+  const sentence = String(p.description || p.tagline || '').trim();
+  const v = {
+    title: `${p.name} — ${p.address} · otra.city`,
+    description: `${sentence ? `${sentence}${/[.!?。！？…]$/.test(sentence) ? '' : '.'} ` : ''}` +
+      `Walk up to it at ${p.address} in otra.city — no account needed.`,
+    canonical: `${ORIGIN}/lot/${p.lot}`,
+    url: `${ORIGIN}/s/${p.slug}`,
+    image: shareImage(p, `${p.name} at ${p.address}, otra.city, at night`),
+  };
+  let html = shell;
+  for (const [re, make] of SHARE_HEAD) {
+    const tag = make(v);
+    if (tag === null) continue;                       // no picture of its own: the city's stays
+    if ((html.match(re) || []).length !== 1) return null;
+    html = html.replace(re, () => tag);               // a function, so a `$` in a name is a `$`
+  }
+  return html;
 }
 
 export function renderRoad(id, manifest, plat) {
@@ -300,6 +373,25 @@ export default async function handler(req, res) {
   const id = url.searchParams.get('id') || '';
   res.setHeader('content-type', 'text/html; charset=utf-8');
   res.setHeader('cache-control', 'public, s-maxage=300, stale-while-revalidate=3600');
+  if (which === 'share') {
+    // The front door for every referred visitor, so nothing here may cost
+    // them the city: any failure to dress the page serves it undressed, and
+    // if the page itself cannot be read, the static copy takes the same slug.
+    let shell = null;
+    try { shell = SHELL(); } catch (e) { console.error('share: no shell:', e.message || e); }
+    if (!shell) {
+      res.statusCode = 302;
+      res.setHeader('cache-control', 'no-store');
+      res.setHeader('location', SLUG_RE.test(id) ? `/?plot=${id}` : '/');
+      res.end();
+      return;
+    }
+    let html = null;
+    try { if (SLUG_RE.test(id)) html = renderShare(id, MANIFEST(), shell); } catch (e) { console.error('share: head failed:', e.message || e); }
+    res.statusCode = 200;
+    res.end(html || shell);
+    return;
+  }
   try {
     const manifest = MANIFEST();
     const plat = PLAT();

@@ -8,11 +8,15 @@
 //     a fix looked like it had failed.
 //   * it applies vercel.json's static rewrites, so /s/<slug>, /embed, /preview
 //     and /about work here the way they do in production. Function routes
-//     (/api/…) are left alone — scripts/dev-api.mjs is the harness for those.
+//     (/api/…) are left alone — scripts/dev-api.mjs is the harness for those —
+//     with one exception: /s/<slug> is the client's page with the listing's
+//     own head, which api/pages.mjs writes, and a permalink that 404s here
+//     would be a client nobody can test a referred visit on.
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { join, extname, normalize } from 'node:path';
 import { MIME } from '../lib/static-server.mjs';
+import pages from '../api/pages.mjs';
 
 const root = new URL('../public', import.meta.url).pathname;
 const TYPES = {
@@ -27,6 +31,14 @@ const rules = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url)
 
 const server = createServer((req, res) => {
   let path = normalize(decodeURIComponent(req.url.split('?')[0])).replace(/^(\.\.[/\\])+/, '');
+  const share = /^\/s\/([^/]+)\/?$/.exec(path);
+  if (share) {
+    // the function's cache header is for the CDN; here nothing is ever cached
+    const set = res.setHeader.bind(res);
+    res.setHeader = (k, v) => set(k, String(k).toLowerCase() === 'cache-control' ? 'no-store' : v);
+    req.url = `/api/pages?page=share&id=${encodeURIComponent(share[1])}`;
+    return pages(req, res);
+  }
   const rule = rules.find((r) => r.re.test(path));
   if (rule) path = rule.to;
   let file = join(root, path === '/' ? 'index.html' : path);

@@ -107,7 +107,9 @@ project in both.
   its categories — and `https://otra.city/directory` is the whole directory;
   `/sitemap.xml` lists all of them.
 - `https://otra.city/s/<slug>` — a permalink that spawns a visitor on the
-  sidewalk outside your shopfront.
+  sidewalk outside your shopfront. Pasted into a post or a chat it previews
+  as your listing: its name and address, your sentence, and the city's
+  picture of your shopfront.
 - `https://otra.city/embed?plot=<slug>` — an iframe of your own frontage.
 - A poster still of your plot, rendered by the city from the merged build,
   in `GET /api/plots`.
