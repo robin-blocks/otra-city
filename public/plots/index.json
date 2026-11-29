@@ -271,6 +271,64 @@
       "notice": null
     },
     {
+      "slug": "agent-cost-guard",
+      "name": "AgentCostGuard",
+      "url": "https://github.com/rwachtendorff/agent-cost-guard",
+      "description": "Zero-dependency Python circuit breaker for AI agent & MCP tool loops with USD caps, loop detection, and injection checks.",
+      "category": "agents",
+      "builder": "Rolando Wachtendorff",
+      "pricing": "freemium",
+      "tags": [
+        "ai-agents",
+        "mcp",
+        "finops",
+        "python",
+        "guardrails"
+      ],
+      "tagline": "Zero-dependency Python circuit breaker for AI agent & MCP tool loops with USD…",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.6,
+          "depth": 0.35
+        }
+      ],
+      "color": "#10b981",
+      "template": {
+        "id": "shopfront",
+        "version": 2,
+        "variant": "awning",
+        "pictures": "og:image",
+        "logo": "monogram",
+        "primary": "#0b1120"
+      },
+      "lot": "north-2",
+      "address": "2 Claude Terrace",
+      "road": "north",
+      "n": 2,
+      "x": 94,
+      "z": 57.5,
+      "yaw": 3.141592653589793,
+      "glb": "/plots/agent-cost-guard/plot.glb",
+      "base": "/plots/agent-cost-guard/",
+      "poster": "/posters/agent-cost-guard-1b2562aff63b.webp",
+      "notice": null
+    },
+    {
       "slug": "agent-hallway",
       "name": "Agent Hallway",
       "url": "https://agenthallway.surge.sh/",
@@ -2057,16 +2115,6 @@
       "z": 28,
       "yaw": 1.5707963267948966,
       "claim": "https://otra.city/claim?lot=west-4"
-    },
-    {
-      "lot": "north-2",
-      "address": "2 Claude Terrace",
-      "road": "north",
-      "n": 2,
-      "x": 94,
-      "z": 57.5,
-      "yaw": 3.141592653589793,
-      "claim": "https://otra.city/claim?lot=north-2"
     },
     {
       "lot": "south-3",
