@@ -30,6 +30,9 @@ const MAX_DELAY_S = 1.0;      // 343 m of headroom; a venue is far smaller
 const RESEEK_S = 0.35;        // drift we tolerate before jumping the stem
 const RAMP_S = 0.09;          // delay changes ease over this, so walking does
                               // not click; the residual pitch shift IS Doppler
+const LOAD_PATIENCE_MS = 30000;   // how long we listen for the stem's metadata
+const LOAD_TICK_MS = 500;         // ...counted in ticks of this length,
+const LOAD_LATE_TICK_MS = 1000;   // of which a late one spends at most this
 
 // [match_t, audio_t] breakpoints, slope 1 between, a duplicated match_t means
 // inserted media (a goal replay in the broadcast, while match time stands
@@ -91,6 +94,9 @@ export function createPA({ listener, root, cfg = {}, log = console }) {
     // that stands still over every goal. Reported even when silent, because a
     // check has no gesture to start audio with.
     spreadMs: 0, nearestMs: 0, farthestMs: 0, drift: 0, stemT: null, error: null,
+    // How long the stem took to answer by the wall clock, and how much of
+    // that we were actually listening for (see `load`). Null until it settles.
+    loadWallMs: null, loadWaitedMs: null,
   };
 
   const master = ctx.createGain();
@@ -146,10 +152,46 @@ export function createPA({ listener, root, cfg = {}, log = console }) {
       el.crossOrigin = 'anonymous';   // required, or the graph outputs silence
       el.preload = 'auto';
       el.src = `${base}/${spec.file}`;
+      // THE PATIENCE IS FOR THE NETWORK, SO IT IS SPENT ONLY WHILE WE ARE
+      // LISTENING. This was one 30 s wall-clock timer, and a wall clock also
+      // runs while the page is not: a media element's bytes are handed to it
+      // on the main thread, so a thread held for twenty seconds at a time (a
+      // match mounting on a slow phone; software GL on a CI runner) receives
+      // nothing however quickly the CDN answered, and the timer goes off all
+      // the same. That is the reading of the two CI runs where this failed
+      // beside 10-26 s main-thread stalls while the CDN was answering in
+      // 150 ms.
+      //
+      // So the budget is counted in ticks. A tick that comes round on time
+      // spends its own length; one that arrives late, because the thread was
+      // held, spends no more than a second of it. For a visitor whose page is
+      // responsive this is the same 30 s it always was, and a stem that never
+      // answers still fails. `loadWallMs` against `loadWaitedMs` says which of
+      // the two a slow load was.
+      const a = el;
+      const began = performance.now();
       await new Promise((done, fail) => {
-        el.addEventListener('loadedmetadata', done, { once: true });
-        el.addEventListener('error', () => fail(new Error(`cannot load ${spec.file}`)), { once: true });
-        setTimeout(() => fail(new Error('timed out loading the stem')), 30000);
+        let waited = 0;
+        let last = began;
+        let tick = 0;
+        let settled = false;
+        const end = (fn, arg) => {
+          if (settled) return;
+          settled = true;
+          clearInterval(tick);
+          state.loadWallMs = Math.round(performance.now() - began);
+          state.loadWaitedMs = Math.round(waited);
+          fn(arg);
+        };
+        const spend = () => { const now = performance.now(); waited += Math.min(now - last, LOAD_LATE_TICK_MS); last = now; };
+        a.addEventListener('loadedmetadata', () => { spend(); end(done); }, { once: true });
+        a.addEventListener('error', () => { spend(); end(fail, new Error(`cannot load ${spec.file}`)); }, { once: true });
+        tick = setInterval(() => {
+          spend();
+          // the answer may be in and its event still queued behind this tick
+          if (a.readyState >= 1) end(done);
+          else if (waited >= LOAD_PATIENCE_MS) end(fail, new Error('timed out loading the stem'));
+        }, LOAD_TICK_MS);
       });
       src = ctx.createMediaElementSource(el);
       src.connect(master);

@@ -381,7 +381,11 @@ for (const id of ids) {
               + ` startsAt: new Date(Date.now() - ${secondsAgo} * 1000).toISOString() })`,
               { timeoutMs: 180000 });
             const read = async () => {
-              await mx.step(2);
+              // The first read after each mount is the frame that waits for
+              // the mount's compile and whatever was queued before it: 30 s
+              // on a green run, 44 s on a slow one, of the default 60. Same
+              // budget as the mount beside it; nothing about the sampling moves.
+              await mx.step(2, 1 / 60, { timeoutMs: 180000 });
               const st = (await mx.state()).venues.find((v) => v.id === id).modules[0].state;
               return { t: st.bug?.t, off: st.bug?.audioOffset, stem: st.pa?.stemT, drive: st.drive };
             };
@@ -419,10 +423,23 @@ for (const id of ids) {
           check('match: dispose leaves no iframes or videos', dom3.iframes === 0 && dom3.videos === 0, `${dom3.iframes} iframes, ${dom3.videos} videos`);
           // second cycle: mount the (now cached) bundle again and unload again
           console.log('  TRACE match-cycle-2 begin');
+          // THE FIRST FRAME OF THIS MOUNT USED TO PAY FOR THE REHEARSAL'S.
+          // Every `step` above queued a frame and returned; under software GL
+          // the frames with a match in them are still being drawn when we get
+          // here, and the mount's first frame makes the synchronous GL call
+          // that waits for all of them. That one `step(10)` took 47 s of its
+          // 60 s budget on a green run and 62 s and 65 s on the two red ones —
+          // a gate on how fast the runner drew frames nobody was waiting for.
+          // So the debt is settled first, polled, with a budget of its own
+          // (lib/venue-harness.mjs `settle`), and the mount's first frame is
+          // left with the mount's own compile. That call keeps a raised budget
+          // as well, as the rehearsal's mount does: it is the slow one for a
+          // reason that is not the fixture's. What is asserted is unchanged.
+          await mx.settle();
           await mx.setTier(2);
           await mx.step(1);
           await mx.waitLoaded();
-          for (let i = 0; i < 360; i++) { const v = (await mx.state()).venues.find((x) => x.id === id); if (v.modules[0]?.state?.phase === 'match') break; await mx.step(10); await new Promise((r) => setTimeout(r, 500)); }
+          for (let i = 0; i < 360; i++) { const v = (await mx.state()).venues.find((x) => x.id === id); if (v.modules[0]?.state?.phase === 'match') break; await mx.step(10, 1 / 60, { timeoutMs: 180000 }); await new Promise((r) => setTimeout(r, 500)); }
           await mx.step(60);
           await mx.setTier(0);
           await mx.step(120);
