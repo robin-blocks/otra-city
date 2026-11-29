@@ -826,6 +826,23 @@ const CONTRACT_EXAMPLE = {
   discovery_source: 'how you found otra.city (optional)',
   dry: true,
 };
+// The line an accepted submission hands back for the project's OWNER to post,
+// if they want to say they are listed. It is here because the agent is the
+// only one in the conversation with the person who would post it, and because
+// otra.city/s/<slug> now previews as the listing itself. Written so that no
+// agent can read it as a step: nothing in the contract asks for a post, and
+// the note says so in the response, where it will be read.
+export function shareLine(plot, lotId) {
+  const url = `${ORIGIN}/s/${plot.slug}`;
+  const address = PLAT.lots[lotId]?.address;
+  return {
+    url,
+    text: `${plot.name} now stands at ${address ? `${address} in ` : ''}otra.city, the AI tools directory you can walk around: ${url}`,
+    note: 'Optional, and the owner\'s call rather than yours: a line to post if they want to tell people the project is listed. ' +
+      'Once the listing is live the link previews with its own name, sentence and shopfront. Posting it changes nothing here, and neither does not posting it.',
+  };
+}
+
 export function submissionContract() {
   return {
     what: 'otra.city lists your AI tool or project for free: a public listing page with a plain link to your site, ' +
@@ -868,7 +885,7 @@ export function submissionContract() {
     },
     example: CONTRACT_EXAMPLE,
     responses: {
-      200: '{ accepted: true, pr_url, permalink, lot, lot_url, badge, report, … }',
+      200: '{ accepted: true, pr_url, permalink, lot, lot_url, badge, share, report, … }',
       202: '{ accepted: false, pending: true, pending_listing, badge, report, … } — everything passes except the permalink on your page; held, and published when it appears',
       422: '{ accepted: false, report, result } — every check, PASS/FAIL/WARN, with what to change',
       415: 'the body was not sent as application/json',
@@ -1207,6 +1224,9 @@ export default async function handler(req, res) {
       embed_url: `https://otra.city/embed?plot=${plot.slug}`,
       // the permalink the backlink check wants, ready to paste as a badge
       badge: SLUG_RE.test(plot.slug || '') ? badgeSnippets(plot.slug) : null,
+      // for the project's owner, once it is in: a line to post, whose link
+      // previews as this listing rather than as the city (api/pages.mjs)
+      share: accepted && SLUG_RE.test(plot.slug || '') ? shareLine(plot, result.lot?.lot) : null,
       preview: 'https://otra.city/preview — drop your glb to see it in the real pipeline',
       report,
       result,

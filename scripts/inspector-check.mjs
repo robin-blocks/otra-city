@@ -18,7 +18,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { knock, advance, inspect, CLOCK, NOTICES_COMMENT } from '../lib/inspector.mjs';
-import { findPoster } from '../lib/poster-paths.mjs';
+import { findPoster, cardName } from '../lib/poster-paths.mjs';
 
 const root = new URL('..', import.meta.url).pathname;
 // The street every scenario runs on: frozen, never the live public/ — see
@@ -135,7 +135,8 @@ function scratchStreet(urls) {
   copyFileSync(join(fixture, 'city/lots.json'), join(pub, 'city/lots.json'));
   copyFileSync(join(fixture, 'plots/lots.json'), join(pub, 'plots/lots.json'));
   copyFileSync(join(fixture, 'sitemap.xml'), join(pub, 'sitemap.xml'));
-  for (const f of streetPosters) writeFileSync(join(pub, 'posters', f), '');
+  // each poster with the share card made from it (lib/poster-paths.mjs)
+  for (const f of streetPosters) { writeFileSync(join(pub, 'posters', f), ''); writeFileSync(join(pub, 'posters', cardName(f)), ''); }
   for (const slug of streetPlots) {
     const src = join(fixture, 'plots', slug, 'plot.json');
     if (!existsSync(src)) continue;
@@ -192,7 +193,8 @@ const day = (n) => Date.parse('2026-10-16T06:17:00Z') + n * 86400e3;
   check('day 16: still dead on evict_on -> evicted', r.evicted.length === 1 && r.evicted[0].slug === 'promptops', r.evicted);
   check('eviction removes the plot directory', !existsSync(join(pub, 'plots/promptops')));
   check('eviction removes its poster', poster && !existsSync(join(pub, 'posters', poster)), poster);
-  check('...and no other plot\'s poster', readdirSync(join(pub, 'posters')).length === streetPosters.length - 1);
+  check('...and the share card made from it', poster && !existsSync(join(pub, 'posters', cardName(poster))), cardName(poster || ''));
+  check('...and no other plot\'s poster or card', readdirSync(join(pub, 'posters')).length === 2 * (streetPosters.length - 1));
   const reg = J(pub, 'plots/lots.json');
   check('the land registry lets the lot go (lots and placed)', !('promptops' in reg.lots) && !(opsLot in reg.placed) &&
     Object.keys(reg.lots).length === Object.keys(lotsBefore.lots).length - 1, opsLot);

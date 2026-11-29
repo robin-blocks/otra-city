@@ -25,7 +25,7 @@
 //     vacant[0] is where the next unrequested claim lands
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { POSTER_DIR, posterUrl, findPoster } from '../lib/poster-paths.mjs';
+import { POSTER_DIR, posterUrl, findPoster, cardName } from '../lib/poster-paths.mjs';
 import { rankFree, pickLot } from '../public/js/city-map.mjs';
 import { apexHost } from '../lib/submitter-host.mjs';
 import { DEFAULT_CATEGORY } from '../public/js/categories.mjs';
@@ -121,12 +121,15 @@ const placed = (id) => {
 };
 const lots = slugs.map((slug) => {
   const poster = findPoster(slug, posters);
+  // the poster as a 1200x630 JPEG, for link previews; null until it is made
+  const card = poster && posters.includes(cardName(poster)) ? cardName(poster) : null;
   return {
     ...readPlot(slug),
     ...placed(assigned[slug]),          // the registry's word, whatever plot.json says
     glb: `/plots/${slug}/plot.glb`,
     base: `/plots/${slug}/`,
     poster: poster ? posterUrl(poster) : null,
+    card: card ? posterUrl(card) : null,
     notice: noticeOf(slug),
   };
 });

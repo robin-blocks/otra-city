@@ -25,6 +25,7 @@ createServer((req, res) => {
   let m;
   if ((m = /^\/lot\/([^/]+)$/.exec(url.pathname))) { req.url = `/api/pages?page=lot&id=${m[1]}`; return pages(req, res); }
   if ((m = /^\/road\/([^/]+)$/.exec(url.pathname))) { req.url = `/api/pages?page=road&id=${m[1]}`; return pages(req, res); }
+  if ((m = /^\/s\/([^/]+)$/.exec(url.pathname))) { req.url = `/api/pages?page=share&id=${m[1]}`; return pages(req, res); }
   if (url.pathname === '/badge.svg') { req.url = '/api/badge'; return badge(req, res); }
   if ((m = /^\/badge\/([^/]+)$/.exec(url.pathname))) { req.url = `/api/badge?file=${m[1]}`; return badge(req, res); }
   if (url.pathname === '/directory') { req.url = '/api/pages?page=directory'; return pages(req, res); }

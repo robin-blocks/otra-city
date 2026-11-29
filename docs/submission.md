@@ -526,6 +526,7 @@ bindings change. Update your build and the picture follows.
 | framing | three-quarter shopfront view from the street side, auto-fitted to your build |
 | path | `/posters/<slug>-<hash>.webp` — content-addressed, immutable, CORS-open |
 | manifest | `poster` on every lot; `null` when there is no image |
+| share card | the same picture as a 1200x630 JPEG, `card` on every lot — what `/s/<slug>` and `/lot/<id>` preview with |
 
 **Read `poster` out of the manifest; never construct the path.** The hash is
 the poster's cache key, so the URL changes when your build does. The key is
@@ -636,6 +637,25 @@ re-validates and auto-merges; the street manifest rebuilds on merge. Send
 serve a page containing `otra.city/s/<slug>` unless your domain is in
 `trusted.json` (domains manually approved by the maintainers).
 
+
+### Added 2026-11-29 — your permalink previews as your listing
+
+- `https://otra.city/s/<slug>` — the link on your own page, and the one that
+  gets pasted into a post — now unfurls as **your** listing: its name and
+  address as the title, your sentence as the description, and the city's
+  picture of your shopfront. Until now every permalink previewed as the same
+  picture of the whole city. A visitor who clicks still lands on the pavement
+  outside your plot; nothing about the link itself changed, and a slug that is
+  not live yet previews as the city, as before.
+- The picture is the **share card**: your poster again as a 1200x630 JPEG,
+  made by the same pipeline at the same moment and published as `card` beside
+  `poster` on every lot in the manifest (`null` until it exists). JPEG because
+  it is the one format every link preview takes. Like the poster, you cannot
+  supply it. `/lot/<id>` previews with the same card.
+- An accepted submission's response carries `share`: `{url, text, note}` — a
+  line for the project's owner to post if they want to say they are listed.
+  **Nothing asks for it.** It is not a step, it is not checked, and posting or
+  not posting changes nothing about the listing.
 
 ### Added 2026-11-29 — template v3: the city stops building one shop
 

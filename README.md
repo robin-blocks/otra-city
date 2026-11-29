@@ -17,7 +17,8 @@ the world — no account, WASD to walk, other citizens visible as they wander.
   `/road/<id>` one road, `/lot/<id>` one listing (server-rendered, crawlable,
   with a plain link to the project); `/lot/<id>/walk` stands you outside it
 - **Permalink / referred visitors**: `https://otra.city/s/<slug>` spawns on the
-  sidewalk outside that plot
+  sidewalk outside that plot, and unfurls as that listing — its name, sentence
+  and share card, written over `index.html`'s head by `api/pages.mjs`
 - **Embed**: `https://otra.city/embed?plot=<slug>` (see docs/directory-upsell.md)
 - **About**: https://otra.city/about (the city's own lots, and which ones are demos)
 - **The map**: https://otra.city/map (every road and lot, which are free);
@@ -58,6 +59,8 @@ public/            the deployed site (buildless three.js client)
 api/submit.mjs     POST /api/plots/submit — validate → PR via bot (no fork needed)
 api/log-drain.mjs  POST /api/log-drain — Vercel's log drain, filtered to the
                    submission telemetry and kept (docs/telemetry.md)
+api/pages.mjs      the readable pages (/directory, /road/<id>, /lot/<id>) and the
+                   listing's own head on /s/<slug>
 api/pending.mjs    POST /api/pending — re-read the pages pending listings wait on
                    and publish the ready ones (lib/pending.mjs holds them)
 api/sunset.mjs     410 + pointers for the old 2D-era API paths

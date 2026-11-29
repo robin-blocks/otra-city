@@ -24,10 +24,12 @@ import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync, unlink
 import { join } from 'node:path';
 import { launchChrome } from '../lib/headless-chrome.mjs';
 import { serve } from '../lib/static-server.mjs';
-import { POSTER_HASH_VERSION, posterName, posterPattern } from '../lib/poster-paths.mjs';
+import { POSTER_HASH_VERSION, posterName, posterPattern, CARD_SIZE, cardName, cardPattern } from '../lib/poster-paths.mjs';
 
 const MAX_BYTES = 120 << 10;                 // directories budget ~120 KB per poster
 const QUALITY = [0.86, 0.8, 0.74, 0.68, 0.6];
+const MAX_CARD_BYTES = 150 << 10;            // well under the ~300 KB some unfurlers stop at
+const CARD_QUALITY = [0.84, 0.78, 0.72, 0.66, 0.6];
 const FALLBACK = { width: 1280, height: 720 };
 const SETTLE_MS = 20000;
 const ATTEMPTS = 2;                          // a crashed renderer is a flaky machine, not a bad plot
@@ -299,6 +301,82 @@ if (unread.length) {
   } finally {
     if (chrome) await chrome.close().catch(() => {});
     server.close();
+  }
+}
+
+// ------------------------------------------------------------- share cards
+// Every poster again as a 1200x630 JPEG beside it (lib/poster-paths.mjs): the
+// picture a pasted otra.city/s/<slug> unfurls with. Made FROM the published
+// poster rather than rendered a second time, so a card can only ever show what
+// its poster shows, and a poster that is already current gets its card without
+// being reshot. The browser decodes and encodes, because node can do neither
+// without a new dependency; the bytes go in and come out as data, so this
+// needs no page and no server.
+//
+// Like the poster, never what stops a plot landing: a card that cannot be
+// made is a listing whose link previews with the WebP instead (api/pages.mjs),
+// and the next run tries again.
+function cardExpr(o) {
+  return `(async () => {
+  const o = ${JSON.stringify(o)};
+  const img = new Image();
+  img.src = 'data:image/webp;base64,' + o.b64;
+  await img.decode();
+  const c = document.createElement('canvas');
+  c.width = o.width;
+  c.height = o.height;
+  // cover: fill the card and trim the long axis equally at both ends — a 16:9
+  // poster loses a sliver of sky and a sliver of road
+  const s = Math.max(c.width / img.naturalWidth, c.height / img.naturalHeight);
+  const w = img.naturalWidth * s, h = img.naturalHeight * s;
+  const g = c.getContext('2d');
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(img, (c.width - w) / 2, (c.height - h) / 2, w, h);
+  let best = null;
+  for (const q of o.quality) {
+    const url = c.toDataURL('image/jpeg', q);
+    const b64 = url.slice(url.indexOf(',') + 1);
+    best = { b64, bytes: atob(b64).length, q };
+    if (best.bytes <= o.maxBytes) break;
+  }
+  return best;
+})()`;
+}
+{
+  // A card whose poster is gone — pruned above, or evicted — goes with it.
+  for (const name of readdirSync(outDir)) {
+    if (!cardPattern.test(name) || existsSync(join(outDir, name.replace(/\.jpg$/, '.webp')))) continue;
+    unlinkSync(join(outDir, name));
+    log(`  pruned ${name}`);
+  }
+  const uncarded = readdirSync(outDir).filter((n) => posterPattern.test(n) && !existsSync(join(outDir, cardName(n))));
+  if (uncarded.length) {
+    let chrome = null;
+    let made = 0;
+    try {
+      chrome = await launchChrome({ width: 640, height: 360 });
+      for (const file of uncarded) {
+        try {
+          const shot = await chrome.evaluate(cardExpr({
+            b64: readFileSync(join(outDir, file)).toString('base64'),
+            ...CARD_SIZE,
+            quality: CARD_QUALITY,
+            maxBytes: MAX_CARD_BYTES,
+          }), { timeoutMs: 30000 });
+          if (!shot) throw new Error('encoder returned nothing');
+          writeFileSync(join(outDir, cardName(file)), Buffer.from(shot.b64, 'base64'));
+          made += 1;
+          log(`  ${cardName(file)}: ${CARD_SIZE.width}x${CARD_SIZE.height} ${(shot.bytes / 1024).toFixed(0)} KiB q${shot.q}`);
+        } catch (e) {
+          console.warn(`  ${file}: no share card (${e.message})`);
+        }
+      }
+    } catch (e) {
+      console.warn(`cards: ${e.message}`);
+    } finally {
+      if (chrome) await chrome.close().catch(() => {});
+    }
+    log(`cards: ${made} of ${uncarded.length} made`);
   }
 }
 

@@ -6,12 +6,15 @@
     "api/pending.mjs": {
       "includeFiles": "node_modules/draco3dgltf/**",
       "maxDuration": 60
+    },
+    "api/pages.mjs": {
+      "includeFiles": "public/index.html"
     }
   },
   "rewrites": [
     {
       "source": "/s/:slug",
-      "destination": "/index.html"
+      "destination": "/api/pages?page=share&id=:slug"
     },
     {
       "source": "/embed",
