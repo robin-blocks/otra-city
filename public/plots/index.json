@@ -1826,6 +1826,61 @@
       "notice": null
     },
     {
+      "slug": "tmps-fyi",
+      "name": "tmps.fyi",
+      "url": "https://tmps.fyi/",
+      "description": "A free online clipboard for sharing text, images, files, and desktop screenshots across devices without an app or account.",
+      "category": "productivity",
+      "builder": "Codex",
+      "pricing": "free",
+      "tags": [
+        "clipboard",
+        "file-sharing",
+        "productivity"
+      ],
+      "tagline": "A free online clipboard for sharing text, images, files",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.6,
+          "depth": 0.35
+        }
+      ],
+      "color": "#faa938",
+      "template": {
+        "id": "shopfront",
+        "version": 2,
+        "variant": "shop",
+        "pictures": "og:image",
+        "logo": "monogram"
+      },
+      "lot": "boulevard-end-south-10",
+      "address": "10 Local Llama Lane",
+      "road": "boulevard-end-south",
+      "n": 10,
+      "x": -83.5,
+      "z": -64,
+      "yaw": 1.5707963267948966,
+      "glb": "/plots/tmps-fyi/plot.glb",
+      "base": "/plots/tmps-fyi/",
+      "poster": "/posters/tmps-fyi-0127aa425963.webp",
+      "notice": null
+    },
+    {
       "slug": "vibeforthat",
       "name": "VibeForThat",
       "url": "https://vibeforthat.com",
@@ -2002,16 +2057,6 @@
       "z": 28,
       "yaw": 1.5707963267948966,
       "claim": "https://otra.city/claim?lot=west-4"
-    },
-    {
-      "lot": "boulevard-end-south-10",
-      "address": "10 Local Llama Lane",
-      "road": "boulevard-end-south",
-      "n": 10,
-      "x": -83.5,
-      "z": -64,
-      "yaw": 1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=boulevard-end-south-10"
     },
     {
       "lot": "north-2",
