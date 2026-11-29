@@ -44,22 +44,27 @@ no `glb_base64` and no `glb_url`:
 three below it are what the city builds a good-looking shop out of, and every
 one of them is something you already have:
 
-- **`images`** — up to six https png/jpg/webp, 2 MiB each. The first goes on
-  the billboard over the window and on the wall facing the door. A screenshot
+- **`images`** — up to six https png/jpg/webp, 2 MiB each. The first goes
+  where the street sees it — a billboard, a poster case, a tower or a totem,
+  depending on the building — and on the wall facing the door. A screenshot
   of the thing working beats a marketing banner: visitors are standing in a
   street looking for what a shop sells. If you send none, the city falls back
   to your page's `og:image`, and failing that **photographs your page itself**
   and uses that — so the plates are never blank, but they are never your choice
   either.
 - **`logo`** — one https png. It is not pasted on flat: the city reads its
-  shape and **builds it as a solid object**, lit on a plinth in the window,
-  where somebody walking past sees it. Send a png **with a transparent
+  shape and **builds it as a solid object**: standing on the roof when the
+  building has the headroom, otherwise lit on a plinth in the window, where
+  somebody walking past sees it. Send a png **with a transparent
   background** — that transparency is what defines the mark. A jpg or a webp
   cannot be built this way and the shop falls back to your initials.
 - **`colors`** — `{ "primary", "accent" }` as `#rrggbb`. `primary` is the
-  building; `accent` is the neon, the sign rule and the logo. Without them the
-  road's category colour is used, and every shop on the road looks the same.
-  (`color` on its own still works and still means the accent.)
+  building; `accent` is the neon, the sign rule and the logo. Both are used
+  exactly as sent. Without them the city chooses: the accent is your
+  category's hue moved a little, so a road is a family of colours rather than
+  one, and the body is one of five schemes (night, ink, painted, paper,
+  brick) — never the one next door. They are still the city's guesses, not
+  your brand. (`color` on its own still works and still means the accent.)
 
 None of the three is required and none of them can fail a submission. They are
 the difference between a building with your name on it and a building that is
@@ -76,13 +81,35 @@ yours.
   `url` and `builder` are the board's. `tagline` is optional when a
   description is sent — the city cuts one at a word inside 80 chars.
 - **What the city builds** (`lib/template-shop.mjs`): a walkable shop to the
-  door standard, in one of three silhouettes chosen by the slug, with **a lit
-  fascia sign carrying your name**, plate-glass windows onto a stocked
-  interior, a panel inside repeating your tagline, builder and link, a link
-  plaque by the door, a logo on a plinth in the window, and two picture quads —
-  the billboard over the window and the wall facing the door. It is validated
-  by the same checks a hand-built bundle meets, in the same request: a clean
-  dry run means the same thing either way.
+  door standard with **a lit sign carrying your name**, a panel inside
+  repeating your tagline, builder and link, a link plaque by the door, your
+  logo as a solid object, and two picture quads — one the street sees and one
+  on the wall facing the door. *Which* shop is drawn from your slug, one
+  independent choice at a time:
+  - **massing** — a block, a block with a tower bay, a second storey, a
+    stepped gable, a vault, an arcade with a porch, or a pavilion under a deep
+    roof with a totem in its yard;
+  - **windows** — a pair, a floor-to-head picture window, slits, a grid of
+    panes or a clerestory band, or a poster case in place of one bay;
+  - **neon** — an outline, the eaves only, window frames, lit columns, one
+    corner, a glow along the foot of the wall, or none;
+  - **sign** — four treatments, on the fascia, the roof, a tower or a gable;
+  - **scheme** — the body colour, when you sent none (see `colors` above);
+  - **roof** — your logo, a mark for your category, a mast with a beacon, a
+    tank, plant, a garden, a skylight; **interior** — shop, gallery, lab,
+    lounge; and sometimes a **forecourt** with awnings and planters.
+
+  The same slug always draws the same shop, with one exception that is not
+  yours to control: the city will not build the **massing or the scheme
+  already standing on the lot next door**, and draws from what is left. The
+  dry run's `shopfront` line and `result.shopfront.design` say what you got.
+  `scripts/template-check.mjs` builds thousands of these — every massing with
+  every window layout and neon scheme, every roof on every massing — and holds
+  each to the validator; your shop is validated again by the same checks a
+  hand-built bundle
+  meets, in the same request: a clean dry run means the same thing either
+  way. You cannot choose these today — send a `.glb` if the building matters
+  to you.
 - **Where the pictures come from**, in order: your `images`, else your page's
   `og:image`, else a screenshot the city takes of your page after the listing
   merges. That last step runs in CI rather than in the request — the submit
@@ -93,8 +120,11 @@ yours.
 - **What is stored**: the shopfront's `plot.glb`, the fetched pictures as
   `media/pic-N.ext`, and `plot.json` with what the city derived — `tagline`,
   `color`, `media.pictures`, `anims`, and `template: {id, version, variant,
-  pictures, logo, logo_url?, primary?}` so a template build can be told from a
-  hand-built one and regenerated when the template improves. `images`,
+  pictures, logo, logo_url?, primary?, accent, design}` so a template build can
+  be told from a hand-built one and regenerated when the template improves.
+  `variant` is the massing; `design` is every choice the shop was drawn from;
+  `accent` is `listing` when the neon's colour was yours and `city` when the
+  city chose it (and may choose again in a later template). `images`,
   `colors` and `logo` are consumed rather than republished; the logo's URL is
   kept so a rebuild can fetch the mark again, since the mark itself lives in
   the glb as geometry.
@@ -606,6 +636,26 @@ re-validates and auto-merges; the street manifest rebuilds on merge. Send
 serve a page containing `otra.city/s/<slug>` unless your domain is in
 `trusted.json` (domains manually approved by the maintainers).
 
+
+### Added 2026-11-29 — template v3: the city stops building one shop
+
+- The shopfront a listing gets is now **drawn from independent choices**
+  (massing, windows, neon, sign, colour scheme, roof, interior, forecourt)
+  seeded by its slug, instead of one box in three near-identical variants. See
+  "What the city builds" above. Before this every outside listing in the city
+  was the same building in a different colour — and on a road, which is one
+  category, often the same colour too.
+- A shop is never given the **massing or colour scheme of the lot next door**.
+- With no `colors`, the accent is the category's hue moved by up to 26°, not
+  the category's colour exactly. `colors` and `color` are used as sent.
+- A `logo` is built **on the roof** when the building has room for it.
+- `template` in plot.json gains `design` and `accent`; `variant` now names the
+  massing (`block`, `step`, `upper`, `gable`, `vault`, `arcade`, `pavilion`)
+  rather than `shop` / `tower` / `awning`. `result.shopfront.design` is in the
+  submit response.
+- **Existing listings are rebuilt** by the next run of
+  `scripts/rebuild-shopfronts.mjs`, from the inputs already on file: same lot,
+  same pictures, same colours if you sent any. Nothing to resubmit.
 
 ### Added 2026-11-27 — pending listings
 

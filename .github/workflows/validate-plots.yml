@@ -15,6 +15,8 @@ on:
       - 'scripts/rebuild-shopfronts.mjs'
       - 'lib/template-shop.mjs'
       - 'lib/template-atlas.mjs'
+      - 'lib/neighbours.mjs'
+      - 'scripts/template-check.mjs'
       - 'lib/pixel-canvas.mjs'
       - 'lib/logo-voxels.mjs'
       - 'public/js/poster-frame.js'
@@ -28,6 +30,8 @@ on:
       - 'scripts/rebuild-shopfronts.mjs'
       - 'lib/template-shop.mjs'
       - 'lib/template-atlas.mjs'
+      - 'lib/neighbours.mjs'
+      - 'scripts/template-check.mjs'
       - 'lib/pixel-canvas.mjs'
       - 'lib/logo-voxels.mjs'
       - 'public/js/poster-frame.js'
@@ -52,6 +56,12 @@ jobs:
 
       # ingest normalization — never serve agent bytes verbatim
       - run: node scripts/normalize-plots.mjs --write
+
+      # The template is a generator: a few thousand shops across its choices
+      # are built and held to the validator BEFORE any is built for a listing,
+      # so a pairing that breaks a rule fails here and not in a stranger's dry
+      # run. No browser, about a minute, so it runs every time.
+      - run: npm run template:check
 
       # Bring the city's own shopfronts up to date BEFORE the posters, because
       # a poster is rendered from the build: photograph a listing's page after

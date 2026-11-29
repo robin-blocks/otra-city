@@ -20,6 +20,7 @@ import { pickLot } from '../public/js/city-map.mjs';
 import { DEFAULT_CATEGORY, CATEGORY_IDS, resolveCategory } from '../public/js/categories.mjs';
 import { hostOf, apexHost, sameSite, ownerKey, classifyUrl } from '../lib/submitter-host.mjs';
 import { buildTemplate, TEMPLATE_ID, TEMPLATE_VERSION, PICTURE_NODES } from '../lib/template-shop.mjs';
+import { avoidFor } from '../lib/neighbours.mjs';
 import { badgeSnippets, SLUG_RE } from '../lib/badge.mjs';
 import { fetchSiteMeta, imageKind } from '../lib/site-meta.mjs';
 import { pendingStore, fileClaim, dropClaims, publicView, INTERNAL, PENDING_DAYS, PENDING_PER_OWNER } from '../lib/pending.mjs';
@@ -273,7 +274,10 @@ export async function checkBacklink(url, slug) {
 // a sentence, a category — the payload an agent already writes for an AI
 // directory. The city builds the shopfront (lib/template-shop.mjs) and puts
 // the site's own pictures on it: `images` if the listing sent any, else the
-// page's og:image, else lit blank plates. Everything the template produces
+// page's og:image, else lit blank plates. WHICH shop is drawn from the slug —
+// massing, windows, neon, colour scheme, what stands on the roof — and from
+// `avoid`, what is already standing on the lots either side, so a listing
+// never gets its neighbour's building. Everything the template produces
 // then meets the same validator a hand-built bundle meets, in this same
 // request, so a clean dry run means exactly what it means for a custom build.
 const IMAGE_MAX = 6;
@@ -348,7 +352,7 @@ export function resolveColors(plot) {
 
 // `fetchImage` is injectable so the check suite can hand it pictures without
 // a public https host; the endpoint always uses fetchAsset.
-export async function buildListing(plot, { fetchMeta = true, fetchImage = fetchAsset } = {}) {
+export async function buildListing(plot, { fetchMeta = true, fetchImage = fetchAsset, avoid = null } = {}) {
   const notes = [];
   const wanted = (Array.isArray(plot.images) ? plot.images : [])
     .filter((u) => typeof u === 'string' && /^https:\/\//i.test(u)).slice(0, IMAGE_MAX);
@@ -376,7 +380,8 @@ export async function buildListing(plot, { fetchMeta = true, fetchImage = fetchA
     }
   }
 
-  // The logo. A PNG is extruded into a solid mark on the plinth in the window;
+  // The logo. A PNG is extruded into a solid mark — on the roof when the
+  // building has the headroom, else on the plinth in the window;
   // anything else can only be read as a flat rectangle, which is not worth a
   // sculpture, so the shop falls back to its monogram and the report says why.
   // That note is the whole mechanism for teaching an agent to send the better
@@ -387,7 +392,7 @@ export async function buildListing(plot, { fetchMeta = true, fetchImage = fetchA
     try {
       const buf = await fetchImage(logoUrl, { maxBytes: LOGO_MAX, label: 'logo' });
       if (imageKind(buf) === 'png') logoBuf = buf;
-      else notes.push(`logo ${logoUrl} is not a png — the 3D mark on the plinth is built from a png's transparency, so the shop is using its monogram instead`);
+      else notes.push(`logo ${logoUrl} is not a png — the 3D mark is built from a png's transparency, so the shop is using its monogram instead`);
     } catch (e) {
       notes.push(`could not fetch logo ${logoUrl}: ${String(e.message || e).slice(0, 80)} — skipped`);
     }
@@ -407,6 +412,7 @@ export async function buildListing(plot, { fetchMeta = true, fetchImage = fetchA
     builder: plot.builder || '',
     url: plot.url || '',
     logo: logoBuf,
+    avoid,
   });
   const glb = await t.write();
   if (logoBuf && !t.logo) {
@@ -421,8 +427,10 @@ export async function buildListing(plot, { fetchMeta = true, fetchImage = fetchA
   plot.anims = t.anims;
   if (!plot.color) plot.color = t.color;
   // What the city derived, so a later version of the template can rebuild this
-  // exact shop: the sources it used, and the logo url it read (the mark itself
-  // is baked into the glb, not stored).
+  // exact shop: the sources it used, the logo url it read (the mark itself is
+  // baked into the glb, not stored), every choice the design was drawn from,
+  // and whose the accent is — one the city chose is the city's to choose again
+  // when the template changes; one the listing sent never is.
   plot.template = {
     id: TEMPLATE_ID,
     version: TEMPLATE_VERSION,
@@ -431,8 +439,10 @@ export async function buildListing(plot, { fetchMeta = true, fetchImage = fetchA
     logo: t.logo ? 'voxel' : 'monogram',
     ...(logoUrl ? { logo_url: logoUrl } : {}),
     ...(colors.primary ? { primary: colors.primary } : {}),
+    accent: colors.accent ? 'listing' : 'city',
+    design: t.design,
   };
-  return { glb, media, variant: t.variant, pictures: pictures.length, source, logo: t.logo, notes };
+  return { glb, media, variant: t.variant, design: t.design, pictures: pictures.length, source, logo: t.logo, notes };
 }
 
 // Is anybody else already standing on this identity? Advisory only: one owner
@@ -557,6 +567,49 @@ async function registryOnFile(host) {
   const r = await fetch(`https://${host}/plots/lots.json`, { headers: { 'user-agent': 'otra-city-bot/1.0' } });
   if (!r.ok) throw new Error(`registry ${r.status}`);
   return (await r.json()).lots || {};
+}
+
+// The designs the city's own shops are standing in (slug -> template.design),
+// from the street manifest: the repo when there is a token, the checkout under
+// a local harness, the deployed copy otherwise — the same three places the
+// registry is read from.
+async function designsOnFile(host) {
+  const token = process.env.GITHUB_TOKEN;
+  const repo = process.env.GITHUB_REPO;
+  let index;
+  if (token && repo) {
+    const f = await ghMaybe(`/repos/${repo}/contents/public/plots/index.json?ref=main`, token);
+    index = f ? JSON.parse(Buffer.from(f.content, 'base64').toString()) : {};
+  } else if (/^(localhost|127\.0\.0\.1)/.test(host)) {
+    index = JSON.parse(readFileSync(new URL('../public/plots/index.json', import.meta.url)));
+  } else {
+    const r = await fetch(`https://${host}/plots/index.json`,
+      { headers: { 'user-agent': 'otra-city-bot/1.0' }, signal: AbortSignal.timeout(4000) });
+    if (!r.ok) throw new Error(`manifest ${r.status}`);
+    index = await r.json();
+  }
+  const out = {};
+  for (const p of index.lots || []) if (p.template?.design) out[p.slug] = p.template.design;
+  return out;
+}
+
+// What stands either side of the lot this listing will get, so the shop the
+// city builds for it is not the one next door (lib/neighbours.mjs). The lot is
+// the one it already holds, or the one checkLot is about to name. Best effort
+// by construction: this only ever narrows a choice the template would
+// otherwise make alone, so any failure here means "no constraint", never a
+// failed submission.
+async function neighbourAvoid(plot, host) {
+  try {
+    const registry = await registryOnFile(host);
+    const lot = registry[plot.slug] || pickLot(PLAT, Object.values(registry),
+      { category: plot.category || DEFAULT_CATEGORY, centre: PLAT.centre, template: true })?.id;
+    if (!lot) return null;
+    const designs = await designsOnFile(host);
+    return avoidFor(PLAT, registry, (slug) => designs[slug], lot, plot.slug);
+  } catch {
+    return null;
+  }
 }
 
 // Where the plot would stand. A requested lot (`lot` in plot.json) is yours
@@ -891,6 +944,7 @@ export default async function handler(req, res) {
     let fetchedBytes = 0;
     let glb;
     let built = null;
+    const host = req.headers['x-forwarded-host'] || req.headers.host || 'otra.city';
     if (body.glb_base64) {
       glb = Buffer.from(body.glb_base64, 'base64');
     } else if (body.glb_url) {
@@ -900,7 +954,8 @@ export default async function handler(req, res) {
       // No build: a listing. The city builds the shopfront; the site is only
       // read for its pictures when the identity is sound, so a malformed
       // submission costs nobody a fetch.
-      built = await buildListing(plot, { fetchMeta: result.identity.ok });
+      const avoid = result.identity.ok ? await neighbourAvoid(plot, host) : null;
+      built = await buildListing(plot, { fetchMeta: result.identity.ok, avoid });
       glb = built.glb;
       for (const b64 of Object.values(built.media)) fetchedBytes += Buffer.from(b64, 'base64').length;
     }
@@ -969,7 +1024,6 @@ export default async function handler(req, res) {
     result.media = { checks: mediaChecks, ok: mediaOk };
 
     if (plot.media?.feed) result.feed = await checkFeed(plot.media.feed, media);
-    const host = req.headers['x-forwarded-host'] || req.headers.host || 'otra.city';
     if (result.identity.ok) {
       // Derived live from the url and never stored, so the lists behind it
       // re-classify every future submission with nothing to backfill.
@@ -1047,12 +1101,16 @@ export default async function handler(req, res) {
     if (result.feed) lines.push(`${result.feed.ok ? 'PASS' : 'FAIL'}  live feed      ${result.feed.detail}`);
     if (built) {
       result.shopfront = { ok: true, template: `${TEMPLATE_ID}/${built.variant}`, version: TEMPLATE_VERSION,
+        design: built.design,
         pictures: built.pictures, source: built.source, logo: built.logo, notes: built.notes };
-      lines.push(`PASS  shopfront      built by the city: ${TEMPLATE_ID}/${built.variant} v${TEMPLATE_VERSION}, ` +
+      const dz = built.design;
+      lines.push(`PASS  shopfront      built by the city: ${TEMPLATE_ID}/${built.variant} v${TEMPLATE_VERSION} ` +
+        `(${dz.windows} windows, ${dz.neon === 'none' ? 'no' : dz.neon} neon, ${dz.scheme === 'custom' ? 'your colours' : `${dz.scheme} scheme`}` +
+        `${dz.roof === 'none' ? '' : `, ${dz.roof} on the roof`}), ` +
         (built.pictures ? `${built.pictures} picture(s) from ${built.source}` : 'no pictures yet') +
-        ` — the sign over the door says "${plot.name}"`);
+        ` — the sign on the building says "${plot.name}"`);
       lines.push(`PASS  logo           ${built.logo
-        ? `built as a solid mark on the plinth in the window (${built.logo.boxes} blocks)`
+        ? `built as a solid mark ${built.logo.at === 'roof' ? 'on the roof' : 'on the plinth in the window'} (${built.logo.boxes} blocks)`
         : 'none — the shop is using its monogram; send `logo` (an https png, ideally with a transparent background) and the city builds it in 3D'}`);
       // The one thing worth saying twice: everything above is a floor, and
       // three optional fields raise it. A listing that reads its own report is

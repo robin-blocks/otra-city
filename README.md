@@ -97,6 +97,7 @@ npm run map:check  # the map's invariants: plat current, fence continuous to eve
 npm run validate   # validate every plot + rebuild the street manifest (+ map:check)
 npm run qa         # walk the real client in headless Chrome, assert, screenshot
 npm run api:check  # drive the real submission endpoint over loopback (no Chrome, no token)
+npm run template:check  # build every shop the city's template can draw; hold each to the validator
 npm run telemetry  # what the drain has kept: attempts, rejections and why
 ./scripts/setup-log-drain.sh   # one-off: turn the drain on (docs/telemetry.md)
 ```

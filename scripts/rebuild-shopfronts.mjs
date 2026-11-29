@@ -32,6 +32,8 @@ import { launchChrome } from '../lib/headless-chrome.mjs';
 import { fetchAsset, resolvesPublicly } from '../lib/fetch-asset.mjs';
 import { imageKind } from '../lib/site-meta.mjs';
 import { deriveTagline } from '../api/submit.mjs';
+import { avoidFor } from '../lib/neighbours.mjs';
+import { categoryColor, DEFAULT_CATEGORY } from '../public/js/categories.mjs';
 
 const SHOT = { width: 1200, height: 630 };   // the og:image shape the plates expect
 const SETTLE_MS = 3500;                      // after load: webfonts, hero images, the fold
@@ -61,6 +63,29 @@ const candidates = readdirSync(plotsDir)
     return { ...p, stale, wantsShot, why: [stale && `v${p.plot.template.version ?? 0}→v${TEMPLATE_VERSION}`, wantsShot && 'no picture'].filter(Boolean) };
   })
   .filter((p) => force || p.stale || p.wantsShot);
+
+// Next door. A shop the template has outgrown is drawn afresh, and drawn so it
+// does not repeat the massing or the colour scheme of the lots beside it
+// (lib/neighbours.mjs). The street is walked in address order, so each rebuilt
+// shop sees the neighbours rebuilt before it and the result does not depend on
+// how the directory happens to sort. A plot with no lot yet — a listing in the
+// PR that is about to place it — was already built against its predicted
+// neighbours by the submit endpoint, and is not stale.
+const plat = JSON.parse(readFileSync(join(root, 'public', 'city', 'lots.json')));
+const registryFile = join(plotsDir, 'lots.json');
+const registry = existsSync(registryFile) ? JSON.parse(readFileSync(registryFile)).lots || {} : {};
+const designs = new Map();     // slug -> the v-current design standing on its lot
+for (const slug of Object.keys(registry)) {
+  const f = join(plotsDir, slug, 'plot.json');
+  if (!existsSync(f)) continue;
+  const t = JSON.parse(readFileSync(f)).template;
+  if (t?.id === TEMPLATE_ID && t.version === TEMPLATE_VERSION && t.design) designs.set(slug, t.design);
+}
+const order = (slug) => {
+  const lot = plat.lots[registry[slug]];
+  return lot ? `${lot.road}/${String(lot.n).padStart(4, '0')}` : `~/${slug}`;
+};
+candidates.sort((a, b) => order(a.slug).localeCompare(order(b.slug)));
 
 if (!candidates.length) {
   log('shopfronts: nothing to rebuild');
@@ -161,11 +186,24 @@ for (const { slug, dir, plot, wantsShot } of candidates) {
   }
 
   const bound = pictures.length === 1 ? [pictures[0], pictures[0]] : pictures.slice(0, PICTURE_NODES.length);
+  // Whose accent is it? v3 records that (`template.accent`); a shop built
+  // before it did has the category's own colour in `color` exactly when the
+  // listing sent none. An accent the city chose is the city's to choose again.
+  const cityAccent = plot.template.accent ? plot.template.accent === 'city'
+    : String(plot.color || '').toLowerCase() === categoryColor(plot.category || DEFAULT_CATEGORY).toLowerCase();
+  // A shop that is only here for its photograph, or was forced, keeps the
+  // building it has; a stale one is drawn again, clear of its neighbours.
+  const stale = (plot.template.version ?? 0) < TEMPLATE_VERSION;
+  const keep = !stale && plot.template.design ? plot.template.design : null;
+  const avoid = keep || !registry[slug] ? null
+    : avoidFor(plat, registry, (s) => designs.get(s), registry[slug], slug);
   const t = buildTemplate({
     slug,
     category: plot.category,
-    color: plot.color,
+    color: cityAccent ? null : plot.color,
     primaryColor: plot.template.primary || null,
+    design: keep,
+    avoid,
     images: bound.length,
     name: plot.name || '',
     tagline: plot.tagline || '',
@@ -180,16 +218,21 @@ for (const { slug, dir, plot, wantsShot } of candidates) {
   if (!plot.media.pictures.length) delete plot.media.pictures;
   if (!Object.keys(plot.media).length) delete plot.media;
   plot.anims = t.anims;
+  plot.color = t.color;           // the kerb board and the map read this: it is the neon's colour
   plot.template = {
     ...plot.template,
     version: TEMPLATE_VERSION,
     variant: t.variant,
     pictures: source,
     logo: t.logo ? 'voxel' : 'monogram',
+    accent: cityAccent ? 'city' : 'listing',
+    design: t.design,
   };
+  designs.set(slug, t.design);
   writeFileSync(join(dir, 'plot.json'), `${JSON.stringify(plot, null, 2)}\n`);
   changed += 1;
-  log(`  ${slug}: rebuilt ${t.variant}, ${bound.length} picture(s), logo ${t.logo ? `${t.logo.boxes} boxes` : 'monogram'}`);
+  log(`  ${slug}: rebuilt ${t.variant} (${t.design.windows} windows, ${t.design.neon} neon, ${t.design.scheme}, roof ${t.design.roof}), ` +
+    `${bound.length} picture(s), logo ${t.logo ? `${t.logo.boxes} boxes on the ${t.logo.at}` : 'monogram'}`);
 }
 
 if (chrome) await chrome.close().catch(() => {});
