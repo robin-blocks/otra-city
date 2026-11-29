@@ -782,6 +782,26 @@ function logAttempt(req, fields) {
   } catch { /* telemetry must never be what fails a submission */ }
 }
 
+// A page that links here can tag the submit url: /api/plots/submit?ref=tracert.site.
+// The tag is recorded IN discovery_source — ahead of anything the submitter
+// wrote there — rather than as a field of its own, so it rides the one
+// telemetry field the published contract already lists: logged with the
+// attempt, held with a pending listing, never stored on the plot. Without it a
+// page that sends submissions here is invisible, because an agent that copies
+// a url from a page sends no referer. Hostname-shaped and short, or it is
+// dropped whole; like the rest of the telemetry, it never fails a submission.
+const REF_TAG = /^[a-z0-9][a-z0-9.-]{0,39}$/;
+export function refTag(req) {
+  try {
+    const v = (new URL(req.url, 'http://x').searchParams.get('ref') || '').trim().toLowerCase();
+    return REF_TAG.test(v) ? v : null;
+  } catch { return null; }
+}
+export function withRef(ref, said) {
+  const own = typeof said === 'string' ? said.trim() : '';
+  return (own ? `ref:${ref} | ${own}` : `ref:${ref}`).slice(0, 120);
+}
+
 // The named checks that did not pass — what to fix, in one field, so a run of
 // rejections reads as a pattern rather than a pile of reports.
 const ADVISORY = new Set(['surfaces.coplanar faces', 'payload']); // reported, never blocking
@@ -861,7 +881,7 @@ export function submissionContract() {
       },
       top_level: {
         dry: 'true to validate only; omit to publish',
-        discovery_source: 'optional free text: how you found otra.city',
+        discovery_source: 'optional free text: how you found otra.city. A ?ref=<site> tag on the submit url, set by a page that links here, is recorded in the same field',
         glb_base64: 'optional: your own building instead of the city\'s shopfront — see docs',
         glb_url: 'optional: the same, fetched by url',
       },
@@ -920,6 +940,10 @@ export default async function handler(req, res) {
   try {
     const { body, bytes: requestBytes } = await readBody(req);
     if (!isObject(body)) throw Object.assign(new Error('the body must be a JSON object'), { hint: PLOT_HINT });
+    // a ?ref= tag on the submit url joins discovery_source here, once, so the
+    // log line and a held listing both carry it without knowing it exists
+    const ref = refTag(req);
+    if (ref) body.discovery_source = withRef(ref, body.discovery_source);
     // No wrapper: still validated (as an empty plot), so the report is the
     // usual table — but the response leads with what is actually wrong.
     const wrapperMissing = !isObject(body.plot);

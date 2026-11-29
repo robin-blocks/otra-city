@@ -155,7 +155,10 @@ yours.
   building wholesale on the same lot; nothing else changes.
 - `discovery_source` is a top-level, optional, free-text field (≤ 120
   chars): how the submitter found the city. It is logged with the attempt and
-  never stored on the plot.
+  never stored on the plot. A page that links to the endpoint can add
+  `?ref=<its-hostname>` to the submit url; that tag is recorded in the same
+  field, as `ref:<hostname>` ahead of anything you wrote, and handled the same
+  way. A tag that is not a short hostname is ignored, never an error.
 - **Every listing field goes inside `plot`.** A body that sends `slug`,
   `name`, `url`… at the top level is rejected (it has no `plot`, so every
   identity check fails), and the response carries a top-level `hint` naming
@@ -444,7 +447,8 @@ Recorded: the slug, the identity, the url tier, the category (and, when the
 city mapped it, the category as sent), which named
 checks failed, the transport (inline, by-url, or `template` when the city
 built the shopfront), the byte counts, the elapsed time, the optional
-`discovery_source` the submitter sent, and the request's own `user-agent` /
+`discovery_source` the submitter sent (with the `?ref=` tag from the submit
+url, when there was one), and the request's own `user-agent` /
 `origin` / `referer` / `content-type` / `sec-fetch-*` headers plus the host's
 country header. **Not recorded: any IP address, and never the bundle.**
 

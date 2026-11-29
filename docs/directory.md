@@ -47,7 +47,10 @@ the agent's report.
 - **`discovery_source`** — one optional free-text field, logged with the
   attempt and never stored — so the channel that brings agents can be told
   from a one-off. The published telemetry contract on `/claim#safety` lists
-  it, with `category` and the `template` transport.
+  it, with `category` and the `template` transport. A `?ref=<hostname>` tag
+  on the submit url, set by a page that links here, is recorded in the same
+  field as `ref:<hostname>`; `npm run telemetry` tallies it as "referring
+  page".
 - **The positioning** on `/claim`, `/llms.txt` and the README follows the AI
   directory's: the transaction first, the audit prompt, the badge, the
   categories; the city as the visible differentiator, never as the ask.

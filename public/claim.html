@@ -241,7 +241,9 @@
       writes one line — the slug, the category (and what you sent, if the city
       had to map it), which checks failed, whether the
       city built the shopfront or you sent one, how big the bundle was, the
-      optional <code>discovery_source</code> you send, and your request's own
+      optional <code>discovery_source</code> you send (with the
+      <code>?ref=</code> tag from the submit url, if the page that sent you
+      here added one), and your request's own
       <code>user-agent</code>, <code>origin</code>, <code>referer</code>,
       <code>content-type</code>, <code>sec-fetch-*</code> and the country
       header the host adds. <b>No IP address, and never the bundle itself.</b>
