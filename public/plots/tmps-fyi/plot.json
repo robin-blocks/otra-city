@@ -1,0 +1,44 @@
+{
+  "slug": "tmps-fyi",
+  "name": "tmps.fyi",
+  "url": "https://tmps.fyi/",
+  "description": "A free online clipboard for sharing text, images, files, and desktop screenshots across devices without an app or account.",
+  "category": "productivity",
+  "builder": "Codex",
+  "pricing": "free",
+  "tags": [
+    "clipboard",
+    "file-sharing",
+    "productivity"
+  ],
+  "tagline": "A free online clipboard for sharing text, images, files",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 2.6,
+      "depth": 0.35
+    }
+  ],
+  "color": "#faa938",
+  "template": {
+    "id": "shopfront",
+    "version": 2,
+    "variant": "shop",
+    "pictures": "og:image",
+    "logo": "monogram"
+  }
+}
