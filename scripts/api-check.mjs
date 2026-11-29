@@ -19,7 +19,7 @@ import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, mkdtempSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import handler, { buildListing, deriveTagline, submissionContract } from '../api/submit.mjs';
+import handler, { buildListing, deriveTagline, submissionContract, refTag, withRef } from '../api/submit.mjs';
 import { CATEGORY_IDS } from '../public/js/categories.mjs';
 import { parseSiteMeta, imageKind } from '../lib/site-meta.mjs';
 import { renderLot, renderRoad, renderDirectory, esc } from '../api/pages.mjs';
@@ -80,8 +80,8 @@ writeFileSync(join(pages, 'listing.html'), `<!doctype html><head><meta property=
   `<a href="https://otra.city/s/${SLUG}">my plot</a>`);
 const PNG = Buffer.from('89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d4944415478da63f8ff9f000200fe01fc3aa1660c0000000049454e44ae426082', 'hex');
 
-const post = async (body) => {
-  const r = await fetch(`${api.origin}/api/plots/submit`, {
+const post = async (body, query = '') => {
+  const r = await fetch(`${api.origin}/api/plots/submit${query}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'user-agent': 'otra-city-api-check/1.0' },
     body: JSON.stringify(body),
@@ -320,6 +320,33 @@ const listing = (over = {}) => ({
   check('discovery_source is logged, capped, and never published',
     line?.discovery_source === 'api-check suite' && line?.transport === 'template' && line?.category === 'code-assist' &&
     json.plot.discovery_source === undefined, JSON.stringify({ logged: line?.discovery_source, published: json.plot?.discovery_source }));
+}
+{
+  // ?ref= on the submit url: a page that links here says so. It joins
+  // discovery_source rather than becoming a field of its own, ahead of the
+  // submitter's own words, and a tag that is not hostname-shaped is dropped
+  // whole without costing the submitter anything.
+  const logged = async (body, query) => {
+    const orig = console.log;
+    let line = null;
+    console.log = (...a) => { if (String(a[0]).startsWith('SUBMIT ')) line = JSON.parse(String(a[0]).slice(7)); orig(...a); };
+    try { return { ...(await post(body, query)), line }; } finally { console.log = orig; }
+  };
+  const alone = await logged(listing(), '?ref=tracert.site');
+  check('a ?ref= tag is logged as the discovery_source', alone.line?.discovery_source === 'ref:tracert.site' &&
+    alone.json.accepted === true && alone.json.plot.discovery_source === undefined, JSON.stringify(alone.line?.discovery_source));
+  const both = await logged({ ...listing(), discovery_source: 'api-check suite' }, '?ref=Tracert.Site');
+  check('a ?ref= tag goes ahead of the submitter\'s own words', both.line?.discovery_source === 'ref:tracert.site | api-check suite',
+    JSON.stringify(both.line?.discovery_source));
+  const bad = await logged({ ...listing(), discovery_source: 'api-check suite' }, `?ref=${encodeURIComponent('@x [y](http://z)')}`);
+  check('a ?ref= that is not a hostname is dropped, and the listing still passes',
+    bad.line?.discovery_source === 'api-check suite' && bad.json.accepted === true, JSON.stringify(bad.line?.discovery_source));
+  check('refTag reads only a short hostname-shaped tag',
+    refTag({ url: '/api/submit?ref=tracert.site' }) === 'tracert.site' && refTag({ url: '/api/submit' }) === null &&
+    refTag({ url: `/api/submit?ref=${'a'.repeat(41)}` }) === null && refTag({ url: '/api/submit?ref=a%0Ab' }) === null &&
+    refTag({}) === null);
+  check('a tagged discovery_source keeps the 120-char cap', withRef('tracert.site', 'x'.repeat(500)).length === 120 &&
+    withRef('tracert.site', 42) === 'ref:tracert.site' && withRef('tracert.site', '   ') === 'ref:tracert.site');
 }
 {
   // the picture path, with a fetcher the suite controls: one image goes on the

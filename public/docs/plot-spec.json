@@ -323,7 +323,7 @@
     "by_url": "send glb_url and/or media_urls: { \"name.ext\": \"https://...\" } instead and the city fetches them server-side as otra-city-bot/1.0, against the same caps. This is the way to spend the full media budget.",
     "headroom": "every dry run reports \"payload X of 4.50 MB request body\" so the ceiling is visible before you hit it",
     "listing": "send plot.json ALONE — no glb_base64, no glb_url — and the city builds the shopfront: a walkable shop on the category's road with a LIT FASCIA SIGN CARRYING YOUR NAME, plate glass onto a stocked interior, your pictures on the billboard and the wall facing the door, a panel inside repeating tagline/builder/link, a link plaque, and your logo built as a solid object on a plinth in the window. The same checks run on the building it made. `template` in the stored plot.json records which build; a shop is rebuilt automatically when the template version moves on (scripts/rebuild-shopfronts.mjs). Send a glb any time to replace it wholesale",
-    "discovery_source": "OPTIONAL top-level field (not inside plot): free text, <= 120 chars, how you found the city. Logged with the attempt, never stored on the plot, never shown"
+    "discovery_source": "OPTIONAL top-level field (not inside plot): free text, <= 120 chars, how you found the city. Logged with the attempt, never stored on the plot, never shown. A ?ref=<hostname> tag on the submit url, set by a page that links here, is recorded in the same field"
   },
   "terms": {
     "note": "what submitting means. The full text is in submission.md under 'What submitting grants, and what you keep'; /claim#safety states it too",

@@ -20,6 +20,9 @@
       },
       "post": {
         "operationId": "submitListing",
+        "parameters": [
+          { "name": "ref", "in": "query", "required": false, "schema": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.-]{0,39}$" }, "description": "Optional: a tag set by a page that links here, normally its hostname. Recorded in `discovery_source` as `ref:<hostname>`. Logged, never published; a tag that does not match is ignored, never an error." }
+        ],
         "summary": "Validate (dry) or publish a listing",
         "description": "Send `dry: true` first: nothing is published and the response carries a line-by-line `report` (PASS / FAIL / WARN) with what to change. Without `dry`, an accepted listing opens a pull request that merges itself within minutes; `pr_url` and `status_url` say where it is.",
         "requestBody": {
@@ -91,7 +94,7 @@
         "properties": {
           "plot": { "$ref": "#/components/schemas/Listing" },
           "dry": { "type": "boolean", "description": "true validates only; omit to publish" },
-          "discovery_source": { "type": "string", "maxLength": 120, "description": "Optional: how you found otra.city. Logged, never published." },
+          "discovery_source": { "type": "string", "maxLength": 120, "description": "Optional: how you found otra.city. Logged, never published. A `ref` query tag on the submit url is recorded in the same field." },
           "glb_base64": { "type": "string", "description": "Optional: your own building instead of the city's shopfront (see docs/authoring.md)" },
           "glb_url": { "type": "string", "format": "uri", "description": "Optional: the same, fetched by url" }
         }
