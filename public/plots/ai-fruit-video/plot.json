@@ -30,17 +30,36 @@
     {
       "type": "pulse",
       "node": "lintel",
-      "period": 2.6,
+      "period": 2.7,
       "depth": 0.35
     }
   ],
-  "color": "#fa7938",
+  "color": "#fa3938",
   "template": {
     "id": "shopfront",
-    "version": 2,
-    "variant": "tower",
+    "version": 3,
+    "variant": "upper",
     "pictures": "og:image",
     "logo": "voxel",
-    "logo_url": "https://aifruitvideo.com/_next/static/media/logo-mark-compact-transparent.3j691t8v7mefb.png"
+    "logo_url": "https://aifruitvideo.com/_next/static/media/logo-mark-compact-transparent.3j691t8v7mefb.png",
+    "accent": "city",
+    "design": {
+      "massing": "upper",
+      "mirror": true,
+      "windows": "grid",
+      "scheme": "night",
+      "neon": "columns",
+      "sign": "lightbox",
+      "secondary": "complement",
+      "interior": "shop",
+      "setback": 0,
+      "height": 3.5,
+      "offset": true,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "logo",
+      "spin": false
+    }
   }
 }

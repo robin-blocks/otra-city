@@ -31,17 +31,42 @@
     {
       "type": "pulse",
       "node": "lintel",
-      "period": 2.6,
+      "period": 3.176,
       "depth": 0.35
+    },
+    {
+      "type": "blinker",
+      "node": "beacon",
+      "on": 1.1,
+      "off": 0.9
     }
   ],
   "color": "#ff5b9e",
   "template": {
     "id": "shopfront",
-    "version": 2,
-    "variant": "tower",
+    "version": 3,
+    "variant": "pavilion",
     "pictures": "images",
     "logo": "monogram",
-    "primary": "#5b4bff"
+    "primary": "#5b4bff",
+    "accent": "listing",
+    "design": {
+      "massing": "pavilion",
+      "mirror": false,
+      "windows": "grid",
+      "scheme": "custom",
+      "neon": "frames",
+      "sign": "plate",
+      "secondary": "complement",
+      "interior": "gallery",
+      "setback": 0.75,
+      "height": 3.6,
+      "offset": false,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "totem",
+      "roof": "mast",
+      "spin": true
+    }
   }
 }

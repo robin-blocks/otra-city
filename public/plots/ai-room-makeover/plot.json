@@ -31,17 +31,36 @@
     {
       "type": "pulse",
       "node": "lintel",
-      "period": 2.6,
+      "period": 2.926,
       "depth": 0.35
     }
   ],
-  "color": "#fa38b9",
+  "color": "#fa3876",
   "template": {
     "id": "shopfront",
-    "version": 2,
-    "variant": "shop",
+    "version": 3,
+    "variant": "step",
     "pictures": "images",
     "logo": "voxel",
-    "logo_url": "https://airoommakeover.com/brand/logo-512.png"
+    "logo_url": "https://airoommakeover.com/brand/logo-512.png",
+    "accent": "city",
+    "design": {
+      "massing": "step",
+      "mirror": true,
+      "windows": "picture",
+      "scheme": "brick",
+      "neon": "eave",
+      "sign": "marquee",
+      "secondary": "warm",
+      "interior": "lab",
+      "setback": 0.75,
+      "height": 3.6,
+      "offset": true,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "tower",
+      "roof": "none",
+      "spin": false
+    }
   }
 }

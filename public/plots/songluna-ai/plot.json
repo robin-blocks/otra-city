@@ -32,18 +32,37 @@
     {
       "type": "pulse",
       "node": "lintel",
-      "period": 2.6,
+      "period": 2.919,
       "depth": 0.35
     }
   ],
   "color": "#9f7aea",
   "template": {
     "id": "shopfront",
-    "version": 2,
-    "variant": "shop",
+    "version": 3,
+    "variant": "arcade",
     "pictures": "images",
     "logo": "voxel",
     "logo_url": "https://songluna.com/apple-touch-icon.png",
-    "primary": "#17151d"
+    "primary": "#17151d",
+    "accent": "listing",
+    "design": {
+      "massing": "arcade",
+      "mirror": true,
+      "windows": "pair",
+      "scheme": "custom",
+      "neon": "outline",
+      "sign": "marquee",
+      "secondary": "complement",
+      "interior": "shop",
+      "setback": 1.5,
+      "height": 4.3,
+      "offset": false,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "garden",
+      "spin": true
+    }
   }
 }

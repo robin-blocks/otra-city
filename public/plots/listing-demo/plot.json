@@ -7,7 +7,7 @@
   "type": "shop",
   "category": "other",
   "description": "The shopfront the city builds for any listing: a walkable shop in the category colour, your picture on the facade and inside, the standard door. A url and a sentence gets you this.",
-  "color": "#3858fa",
+  "color": "#6538fa",
   "media": {
     "pictures": [
       {
@@ -24,15 +24,34 @@
     {
       "type": "pulse",
       "node": "lintel",
-      "period": 2.6,
+      "period": 2.722,
       "depth": 0.35
     }
   ],
   "template": {
     "id": "shopfront",
-    "version": 2,
-    "variant": "tower",
+    "version": 3,
+    "variant": "vault",
     "pictures": "images",
-    "logo": "monogram"
+    "logo": "monogram",
+    "accent": "city",
+    "design": {
+      "massing": "vault",
+      "mirror": true,
+      "windows": "band",
+      "scheme": "ink",
+      "neon": "columns",
+      "sign": "marquee",
+      "secondary": "analog",
+      "interior": "lounge",
+      "setback": 0.75,
+      "height": 3.4,
+      "offset": true,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "none",
+      "spin": false
+    }
   }
 }

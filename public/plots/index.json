@@ -303,18 +303,42 @@
         {
           "type": "pulse",
           "node": "lintel",
-          "period": 2.6,
+          "period": 2.651,
           "depth": 0.35
+        },
+        {
+          "type": "spinner",
+          "node": "prop",
+          "rpm": 3
         }
       ],
       "color": "#10b981",
       "template": {
         "id": "shopfront",
-        "version": 2,
-        "variant": "awning",
+        "version": 3,
+        "variant": "pavilion",
         "pictures": "og:image",
         "logo": "monogram",
-        "primary": "#0b1120"
+        "primary": "#0b1120",
+        "accent": "listing",
+        "design": {
+          "massing": "pavilion",
+          "mirror": true,
+          "windows": "slits",
+          "scheme": "custom",
+          "neon": "columns",
+          "sign": "night",
+          "secondary": "tint",
+          "interior": "gallery",
+          "setback": 0,
+          "height": 3.6,
+          "offset": false,
+          "canopy": true,
+          "signAt": "fascia",
+          "pic": "totem",
+          "roof": "icon",
+          "spin": true
+        }
       },
       "lot": "north-2",
       "address": "2 Claude Terrace",
@@ -325,7 +349,7 @@
       "yaw": 3.141592653589793,
       "glb": "/plots/agent-cost-guard/plot.glb",
       "base": "/plots/agent-cost-guard/",
-      "poster": "/posters/agent-cost-guard-1b2562aff63b.webp",
+      "poster": "/posters/agent-cost-guard-a4570517fc4b.webp",
       "notice": null
     },
     {
@@ -360,17 +384,42 @@
         {
           "type": "pulse",
           "node": "lintel",
-          "period": 2.6,
+          "period": 3.599,
           "depth": 0.35
+        },
+        {
+          "type": "blinker",
+          "node": "beacon",
+          "on": 1.1,
+          "off": 0.9
         }
       ],
-      "color": "#3858fa",
+      "color": "#3841fa",
       "template": {
         "id": "shopfront",
-        "version": 2,
-        "variant": "awning",
+        "version": 3,
+        "variant": "pavilion",
         "pictures": "og:image",
-        "logo": "monogram"
+        "logo": "monogram",
+        "accent": "city",
+        "design": {
+          "massing": "pavilion",
+          "mirror": false,
+          "windows": "pair",
+          "scheme": "night",
+          "neon": "frames",
+          "sign": "night",
+          "secondary": "warm",
+          "interior": "shop",
+          "setback": 0,
+          "height": 3.6,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "totem",
+          "roof": "mast",
+          "spin": true
+        }
       },
       "lot": "boulevard-end-south-6",
       "address": "6 Local Llama Lane",
@@ -381,7 +430,7 @@
       "yaw": 1.5707963267948966,
       "glb": "/plots/agent-hallway/plot.glb",
       "base": "/plots/agent-hallway/",
-      "poster": "/posters/agent-hallway-34d829c25a59.webp",
+      "poster": "/posters/agent-hallway-6ec09f49d19c.webp",
       "notice": null
     },
     {
@@ -416,18 +465,37 @@
         {
           "type": "pulse",
           "node": "lintel",
-          "period": 2.6,
+          "period": 2.7,
           "depth": 0.35
         }
       ],
-      "color": "#fa7938",
+      "color": "#fa3938",
       "template": {
         "id": "shopfront",
-        "version": 2,
-        "variant": "tower",
+        "version": 3,
+        "variant": "upper",
         "pictures": "og:image",
         "logo": "voxel",
-        "logo_url": "https://aifruitvideo.com/_next/static/media/logo-mark-compact-transparent.3j691t8v7mefb.png"
+        "logo_url": "https://aifruitvideo.com/_next/static/media/logo-mark-compact-transparent.3j691t8v7mefb.png",
+        "accent": "city",
+        "design": {
+          "massing": "upper",
+          "mirror": true,
+          "windows": "grid",
+          "scheme": "night",
+          "neon": "columns",
+          "sign": "lightbox",
+          "secondary": "complement",
+          "interior": "shop",
+          "setback": 0,
+          "height": 3.5,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "logo",
+          "spin": false
+        }
       },
       "lot": "east-5",
       "address": "5 Gemini Gate",
@@ -438,7 +506,7 @@
       "yaw": -1.5707963267948966,
       "glb": "/plots/ai-fruit-video/plot.glb",
       "base": "/plots/ai-fruit-video/",
-      "poster": "/posters/ai-fruit-video-146512eeb703.webp",
+      "poster": "/posters/ai-fruit-video-c89566337763.webp",
       "notice": null
     },
     {
@@ -474,18 +542,37 @@
         {
           "type": "pulse",
           "node": "lintel",
-          "period": 2.6,
+          "period": 2.926,
           "depth": 0.35
         }
       ],
-      "color": "#fa38b9",
+      "color": "#fa3876",
       "template": {
         "id": "shopfront",
-        "version": 2,
-        "variant": "shop",
+        "version": 3,
+        "variant": "step",
         "pictures": "images",
         "logo": "voxel",
-        "logo_url": "https://airoommakeover.com/brand/logo-512.png"
+        "logo_url": "https://airoommakeover.com/brand/logo-512.png",
+        "accent": "city",
+        "design": {
+          "massing": "step",
+          "mirror": true,
+          "windows": "picture",
+          "scheme": "brick",
+          "neon": "eave",
+          "sign": "marquee",
+          "secondary": "warm",
+          "interior": "lab",
+          "setback": 0.75,
+          "height": 3.6,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "tower",
+          "roof": "none",
+          "spin": false
+        }
       },
       "lot": "east-2",
       "address": "2 Gemini Gate",
@@ -496,7 +583,7 @@
       "yaw": -1.5707963267948966,
       "glb": "/plots/ai-room-makeover/plot.glb",
       "base": "/plots/ai-room-makeover/",
-      "poster": "/posters/ai-room-makeover-846d2f1e1dc3.webp",
+      "poster": "/posters/ai-room-makeover-5fffeb0c37f8.webp",
       "notice": null
     },
     {
@@ -519,18 +606,37 @@
         {
           "type": "pulse",
           "node": "lintel",
-          "period": 2.6,
+          "period": 2.384,
           "depth": 0.35
         }
       ],
       "color": "#22d3ee",
       "template": {
         "id": "shopfront",
-        "version": 2,
-        "variant": "awning",
+        "version": 3,
+        "variant": "gable",
         "pictures": "screenshot",
         "logo": "monogram",
-        "primary": "#111827"
+        "primary": "#111827",
+        "accent": "listing",
+        "design": {
+          "massing": "gable",
+          "mirror": true,
+          "windows": "grid",
+          "scheme": "custom",
+          "neon": "corner",
+          "sign": "marquee",
+          "secondary": "complement",
+          "interior": "lounge",
+          "setback": 0,
+          "height": 3.4,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "skylight",
+          "spin": false
+        }
       },
       "media": {
         "pictures": [
@@ -553,7 +659,7 @@
       "yaw": -1.5707963267948966,
       "glb": "/plots/ai-tool-lab/plot.glb",
       "base": "/plots/ai-tool-lab/",
-      "poster": "/posters/ai-tool-lab-1bd4154a8a05.webp",
+      "poster": "/posters/ai-tool-lab-f8f75bff886c.webp",
       "notice": null
     },
     {
@@ -607,17 +713,36 @@
         {
           "type": "pulse",
           "node": "lintel",
-          "period": 2.6,
+          "period": 3.086,
           "depth": 0.35
         }
       ],
-      "color": "#fa7938",
+      "color": "#fa6738",
       "template": {
         "id": "shopfront",
-        "version": 2,
-        "variant": "tower",
+        "version": 3,
+        "variant": "pavilion",
         "pictures": "og:image",
-        "logo": "monogram"
+        "logo": "monogram",
+        "accent": "city",
+        "design": {
+          "massing": "pavilion",
+          "mirror": true,
+          "windows": "pair",
+          "scheme": "night",
+          "neon": "outline",
+          "sign": "marquee",
+          "secondary": "complement",
+          "interior": "gallery",
+          "setback": 0.75,
+          "height": 3.6,
+          "offset": false,
+          "canopy": true,
+          "signAt": "fascia",
+          "pic": "totem",
+          "roof": "tank",
+          "spin": false
+        }
       },
       "lot": "east-1",
       "address": "1 Gemini Gate",
@@ -628,7 +753,7 @@
       "yaw": -1.5707963267948966,
       "glb": "/plots/bulin47ai/plot.glb",
       "base": "/plots/bulin47ai/",
-      "poster": "/posters/bulin47ai-e38886698e2b.webp",
+      "poster": "/posters/bulin47ai-af5720ba5b0d.webp",
       "notice": null
     },
     {
@@ -663,17 +788,36 @@
         {
           "type": "pulse",
           "node": "lintel",
-          "period": 2.6,
+          "period": 3.127,
           "depth": 0.35
         }
       ],
-      "color": "#38fafa",
+      "color": "#38faca",
       "template": {
         "id": "shopfront",
-        "version": 2,
-        "variant": "shop",
+        "version": 3,
+        "variant": "gable",
         "pictures": "og:image",
-        "logo": "monogram"
+        "logo": "monogram",
+        "accent": "city",
+        "design": {
+          "massing": "gable",
+          "mirror": true,
+          "windows": "picture",
+          "scheme": "ink",
+          "neon": "frames",
+          "sign": "lightbox",
+          "secondary": "analog",
+          "interior": "lounge",
+          "setback": 0,
+          "height": 3.4,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "skylight",
+          "spin": false
+        }
       },
       "lot": "boulevard-end-south-8",
       "address": "8 Local Llama Lane",
@@ -684,7 +828,7 @@
       "yaw": 1.5707963267948966,
       "glb": "/plots/canonical-x402-routes/plot.glb",
       "base": "/plots/canonical-x402-routes/",
-      "poster": "/posters/canonical-x402-routes-e1499553110a.webp",
+      "poster": "/posters/canonical-x402-routes-fbf11e45f775.webp",
       "notice": null
     },
     {
@@ -851,17 +995,36 @@
         {
           "type": "pulse",
           "node": "lintel",
-          "period": 2.6,
+          "period": 2.94,
           "depth": 0.35
         }
       ],
-      "color": "#faa938",
+      "color": "#face38",
       "template": {
         "id": "shopfront",
-        "version": 2,
-        "variant": "awning",
+        "version": 3,
+        "variant": "gable",
         "pictures": "og:image",
-        "logo": "monogram"
+        "logo": "monogram",
+        "accent": "city",
+        "design": {
+          "massing": "gable",
+          "mirror": true,
+          "windows": "grid",
+          "scheme": "night",
+          "neon": "outline",
+          "sign": "marquee",
+          "secondary": "complement",
+          "interior": "lab",
+          "setback": 0.75,
+          "height": 3.4,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "icon",
+          "spin": false
+        }
       },
       "lot": "boulevard-end-south-9",
       "address": "9 Local Llama Lane",
@@ -872,7 +1035,7 @@
       "yaw": -1.5707963267948966,
       "glb": "/plots/fixux/plot.glb",
       "base": "/plots/fixux/",
-      "poster": "/posters/fixux-a445bf2e36bb.webp",
+      "poster": "/posters/fixux-611dae3ff48c.webp",
       "notice": null
     },
     {
@@ -936,17 +1099,36 @@
         {
           "type": "pulse",
           "node": "lintel",
-          "period": 2.6,
+          "period": 2.72,
           "depth": 0.35
         }
       ],
-      "color": "#38fafa",
+      "color": "#38b8fa",
       "template": {
         "id": "shopfront",
-        "version": 2,
-        "variant": "awning",
+        "version": 3,
+        "variant": "block",
         "pictures": "screenshot",
-        "logo": "monogram"
+        "logo": "monogram",
+        "accent": "city",
+        "design": {
+          "massing": "block",
+          "mirror": true,
+          "windows": "band",
+          "scheme": "paper",
+          "neon": "corner",
+          "sign": "marquee",
+          "secondary": "complement",
+          "interior": "shop",
+          "setback": 0,
+          "height": 4.6,
+          "offset": false,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "skylight",
+          "spin": true
+        }
       },
       "media": {
         "pictures": [
@@ -969,7 +1151,7 @@
       "yaw": -1.5707963267948966,
       "glb": "/plots/jc-star-change-alert/plot.glb",
       "base": "/plots/jc-star-change-alert/",
-      "poster": "/posters/jc-star-change-alert-4b4f73fccfb9.webp",
+      "poster": "/posters/jc-star-change-alert-0dcf08fddf57.webp",
       "notice": null
     },
     {
@@ -1002,7 +1184,7 @@
       "type": "shop",
       "category": "other",
       "description": "The shopfront the city builds for any listing: a walkable shop in the category colour, your picture on the facade and inside, the standard door. A url and a sentence gets you this.",
-      "color": "#3858fa",
+      "color": "#6538fa",
       "media": {
         "pictures": [
           {
@@ -1019,16 +1201,35 @@
         {
           "type": "pulse",
           "node": "lintel",
-          "period": 2.6,
+          "period": 2.722,
           "depth": 0.35
         }
       ],
       "template": {
         "id": "shopfront",
-        "version": 2,
-        "variant": "tower",
+        "version": 3,
+        "variant": "vault",
         "pictures": "images",
-        "logo": "monogram"
+        "logo": "monogram",
+        "accent": "city",
+        "design": {
+          "massing": "vault",
+          "mirror": true,
+          "windows": "band",
+          "scheme": "ink",
+          "neon": "columns",
+          "sign": "marquee",
+          "secondary": "analog",
+          "interior": "lounge",
+          "setback": 0.75,
+          "height": 3.4,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "none",
+          "spin": false
+        }
       },
       "lot": "boulevard-1",
       "address": "1 Singularity Boulevard",
@@ -1039,7 +1240,7 @@
       "yaw": 0,
       "glb": "/plots/listing-demo/plot.glb",
       "base": "/plots/listing-demo/",
-      "poster": "/posters/listing-demo-1d6505d4d1ae.webp",
+      "poster": "/posters/listing-demo-78a52227d759.webp",
       "notice": null
     },
     {
@@ -1261,17 +1462,36 @@
         {
           "type": "pulse",
           "node": "lintel",
-          "period": 2.6,
+          "period": 2.672,
           "depth": 0.35
         }
       ],
-      "color": "#3858fa",
+      "color": "#388efa",
       "template": {
         "id": "shopfront",
-        "version": 2,
-        "variant": "tower",
+        "version": 3,
+        "variant": "block",
         "pictures": "og:image",
-        "logo": "monogram"
+        "logo": "monogram",
+        "accent": "city",
+        "design": {
+          "massing": "block",
+          "mirror": true,
+          "windows": "slits",
+          "scheme": "ink",
+          "neon": "corner",
+          "sign": "lightbox",
+          "secondary": "tint",
+          "interior": "gallery",
+          "setback": 0,
+          "height": 4.6,
+          "offset": false,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "high",
+          "roof": "garden",
+          "spin": false
+        }
       },
       "lot": "boulevard-end-south-4",
       "address": "4 Local Llama Lane",
@@ -1282,7 +1502,7 @@
       "yaw": 1.5707963267948966,
       "glb": "/plots/modumath/plot.glb",
       "base": "/plots/modumath/",
-      "poster": "/posters/modumath-cabae8c8f719.webp",
+      "poster": "/posters/modumath-ea28c58346cd.webp",
       "notice": null
     },
     {
@@ -1339,17 +1559,36 @@
         {
           "type": "pulse",
           "node": "lintel",
-          "period": 2.6,
+          "period": 2.835,
           "depth": 0.35
         }
       ],
       "color": "#3858fa",
       "template": {
         "id": "shopfront",
-        "version": 2,
-        "variant": "shop",
+        "version": 3,
+        "variant": "vault",
         "pictures": "images",
-        "logo": "monogram"
+        "logo": "monogram",
+        "accent": "city",
+        "design": {
+          "massing": "vault",
+          "mirror": false,
+          "windows": "grid",
+          "scheme": "night",
+          "neon": "eave",
+          "sign": "marquee",
+          "secondary": "warm",
+          "interior": "lab",
+          "setback": 0.75,
+          "height": 3.4,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "none",
+          "spin": false
+        }
       },
       "lot": "boulevard-13",
       "address": "13 Singularity Boulevard",
@@ -1360,7 +1599,7 @@
       "yaw": 0,
       "glb": "/plots/myseasonhue/plot.glb",
       "base": "/plots/myseasonhue/",
-      "poster": "/posters/myseasonhue-cb863944534e.webp",
+      "poster": "/posters/myseasonhue-83344c80d7e7.webp",
       "notice": null
     },
     {
@@ -1384,17 +1623,36 @@
         {
           "type": "pulse",
           "node": "lintel",
-          "period": 2.6,
+          "period": 2.209,
           "depth": 0.35
         }
       ],
-      "color": "#faa938",
+      "color": "#fad138",
       "template": {
         "id": "shopfront",
-        "version": 2,
-        "variant": "awning",
+        "version": 3,
+        "variant": "arcade",
         "pictures": "screenshot",
-        "logo": "monogram"
+        "logo": "monogram",
+        "accent": "city",
+        "design": {
+          "massing": "arcade",
+          "mirror": true,
+          "windows": "picture",
+          "scheme": "paint",
+          "neon": "frames",
+          "sign": "plate",
+          "secondary": "tint",
+          "interior": "lab",
+          "setback": 1.5,
+          "height": 4.3,
+          "offset": false,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "garden",
+          "spin": false
+        }
       },
       "media": {
         "pictures": [
@@ -1417,7 +1675,7 @@
       "yaw": 3.141592653589793,
       "glb": "/plots/pasteguard/plot.glb",
       "base": "/plots/pasteguard/",
-      "poster": "/posters/pasteguard-15eb880d3079.webp",
+      "poster": "/posters/pasteguard-4296cd3cf46a.webp",
       "notice": null
     },
     {
@@ -1451,19 +1709,38 @@
         {
           "type": "pulse",
           "node": "lintel",
-          "period": 2.6,
+          "period": 2.288,
           "depth": 0.35
         }
       ],
       "color": "#7c5cff",
       "template": {
         "id": "shopfront",
-        "version": 2,
-        "variant": "shop",
+        "version": 3,
+        "variant": "vault",
         "pictures": "images",
         "logo": "voxel",
         "logo_url": "https://photogenerai.com/brand/logo-512.png",
-        "primary": "#1b1030"
+        "primary": "#1b1030",
+        "accent": "listing",
+        "design": {
+          "massing": "vault",
+          "mirror": false,
+          "windows": "slits",
+          "scheme": "custom",
+          "neon": "frames",
+          "sign": "night",
+          "secondary": "warm",
+          "interior": "lounge",
+          "setback": 0,
+          "height": 3.4,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "skylight",
+          "spin": false
+        }
       },
       "lot": "east-4",
       "address": "4 Gemini Gate",
@@ -1474,7 +1751,7 @@
       "yaw": -1.5707963267948966,
       "glb": "/plots/photogenerai/plot.glb",
       "base": "/plots/photogenerai/",
-      "poster": "/posters/photogenerai-ead6a270d000.webp",
+      "poster": "/posters/photogenerai-2c00712459f9.webp",
       "notice": null
     },
     {
@@ -1510,19 +1787,44 @@
         {
           "type": "pulse",
           "node": "lintel",
-          "period": 2.6,
+          "period": 3.225,
           "depth": 0.35
+        },
+        {
+          "type": "blinker",
+          "node": "beacon",
+          "on": 1.1,
+          "off": 0.9
         }
       ],
       "color": "#c9a227",
       "template": {
         "id": "shopfront",
-        "version": 2,
-        "variant": "tower",
+        "version": 3,
+        "variant": "upper",
         "pictures": "images",
         "logo": "voxel",
         "logo_url": "https://printcashwithai.com/logo-machine-gold-v2.png",
-        "primary": "#0b0b0f"
+        "primary": "#0b0b0f",
+        "accent": "listing",
+        "design": {
+          "massing": "upper",
+          "mirror": false,
+          "windows": "pair",
+          "scheme": "custom",
+          "neon": "frames",
+          "sign": "night",
+          "secondary": "analog",
+          "interior": "lounge",
+          "setback": 0.75,
+          "height": 3.5,
+          "offset": false,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "mast",
+          "spin": true
+        }
       },
       "lot": "boulevard-end-south-2",
       "address": "2 Local Llama Lane",
@@ -1533,7 +1835,7 @@
       "yaw": 1.5707963267948966,
       "glb": "/plots/printcash-with-ai/plot.glb",
       "base": "/plots/printcash-with-ai/",
-      "poster": "/posters/printcash-with-ai-8854e0f62e0d.webp",
+      "poster": "/posters/printcash-with-ai-98bf2b15ad5a.webp",
       "notice": null
     },
     {
@@ -1654,19 +1956,38 @@
         {
           "type": "pulse",
           "node": "lintel",
-          "period": 2.6,
+          "period": 3.431,
           "depth": 0.35
         }
       ],
       "color": "#2d5064",
       "template": {
         "id": "shopfront",
-        "version": 2,
-        "variant": "shop",
+        "version": 3,
+        "variant": "step",
         "pictures": "images",
-        "logo": "voxel",
+        "logo": "monogram",
         "logo_url": "https://shellwire.com/shellwire.png",
-        "primary": "#f2f1e9"
+        "primary": "#f2f1e9",
+        "accent": "listing",
+        "design": {
+          "massing": "step",
+          "mirror": false,
+          "windows": "slits",
+          "scheme": "custom",
+          "neon": "eave",
+          "sign": "plate",
+          "secondary": "tint",
+          "interior": "lab",
+          "setback": 0.75,
+          "height": 3.6,
+          "offset": false,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "tower",
+          "roof": "none",
+          "spin": false
+        }
       },
       "lot": "boulevard-14",
       "address": "14 Singularity Boulevard",
@@ -1677,7 +1998,7 @@
       "yaw": 3.141592653589793,
       "glb": "/plots/shellwire/plot.glb",
       "base": "/plots/shellwire/",
-      "poster": "/posters/shellwire-093e05383626.webp",
+      "poster": "/posters/shellwire-107f10d19f87.webp",
       "notice": null
     },
     {
@@ -1743,17 +2064,36 @@
         {
           "type": "pulse",
           "node": "lintel",
-          "period": 2.6,
+          "period": 2.219,
           "depth": 0.35
         }
       ],
-      "color": "#8938fa",
+      "color": "#c138fa",
       "template": {
         "id": "shopfront",
-        "version": 2,
-        "variant": "tower",
+        "version": 3,
+        "variant": "vault",
         "pictures": "og:image",
-        "logo": "monogram"
+        "logo": "monogram",
+        "accent": "city",
+        "design": {
+          "massing": "vault",
+          "mirror": true,
+          "windows": "picture",
+          "scheme": "brick",
+          "neon": "outline",
+          "sign": "night",
+          "secondary": "warm",
+          "interior": "lounge",
+          "setback": 0.75,
+          "height": 3.4,
+          "offset": false,
+          "canopy": true,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "icon",
+          "spin": false
+        }
       },
       "lot": "north-1",
       "address": "1 Claude Terrace",
@@ -1764,7 +2104,7 @@
       "yaw": 3.141592653589793,
       "glb": "/plots/soar-agent/plot.glb",
       "base": "/plots/soar-agent/",
-      "poster": "/posters/soar-agent-d2b37a98e541.webp",
+      "poster": "/posters/soar-agent-9df0406afebe.webp",
       "notice": null
     },
     {
@@ -1801,19 +2141,38 @@
         {
           "type": "pulse",
           "node": "lintel",
-          "period": 2.6,
+          "period": 2.919,
           "depth": 0.35
         }
       ],
       "color": "#9f7aea",
       "template": {
         "id": "shopfront",
-        "version": 2,
-        "variant": "shop",
+        "version": 3,
+        "variant": "arcade",
         "pictures": "images",
         "logo": "voxel",
         "logo_url": "https://songluna.com/apple-touch-icon.png",
-        "primary": "#17151d"
+        "primary": "#17151d",
+        "accent": "listing",
+        "design": {
+          "massing": "arcade",
+          "mirror": true,
+          "windows": "pair",
+          "scheme": "custom",
+          "neon": "outline",
+          "sign": "marquee",
+          "secondary": "complement",
+          "interior": "shop",
+          "setback": 1.5,
+          "height": 4.3,
+          "offset": false,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "garden",
+          "spin": true
+        }
       },
       "lot": "east-3",
       "address": "3 Gemini Gate",
@@ -1824,7 +2183,7 @@
       "yaw": -1.5707963267948966,
       "glb": "/plots/songluna-ai/plot.glb",
       "base": "/plots/songluna-ai/",
-      "poster": "/posters/songluna-ai-39b45b65c4d6.webp",
+      "poster": "/posters/songluna-ai-49f8999b9a65.webp",
       "notice": null
     },
     {
@@ -1858,18 +2217,37 @@
         {
           "type": "pulse",
           "node": "lintel",
-          "period": 2.6,
+          "period": 3.199,
           "depth": 0.35
         }
       ],
       "color": "#304a9d",
       "template": {
         "id": "shopfront",
-        "version": 2,
-        "variant": "awning",
+        "version": 3,
+        "variant": "step",
         "pictures": "images",
         "logo": "monogram",
-        "primary": "#faf8f2"
+        "primary": "#faf8f2",
+        "accent": "listing",
+        "design": {
+          "massing": "step",
+          "mirror": false,
+          "windows": "pair",
+          "scheme": "custom",
+          "neon": "corner",
+          "sign": "plate",
+          "secondary": "complement",
+          "interior": "gallery",
+          "setback": 0,
+          "height": 3.6,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "tower",
+          "roof": "none",
+          "spin": true
+        }
       },
       "lot": "boulevard-end-south-7",
       "address": "7 Local Llama Lane",
@@ -1880,7 +2258,7 @@
       "yaw": -1.5707963267948966,
       "glb": "/plots/subtext-phrasebook/plot.glb",
       "base": "/plots/subtext-phrasebook/",
-      "poster": "/posters/subtext-phrasebook-0f68803636ea.webp",
+      "poster": "/posters/subtext-phrasebook-6aebc9ef43be.webp",
       "notice": null
     },
     {
@@ -1914,17 +2292,41 @@
         {
           "type": "pulse",
           "node": "lintel",
-          "period": 2.6,
+          "period": 2.98,
           "depth": 0.35
+        },
+        {
+          "type": "spinner",
+          "node": "prop",
+          "rpm": 3
         }
       ],
-      "color": "#faa938",
+      "color": "#faf338",
       "template": {
         "id": "shopfront",
-        "version": 2,
-        "variant": "shop",
+        "version": 3,
+        "variant": "pavilion",
         "pictures": "og:image",
-        "logo": "monogram"
+        "logo": "monogram",
+        "accent": "city",
+        "design": {
+          "massing": "pavilion",
+          "mirror": false,
+          "windows": "pair",
+          "scheme": "brick",
+          "neon": "eave",
+          "sign": "night",
+          "secondary": "complement",
+          "interior": "lab",
+          "setback": 0,
+          "height": 3.6,
+          "offset": true,
+          "canopy": true,
+          "signAt": "fascia",
+          "pic": "totem",
+          "roof": "icon",
+          "spin": true
+        }
       },
       "lot": "boulevard-end-south-10",
       "address": "10 Local Llama Lane",
@@ -1935,7 +2337,7 @@
       "yaw": 1.5707963267948966,
       "glb": "/plots/tmps-fyi/plot.glb",
       "base": "/plots/tmps-fyi/",
-      "poster": "/posters/tmps-fyi-0127aa425963.webp",
+      "poster": "/posters/tmps-fyi-4693f5e762b4.webp",
       "notice": null
     },
     {
@@ -1971,18 +2373,37 @@
         {
           "type": "pulse",
           "node": "lintel",
-          "period": 2.6,
+          "period": 2.67,
           "depth": 0.35
         }
       ],
-      "color": "#3858fa",
+      "color": "#386efa",
       "template": {
         "id": "shopfront",
-        "version": 2,
-        "variant": "awning",
+        "version": 3,
+        "variant": "gable",
         "pictures": "images",
         "logo": "monogram",
-        "logo_url": "https://vibeforthat.com/icon-512.png"
+        "logo_url": "https://vibeforthat.com/icon-512.png",
+        "accent": "city",
+        "design": {
+          "massing": "gable",
+          "mirror": true,
+          "windows": "picture",
+          "scheme": "ink",
+          "neon": "frames",
+          "sign": "night",
+          "secondary": "analog",
+          "interior": "shop",
+          "setback": 0,
+          "height": 3.4,
+          "offset": false,
+          "canopy": true,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "icon",
+          "spin": true
+        }
       },
       "lot": "boulevard-end-south-5",
       "address": "5 Local Llama Lane",
@@ -1993,7 +2414,7 @@
       "yaw": -1.5707963267948966,
       "glb": "/plots/vibeforthat/plot.glb",
       "base": "/plots/vibeforthat/",
-      "poster": "/posters/vibeforthat-b036166786fb.webp",
+      "poster": "/posters/vibeforthat-43989a19efa0.webp",
       "notice": null
     },
     {
@@ -2029,18 +2450,43 @@
         {
           "type": "pulse",
           "node": "lintel",
-          "period": 2.6,
+          "period": 3.176,
           "depth": 0.35
+        },
+        {
+          "type": "blinker",
+          "node": "beacon",
+          "on": 1.1,
+          "off": 0.9
         }
       ],
       "color": "#ff5b9e",
       "template": {
         "id": "shopfront",
-        "version": 2,
-        "variant": "tower",
+        "version": 3,
+        "variant": "pavilion",
         "pictures": "images",
         "logo": "monogram",
-        "primary": "#5b4bff"
+        "primary": "#5b4bff",
+        "accent": "listing",
+        "design": {
+          "massing": "pavilion",
+          "mirror": false,
+          "windows": "grid",
+          "scheme": "custom",
+          "neon": "frames",
+          "sign": "plate",
+          "secondary": "complement",
+          "interior": "gallery",
+          "setback": 0.75,
+          "height": 3.6,
+          "offset": false,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "totem",
+          "roof": "mast",
+          "spin": true
+        }
       },
       "lot": "south-4",
       "address": "4 ChatGPT Terrace",
@@ -2051,7 +2497,7 @@
       "yaw": 0,
       "glb": "/plots/xiaoshengyi-toolbox/plot.glb",
       "base": "/plots/xiaoshengyi-toolbox/",
-      "poster": "/posters/xiaoshengyi-toolbox-726c4815dcba.webp",
+      "poster": "/posters/xiaoshengyi-toolbox-1c28d50dceba.webp",
       "notice": null
     }
   ],
