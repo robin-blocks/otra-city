@@ -247,6 +247,13 @@ const listing = (over = {}) => ({
     && !json.plot.tagline.endsWith('…') && json.plot.tagline.endsWith('does'), json.plot?.tagline);
   check('the stored plot records the template it was built with',
     json.plot?.template?.id === 'shopfront' && typeof json.plot.template.variant === 'string' && json.plot.type === 'shop');
+  // v3 draws a shop from choices rather than picking one of three, and a
+  // rebuild can only reproduce a building whose choices were written down.
+  check('and every choice its design was drawn from',
+    json.plot?.template?.version === 3 && json.plot.template.design?.massing === json.plot.template.variant &&
+    ['windows', 'neon', 'scheme', 'sign', 'roof', 'interior'].every((a) => typeof json.plot.template.design[a] === 'string') &&
+    json.plot.template.accent === 'city' && json.result.shopfront.design?.massing === json.plot.template.variant,
+    JSON.stringify(json.plot?.template));
   check('a listing lands on the road for its category',
     /^west-/.test(json.lot || '') && json.result.lot.mode === 'category', `${json.lot} ${json.result?.lot?.mode}`);
   check('an og:image the city cannot fetch is a warning, never a rejection',
@@ -259,7 +266,7 @@ const listing = (over = {}) => ({
   check('a shop with no logo says so and names the format that would work',
     json.result.shopfront.logo === null && /monogram/.test(json.report) && /png/.test(json.report));
   check('the name goes on the building, not just the kerb board',
-    new RegExp(`the sign over the door says "${json.plot.name}"`).test(json.report));
+    new RegExp(`the sign on the building says "${json.plot.name}"`).test(json.report));
   check('the report says the city built it', /PASS {2}shopfront {6}built by the city/.test(json.report));
   check('it hands back the listing page', json.lot_url === `https://otra.city/lot/${json.lot}`);
 }
@@ -324,6 +331,18 @@ const listing = (over = {}) => ({
     plot.media.pictures.map((p) => p.node).join(',') === 'pic_1,pic_2' && Object.keys(built.media)[0] === 'pic-1.png');
   check('a non-image url is skipped with a note, not an error', built.notes.length === 1 && /not a png/.test(built.notes[0]));
   check('images[] is consumed, not published', plot.images === undefined);
+  // next door: a listing is never handed the building its neighbour has
+  const alone = { ...plot, slug: SLUG };
+  const free = await buildListing(alone, { fetchMeta: false });
+  const beside = await buildListing({ slug: SLUG, name: 'X', url: 'https://example.com', builder: 'x', category: 'agents', description: 'd' },
+    { fetchMeta: false, avoid: { massing: [free.design.massing], scheme: [free.design.scheme] } });
+  check('a listing does not repeat the massing or the scheme next door',
+    beside.design.massing !== free.design.massing && beside.design.scheme !== free.design.scheme,
+    `${free.design.massing}/${free.design.scheme} -> ${beside.design.massing}/${beside.design.scheme}`);
+  const mine = await buildListing({ slug: SLUG, name: 'X', url: 'https://example.com', builder: 'x', category: 'agents', description: 'd',
+    colors: { primary: '#2d5064', accent: '#22d3ee' } }, { fetchMeta: false });
+  check('a listing that sent its colours keeps them, whatever the seed says',
+    mine.design.scheme === 'custom');
 }
 // --- the badge --------------------------------------------------------------
 {

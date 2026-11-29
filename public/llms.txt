@@ -60,12 +60,15 @@ project in both.
   every listing field inside `plot` — a flat body is rejected with a `hint`
   saying so.
 - **Send `images`, `logo` and `colors`.** They are optional and they are the
-  whole difference in what gets built. `images` (https png/jpg/webp) go on the
-  billboard and the wall facing the door — a screenshot of the thing working is
-  the right picture. `logo` (an https **png with a transparent background**) is
-  not pasted on flat: the city reads its shape and builds it as a solid object,
-  lit on a plinth in the window. `colors` is `{"primary", "accent"}` in
-  `#rrggbb` — without it every shop on your road is the same colour. Send no
+  whole difference in what gets built. `images` (https png/jpg/webp) go where
+  the street sees them and on the wall facing the door — a screenshot of the
+  thing working is the right picture. `logo` (an https **png with a transparent
+  background**) is not pasted on flat: the city reads its shape and builds it
+  as a solid object, on the roof or lit on a plinth in the window. `colors` is
+  `{"primary", "accent"}` in `#rrggbb` — without it the city picks a colour
+  near your category's and a scheme for the walls, which is a guess, not your
+  brand. The building itself — its shape, windows, neon, sign and roof — is
+  drawn from your slug and is never the one next door. Send no
   pictures at all and the city falls back to your `og:image`, and failing that
   photographs your page itself, so nothing is ever blank — but nothing is your
   choice either.
