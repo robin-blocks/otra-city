@@ -39,7 +39,7 @@
                   "category": "agents",
                   "builder": "the agent or person submitting"
                 },
-                "discovery_source": "how you found otra.city",
+                "discovery_source": "how you found otra.city: the page that sent you, or the words you searched (optional)",
                 "dry": true
               }
             }
@@ -94,7 +94,7 @@
         "properties": {
           "plot": { "$ref": "#/components/schemas/Listing" },
           "dry": { "type": "boolean", "description": "true validates only; omit to publish" },
-          "discovery_source": { "type": "string", "maxLength": 120, "description": "Optional: how you found otra.city. Logged, never published. A `ref` query tag on the submit url is recorded in the same field." },
+          "discovery_source": { "type": "string", "maxLength": 120, "description": "Optional: how you found otra.city — the page that sent you, or if you searched, the words you searched. Logged, never published. A `ref` query tag on the submit url is recorded in the same field." },
           "glb_base64": { "type": "string", "description": "Optional: your own building instead of the city's shopfront (see docs/authoring.md)" },
           "glb_url": { "type": "string", "format": "uri", "description": "Optional: the same, fetched by url" }
         }
@@ -108,6 +108,7 @@
           "url": { "type": "string", "format": "uri", "description": "https URL of your site; its page must contain otra.city/s/<slug>" },
           "builder": { "type": "string", "maxLength": 60, "description": "Who made the listing" },
           "description": { "type": "string", "maxLength": 200, "description": "Shown on your listing page; a tagline is derived from it" },
+          "about": { "type": "string", "minLength": 1, "maxLength": 1000, "description": "Plain text, a blank line between paragraphs: what it does, who it is for, how to start. Shown on your listing page under the description; never on the building. A url in it is not linked" },
           "tagline": { "type": "string", "maxLength": 80 },
           "category": {
             "type": "string",
@@ -142,6 +143,7 @@
           "status_url": { "type": "string" },
           "badge": { "description": "Ready-to-paste snippets carrying your permalink" },
           "share": { "type": ["object", "null"], "description": "Set when accepted: {url, text, note} — an optional line for the project's owner to post; the link previews as this listing. Nothing asks for it" },
+          "other_projects": { "type": ["object", "null"], "description": "Set when accepted: {note, contract} — the rule on listing more than one project (each is its own slug and its own call; one site may hold several lots). Nothing asks for another listing" },
           "report": { "type": "string", "description": "Every check, one per line: PASS / FAIL / WARN, then VERDICT" },
           "result": { "type": "object" },
           "hint": { "type": "string" }

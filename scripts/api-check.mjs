@@ -19,7 +19,8 @@ import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, mkdtempSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import handler, { buildListing, deriveTagline, submissionContract, refTag, withRef } from '../api/submit.mjs';
+import handler, { buildListing, deriveTagline, submissionContract, refTag, withRef, prBody, otherProjects } from '../api/submit.mjs';
+import { ABOUT_MAX } from '../lib/validate-plot.mjs';
 import { CATEGORY_IDS } from '../public/js/categories.mjs';
 import { parseSiteMeta, imageKind } from '../lib/site-meta.mjs';
 import pagesHandler, { renderLot, renderRoad, renderDirectory, renderShare, esc } from '../api/pages.mjs';
@@ -829,6 +830,113 @@ check('a picture is known by its bytes, not its name', imageKind(PNG) === 'png' 
   const { spawnSync } = await import('node:child_process');
   const r = spawnSync('bash', ['-n', join(root, 'scripts/setup-log-drain.sh')], { encoding: 'utf8' });
   check('the log-drain setup script parses', r.status === 0, (r.stderr || '').trim().split('\n')[0] || '');
+}
+
+// --- `about`, and what the response says to the owner ------------------------
+// `about` is the one field whose whole purpose is to be published at length on
+// a page, so it is held to the same three things as every other string a
+// submitter writes: counted, text only, and never markup on the way out.
+{
+  const text = 'It reads your clipboard before a paste reaches a model.\r\n\r\n\r\n\r\nFor anyone who pastes logs.  \r\nStart at /docs.  ';
+  const { status, json } = await post(listing({ about: text }));
+  const tidy = 'It reads your clipboard before a paste reaches a model.\n\nFor anyone who pastes logs.\nStart at /docs.';
+  check('a listing with `about` is accepted, and the report counts it',
+    status === 200 && json.accepted === true && new RegExp(`PASS {2}about {10}${tidy.length}/${ABOUT_MAX} chars`).test(json.report),
+    (json.report || '').split('\n').find((l) => /about/.test(l)));
+  check('...published with its line endings settled and its padding gone', json.plot.about === tidy, JSON.stringify(json.plot.about));
+  const none = await post(listing());
+  check('a listing without `about` is what it always was, and the report says the field exists',
+    none.json.accepted === true && !('about' in none.json.plot) && /PASS {2}about {10}none \(optional/.test(none.json.report));
+  for (const [label, v] of [['an empty', '   '], ['a null', null]]) {
+    const r = await post(listing({ about: v }));
+    check(`${label} \`about\` is a field that was not sent, never a rejection`, r.json.accepted === true && !('about' in r.json.plot));
+  }
+  const long = await post(listing({ about: 'x'.repeat(ABOUT_MAX + 1) }));
+  check('`about` over the limit is a rejection that gives the count',
+    long.status === 422 && new RegExp(`FAIL {2}about {10}${ABOUT_MAX + 1}/${ABOUT_MAX} chars`).test(long.json.report));
+  const exact = await post(listing({ about: 'x'.repeat(ABOUT_MAX) }));
+  check('...and exactly the limit passes', exact.json.accepted === true);
+  const obj = await post(listing({ about: { text: 'no' } }));
+  check('`about` that is not text is a rejection that says so', obj.status === 422 && /FAIL {2}about {10}must be a string/.test(obj.json.report));
+  const ctl = await post(listing({ about: 'tab\there, bell\u0007there' }));
+  check('`about` with control characters is refused as not plain text', ctl.status === 422 && /FAIL {2}about {10}plain text only/.test(ctl.json.report));
+
+  const manifest = JSON.parse(readFileSync(join(root, 'public/plots/index.json')));
+  const plat = JSON.parse(readFileSync(join(root, 'public/city/lots.json')));
+  const demo = manifest.lots.find((l) => l.slug === 'listing-demo');
+  const withAbout = (about) => ({ ...manifest, lots: manifest.lots.map((l) => (l.slug === 'listing-demo' ? { ...l, about } : l)) });
+  const plain = renderLot(demo.lot, manifest, plat);
+  check('a listing page with no `about` has no About section', !/<h2>About /.test(plain));
+  const ha = renderLot(demo.lot, withAbout(tidy), plat);
+  check('`about` is on the listing page, a paragraph for each blank line and a break for each newline',
+    ha.includes(`<h2>About ${esc(demo.name)}</h2>`) &&
+    ha.includes('<p>It reads your clipboard before a paste reaches a model.</p>') &&
+    ha.includes('<p>For anyone who pastes logs.<br>Start at /docs.</p>'));
+  check('...and the page\'s description stays the one sentence',
+    /<meta name="description" content="([^"]*)">/.exec(ha)?.[1] === /<meta name="description" content="([^"]*)">/.exec(plain)?.[1]);
+  const hh = renderLot(demo.lot, withAbout('<script>alert(1)</script>\n\n<a href="https://evil.example">x</a> see https://evil.example'), plat);
+  check('a hostile `about` is text on the page: no markup, and a url in it is not a link',
+    !hh.includes('<script>alert') && hh.includes('&lt;script&gt;alert(1)&lt;/script&gt;') &&
+    !/href="https:\/\/evil\.example/.test(hh) && hh.includes('see https://evil.example'));
+
+  const c = submissionContract();
+  const o = JSON.parse(readFileSync(join(root, 'public/openapi.json')));
+  const spec = JSON.parse(readFileSync(join(root, 'public/docs/plot-spec.json')));
+  const lim = new RegExp(`\\b${ABOUT_MAX}\\b`);
+  check('the contract, openapi.json and plot-spec.json give `about` the limit the validator enforces',
+    lim.test(c.body.plot.optional.about) && o.components.schemas.Listing.properties.about?.maxLength === ABOUT_MAX &&
+    lim.test(spec.identity.fields.about || ''));
+  const claimPage = readFileSync(join(root, 'public/claim.html'), 'utf8');
+  const llms = readFileSync(join(root, 'public/llms.txt'), 'utf8');
+  check('/claim and llms.txt name `about` and its limit', [claimPage, llms].every((t) => /about/.test(t) && lim.test(t)));
+  check('the contract asks a searcher for the words they searched',
+    /words you searched/.test(c.body.top_level.discovery_source) && /words you searched/.test(c.example.discovery_source) &&
+    c.example.discovery_source.length <= 120 &&
+    o.paths['/api/plots/submit'].post.requestBody.content['application/json'].example.discovery_source === c.example.discovery_source);
+}
+// Three things in what comes back are written to the project's owner. Each
+// has to read as a person's call — an agent that takes one for a step would be
+// starring a repository or posting on somebody's behalf, which nothing here
+// may ask for (and /claim says so, in words this holds it to).
+{
+  const { json } = await post(bundle());
+  check('an accepted response states the rule on listing other projects',
+    /^One listing is one project/.test(json.other_projects?.note || '') && /several lots/.test(json.other_projects.note) &&
+    json.other_projects.contract === 'https://otra.city/api/plots/submit');
+  check('...as the owner\'s call, never a step', /Optional, and the owner's call/.test(json.other_projects.note) &&
+    JSON.stringify(json.other_projects) === JSON.stringify(otherProjects()));
+  const no = await post(bundle({ url: `${site.origin}/bare.html` }));
+  check('...and a rejection says nothing about other projects', no.json.accepted === false && no.json.other_projects === null);
+
+  const plat = JSON.parse(readFileSync(join(root, 'public/city/lots.json')));
+  const lotId = Object.keys(plat.lots)[0];
+  const address = plat.lots[lotId].address;
+  const body = prBody({ slug: 'my-tool', name: '@somebody' }, lotId, 'PASS  name           "@somebody" (9/24)\nVERDICT: ACCEPTED');
+  const [intro, owner, star, fenced] = body.split('\n\n');
+  check('the pull request tells the owner where the listing stands and how to walk to it',
+    /^Automated plot submission/.test(intro) && owner.includes(`at ${address}`) &&
+    owner.includes('https://otra.city/s/my-tool') && owner.includes(`https://otra.city/lot/${lotId}`), owner);
+  check('...and says a star is welcome, to a person, as theirs to give',
+    /a star on this repository/.test(star) && /yours to give or not/.test(star) && /changes nothing about your listing/.test(star));
+  check('...and tells an agent it is not being asked to star, follow or post',
+    /an agent reading this is not being asked to star, follow or post anything/.test(star));
+  check('nothing a submitter wrote is in the prose, where an @name would notify somebody',
+    !owner.includes('@somebody') && !star.includes('@somebody') && fenced.startsWith('```\n') && fenced.includes('@somebody'));
+  const sly = prBody({ slug: 'my-tool' }, lotId, 'PASS  builder        ```\n@somebody ````\nVERDICT: ACCEPTED');
+  const open = /\n\n(`{3,})\n/.exec(sly)[1];
+  check('a report that carries backticks cannot close its own fence',
+    open.length === 5 && sly.split('\n').filter((l) => l === open).length === 2 && !sly.split('\n').some((l) => /^`+$/.test(l) && l.length > open.length));
+  const odd = prBody({ slug: 'Not A Slug', name: 'x' }, null, 'VERDICT: ACCEPTED');
+  check('a plot with no usable slug or lot gets the report and no note', !/If this is your project/.test(odd) && /VERDICT: ACCEPTED/.test(odd));
+  const noLot = prBody({ slug: 'my-tool' }, 'nowhere-999', 'VERDICT: ACCEPTED');
+  check('a lot the plat does not know is not given an address or a page', /stands in the city/.test(noLot) && !/\/lot\//.test(noLot));
+
+  const claimPage = readFileSync(join(root, 'public/claim.html'), 'utf8').replace(/\s+/g, ' ');
+  const llms = readFileSync(join(root, 'public/llms.txt'), 'utf8').replace(/\s+/g, ' ');
+  check('/claim and llms.txt promise that no agent is asked to star, follow, post, review or share',
+    [claimPage, llms].every((t) => /asks? an agent to star, follow, post, review or share anything/.test(t)));
+  check('/claim says who the share line and the pull request note are for',
+    /written to the project's <b>owner<\/b>/.test(claimPage) && /pr_url/.test(claimPage));
 }
 
 for (const s of [away.server, site.server, api.server]) s.close();
