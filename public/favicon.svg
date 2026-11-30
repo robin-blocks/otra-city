@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <!-- otra.city's mark: one of the map's roundabouts, at night, with a lit centre.
+       Drawn on a 16-unit grid so the roads land on whole pixels at 16, 32 and 48 px.
+       favicon.ico and apple-touch-icon.png are rendered from this file: npm run favicons -->
+  <rect width="16" height="16" rx="3.5" fill="#0a0817"/>
+  <rect x="7" y="0" width="2" height="16" fill="#ffb347"/>
+  <rect x="0" y="7" width="16" height="2" fill="#ffb347"/>
+  <circle cx="8" cy="8" r="4.6" fill="#0a0817" stroke="#ffb347" stroke-width="2"/>
+  <circle cx="8" cy="8" r="1.6" fill="#2fe0f8"/>
+</svg>
