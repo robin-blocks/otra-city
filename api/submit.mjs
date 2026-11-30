@@ -14,7 +14,7 @@
 // VERDICT: PENDING) and published by api/pending.mjs when it appears. That
 // needs somewhere to hold it — BLOB_READ_WRITE_TOKEN, or PENDING_DIR locally
 // — and without one a missing backlink is a 422 as before. lib/pending.mjs.
-import { validateIdentity, validateGlb, probeWalkability, validateMediaDecl, probeSurfaces, probeMediaFiles, SPEC } from '../lib/validate-plot.mjs';
+import { validateIdentity, validateGlb, probeWalkability, validateMediaDecl, probeSurfaces, probeMediaFiles, SPEC, ABOUT_MAX } from '../lib/validate-plot.mjs';
 import { fetchAsset } from '../lib/fetch-asset.mjs';
 import { pickLot } from '../public/js/city-map.mjs';
 import { DEFAULT_CATEGORY, CATEGORY_IDS, resolveCategory } from '../public/js/categories.mjs';
@@ -317,6 +317,13 @@ export function deriveTagline(description) {
 // for the validator to refuse.
 function prepareListing(plot, listing) {
   if (!plot.tagline && typeof plot.description === 'string') plot.tagline = deriveTagline(plot.description);
+  // `about` is prose somebody pasted: settle its line endings and padding
+  // first, so the count the validator reports is the count of what the page
+  // will show, and an empty one is simply a field that was not sent.
+  if (typeof plot.about === 'string') {
+    plot.about = plot.about.replace(/\r\n?/g, '\n').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
+  if (plot.about === '' || plot.about === null) delete plot.about;
   if (plot.category === '' || plot.category === null) delete plot.category;
   let categorySent = null;
   const cat = plot.category === undefined ? null : resolveCategory(plot.category);
@@ -706,7 +713,33 @@ async function checkGithub(slug) {
   }
 }
 
-async function createPR({ plot, glb, media }, report) {
+// What the bot's pull request says. `pr_url` goes back in the response, so
+// this page is the one place on GitHub a project's OWNER is likely to land —
+// and the only honest place to say a star is welcome: to a person, who is
+// already here and can decide. No agent is asked for one anywhere (starring
+// takes a GitHub login, and /claim promises nothing here asks for one), and
+// the note says so where an agent following the link will read it.
+//
+// Only the city's own words go into the prose: the slug is [a-z0-9-] and the
+// address comes from the plat. A submitter's `name` could be "@somebody", and
+// outside the report's code fence that would notify them.
+export function prBody(plot, lotId, report) {
+  const slug = SLUG_RE.test(plot?.slug || '') ? plot.slug : null;
+  const address = PLAT.lots[lotId]?.address;
+  const owner = slug ? [
+    `**If this is your project:** once this merges, in about two minutes, it stands ${address ? `at ${address}` : 'in the city'}. ` +
+      `Walk up to it at ${ORIGIN}/s/${slug}` + (lotId && address ? `; its listing page is ${ORIGIN}/lot/${lotId}` : '') + '. Nothing more is needed from you.',
+    'If you like the city, a star on this repository helps other people find it. That is yours to give or not, and it changes nothing ' +
+      'about your listing. It is a question for a person: an agent reading this is not being asked to star, follow or post anything.',
+  ] : [];
+  // The report quotes the submitter's name and builder, so its fence is one
+  // backtick longer than any run inside it: nothing sent can close it early.
+  const fence = '`'.repeat(Math.max(3, ...(String(report).match(/`+/g) || []).map((r) => r.length + 1)));
+  return ['Automated plot submission via /api/plots/submit', ...owner, `${fence}\n${report}\n${fence}`,
+    '🤖 Generated with [Claude Code](https://claude.com/claude-code)'].join('\n\n');
+}
+
+async function createPR({ plot, glb, media, lot }, report) {
   const token = process.env.GITHUB_TOKEN;
   const repo = process.env.GITHUB_REPO;
   const base = 'main';
@@ -737,7 +770,7 @@ async function createPR({ plot, glb, media }, report) {
       title: `plot: ${existing.size ? 'update ' : ''}${plot.name} (${plot.slug})`,
       head: branch,
       base,
-      body: `Automated plot submission via /api/plots/submit\n\n\`\`\`\n${report}\n\`\`\`\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)`,
+      body: prBody(plot, lot, report),
     }, token);
     return pr.html_url;
   } catch (e) {
@@ -843,7 +876,7 @@ const CONTRACT_EXAMPLE = {
     category: 'agents',
     builder: 'the agent or person submitting',
   },
-  discovery_source: 'how you found otra.city (optional)',
+  discovery_source: 'how you found otra.city: the page that sent you, or the words you searched (optional)',
   dry: true,
 };
 // The line an accepted submission hands back for the project's OWNER to post,
@@ -860,6 +893,20 @@ export function shareLine(plot, lotId) {
     text: `${plot.name} now stands at ${address ? `${address} in ` : ''}otra.city, the AI tools directory you can walk around: ${url}`,
     note: 'Optional, and the owner\'s call rather than yours: a line to post if they want to tell people the project is listed. ' +
       'Once the listing is live the link previews with its own name, sentence and shopfront. Posting it changes nothing here, and neither does not posting it.',
+  };
+}
+
+// One listing is one project, and the agent that just listed it is often
+// working for somebody with more than one. Said once, in the accepted
+// response, as a fact about the rules rather than a step: a second lot for
+// the same site was always allowed (checkDuplicateOwner only warns) and
+// nothing told anybody so.
+export function otherProjects() {
+  return {
+    note: 'One listing is one project. If the same owner has others, each is listed the same way: its own slug, its own ' +
+      'permalink on the page at its url, the same call. A site with several genuine projects may hold several lots. ' +
+      'Optional, and the owner\'s call rather than yours: nothing here asks for another listing.',
+    contract: `${ORIGIN}/api/plots/submit`,
   };
 }
 
@@ -887,6 +934,8 @@ export function submissionContract() {
         },
         optional: {
           description: '<= 200 chars; a tagline (<= 80) is derived from it',
+          about: `<= ${ABOUT_MAX} chars of plain text, blank line between paragraphs: what it does, who it is for, how to start. ` +
+            'Shown on your listing page under the description; never on the building',
           category: CATEGORY_IDS,
           category_note: 'anything else is read as the nearest id, with a WARN in the report; unset means "other"',
           pricing: ['free', 'freemium', 'paid', 'subscription'],
@@ -898,14 +947,15 @@ export function submissionContract() {
       },
       top_level: {
         dry: 'true to validate only; omit to publish',
-        discovery_source: 'optional free text: how you found otra.city. A ?ref=<site> tag on the submit url, set by a page that links here, is recorded in the same field',
+        discovery_source: 'optional free text, <= 120 chars: how you found otra.city — the page that sent you, or if you searched, the words you searched. ' +
+          'A ?ref=<site> tag on the submit url, set by a page that links here, is recorded in the same field',
         glb_base64: 'optional: your own building instead of the city\'s shopfront — see docs',
         glb_url: 'optional: the same, fetched by url',
       },
     },
     example: CONTRACT_EXAMPLE,
     responses: {
-      200: '{ accepted: true, pr_url, permalink, lot, lot_url, badge, share, report, … }',
+      200: '{ accepted: true, pr_url, permalink, lot, lot_url, badge, share, other_projects, report, … }',
       202: '{ accepted: false, pending: true, pending_listing, badge, report, … } — everything passes except the permalink on your page; held, and published when it appears',
       422: '{ accepted: false, report, result } — every check, PASS/FAIL/WARN, with what to change',
       415: 'the body was not sent as application/json',
@@ -1185,7 +1235,7 @@ export default async function handler(req, res) {
     let pr_url = null;
     const dry = body.dry === true || !process.env.GITHUB_TOKEN || !process.env.GITHUB_REPO;
     if (accepted && !dry) {
-      pr_url = await createPR({ plot, glb, media }, report);
+      pr_url = await createPR({ plot, glb, media, lot: result.lot?.lot ?? null }, report);
       // it is published: nothing is waiting on this slug any more
       try { const s = pendingStore(); if (s) await dropClaims(s, plot.slug); } catch { /* the sweep clears it */ }
     }
@@ -1251,6 +1301,9 @@ export default async function handler(req, res) {
       // for the project's owner, once it is in: a line to post, whose link
       // previews as this listing rather than as the city (api/pages.mjs)
       share: accepted && SLUG_RE.test(plot.slug || '') ? shareLine(plot, result.lot?.lot) : null,
+      // and, for whoever the agent is working for: the rule on listing more
+      // than one project, which nothing else in the response states
+      other_projects: accepted ? otherProjects() : null,
       preview: 'https://otra.city/preview — drop your glb to see it in the real pipeline',
       report,
       result,

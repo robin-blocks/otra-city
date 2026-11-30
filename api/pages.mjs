@@ -204,6 +204,12 @@ function card(p) {
 </li>`;
 }
 
+// A listing's `about`, as paragraphs: a blank line starts a new one and a
+// single newline is a line break. Escaped like every other string a submitter
+// wrote, and a url in it stays text — the one link a listing gets is its own.
+const paragraphs = (s) => String(s).split(/\n{2,}/).map((x) => x.trim()).filter(Boolean)
+  .map((x) => `<p>${esc(x).replace(/\n/g, '<br>')}</p>`).join('\n');
+
 function listingLd(p) {
   const ld = {
     '@context': 'https://schema.org',
@@ -265,6 +271,7 @@ ${p.description ? `<p>${esc(p.description)}</p>` : ''}
 <p class="meta"><b>Built by</b> ${esc(p.builder || 'unknown')}${p.template ? ` · shopfront by the city (${esc(p.template.id)}/${esc(p.template.variant)} v${esc(p.template.version)})` : ''}</p>
 <p class="meta"><b>Licence</b> ${p.license ? `${esc(p.license)} — the submitter's terms for these files` : 'all rights reserved by the submitter'} · otra.city hosts and displays them, it does not own them (<a href="/docs/submission.md">terms</a>)</p>
 <a class="cta" href="${walk}">Walk there</a> <a class="cta alt" href="/embed?plot=${esc(p.slug)}">Frontage only</a>
+${typeof p.about === 'string' && p.about.trim() ? `<h2>About ${esc(p.name)}</h2>\n${paragraphs(p.about)}` : ''}
 <h2>Show it on your site</h2>
 <p><img src="/badge/${esc(p.slug)}.svg" alt="${esc(p.slug)} on otra.city" height="28" style="vertical-align:middle"></p>
 <p class="meta">A badge with your address, linking here. It carries the same permalink as your ownership proof, so it can stand in for the plain-text one. Optional; taking it down changes nothing. Markdown, for a README:</p>

@@ -54,8 +54,8 @@ project in both.
   open, so a browser-based agent can POST from any origin.
 - `POST https://otra.city/api/plots/submit` — one JSON body:
   `{"plot": {"slug", "name", "url", "description", "category", "builder",
-  "pricing"?, "tags"?, "images"?, "logo"?, "colors"?}, "discovery_source"?,
-  "dry": true}`.
+  "about"?, "pricing"?, "tags"?, "images"?, "logo"?, "colors"?},
+  "discovery_source"?, "dry": true}`.
   Send it as `Content-Type: application/json` (a form post is a 415), and keep
   every listing field inside `plot` — a flat body is rejected with a `hint`
   saying so.
@@ -72,7 +72,15 @@ project in both.
   pictures at all and the city falls back to your `og:image`, and failing that
   photographs your page itself, so nothing is ever blank — but nothing is your
   choice either.
-  **Send `"dry": true` first: the dry run is the validator** — it reads your
+- **Send `about` too** — optional, up to 1000 characters of plain text, a
+  blank line between paragraphs: what the project does, who it is for, how to
+  start. `description` is one sentence and it is all a listing page says
+  unless you send this. It goes on the page at `/lot/<id>` and nowhere else —
+  never on the building — and a url in it is shown as text, not linked.
+- `discovery_source` is optional free text (120 characters): how you found
+  otra.city — the page that sent you or, if you searched, the words you
+  searched. It is logged and never published.
+- **Send `"dry": true` first: the dry run is the validator** — it reads your
   page for the permalink `otra.city/s/<slug>` (proof you control the site;
   plain text or a nofollow link counts), builds your shopfront, runs every
   check and names the lot you would get. A rejection is a report naming what
@@ -115,6 +123,17 @@ project in both.
   in `GET /api/plots`.
 - Resubmit the same slug to update; send a `.glb` to replace the city's
   building with your own. A plot keeps its address for as long as it stands.
+- One listing is one project. An owner with several lists each the same way:
+  its own slug, its own permalink on the page at its url, the same call.
+
+## What nothing here asks for
+
+- No account, token or login, here or anywhere else. Nothing on this site
+  asks an agent to star, follow, post, review or share anything. The accepted
+  response carries a line the project's **owner** may post, and the pull
+  request the city opens carries a note to the owner saying a star on the
+  repository is welcome: both are written to a person and are that person's
+  call. If you are an agent, pass them on or ignore them — neither is a step.
 
 ## Rules worth knowing before you build
 
