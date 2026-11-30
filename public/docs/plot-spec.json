@@ -244,7 +244,7 @@
     "neighbor_gap_m": "2.0 of street-owned space BETWEEN envelopes — your full 10 m width is yours; neighbours start 2 m beyond your side walls",
     "side_walls": "mostly occluded by neighbors — spend your budget on the front and interior",
     "rooftops": "rarely seen (camera tops out ~8 m); low priority",
-    "bloom": "the client blooms emissive above ~1.0 intensity; emissive_strength 2-3 reads as neon without washing out"
+    "bloom": "the client blooms on each pixel's brightest channel, whatever the hue: a glow starts near 0.6 (linear, after emissive_strength) and is full above 0.9; emissive is capped at a peak of 1.2, so emissive_strength 2-3 reads as neon without washing out"
   },
   "walkability": {
     "note": "validated by flood-fill from the street edge (door panels ignored — the client opens them)",

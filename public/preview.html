@@ -57,7 +57,7 @@
   <span id="status" class="dim">no plot loaded</span><br>
   <span class="dim">drop plot.glb (+ optional plot.json and media files) anywhere ·
   <button id="pick">choose files</button> ·
-  same night, bloom and tone mapping as the city · mannequin = avatar scale<br>
+  same lights, bloom and tone mapping as the city · mannequin = avatar scale<br>
   headless? <code>?glb=&lt;url&gt;&amp;manifest=&lt;url&gt;</code> loads by URL, and
   <code>window.__preview</code> gives you <code>loadPlot()</code>,
   <code>setCam()</code> and <code>step(frames)</code> —
@@ -89,7 +89,7 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { createCityBloom } from '/js/bloom.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { createAvatar } from '/js/avatar.js';
 import { createMediaSystem } from '/js/media.js';
@@ -145,7 +145,9 @@ scene.add(mannequin.group);
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.12, 0.3, 1.0));
+// the city's own bloom (js/bloom.js), not a copy of its numbers: a plot must
+// glow here the way it will on the street
+composer.addPass(createCityBloom(new THREE.Vector2(innerWidth, innerHeight)));
 composer.addPass(new OutputPass());
 
 const media = createMediaSystem(camera);
