@@ -35,6 +35,7 @@
     "soar-agent": "north-1",
     "songluna-ai": "east-3",
     "subtext-phrasebook": "boulevard-end-south-7",
+    "tiny-stream": "east-6",
     "tmps-fyi": "boulevard-end-south-10",
     "vibeforthat": "boulevard-end-south-5",
     "xiaoshengyi-toolbox": "south-4"
@@ -183,6 +184,11 @@
     "east-5": {
       "x": 151.5,
       "z": -18,
+      "yaw": -1.5707963267948966
+    },
+    "east-6": {
+      "x": 151.5,
+      "z": -30,
       "yaw": -1.5707963267948966
     },
     "north-1": {
