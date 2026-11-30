@@ -1,0 +1,11 @@
+{
+  "slug": "tiny-stream",
+  "name": "tiny.stream",
+  "tagline": "Walk around a 3D performance. Turn the wheel to change the clip.",
+  "description": "Original miniature performances you can walk around in the city and play on your desk in the Meta Quest browser.",
+  "url": "https://tiny.stream",
+  "category": "video-generation",
+  "builder": "tiny.stream",
+  "type": "freeform",
+  "color": "#82eaff"
+}
