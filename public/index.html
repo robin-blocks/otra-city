@@ -281,8 +281,6 @@
 </script>
 <script type="module">
 import * as THREE from 'three';
-import { createSignalRing } from '/js/signal-ring.js';
-let signalRing;
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -738,10 +736,6 @@ Promise.all(street.manifest.lots.map((p) => new Promise((resolve) => {
         interactables.push(o);
       }
     });
-    if (p.slug === 'tiny-stream' && ['https://tiny.stream', 'https://tiny.stream/'].includes(p.url)) {
-      signalRing = createSignalRing({container, loader, canvas: renderer.domElement, camera,
-        interactables, armLink, dismiss, toast});
-    }
     const meshes = [];
     gltf.scene.traverse((o) => { if (o.isMesh) meshes.push(o); });
     loaded += 1;
@@ -791,7 +785,6 @@ window.__step = (frames = 60, dt = 1 / 60) => {
     venues.update(dt, player.pos, simTime);
     street.update(dt);
     anims.update(dt, simTime, player.pos);
-    signalRing?.update(dt, player.pos);
     lights.update(player.pos, dt);
     // the orbit controls get the rig, then the world gets the last word on
     // where the camera actually sits — the same order the render loop uses,
@@ -834,7 +827,6 @@ function frame() {
   venues.update(dt, player.pos, clock.elapsedTime);
   street.update(dt);
   anims.update(dt, clock.elapsedTime, player.pos);
-  signalRing?.update(dt, player.pos);
   lights.update(player.pos, dt);
   presence.update(dt, clock.elapsedTime);
   media.update(player.pos, dt);
