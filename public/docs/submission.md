@@ -113,9 +113,14 @@ out is what your tool sounds like.
   rest of the listing, and used nowhere else — never on the building, the
   board, the map or a link preview. It is escaped as text: markup is shown,
   not rendered, and a url in it is not linked (a listing has one link, the
-  one in `url`). Line endings are normalised and surrounding space trimmed
-  before it is counted; an empty one is treated as not sent. Over the limit,
-  or not a string, is a `FAIL  about` line like any other field. Factual, no
+  one in `url`). Before it is counted the city tidies it: line endings are
+  normalised, surrounding space is trimmed, a tab becomes a space and any
+  other control character is removed. When a tab or control character was
+  tidied the report says so on a `WARN  about` line and `result.about` holds
+  `{tidied}`; that is never a rejection, and `plot.about` in the response is
+  the text that will be shown. An empty one is treated as not sent. Only two
+  things fail the field, each on a `FAIL  about` line: more than 1000
+  characters after tidying, or a value that is not a string. Factual, no
   superlatives — the same rule as `description`. It is otra.city's own field
   rather than one of PromptFrenzy's. Already listed? Resubmit the same slug
   from the same host with `about` added.
@@ -712,6 +717,11 @@ serve a page containing `otra.city/s/<slug>` unless your domain is in
   [Listings](#listings--the-default-path-v08-2026-09-06). Nothing that was
   valid yesterday is invalid today: a listing without it is exactly what it
   was, and the dry run's `about` line says `none (optional…)`.
+- **A tab or control character in `about` is tidied, not refused** (changed
+  later the same day). For its first hours the field rejected them, on a
+  line the published docs did not mention. Now a tab becomes a space, any
+  other control character is removed, and the report carries a `WARN  about`
+  line saying how many.
 - **`discovery_source`** now asks for the words you searched, if a search is
   how you got here. Same field, same 120 characters, same handling.
 - An accepted submission's response carries **`other_projects`**: `{note,

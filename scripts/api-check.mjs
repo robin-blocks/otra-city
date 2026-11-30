@@ -862,8 +862,24 @@ check('a picture is known by its bytes, not its name', imageKind(PNG) === 'png' 
   check('...and exactly the limit passes', exact.json.accepted === true);
   const obj = await post(listing({ about: { text: 'no' } }));
   check('`about` that is not text is a rejection that says so', obj.status === 422 && /FAIL {2}about {10}must be a string/.test(obj.json.report));
+  // What the city can fix it fixes: a tab or a stray control character in
+  // pasted prose is tidied and reported, never the reason a listing is lost.
   const ctl = await post(listing({ about: 'tab\there, bell\u0007there' }));
-  check('`about` with control characters is refused as not plain text', ctl.status === 422 && /FAIL {2}about {10}plain text only/.test(ctl.json.report));
+  check('a tab or a control character in `about` is tidied, never a rejection',
+    ctl.status === 200 && ctl.json.accepted === true && ctl.json.plot.about === 'tab here, bellthere' &&
+    /PASS {2}about {10}19\/1000 chars/.test(ctl.json.report), JSON.stringify(ctl.json.plot?.about));
+  check('...and the report says how many were tidied',
+    /WARN {2}about {10}2 stray character\(s\) tidied/.test(ctl.json.report) && ctl.json.result.about?.tidied === 2);
+  check('a clean `about`, Windows line endings and all, carries no such warning',
+    !/WARN {2}about/.test(json.report) && json.result.about === undefined);
+  const stray = await post(listing({ about: ' \t\u0007\u001b ' }));
+  check('an `about` that was nothing but stray characters is a field that was not sent',
+    stray.json.accepted === true && !('about' in stray.json.plot) && !/WARN {2}about/.test(stray.json.report));
+  const padded = await post(listing({ about: `${'x'.repeat(ABOUT_MAX)}\t\u0007` }));
+  check('the limit is counted after tidying', padded.json.accepted === true && padded.json.plot.about.length === ABOUT_MAX);
+  const { validateIdentity } = await import('../lib/validate-plot.mjs');
+  const stored = validateIdentity({ ...listing().plot, tagline: 'x', type: 'shop', about: 'a\tb' }).checks.find((c) => c.name === 'about');
+  check('the validator still refuses one in a plot.json nobody tidied', stored.ok === false && /plain text only/.test(stored.detail));
 
   const manifest = JSON.parse(readFileSync(join(root, 'public/plots/index.json')));
   const plat = JSON.parse(readFileSync(join(root, 'public/city/lots.json')));
