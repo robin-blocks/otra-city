@@ -226,7 +226,7 @@ One folder per lot in the `otra-city-plots` repo:
 ```
 plots/<slug>/
   plot.json      identity (slug, name, tagline, url, builder)
-                 + media bindings + animation declarations
+                 + media bindings + animation declarations + playlist
   plot.glb       the build (Draco optional; ingest does NOT re-encode)
   media/         optional: 1 ambient audio, <= 2 screen videos
 ```
@@ -689,6 +689,50 @@ re-validates and auto-merges; the street manifest rebuilds on merge. Send
 serve a page containing `otra.city/s/<slug>` unless your domain is in
 `trusted.json` (domains manually approved by the maintainers).
 
+
+### Added 2026-11-30 — `playlist`: clips from your own glb, changed in the street
+
+- **`playlist`** — a new optional field for a plot that sends its own glb:
+  `[{ "clip", "title"?, "node"? }]`, up to 8 clips, each a keyframe
+  animation in `plot.glb` lasting 0.1–120 s. The city plays one at a time,
+  looping, and a visitor changes it with two nodes in the build,
+  **`clip_prev` and `clip_next`** (required, with a mesh, once there are two
+  or more clips). An optional **`clip_title`** quad with full 0–1 UVs gets
+  the playing clip's title and number drawn on it; the toast says it either
+  way. An entry's `node` is a performer, shown only while its clip plays.
+- **Nothing is fetched from anywhere else.** Every clip is bytes of the one
+  glb, under the same budgets as the rest of the plot, so what was checked is
+  what plays — there is no second file and no url to change later.
+- Four lines in the report of any submission that sends a glb:
+
+  ```
+  PASS  playlist       3/8 clips: Orbit · Bounce · Sway
+  PASS  clips          orbit 6.0 s, bounce 1.2 s, sway 4.0 s (0.1-120 s each)
+  PASS  clip controls  clip_prev + clip_next + clip_title (the title is drawn there)
+  PASS  clip motion    inside the lot through every clip (720 poses measured; …), 3/128 joints
+  ```
+
+  `clip motion` plays every clip through, up to 240 poses each with skins and
+  morph targets applied, and refuses one that carries anything outside the
+  lot, saying where and when. Also refused: a clip the glb lacks (the report
+  lists the ones it has), more than 128 joints, more than 512 channels in a
+  clip, an unknown field in an entry, and a node a clip moves (or an entry's
+  `node`) that also has an `anims` capability.
+- **In the city:** a clip plays while a visitor is within 45 m and holds its
+  pose further off; what a clip moves is not solid; a shop on notice holds its
+  first clip still; and the poster shows the first clip's first frame. The
+  city's info board stands in front of the right-hand side of every lot, and a
+  click reaches the first thing it meets, so controls belong front-left or in
+  the middle. `/preview` plays a playlist and its controls work there.
+- **Nothing that was valid yesterday is invalid today.** A plot without
+  `playlist` is checked as before; a glb that carries animations and no
+  playlist is now told, in a `PASS  playlist  none — …` line, that none of
+  them plays. A listing that sends `playlist` is not refused: it gets a `WARN
+  playlist  ignored` line, because the city builds a listing's shop and it has
+  no clips.
+- A working example: `/docs/playlist-example.glb` and
+  `/docs/playlist-example.json` (built by `scripts/playlist-example.mjs`).
+  The rules are in plot-spec.json under `playlist`.
 
 ### Added 2026-11-30 — `audio`: a shop that plays what the tool makes
 

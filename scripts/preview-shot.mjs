@@ -104,6 +104,7 @@ const shotExpr = (opts) => `(async () => {
   p.step(120, 1 / 60);
   for (const tex of (window.__shotVideos || [])) tex.needsUpdate = true;
   p.setCam(o.cam);                       // re-assert: controls.update() drifts it
+  p.playlists.rewind();                  // the poster's frame: the first clip, its first frame
   p.step(0);
   const canvas = p.renderer.domElement;
   // The poster camera is the frame the city publishes, so it is the one worth
@@ -126,7 +127,7 @@ try {
   for (const cam of cams) {
     const shot = await chrome.evaluate(shotExpr({
       glb: `/__bundle/${basename(glbPath)}`,
-      manifest: manifest ? { media: manifest.media ?? null, anims: manifest.anims ?? null } : null,
+      manifest: manifest ? { media: manifest.media ?? null, anims: manifest.anims ?? null, playlist: manifest.playlist ?? null } : null,
       cam,
       settle,
     }));

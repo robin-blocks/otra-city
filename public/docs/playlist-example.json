@@ -1,0 +1,26 @@
+{
+  "slug": "playlist-example",
+  "name": "Playlist example",
+  "tagline": "Three clips on one stage; the amber blocks change them.",
+  "url": "https://example.com",
+  "builder": "otra.city (scripts/playlist-example.mjs)",
+  "type": "freeform",
+  "category": "video-generation",
+  "playlist": [
+    {
+      "clip": "orbit",
+      "title": "Orbit",
+      "node": "performer_orbit"
+    },
+    {
+      "clip": "bounce",
+      "title": "Bounce",
+      "node": "performer_bounce"
+    },
+    {
+      "clip": "sway",
+      "title": "Sway",
+      "node": "performer_sway"
+    }
+  ]
+}
