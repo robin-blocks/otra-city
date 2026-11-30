@@ -315,15 +315,26 @@ export function deriveTagline(description) {
 // every submission: what comes back is the category as sent, so the report
 // can say what was done with it. Text only — a number or an object is left
 // for the validator to refuse.
+// every control character but the newline (lib/validate-plot.mjs refuses the same set)
+const ABOUT_STRAY = /[\u0000-\u0009\u000b-\u001f\u007f]/g;
 function prepareListing(plot, listing) {
   if (!plot.tagline && typeof plot.description === 'string') plot.tagline = deriveTagline(plot.description);
   // `about` is prose somebody pasted: settle its line endings and padding
   // first, so the count the validator reports is the count of what the page
   // will show, and an empty one is simply a field that was not sent.
+  // A tab or any other control character is tidied here too, and counted so
+  // the report can say so. It is something the city can fix without asking,
+  // so it is never what costs a listing: the validator's refusal of them is
+  // for a plot.json that reached the repo by hand.
+  let aboutTidied = 0;
   if (typeof plot.about === 'string') {
-    plot.about = plot.about.replace(/\r\n?/g, '\n').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+    const text = plot.about.replace(/\r\n?/g, '\n');
+    aboutTidied = (text.match(ABOUT_STRAY) || []).length;
+    plot.about = text.replace(/\t/g, ' ').replace(ABOUT_STRAY, '')
+      .replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
   }
   if (plot.about === '' || plot.about === null) delete plot.about;
+  if (plot.about === undefined) aboutTidied = 0;
   if (plot.category === '' || plot.category === null) delete plot.category;
   let categorySent = null;
   const cat = plot.category === undefined ? null : resolveCategory(plot.category);
@@ -335,7 +346,7 @@ function prepareListing(plot, listing) {
     if (!plot.type) plot.type = 'shop';
     if (!plot.category) plot.category = DEFAULT_CATEGORY;
   }
-  return { categorySent };
+  return { categorySent, aboutTidied };
 }
 
 const categoryWarning = (sent, id) =>
@@ -1022,11 +1033,12 @@ export default async function handler(req, res) {
     // telemetry-only fields never travel into the plot that gets published
     delete plot.discovery_source;
     const listing = !body.glb_base64 && !body.glb_url;
-    const { categorySent } = prepareListing(plot, listing);
+    const { categorySent, aboutTidied } = prepareListing(plot, listing);
     const result = { spec_version: SPEC.version, identity: null, budgets: null, walkability: null, backlink: null };
 
     result.identity = validateIdentity(plot);
     if (categorySent !== null) result.category = { sent: categorySent, placed_as: plot.category };
+    if (aboutTidied) result.about = { tidied: aboutTidied };
 
     // Two ways to hand over the files. Inline base64 is simplest and is capped
     // by the platform's request-body limit; urls are fetched server-side under
@@ -1170,6 +1182,10 @@ export default async function handler(req, res) {
       for (const c of result[section].checks) lines.push(`${c.ok ? 'PASS' : 'FAIL'}  ${c.name.padEnd(14)} ${c.detail}`);
       if (section === 'identity' && result.category) {
         lines.push(`WARN  category       ${categoryWarning(result.category.sent, result.category.placed_as)}`);
+      }
+      if (section === 'identity' && result.about) {
+        lines.push(`WARN  about          ${result.about.tidied} stray character(s) tidied: a tab becomes a space and any other ` +
+          'control character is removed. The rest is as you sent it, and `plot.about` in this response is what will be shown');
       }
     }
     for (const c of result.surfaces.checks) {
