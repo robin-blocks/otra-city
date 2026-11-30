@@ -17,7 +17,12 @@
 // can no longer be written over it, which serves the generic card again
 // without a single error anywhere.
 //
-// stdlib only: the JPEG/PNG headers are read by hand.
+// And the site icon. Every icon url answered 404 until favicon.svg arrived, so
+// search results showed a blank globe beside the name. Each swept page must
+// link the three icons, and the files must be what search engines and phones
+// accept (scripts/render-favicons.mjs writes them).
+//
+// stdlib only: the JPEG/PNG/ICO headers are read by hand.
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderShare, renderDirectory, renderRoad } from '../api/pages.mjs';
@@ -73,6 +78,11 @@ function imageSize(buf) {
   return null;
 }
 
+// The icons every page links, as rel + href.
+const ICONS = [['icon', '/favicon.ico'], ['icon', '/favicon.svg'], ['apple-touch-icon', '/apple-touch-icon.png']];
+const linkPairs = (html) => new Set([...html.matchAll(/<link\b[^>]*>/gi)].map(([tag]) =>
+  `${tag.match(/\brel="([^"]*)"/i)?.[1]} ${tag.match(/\bhref="([^"]*)"/i)?.[1]}`));
+
 const pages = readdirSync(pub).filter((f) => f.endsWith('.html')).sort();
 const images = new Map();
 // One page's card. `urls` is for a page whose og:url and canonical differ on
@@ -88,6 +98,9 @@ function sweep(file, html, { urls = null, image = true } = {}) {
   if (!canonical) missing.push('canonical');
   if (meta(html, 'name', 'twitter:card') !== 'summary_large_image') missing.push('twitter:card=summary_large_image');
   check(`${file}: full card tag set`, !missing.length, missing.length ? `missing ${missing.join(', ')}` : '');
+  const links = linkPairs(html);
+  const noIcon = ICONS.filter(([rel, href]) => !links.has(`${rel} ${href}`)).map(([, href]) => href);
+  check(`${file}: links the site icons`, !noIcon.length, noIcon.length ? `missing ${noIcon.join(', ')}` : '');
   if (missing.length) return;
 
   check(`${file}: canonical is an absolute ${ORIGIN} url`, canonical.startsWith(`${ORIGIN}/`), canonical);
@@ -181,6 +194,31 @@ for (const [url, { declared, pages: on }] of images) {
 }
 
 quiet = false;
+// The icon files. Google Search takes a favicon that is a multiple of 48 px
+// square (or an SVG); iOS takes a 180 px PNG for the home screen.
+{
+  const at = (rel) => join(pub, rel);
+  const svgFile = at('favicon.svg');
+  const box = existsSync(svgFile) && readFileSync(svgFile, 'utf8').match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
+  check('/favicon.svg is a square SVG', !!box && box[1] === box[2], box ? `${box[1]}x${box[2]}` : 'missing or no viewBox');
+  let sizes = [];
+  if (existsSync(at('favicon.ico'))) {
+    const buf = readFileSync(at('favicon.ico'));
+    const n = buf.readUInt16LE(2) === 1 ? buf.readUInt16LE(4) : 0;
+    for (let i = 0; i < n; i++) {
+      const e = 6 + 16 * i;
+      sizes.push(`${buf[e] || 256}x${buf[e + 1] || 256}`);
+      const png = imageSize(buf.subarray(buf.readUInt32LE(e + 12)));
+      if (!png || png.width !== (buf[e] || 256)) sizes.push('unreadable entry');
+    }
+  }
+  check('/favicon.ico holds a readable 48x48 image', sizes.includes('48x48') && !sizes.includes('unreadable entry'),
+    sizes.join(', ') || 'missing or not an icon');
+  const touch = existsSync(at('apple-touch-icon.png')) && imageSize(readFileSync(at('apple-touch-icon.png')));
+  check('/apple-touch-icon.png is a 180x180 PNG', !!touch && touch.type === 'image/png' && touch.width === 180 && touch.height === 180,
+    touch ? `${touch.width}x${touch.height} ${touch.type}` : 'missing, or not a PNG or JPEG');
+}
+
 if (cards && failed === beforeFiles) {
   console.log(`PASS  ${`${cards} share cards: each a JPEG of its declared size, under ${MAX_IMAGE_BYTES >> 10} KiB`.padEnd(58)}`);
 }
