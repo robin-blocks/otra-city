@@ -120,7 +120,17 @@
         "boulevard-end-south-7",
         "boulevard-end-south-8",
         "boulevard-end-south-9",
-        "boulevard-end-south-10"
+        "boulevard-end-south-10",
+        "boulevard-end-south-11",
+        "boulevard-end-south-12",
+        "boulevard-end-south-13",
+        "boulevard-end-south-14",
+        "boulevard-end-south-15",
+        "boulevard-end-south-16",
+        "boulevard-end-south-17",
+        "boulevard-end-south-18",
+        "boulevard-end-south-19",
+        "boulevard-end-south-20"
       ],
       "categories": [
         "prompt-tools",
@@ -152,6 +162,27 @@
         "video-generation",
         "audio-generation",
         "voice-cloning"
+      ]
+    },
+    {
+      "id": "ne-north",
+      "name": "AI Agents Alley",
+      "lots": [
+        "ne-north-3",
+        "ne-north-4",
+        "ne-north-5",
+        "ne-north-6",
+        "ne-north-7",
+        "ne-north-8",
+        "ne-north-9",
+        "ne-north-10",
+        "ne-north-11",
+        "ne-north-12",
+        "ne-north-13",
+        "ne-north-14"
+      ],
+      "categories": [
+        "agents"
       ]
     }
   ],
@@ -2677,6 +2708,16 @@
       "claim": "https://otra.city/claim?lot=west-4"
     },
     {
+      "lot": "boulevard-end-south-11",
+      "address": "11 Local Llama Lane",
+      "road": "boulevard-end-south",
+      "n": 11,
+      "x": -60.5,
+      "z": -84,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-south-11"
+    },
+    {
       "lot": "south-3",
       "address": "3 ChatGPT Terrace",
       "road": "south",
@@ -2687,6 +2728,26 @@
       "claim": "https://otra.city/claim?lot=south-3"
     },
     {
+      "lot": "boulevard-end-south-13",
+      "address": "13 Local Llama Lane",
+      "road": "boulevard-end-south",
+      "n": 13,
+      "x": -60.5,
+      "z": -96,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-south-13"
+    },
+    {
+      "lot": "boulevard-end-south-12",
+      "address": "12 Local Llama Lane",
+      "road": "boulevard-end-south",
+      "n": 12,
+      "x": -83.5,
+      "z": -84,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-south-12"
+    },
+    {
       "lot": "south-2",
       "address": "2 ChatGPT Terrace",
       "road": "south",
@@ -2695,6 +2756,26 @@
       "z": -57.5,
       "yaw": 0,
       "claim": "https://otra.city/claim?lot=south-2"
+    },
+    {
+      "lot": "boulevard-end-south-15",
+      "address": "15 Local Llama Lane",
+      "road": "boulevard-end-south",
+      "n": 15,
+      "x": -60.5,
+      "z": -108,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-south-15"
+    },
+    {
+      "lot": "boulevard-end-south-14",
+      "address": "14 Local Llama Lane",
+      "road": "boulevard-end-south",
+      "n": 14,
+      "x": -83.5,
+      "z": -96,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-south-14"
     },
     {
       "lot": "north-4",
@@ -2717,6 +2798,66 @@
       "claim": "https://otra.city/claim?lot=south-1"
     },
     {
+      "lot": "boulevard-end-south-17",
+      "address": "17 Local Llama Lane",
+      "road": "boulevard-end-south",
+      "n": 17,
+      "x": -60.5,
+      "z": -120,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-south-17"
+    },
+    {
+      "lot": "boulevard-end-south-16",
+      "address": "16 Local Llama Lane",
+      "road": "boulevard-end-south",
+      "n": 16,
+      "x": -83.5,
+      "z": -108,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-south-16"
+    },
+    {
+      "lot": "boulevard-end-south-19",
+      "address": "19 Local Llama Lane",
+      "road": "boulevard-end-south",
+      "n": 19,
+      "x": -60.5,
+      "z": -132,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-south-19"
+    },
+    {
+      "lot": "boulevard-end-south-18",
+      "address": "18 Local Llama Lane",
+      "road": "boulevard-end-south",
+      "n": 18,
+      "x": -83.5,
+      "z": -120,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-south-18"
+    },
+    {
+      "lot": "ne-north-3",
+      "address": "3 AI Agents Alley",
+      "road": "ne-north",
+      "n": 3,
+      "x": 128.5,
+      "z": 70,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=ne-north-3"
+    },
+    {
+      "lot": "ne-north-5",
+      "address": "5 AI Agents Alley",
+      "road": "ne-north",
+      "n": 5,
+      "x": 128.5,
+      "z": 82,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=ne-north-5"
+    },
+    {
       "lot": "east-6",
       "address": "6 Gemini Gate",
       "road": "east",
@@ -2725,6 +2866,26 @@
       "z": -30,
       "yaw": -1.5707963267948966,
       "claim": "https://otra.city/claim?lot=east-6"
+    },
+    {
+      "lot": "boulevard-end-south-20",
+      "address": "20 Local Llama Lane",
+      "road": "boulevard-end-south",
+      "n": 20,
+      "x": -83.5,
+      "z": -132,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-south-20"
+    },
+    {
+      "lot": "ne-north-7",
+      "address": "7 AI Agents Alley",
+      "road": "ne-north",
+      "n": 7,
+      "x": 128.5,
+      "z": 94,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=ne-north-7"
     },
     {
       "lot": "ne-east-1",
@@ -2737,6 +2898,26 @@
       "claim": "https://otra.city/claim?lot=ne-east-1"
     },
     {
+      "lot": "ne-north-9",
+      "address": "9 AI Agents Alley",
+      "road": "ne-north",
+      "n": 9,
+      "x": 128.5,
+      "z": 106,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=ne-north-9"
+    },
+    {
+      "lot": "ne-north-4",
+      "address": "4 AI Agents Alley",
+      "road": "ne-north",
+      "n": 4,
+      "x": 151.5,
+      "z": 70,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=ne-north-4"
+    },
+    {
       "lot": "ne-east-4",
       "address": "4 Midjourney Mile",
       "road": "ne-east",
@@ -2745,6 +2926,26 @@
       "z": 34.5,
       "yaw": 0,
       "claim": "https://otra.city/claim?lot=ne-east-4"
+    },
+    {
+      "lot": "ne-north-6",
+      "address": "6 AI Agents Alley",
+      "road": "ne-north",
+      "n": 6,
+      "x": 151.5,
+      "z": 82,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=ne-north-6"
+    },
+    {
+      "lot": "ne-north-11",
+      "address": "11 AI Agents Alley",
+      "road": "ne-north",
+      "n": 11,
+      "x": 128.5,
+      "z": 118,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=ne-north-11"
     },
     {
       "lot": "ne-east-3",
@@ -2757,6 +2958,26 @@
       "claim": "https://otra.city/claim?lot=ne-east-3"
     },
     {
+      "lot": "ne-north-8",
+      "address": "8 AI Agents Alley",
+      "road": "ne-north",
+      "n": 8,
+      "x": 151.5,
+      "z": 94,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=ne-north-8"
+    },
+    {
+      "lot": "ne-north-13",
+      "address": "13 AI Agents Alley",
+      "road": "ne-north",
+      "n": 13,
+      "x": 128.5,
+      "z": 130,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=ne-north-13"
+    },
+    {
       "lot": "ne-east-6",
       "address": "6 Midjourney Mile",
       "road": "ne-east",
@@ -2765,6 +2986,16 @@
       "z": 34.5,
       "yaw": 0,
       "claim": "https://otra.city/claim?lot=ne-east-6"
+    },
+    {
+      "lot": "ne-north-10",
+      "address": "10 AI Agents Alley",
+      "road": "ne-north",
+      "n": 10,
+      "x": 151.5,
+      "z": 106,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=ne-north-10"
     },
     {
       "lot": "ne-east-5",
@@ -2777,6 +3008,16 @@
       "claim": "https://otra.city/claim?lot=ne-east-5"
     },
     {
+      "lot": "ne-north-12",
+      "address": "12 AI Agents Alley",
+      "road": "ne-north",
+      "n": 12,
+      "x": 151.5,
+      "z": 118,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=ne-north-12"
+    },
+    {
       "lot": "ne-east-8",
       "address": "8 Midjourney Mile",
       "road": "ne-east",
@@ -2785,6 +3026,16 @@
       "z": 34.5,
       "yaw": 0,
       "claim": "https://otra.city/claim?lot=ne-east-8"
+    },
+    {
+      "lot": "ne-north-14",
+      "address": "14 AI Agents Alley",
+      "road": "ne-north",
+      "n": 14,
+      "x": 151.5,
+      "z": 130,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=ne-north-14"
     },
     {
       "lot": "ne-east-7",

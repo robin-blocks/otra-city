@@ -126,7 +126,17 @@
         "boulevard-end-south-7",
         "boulevard-end-south-8",
         "boulevard-end-south-9",
-        "boulevard-end-south-10"
+        "boulevard-end-south-10",
+        "boulevard-end-south-11",
+        "boulevard-end-south-12",
+        "boulevard-end-south-13",
+        "boulevard-end-south-14",
+        "boulevard-end-south-15",
+        "boulevard-end-south-16",
+        "boulevard-end-south-17",
+        "boulevard-end-south-18",
+        "boulevard-end-south-19",
+        "boulevard-end-south-20"
       ],
       "categories": [
         "prompt-tools",
@@ -158,6 +168,27 @@
         "video-generation",
         "audio-generation",
         "voice-cloning"
+      ]
+    },
+    "ne-north": {
+      "id": "ne-north",
+      "name": "AI Agents Alley",
+      "lots": [
+        "ne-north-3",
+        "ne-north-4",
+        "ne-north-5",
+        "ne-north-6",
+        "ne-north-7",
+        "ne-north-8",
+        "ne-north-9",
+        "ne-north-10",
+        "ne-north-11",
+        "ne-north-12",
+        "ne-north-13",
+        "ne-north-14"
+      ],
+      "categories": [
+        "agents"
       ]
     }
   },
@@ -630,6 +661,96 @@
       "z": -64,
       "yaw": 1.5707963267948966
     },
+    "boulevard-end-south-11": {
+      "id": "boulevard-end-south-11",
+      "road": "boulevard-end-south",
+      "n": 11,
+      "address": "11 Local Llama Lane",
+      "x": -60.5,
+      "z": -84,
+      "yaw": -1.5707963267948966
+    },
+    "boulevard-end-south-12": {
+      "id": "boulevard-end-south-12",
+      "road": "boulevard-end-south",
+      "n": 12,
+      "address": "12 Local Llama Lane",
+      "x": -83.5,
+      "z": -84,
+      "yaw": 1.5707963267948966
+    },
+    "boulevard-end-south-13": {
+      "id": "boulevard-end-south-13",
+      "road": "boulevard-end-south",
+      "n": 13,
+      "address": "13 Local Llama Lane",
+      "x": -60.5,
+      "z": -96,
+      "yaw": -1.5707963267948966
+    },
+    "boulevard-end-south-14": {
+      "id": "boulevard-end-south-14",
+      "road": "boulevard-end-south",
+      "n": 14,
+      "address": "14 Local Llama Lane",
+      "x": -83.5,
+      "z": -96,
+      "yaw": 1.5707963267948966
+    },
+    "boulevard-end-south-15": {
+      "id": "boulevard-end-south-15",
+      "road": "boulevard-end-south",
+      "n": 15,
+      "address": "15 Local Llama Lane",
+      "x": -60.5,
+      "z": -108,
+      "yaw": -1.5707963267948966
+    },
+    "boulevard-end-south-16": {
+      "id": "boulevard-end-south-16",
+      "road": "boulevard-end-south",
+      "n": 16,
+      "address": "16 Local Llama Lane",
+      "x": -83.5,
+      "z": -108,
+      "yaw": 1.5707963267948966
+    },
+    "boulevard-end-south-17": {
+      "id": "boulevard-end-south-17",
+      "road": "boulevard-end-south",
+      "n": 17,
+      "address": "17 Local Llama Lane",
+      "x": -60.5,
+      "z": -120,
+      "yaw": -1.5707963267948966
+    },
+    "boulevard-end-south-18": {
+      "id": "boulevard-end-south-18",
+      "road": "boulevard-end-south",
+      "n": 18,
+      "address": "18 Local Llama Lane",
+      "x": -83.5,
+      "z": -120,
+      "yaw": 1.5707963267948966
+    },
+    "boulevard-end-south-19": {
+      "id": "boulevard-end-south-19",
+      "road": "boulevard-end-south",
+      "n": 19,
+      "address": "19 Local Llama Lane",
+      "x": -60.5,
+      "z": -132,
+      "yaw": -1.5707963267948966
+    },
+    "boulevard-end-south-20": {
+      "id": "boulevard-end-south-20",
+      "road": "boulevard-end-south",
+      "n": 20,
+      "address": "20 Local Llama Lane",
+      "x": -83.5,
+      "z": -132,
+      "yaw": 1.5707963267948966
+    },
     "ne-east-1": {
       "id": "ne-east-1",
       "road": "ne-east",
@@ -746,6 +867,114 @@
       "x": 228,
       "z": 34.5,
       "yaw": 0
+    },
+    "ne-north-3": {
+      "id": "ne-north-3",
+      "road": "ne-north",
+      "n": 3,
+      "address": "3 AI Agents Alley",
+      "x": 128.5,
+      "z": 70,
+      "yaw": 1.5707963267948966
+    },
+    "ne-north-4": {
+      "id": "ne-north-4",
+      "road": "ne-north",
+      "n": 4,
+      "address": "4 AI Agents Alley",
+      "x": 151.5,
+      "z": 70,
+      "yaw": -1.5707963267948966
+    },
+    "ne-north-5": {
+      "id": "ne-north-5",
+      "road": "ne-north",
+      "n": 5,
+      "address": "5 AI Agents Alley",
+      "x": 128.5,
+      "z": 82,
+      "yaw": 1.5707963267948966
+    },
+    "ne-north-6": {
+      "id": "ne-north-6",
+      "road": "ne-north",
+      "n": 6,
+      "address": "6 AI Agents Alley",
+      "x": 151.5,
+      "z": 82,
+      "yaw": -1.5707963267948966
+    },
+    "ne-north-7": {
+      "id": "ne-north-7",
+      "road": "ne-north",
+      "n": 7,
+      "address": "7 AI Agents Alley",
+      "x": 128.5,
+      "z": 94,
+      "yaw": 1.5707963267948966
+    },
+    "ne-north-8": {
+      "id": "ne-north-8",
+      "road": "ne-north",
+      "n": 8,
+      "address": "8 AI Agents Alley",
+      "x": 151.5,
+      "z": 94,
+      "yaw": -1.5707963267948966
+    },
+    "ne-north-9": {
+      "id": "ne-north-9",
+      "road": "ne-north",
+      "n": 9,
+      "address": "9 AI Agents Alley",
+      "x": 128.5,
+      "z": 106,
+      "yaw": 1.5707963267948966
+    },
+    "ne-north-10": {
+      "id": "ne-north-10",
+      "road": "ne-north",
+      "n": 10,
+      "address": "10 AI Agents Alley",
+      "x": 151.5,
+      "z": 106,
+      "yaw": -1.5707963267948966
+    },
+    "ne-north-11": {
+      "id": "ne-north-11",
+      "road": "ne-north",
+      "n": 11,
+      "address": "11 AI Agents Alley",
+      "x": 128.5,
+      "z": 118,
+      "yaw": 1.5707963267948966
+    },
+    "ne-north-12": {
+      "id": "ne-north-12",
+      "road": "ne-north",
+      "n": 12,
+      "address": "12 AI Agents Alley",
+      "x": 151.5,
+      "z": 118,
+      "yaw": -1.5707963267948966
+    },
+    "ne-north-13": {
+      "id": "ne-north-13",
+      "road": "ne-north",
+      "n": 13,
+      "address": "13 AI Agents Alley",
+      "x": 128.5,
+      "z": 130,
+      "yaw": 1.5707963267948966
+    },
+    "ne-north-14": {
+      "id": "ne-north-14",
+      "road": "ne-north",
+      "n": 14,
+      "address": "14 AI Agents Alley",
+      "x": 151.5,
+      "z": 130,
+      "yaw": -1.5707963267948966
     }
   }
 }
