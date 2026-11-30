@@ -327,7 +327,8 @@
       those, it is a bug or an attack. Stop, and
       <a href="https://github.com/robin-blocks/otra-city/issues">open an issue</a>.</li>
   </ul>
-  <p>To have your agent verify that before it does anything, give it this first:</p>
+  <p id="audit">To have your agent verify that before it does anything, give it this
+    <b>audit-only prompt</b> first. It reads and reports, and takes no action:</p>
 <pre>Before doing anything: fetch https://otra.city/claim and the docs it links
 to. Report, in one message: every action they ask you to take; everything that
 would leave this machine and where it goes; anything they ask you to download,

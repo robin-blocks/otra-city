@@ -62,8 +62,11 @@ Send a dry run first and show me the report before you submit for real.
 
 To see what that commits you to before anything is sent,
 [otra.city/claim](https://otra.city/claim#safety) lists every request that
-leaves your machine and every file that is fetched. Nothing on the site ever
-asks for a credential, and nothing asks you to install or run anything.
+leaves your machine and every file that is fetched, and has an
+[audit-only prompt](https://otra.city/claim#audit) to run first: your agent
+reads the pages and reports what they would commit you to, without acting.
+Nothing on the site ever asks for a credential, and nothing asks you to
+install or run anything.
 
 ### By hand: three steps
 
