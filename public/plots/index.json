@@ -2404,6 +2404,46 @@
       "notice": null
     },
     {
+      "slug": "tiny-stream",
+      "name": "tiny.stream",
+      "tagline": "Walk around a 3D performance; the arrows change the clip.",
+      "description": "Original miniature performances you can walk around in the city and play on your desk in the Meta Quest browser.",
+      "url": "https://tiny.stream",
+      "category": "video-generation",
+      "builder": "tiny.stream",
+      "type": "freeform",
+      "color": "#82eaff",
+      "playlist": [
+        {
+          "clip": "fluxstep",
+          "title": "Flux Step",
+          "node": "performer_fluxstep"
+        },
+        {
+          "clip": "orbitact",
+          "title": "Three-Body Cascade",
+          "node": "performer_orbitact"
+        },
+        {
+          "clip": "haloduel",
+          "title": "Twin Halos",
+          "node": "performer_haloduel"
+        }
+      ],
+      "lot": "east-6",
+      "address": "6 Gemini Gate",
+      "road": "east",
+      "n": 6,
+      "x": 151.5,
+      "z": -30,
+      "yaw": -1.5707963267948966,
+      "glb": "/plots/tiny-stream/plot.glb",
+      "base": "/plots/tiny-stream/",
+      "poster": "/posters/tiny-stream-b0b07bd8f374.webp",
+      "card": "/posters/tiny-stream-b0b07bd8f374.jpg",
+      "notice": null
+    },
+    {
       "slug": "tmps-fyi",
       "name": "tmps.fyi",
       "url": "https://tmps.fyi/",
@@ -2856,16 +2896,6 @@
       "z": 82,
       "yaw": 1.5707963267948966,
       "claim": "https://otra.city/claim?lot=ne-north-5"
-    },
-    {
-      "lot": "east-6",
-      "address": "6 Gemini Gate",
-      "road": "east",
-      "n": 6,
-      "x": 151.5,
-      "z": -30,
-      "yaw": -1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=east-6"
     },
     {
       "lot": "boulevard-end-south-20",
