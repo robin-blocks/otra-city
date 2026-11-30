@@ -53,6 +53,14 @@ export const POSTER = {
 // 2x of margin on both sides, so it takes a real regression to trip it and a
 // genuinely dark plot to fail it.
 //
+// The bloom changed under it on 2026-11-30 (js/bloom.js: coloured signs now
+// glow, where only near-white ever did). Re-measured over all 36 plots at the
+// same 0.02 cut: +4 points on average, +14 at most. Glow Garden 3.1 -> 6.0 and
+// Archive-9 3.2 -> 10.2 now clear the floor, by their own halos — the dark
+// shopfronts are still dark, but their signs carry, which is what a visitor
+// on the street sees too. The constants are unchanged; the street range
+// below is the original ten-plot measurement.
+//
 // It is a WARNING everywhere it is used, never a rejection. A plot that means
 // to be dark is a legitimate plot, and the city does not get to dictate what a
 // build looks like. What it does get to do is make sure the builder — who

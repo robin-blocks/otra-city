@@ -267,13 +267,13 @@ function claimedBoard(parent, colliders, interactables, plot) {
 }
 
 // Everything a vacant lot shows, for every vacant lot at once.
-function vacantLots(parent, colliders, interactables, vacant) {
+function vacantLots(parent, colliders, interactables, vacant, surface) {
   const animated = [];
   if (!vacant.length) return { animated, marker: null };
   const inst = createInstancer(parent, colliders);
   const unit = new THREE.BoxGeometry(1, 1, 1);
   const cyan = 0x47f2ff;
-  inst.kind('pad', unit, mat(0x1b1926), { collide: true });
+  inst.kind('pad', unit, surface(mat(0x1b1926), { wet: 0.6 }), { collide: true });
   inst.kind('strip', unit, emat(cyan, 1.1));
   inst.kind('post', unit, mat(0x241f38), { collide: true });
   inst.kind('marker', unit, emat(cyan, 1.6), { collide: true, dynamic: true });
@@ -335,7 +335,9 @@ function vacantLots(parent, colliders, interactables, vacant) {
   return { animated, marker: meshes.marker };
 }
 
-export async function loadStreet(scene) {
+// `surface`: js/ground.js's patch for ground materials, for the vacant pads.
+// Optional, like buildRoads' — a page that does not pass one is unchanged.
+export async function loadStreet(scene, { surface = (m) => m } = {}) {
   const manifest = await (await fetch('/plots/index.json?t=' + Date.now())).json();
   const g = new THREE.Group();
   g.name = 'street';
@@ -346,7 +348,7 @@ export async function loadStreet(scene) {
   const sources = [];   // lamps are the roads' now; kept so callers need not care
 
   for (const p of manifest.lots) claimedBoard(g, colliders, interactables, p);
-  const vac = vacantLots(g, colliders, interactables, manifest.vacant || []);
+  const vac = vacantLots(g, colliders, interactables, manifest.vacant || [], surface);
   const dummy = new THREE.Object3D();
 
   let t = 0;

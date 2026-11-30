@@ -221,7 +221,6 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { createAvatar } from '/js/avatar.js';
 import { PlayerController, CAM } from '/js/player.js';
@@ -237,6 +236,9 @@ import { createVenues } from '/js/venues.js';
 import { createAfterToneMap } from '/js/after-tonemap.js';
 import { createDoorSystem } from '/js/doors.js';
 import { createLightPool } from '/js/lights.js';
+import { createCityGround } from '/js/ground.js';
+import { createCitySky } from '/js/sky.js';
+import { createCityBloom } from '/js/bloom.js';
 import { attachPerfGuard } from '/js/perfguard.js';
 import { probeCoplanar, describeCoplanar } from '/js/depth-probe.mjs';
 import { PRESETS } from '/js/quality.js';
@@ -274,8 +276,12 @@ renderer.toneMappingExposure = 1.15;
 document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0a0817);
-scene.fog = new THREE.Fog(0x0a0817, 32, 95);
+// The sky is a dome (js/sky.js); the fog and the clear colour are its horizon,
+// so the far end of a street fades into the town's glow rather than to black.
+const sky = createCitySky();
+scene.add(sky.mesh);
+scene.background = sky.fog.clone();
+scene.fog = new THREE.Fog(sky.fog, 32, 95);
 
 const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 220);
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -289,9 +295,12 @@ controls.minDistance = CAM.minZoom;
 controls.maxDistance = 14;
 controls.maxPolarAngle = 1.5;
 
+// Wet ground carrying the city's baked light: js/ground.js. Roads, pavements
+// and vacant pads take the same patch through `surface`.
+const cityGround = createCityGround();
 const ground = new THREE.Mesh(
   new THREE.PlaneGeometry(300, 300),
-  new THREE.MeshStandardMaterial({ color: 0x121017, roughness: 0.95 })
+  cityGround.surface(new THREE.MeshStandardMaterial({ color: 0x121017, roughness: 0.95 }), { wet: 0.85 })
 );
 ground.rotation.x = -Math.PI / 2;
 ground.position.y = -0.01;
@@ -336,7 +345,8 @@ muteBtn.addEventListener('click', (e) => {
 const after = createAfterToneMap({ renderer, camera });
 const composer = after.composer;
 composer.addPass(new RenderPass(scene, camera));
-const bloomPass = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.12, 0.3, 1.0);
+// js/bloom.js: the stock pass with the city's bright-pass and settings
+const bloomPass = createCityBloom(new THREE.Vector2(innerWidth, innerHeight));
 composer.addPass(bloomPass);
 composer.addPass(new OutputPass());
 // Graphics preset: picked from the hardware at boot (or pinned with ?q=), and
@@ -430,7 +440,7 @@ window.__doors = doors;
 const loader = new GLTFLoader().setDRACOLoader(
   new DRACOLoader().setDecoderPath('/vendor/three/jsm/libs/draco/gltf/'));
 
-const street = await loadStreet(scene);
+const street = await loadStreet(scene, { surface: cityGround.surface });
 interactables.push(...street.interactables);
 for (const s of street.sources) lights.add(s);
 // The world: the map (roads, roundabouts, plazas), the plat (every lot),
@@ -439,7 +449,10 @@ for (const s of street.sources) lights.add(s);
 const world = await loadWorld();
 window.__world = world;
 player.setBounds(world.contains);
-const groundSize = Math.max(300, world.reach * 2 + 60);
+// The plane runs past the fog line from anywhere a visitor can stand, so its
+// edge is always fully fogged: with a sky that is no longer black, a nearer
+// edge would show as a dark shelf against the horizon.
+const groundSize = Math.max(300, (world.reach + world.presets.fog[1] + 20) * 2);
 if (groundSize > ground.geometry.parameters.width) {
   ground.geometry.dispose();
   ground.geometry = new THREE.PlaneGeometry(groundSize, groundSize);
@@ -450,9 +463,18 @@ if (world.presets.cameraFar > camera.far) {
   camera.far = world.presets.cameraFar;
   camera.updateProjectionMatrix();
 }
-const roads = buildRoads(scene, world);
+const roads = buildRoads(scene, world, { surface: cityGround.surface });
 interactables.push(...roads.interactables);
 for (const s of roads.sources) lights.add(s);
+// The ground's light map: every source the pool knows about, lit or parked,
+// plus the accent colour of each shop that has arrived, on the pavement
+// outside it. Baked now for the lamps, and again once the plots are in.
+const litLots = [];
+const bakeGround = () => cityGround.bake({
+  sources: lights.sources,
+  accents: litLots.map((p) => { const s = standingPoint(p, 7); return { x: s.x, z: s.z, color: p.color }; }),
+});
+bakeGround();
 const venues = createVenues(scene, world, { loader, player, doors, anims, media, camera, renderer });
 window.__venues = venues;
 // /stadium and /v/<id> are Vercel rewrites; ?venue=<id> is the same spawn
@@ -607,6 +629,7 @@ Promise.all(street.manifest.lots.map((p) => new Promise((resolve) => {
       l.removeFromParent();
     }
     scene.add(container);
+    if (p.color && !p.notice) litLots.push(p);   // a dark shop puts no colour on its pavement
     const panels = ['door_panel_L', 'door_panel_R'].map((n) => gltf.scene.getObjectByName(n));
     if (panels[0] && panels[1]) {
       doors.add(p.slug, {
@@ -668,6 +691,7 @@ Promise.all(street.manifest.lots.map((p) => new Promise((resolve) => {
       }
     }
   });
+  bakeGround();   // every plot's fixtures are sources now
   const ms = (performance.now() - t0).toFixed(0);
   document.getElementById('stats').dataset.load = `${loaded}/${street.manifest.lots.length} plots in ${ms} ms`;
   cityReady = true;
@@ -764,7 +788,7 @@ if (!mapOpen) renderer.setAnimationLoop(frame);
 // has to stop one of them first.
 window.__city = {
   scene, camera, renderer, composer, controls, street, world, roads, venues,
-  doors, interactables, lights, perf, errors,
+  doors, interactables, lights, perf, errors, sky, ground: cityGround,
   step: window.__step,
   pause() { renderer.setAnimationLoop(null); },
   resume() { renderer.setAnimationLoop(frame); },
@@ -809,6 +833,7 @@ window.__city = {
       size: [renderer.domElement.width, renderer.domElement.height],
       quality: perf.quality,
       bloom: bloomPass.enabled,
+      ground: cityGround.stats(),
       afterToneMap: after.state(),
       lights: { ...lights.stats(), point, spot },
       pos: player.pos.toArray().map((v) => +v.toFixed(2)),

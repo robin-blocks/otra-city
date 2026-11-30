@@ -129,7 +129,9 @@ function bandGeometry(r0, r1, a0, a1, h) {
   return g;
 }
 
-export function buildRoads(scene, world) {
+// `surface` is js/ground.js's patch for ground materials (wet, and carrying the
+// city's baked light). A page that does not pass one gets the plain materials.
+export function buildRoads(scene, world, { surface = (m) => m } = {}) {
   const map = world.map;
   const g = new THREE.Group();
   g.name = 'roads';
@@ -141,8 +143,8 @@ export function buildRoads(scene, world) {
   const nodes = map.nodes || {};
 
   const M = {
-    asphalt: mat(0x17161c),
-    paving: mat(0x24222c, { roughness: 0.85 }),
+    asphalt: surface(mat(0x17161c)),
+    paving: surface(mat(0x24222c, { roughness: 0.85 }), { wet: 0.75 }),   // a pavement drains better than a road
     dark: mat(0x241f38),
     dash: emat(0xffbf80, 0.5),
     stripe: emat(0xd8dbe8, 0.25, 0x2a2a32),
