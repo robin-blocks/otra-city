@@ -97,6 +97,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { createAvatar } from '/js/avatar.js';
 import { createMediaSystem } from '/js/media.js';
 import { createAnimSystem } from '/js/anims.js';
+import { createPlaylistSystem } from '/js/playlist.js';
 import { framePoster, framePoints, measureReadability, describeReadability, POSTER } from '/js/poster-frame.js';
 
 // ---- identical pipeline constants to the city client ----
@@ -155,6 +156,7 @@ composer.addPass(new OutputPass());
 
 const media = createMediaSystem(camera);
 const anims = createAnimSystem();
+const playlists = createPlaylistSystem();
 window.__media = media;
 
 const CAMS = {
@@ -230,10 +232,16 @@ const loader = new GLTFLoader().setDRACOLoader(
   new DRACOLoader().setDecoderPath('/vendor/three/jsm/libs/draco/gltf/'));
 
 let plotRoot = null;
+let clipControls = [];
+let loadedNote = '';
 function loadPlot(glbUrl, manifest = null, resolve = null) {
   return new Promise((done, fail) => {
     loader.load(glbUrl, (gltf) => {
-      if (plotRoot) scene.remove(plotRoot);
+      if (plotRoot) {
+        playlists.detach(plotRoot);
+        scene.remove(plotRoot);
+      }
+      clipControls = [];
       plotRoot = new THREE.Group();
       plotRoot.add(gltf.scene);
       scene.add(plotRoot);
@@ -254,10 +262,19 @@ function loadPlot(glbUrl, manifest = null, resolve = null) {
       });
       if (manifest?.media) media.attach(plotRoot, gltf.scene, manifest.media, resolve || '');
       if (manifest?.anims) anims.attach(plotRoot, gltf.scene, manifest.anims);
+      // the city's own player (js/playlist.js): the first clip is posed now,
+      // and clip_prev / clip_next answer a click here as they do on the street
+      const played = manifest?.playlist ? playlists.attach(plotRoot, gltf, manifest.playlist) : null;
+      if (played) clipControls = played.controls;
       let tris = 0;
       gltf.scene.traverse((o) => { if (o.isMesh) tris += (o.geometry.index?.count || 0) / 3; });
-      status.textContent = `loaded · ${tris} tris · nodes: ${gltf.scene.children.length}` +
-        (manifest ? ' · manifest applied' : ' · drop a plot.json to bind media/anims');
+      const clips = gltf.animations?.length || 0;
+      loadedNote = `loaded · ${tris} tris · nodes: ${gltf.scene.children.length}` +
+        (manifest ? ' · manifest applied' : ' · drop a plot.json to bind media/anims/playlist') +
+        (played ? ` · playlist: ${playlists.state().at(-1).clips} clip(s)` +
+          (played.controls.length ? ', click clip_prev / clip_next' : '')
+          : clips ? ` · ${clips} animation(s) in the glb, none listed in a playlist` : '');
+      status.textContent = loadedNote;
       drop.classList.add('hidden');
       if (posterMode) setCam('poster');
       done({ tris });
@@ -270,6 +287,7 @@ window.__preview = {
   setCam,
   anims,
   media,
+  playlists,
   scene,
   camera,
   controls,
@@ -291,6 +309,7 @@ window.__preview = {
     for (let i = 0; i < frames; i++) {
       simT += dt;
       anims.update(dt, simT, controls.target);
+      playlists.update(dt, controls.target);
     }
     media.update(controls.target);
     controls.update();
@@ -356,9 +375,34 @@ const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05);
   anims.update(dt, clock.elapsedTime, controls.target);
+  playlists.update(dt, controls.target);
   media.update(controls.target);
   controls.update();
   composer.render();
+});
+
+// clip_prev / clip_next: a tap that stays put, as in the city (an orbit drag
+// that starts on one changes nothing)
+const clipRay = new THREE.Raycaster();
+let pressed = null;
+const pick = (e) => {
+  if (!clipControls.length) return null;
+  const r = renderer.domElement.getBoundingClientRect();
+  clipRay.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1,
+    -((e.clientY - r.top) / r.height) * 2 + 1), camera);
+  const hit = clipRay.intersectObjects(clipControls, true)[0];
+  for (let o = hit?.object; o; o = o.parent) if (o.userData.action) return o.userData.action;
+  return null;
+};
+renderer.domElement.addEventListener('pointerdown', (e) => {
+  const action = pick(e);
+  pressed = action ? { action, id: e.pointerId, x: e.clientX, y: e.clientY } : null;
+});
+renderer.domElement.addEventListener('pointerup', (e) => {
+  const p = pressed;
+  pressed = null;
+  if (!p || p.id !== e.pointerId || Math.hypot(e.clientX - p.x, e.clientY - p.y) > 8) return;
+  status.textContent = `${loadedNote} · playing ${p.action.run()}`;
 });
 addEventListener('resize', layout);
 </script>

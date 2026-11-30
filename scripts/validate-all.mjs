@@ -6,6 +6,7 @@ import { execSync, spawnSync } from 'node:child_process';
 import { validateIdentity, validateGlb, probeWalkability, probeSurfaces } from '../lib/validate-plot.mjs';
 // on its own line: the line above is edited by other work in flight
 import { probeMediaFiles } from '../lib/validate-plot.mjs';
+import { validatePlaylist } from '../lib/validate-plot.mjs';
 
 const here = new URL('..', import.meta.url).pathname;
 const root = join(here, 'public', 'plots');
@@ -37,11 +38,14 @@ for (const slug of readdirSync(root)) {
     for (const name of readdirSync(mediaDir)) files[name] = readFileSync(join(mediaDir, name));
   }
   const probes = probeMediaFiles(plot, files);
-  const ok = id.ok && budgets.ok && walk.ok && surf.ok && probes.ok;
+  // the clips a plot.json lists, checked as the API checks them; a plot
+  // without a playlist has nothing to play, so its glb is not read again
+  const playlist = plot.playlist === undefined ? { ok: true, checks: [] } : await validatePlaylist(plot, glb);
+  const ok = id.ok && budgets.ok && walk.ok && surf.ok && probes.ok && playlist.ok;
   if (!ok) failed += 1;
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${slug}`);
   if (!ok) {
-    for (const c of [...id.checks, ...budgets.checks, ...walk.checks, ...surf.checks, ...probes.checks]) {
+    for (const c of [...id.checks, ...budgets.checks, ...walk.checks, ...surf.checks, ...probes.checks, ...playlist.checks]) {
       if (!c.ok) console.log(`      FAIL ${c.name}: ${c.detail}`);
     }
   }

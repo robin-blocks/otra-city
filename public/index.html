@@ -293,6 +293,7 @@ import { loadStreet, noticePlacard } from '/js/street.js';
 import { standingPoint } from '/js/city-map.mjs';
 import { createMediaSystem } from '/js/media.js';
 import { createAnimSystem } from '/js/anims.js';
+import { createPlaylistSystem } from '/js/playlist.js';
 import { createPresence } from '/js/presence.js';
 import { loadWorld } from '/js/world.js';
 import { buildRoads } from '/js/roads.js';
@@ -380,8 +381,10 @@ const lights = createLightPool(scene, PRESETS.high.lights);
 
 const media = createMediaSystem(camera);
 const anims = createAnimSystem();
+const playlists = createPlaylistSystem();
 window.__media = media;
 window.__anims = anims;
+window.__playlists = playlists;
 
 // city soundtrack: quiet global loop, owned by the media system — which plays
 // it in phrases with long silences between, and drops it entirely on a lot
@@ -484,12 +487,23 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape') dismiss(); });
 window.__toast = toast;
 window.__armed = () => armedLink;
 const clickRay = new THREE.Raycaster();
+// A control that DOES something (a plot's clip_prev / clip_next, js/playlist.js)
+// acts on release, and only if the pointer stayed put: pressing on one to drag
+// the camera round must not change what is playing.
+let pressed = null;
 renderer.domElement.addEventListener('pointerdown', (e) => {
+  pressed = null;
   const ndc = new THREE.Vector2((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   clickRay.setFromCamera(ndc, camera);
   clickRay.far = 30;
   const hit = clickRay.intersectObjects(interactables, true)[0];
   if (!hit) { dismiss(); return; }   // clicking the world puts the offer away
+  let action = null;
+  for (let o = hit.object; !action && o; o = o.parent) action = o.userData.action || null;
+  if (action) {
+    pressed = { action, id: e.pointerId, x: e.clientX, y: e.clientY };
+    return;
+  }
   // Every vacant lot's board is ONE mesh (js/street.js), which answers with
   // the link of the face that was hit; a plot's own board or link fixture
   // carries its link on the object, or on a parent.
@@ -498,6 +512,15 @@ renderer.domElement.addEventListener('pointerdown', (e) => {
   if (link && link.url) armLink(link);
   else dismiss();
 });
+renderer.domElement.addEventListener('pointerup', (e) => {
+  const p = pressed;
+  pressed = null;
+  if (!p || p.id !== e.pointerId || Math.hypot(e.clientX - p.x, e.clientY - p.y) > 8) return;
+  const said = p.action.run();
+  if (said) toast(said);
+  if (window.gtag) gtag('event', 'plot_clip_change', { plot_name: p.action.plot, control: p.action.label });
+});
+renderer.domElement.addEventListener('pointercancel', () => { pressed = null; });
 
 const doors = createDoorSystem();
 window.__doors = doors;
@@ -728,6 +751,11 @@ Promise.all(street.manifest.lots.map((p) => new Promise((resolve) => {
     }
     media.attach(container, gltf.scene, p.notice ? (p.media?.pictures ? { pictures: p.media.pictures } : null) : p.media, p.base);
     anims.attach(container, gltf.scene, p.anims);
+    // a playlist's clips play from the glb; a shop on notice holds its first
+    // clip still, like its dark screens
+    const played = playlists.attach(container, gltf, p.playlist, { name: p.name, still: !!p.notice });
+    if (played) interactables.push(...played.controls);
+    const moving = new Set(played?.moving || []);
     gltf.scene.traverse((o) => {
       // canonical names are link_1/link_2, but any link_* prefix counts —
       // early plots shipped names like link_halberd_sh and should just work
@@ -737,7 +765,7 @@ Promise.all(street.manifest.lots.map((p) => new Promise((resolve) => {
       }
     });
     const meshes = [];
-    gltf.scene.traverse((o) => { if (o.isMesh) meshes.push(o); });
+    gltf.scene.traverse((o) => { if (o.isMesh && !moving.has(o)) meshes.push(o); });   // what a clip moves is not solid
     loaded += 1;
     resolve(meshes);
   }, undefined, () => {
@@ -785,6 +813,7 @@ window.__step = (frames = 60, dt = 1 / 60) => {
     venues.update(dt, player.pos, simTime);
     street.update(dt);
     anims.update(dt, simTime, player.pos);
+    playlists.update(dt, player.pos);
     lights.update(player.pos, dt);
     // the orbit controls get the rig, then the world gets the last word on
     // where the camera actually sits — the same order the render loop uses,
@@ -827,6 +856,7 @@ function frame() {
   venues.update(dt, player.pos, clock.elapsedTime);
   street.update(dt);
   anims.update(dt, clock.elapsedTime, player.pos);
+  playlists.update(dt, player.pos);
   lights.update(player.pos, dt);
   presence.update(dt, clock.elapsedTime);
   media.update(player.pos, dt);
@@ -909,6 +939,7 @@ window.__city = {
       peers: presence.count,
       errors: errors.length,
       anims: anims.count,
+      playlists: playlists.state(),
       venues: venues.state().map((v) => ({ id: v.id, tier: v.tier })),
     };
   },

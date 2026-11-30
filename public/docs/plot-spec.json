@@ -229,6 +229,28 @@
     "rule": "animated geometry must stay inside the lot envelope through its full range of motion",
     "pivot_rule": "spinner rotates about the node origin; bobber offsets the node's own position. Both need local-centred geometry plus a node translation, not world-space vertices."
   },
+  "playlist": {
+    "note": "OPTIONAL, your own glb only (a listing's shop is built by the city and has no clips). Keyframe animations you author in plot.glb, listed in plot.json `playlist`, played by the city one at a time and changed by visitors with two nodes in your build. Nothing is fetched from anywhere else: every clip is inside the one glb, so it meets the same budgets and checks as the rest of the plot, and what was checked is what plays.",
+    "shape": "[{ \"clip\": \"<animation name in plot.glb>\", \"title\": \"<= 32 chars, one line, optional — defaults to the clip name>\", \"node\": \"<optional node shown only while this clip plays>\" }, ...]",
+    "max_clips": 8,
+    "clip_seconds": [0.1, 120],
+    "title_max": 32,
+    "max_joints": 128,
+    "max_channels_per_clip": 512,
+    "controls": {
+      "previous": "clip_prev",
+      "next": "clip_next",
+      "title": "clip_title",
+      "contract": "with two or more clips, clip_prev and clip_next must be nodes in plot.glb that carry a mesh (or have one under them), so there is something to click or tap. clip_title is optional: a flat quad with FULL 0..1 UVs on which the city draws the playing clip's title and its number (\"2/3\") in city typography, replacing that quad's material. A visitor who changes the clip also sees the title in the city's toast, so a plot without clip_title still says what is playing."
+    },
+    "node": "an entry's `node` is a performer: while that clip plays every other entry's node is hidden and its own is shown. Leave it out when every clip moves the same rig. Entries without a node hide nothing.",
+    "playback": "the first clip is posed at its first frame as soon as the plot loads, so neither the street nor your poster ever shows the bind pose — the poster IS that frame, so make it a good one. Clips loop. A clip plays only while a visitor is within 45 m of the lot, the same radius as `anims`; further away it holds its pose. Changing clips stops the old one and starts the new one from its first frame. A plot served a notice to quit holds its first clip still.",
+    "animated_parts": "anything a clip moves (a node it animates, everything under that node, and skinned meshes) is not solid: visitors walk through it, so do not make a floor or a wall a clip moves.",
+    "allowed": "glTF core keyframe animation: translation, rotation and scale of nodes (including joints of a skin) and morph-target weights, with STEP, LINEAR or CUBICSPLINE interpolation. KHR_animation_pointer is an extension and stays banned with the rest.",
+    "rule": "every clip must keep the plot inside the lot envelope through its whole length — checked by posing the plot at up to 240 evenly spaced times per clip, skinning and morph targets included.",
+    "conflicts": "a node a clip animates, or an entry's node, may not also carry an `anims` capability: one would undo the other every frame.",
+    "example": "https://otra.city/docs/playlist-example.glb with https://otra.city/docs/playlist-example.json — a valid plot with three clips, both controls and a title plate"
+  },
   "grid": {
     "structure_m": 0.25,
     "props_min_m": 0.1,

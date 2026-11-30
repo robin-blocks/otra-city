@@ -20,7 +20,8 @@ import { readFileSync, writeFileSync, mkdtempSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import handler, { buildListing, deriveTagline, submissionContract, refTag, withRef, prBody, otherProjects, audioKind, AUDIO_CATEGORIES } from '../api/submit.mjs';
-import { ABOUT_MAX, SPEC, validateMediaDecl, probeMediaFiles } from '../lib/validate-plot.mjs';
+import { ABOUT_MAX, SPEC, validateMediaDecl, probeMediaFiles, validatePlaylist } from '../lib/validate-plot.mjs';
+import { playlistExampleGlb } from './playlist-example.mjs';
 import { CATEGORY_IDS } from '../public/js/categories.mjs';
 import { parseSiteMeta, imageKind } from '../lib/site-meta.mjs';
 import pagesHandler, { renderLot, renderRoad, renderDirectory, renderShare, esc } from '../api/pages.mjs';
@@ -1056,6 +1057,92 @@ check('a picture is known by its bytes, not its name', imageKind(PNG) === 'png' 
   check('...and each says the clip must be the sender\'s to publish, and that it cannot reject',
     [claimPage, llms, guide].every((t) => /yours to publish/.test(t) && /(never a rejection|cannot fail a submission)/.test(t)));
   check('/claim lists the sample among the files the city fetches', /your <code>audio<\/code> sample, and your live-feed URL/.test(claimPage));
+}
+
+// --- `playlist`: keyframe clips from the plot's own glb -------------------------
+// The city plays a plot's clips one at a time and a visitor changes them with
+// clip_prev / clip_next. Nothing comes from anywhere but the glb, so the checks
+// are about that glb: the clips are there, the controls are there, and no clip
+// carries anything out of the lot. scripts/playlist-example.mjs builds the
+// published example and, with one option each, the ways it can go wrong.
+{
+  const example = await playlistExampleGlb();
+  const withClips = (plotOver = {}, glb = example.glb) => ({
+    ...bundle({ playlist: example.plot.playlist, ...plotOver }),
+    glb_base64: glb.toString('base64'),
+  });
+  const lines = (r) => (r.json.report || '').split('\n');
+  const line = (r, name) => lines(r).find((l) => l.slice(6).startsWith(name.padEnd(14))) || '';
+
+  const ok = await post(withClips());
+  check('a build with a playlist is accepted', ok.json.accepted === true,
+    ok.json.accepted ? '' : lines(ok).filter((l) => l.startsWith('FAIL')).join(' | '));
+  check('...and the report reads its clips, controls and motion',
+    ['playlist', 'clips', 'clip controls', 'clip motion'].every((n) => line(ok, n).startsWith('PASS')) &&
+    /Orbit · Bounce · Sway/.test(line(ok, 'playlist')) && /inside the lot through every clip/.test(line(ok, 'clip motion')),
+    ['playlist', 'clip motion'].map((n) => line(ok, n).slice(0, 70)).join(' / '));
+  check('...and the plot it would publish keeps the playlist as sent',
+    JSON.stringify(ok.json.plot?.playlist) === JSON.stringify(example.plot.playlist));
+
+  const up = await post(withClips({}, (await playlistExampleGlb({ bouncePeak: 6.5 })).glb));
+  check('a clip that carries geometry above the lot is refused, with where and when',
+    up.json.accepted === false && /^FAIL {2}clip motion {4}"bounce" reaches y = 6\.\d\d m at 0\.60 s/.test(line(up, 'clip motion')), line(up, 'clip motion'));
+  const side = await post(withClips({}, (await playlistExampleGlb({ swayX: 4.5 })).glb));
+  check('...and so is a skin that bends out of the side of it',
+    side.json.accepted === false && /"sway" reaches x = 5\.\d\d m/.test(line(side, 'clip motion')), line(side, 'clip motion'));
+  const bare = await post(withClips({}, (await playlistExampleGlb({ controls: false })).glb));
+  check('three clips with no clip_prev / clip_next are refused: nobody could change them',
+    bare.json.accepted === false && /clip_prev and clip_next are not in plot\.glb/.test(line(bare, 'clip controls')), line(bare, 'clip controls'));
+  const typo = await post(withClips({ playlist: [{ clip: 'orbit' }, { clip: 'bounse' }] }));
+  check('a clip the glb does not have is named, with the ones it does',
+    typo.json.accepted === false && /"bounse" is not an animation in plot\.glb \(it has "orbit", "bounce", "sway"\)/.test(line(typo, 'clips')), line(typo, 'clips'));
+  const one = await post(withClips({ playlist: [{ clip: 'sway', title: 'Sway' }] }));
+  check('one clip needs no controls, and the others in the glb are said never to play',
+    one.json.accepted === true && /one clip: it loops/.test(line(one, 'clip controls')) && /2 more in the glb never play/.test(line(one, 'clips')),
+    `${line(one, 'clip controls').slice(0, 60)} / ${line(one, 'clips').slice(-60)}`);
+
+  // shape: each of these is a typo that would otherwise do nothing in the city
+  const shapes = [
+    [{ playlist: [] }, /non-empty array/],
+    [{ playlist: Array.from({ length: 9 }, (_, i) => ({ clip: `c${i}` })) }, /9 clips — at most 8/],
+    [{ playlist: [{ clip: 'orbit', titel: 'Orbit' }] }, /unknown field "titel"/],
+    [{ playlist: [{ clip: 'orbit' }, { clip: 'orbit' }] }, /"orbit" is listed twice/],
+    [{ playlist: [{ clip: 'orbit', title: 'x'.repeat(33) }] }, /title must be one line of 1-32 chars/],
+  ];
+  for (const [over, want] of shapes) {
+    const r = await validatePlaylist({ ...example.plot, ...over }, example.glb);
+    check(`playlist shape: ${want.source.replace(/\\/g, '').slice(0, 34)}`, !r.ok && want.test(r.checks[0].detail), r.checks[0].detail);
+  }
+  const fight = await validatePlaylist({ ...example.plot, anims: [{ type: 'spinner', node: 'orbit_ring', rpm: 3 }] }, example.glb);
+  check('a node a clip moves may not also carry an anims capability',
+    !fight.ok && /"orbit_ring" is moved by "orbit" and also has an anims capability/.test(fight.checks.find((c) => c.name === 'clips').detail));
+
+  // a build without one is told the feature exists only when it could use it
+  const plainGlb = await post(bundle());
+  check('a build with animations and no playlist is told none of them plays',
+    /^PASS {2}playlist {7}none — your glb carries 3 animation\(s\)/.test(line(await post({ ...bundle(), glb_base64: example.glb.toString('base64') }), 'playlist')));
+  check('a build with no animations is told the field exists, once', /^PASS {2}playlist {7}none \(optional/.test(line(plainGlb, 'playlist')) &&
+    lines(plainGlb).filter((l) => /playlist/.test(l)).length === 1);
+  const asListing = await post(listing({ playlist: example.plot.playlist }));
+  check('a listing that sends a playlist is told why it is set aside, and is not refused for it',
+    asListing.json.accepted === true && /^WARN {2}playlist {7}ignored — a playlist plays keyframe clips from your own plot\.glb/.test(line(asListing, 'playlist')) &&
+    asListing.json.plot?.playlist === undefined, line(asListing, 'playlist').slice(0, 80));
+  const plainListing = await post(listing());
+  check('a listing that never mentions one hears nothing about playlists', !/playlist|clip_prev/.test(plainListing.json.report || ''));
+
+  // the published example is the builder's output, and what the docs promise
+  const pub = (f) => readFileSync(join(root, 'public/docs', f));
+  check('/docs/playlist-example.glb and .json are what scripts/playlist-example.mjs builds',
+    example.glb.equals(pub('playlist-example.glb')) &&
+    JSON.parse(pub('playlist-example.json')).playlist.length === example.plot.playlist.length,
+    'run: node scripts/playlist-example.mjs --write');
+  const PLS = SPEC.playlist;
+  const agentDoc = readFileSync(join(root, 'docs/agent-context.md'), 'utf8').replace(/\s+/g, ' ');
+  const guide = readFileSync(join(root, 'docs/submission.md'), 'utf8').replace(/\s+/g, ' ');
+  check('plot-spec.json, agent-context.md and the guide name the controls and the caps the checks enforce',
+    [agentDoc, guide].every((t) => ['clip_prev', 'clip_next', 'clip_title', '`playlist`'].every((w) => t.includes(w)) &&
+      t.includes(`${PLS.max_clips} clips`) && t.includes(`${PLS.clip_seconds[1]} s`) && t.includes('playlist-example.glb')) &&
+    PLS.controls.previous === 'clip_prev' && PLS.controls.next === 'clip_next' && PLS.controls.title === 'clip_title');
 }
 
 for (const s of [away.server, site.server, api.server]) s.close();

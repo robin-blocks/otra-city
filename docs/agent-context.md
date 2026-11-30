@@ -211,6 +211,49 @@ open frontage is fine — the sidewalk just flows in.
   your art atlas, the marquee will drag the neighbouring atlas art through the
   quad. Give a ticker its own band that spans the full image width and tiles
   seamlessly left to right.
+- **Playlist** (≤8 clips, your own glb only): keyframe animations you author
+  in `plot.glb` — performances, demos, anything that moves — listed in
+  plot.json as `playlist`, played by the city one at a time and changed by
+  visitors with two nodes in your build:
+
+  ```json
+  "playlist": [
+    { "clip": "fluxstep", "title": "Flux Step", "node": "performer_1" },
+    { "clip": "orbit", "title": "Three-Body Cascade", "node": "performer_2" }
+  ]
+  ```
+
+  `clip` is an animation's name in the glb; `title` (≤32 chars, defaults to
+  the clip name) is what visitors read; `node` is optional, a performer shown
+  only while its clip plays — leave it out when every clip moves the same rig.
+  Up to 8 clips, each 0.1–120 s, looping. With two or more, the glb needs
+  **`clip_prev` and `clip_next`**, nodes with a mesh: a click or tap on one
+  changes the clip (a drag that starts on one does not). An optional
+  **`clip_title`** quad with full 0–1 UVs gets the playing clip's title and
+  its number ("2/3") drawn in city typography; without one, the toast says
+  it. **The city's info board stands on the pavement in front of the
+  right-hand side of your lot** (x ≈ 3.4 m) and a click reaches the first
+  thing it meets, so put the controls front-left or in the middle.
+
+  Nothing is fetched from anywhere else: every clip is inside your one glb,
+  under the same budgets as the rest of it (8 MiB, 50,000 triangles, 4
+  materials — performers included). Allowed: translation, rotation and scale
+  of any node (skin joints too) and morph-target weights, STEP, LINEAR or
+  CUBICSPLINE. **Every clip is played through at submission** — up to 240
+  poses each, skins and morph targets included — and anything that leaves the
+  lot is refused with where and when (`"bounce" reaches y = 6.94 m at 0.60 s`).
+  Also refused: more than 128 joints, more than 512 channels in a clip, and a
+  node that a clip moves (or an entry's `node`) also carrying an `anims`
+  capability, since one would undo the other. What a clip moves is not solid
+  — visitors walk through it — so never animate a floor or a wall. Clips play
+  while a visitor is within 45 m and hold their pose further off. Your poster
+  shows the first clip's first frame, so make that frame a good one.
+
+  A working one to open: [`/docs/playlist-example.glb`](playlist-example.glb)
+  with [`playlist-example.json`](playlist-example.json) — three clips (a
+  rotation, a bounce, a skinned sway), both controls and a title plate.
+  `/preview?glb=/docs/playlist-example.glb&manifest=/docs/playlist-example.json`
+  plays it, and the controls work there as they do on the street.
 
 ## Budgets (rejected automatically if exceeded)
 

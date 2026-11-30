@@ -52,6 +52,9 @@ function sourceHash(dir, plot) {
   const h = createHash('sha256').update(POSTER_HASH_VERSION);
   h.update(readFileSync(join(dir, 'plot.glb')));
   h.update(JSON.stringify({ media: plot.media ?? null, anims: plot.anims ?? null }));
+  // only a plot that has one: every other poster keeps the hash it has, so
+  // adding playlists reshoots nothing
+  if (plot.playlist !== undefined) h.update(JSON.stringify({ playlist: plot.playlist }));
   const media = join(dir, 'media');
   if (existsSync(media)) {
     for (const name of readdirSync(media).sort()) {
@@ -128,6 +131,7 @@ function renderExpr(opts) {
   p.step(120, 1 / 60);
   for (const tex of videos) tex.needsUpdate = true;
   p.setCam('poster');                        // re-assert after controls.update()
+  p.playlists.rewind();                      // a playlist poses its first clip's first frame
   p.step(0);
 
   // How much of this poster a visitor can actually see. Taken from the
@@ -214,7 +218,7 @@ if (todo.length) {
         const shot = await page.evaluate(renderExpr({
           glb: `/plots/${slug}/plot.glb`,
           base: `/plots/${slug}/`,
-          manifest: { media: plot.media ?? null, anims: plot.anims ?? null },
+          manifest: { media: plot.media ?? null, anims: plot.anims ?? null, playlist: plot.playlist ?? null },
           quality: QUALITY,
           maxBytes: MAX_BYTES,
           fallback: FALLBACK,

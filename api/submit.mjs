@@ -14,7 +14,7 @@
 // VERDICT: PENDING) and published by api/pending.mjs when it appears. That
 // needs somewhere to hold it — BLOB_READ_WRITE_TOKEN, or PENDING_DIR locally
 // — and without one a missing backlink is a 422 as before. lib/pending.mjs.
-import { validateIdentity, validateGlb, probeWalkability, validateMediaDecl, probeSurfaces, probeMediaFiles, probeIsoBmff, SPEC, ABOUT_MAX } from '../lib/validate-plot.mjs';
+import { validateIdentity, validateGlb, probeWalkability, validateMediaDecl, probeSurfaces, probeMediaFiles, probeIsoBmff, validatePlaylist, SPEC, ABOUT_MAX } from '../lib/validate-plot.mjs';
 import { fetchAsset } from '../lib/fetch-asset.mjs';
 import { pickLot } from '../public/js/city-map.mjs';
 import { DEFAULT_CATEGORY, CATEGORY_IDS, resolveCategory } from '../public/js/categories.mjs';
@@ -343,11 +343,20 @@ function prepareListing(plot, listing) {
     categorySent = plot.category;
     plot.category = cat.id;
   }
+  // A playlist plays clips from the submitter's own glb. A listing's shop is
+  // built by the city and has none, so one sent with a listing could only
+  // ever fail — it is set aside with a WARN instead, like any field that
+  // does not apply.
+  let playlistDropped = false;
   if (listing) {
     if (!plot.type) plot.type = 'shop';
     if (!plot.category) plot.category = DEFAULT_CATEGORY;
+    if (plot.playlist !== undefined) {
+      delete plot.playlist;
+      playlistDropped = true;
+    }
   }
-  return { categorySent, aboutTidied };
+  return { categorySent, aboutTidied, playlistDropped };
 }
 
 const categoryWarning = (sent, id) =>
@@ -1100,7 +1109,7 @@ export default async function handler(req, res) {
     // telemetry-only fields never travel into the plot that gets published
     delete plot.discovery_source;
     const listing = !body.glb_base64 && !body.glb_url;
-    const { categorySent, aboutTidied } = prepareListing(plot, listing);
+    const { categorySent, aboutTidied, playlistDropped } = prepareListing(plot, listing);
     const result = { spec_version: SPEC.version, identity: null, budgets: null, walkability: null, backlink: null };
 
     result.identity = validateIdentity(plot);
@@ -1138,6 +1147,9 @@ export default async function handler(req, res) {
     // Media UVs are not fixable at ingest (only you know what the quad framed),
     // so a video mapped to an atlas cell is a rejection.
     result.surfaces = await probeSurfaces(glb, { plot });
+    // Clips from the submitter's own glb (lib/validate-plot.mjs). Only a build
+    // that was sent has any; a listing is told what it can send instead.
+    if (!listing) result.playlist = await validatePlaylist(plot, glb);
 
     const media = { ...(body.media || {}), ...(built?.media || {}) };
     for (const [name, src] of Object.entries(body.media_urls || {})) {
@@ -1207,7 +1219,7 @@ export default async function handler(req, res) {
 
     const uvCheck = result.surfaces.checks.find((c) => c.name === 'media uvs');
     const restOk = result.identity.ok && result.budgets.ok && result.walkability.ok &&
-      mediaOk && uvCheck.ok && (result.feed ? result.feed.ok : true) &&
+      mediaOk && uvCheck.ok && (result.feed ? result.feed.ok : true) && (result.playlist ? result.playlist.ok : true) &&
       !!result.ownership?.ok && !!result.github?.ok && !!result.lot?.ok && !!result.url?.ok;
     const accepted = restOk && !!result.backlink?.ok;
     // A new listing with nothing wrong but the permalink not being on its page
@@ -1259,6 +1271,13 @@ export default async function handler(req, res) {
       const advisory = c.name === 'coplanar faces';
       lines.push(`${c.ok ? 'PASS' : advisory ? 'WARN' : 'FAIL'}  ${c.name.padEnd(14)} ${c.detail}` +
         (c.ok || !advisory ? '' : ' [separated at ingest — fix your source to see it as you built it]'));
+    }
+    if (result.playlist) {
+      for (const c of result.playlist.checks) lines.push(`${c.ok ? 'PASS' : 'FAIL'}  ${c.name.padEnd(14)} ${c.detail}`);
+    }
+    if (playlistDropped) {
+      lines.push('WARN  playlist       ignored — a playlist plays keyframe clips from your own plot.glb, and a listing\'s shop is built ' +
+        'by the city and has none. Send glb_base64 or glb_url with your build to have one');
     }
     // Advisory: a submission that got this far is already inside the limit.
     // It is here so the next, larger bundle is a budget rather than a mystery.
