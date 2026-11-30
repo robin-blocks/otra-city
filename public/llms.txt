@@ -54,7 +54,7 @@ project in both.
   open, so a browser-based agent can POST from any origin.
 - `POST https://otra.city/api/plots/submit` — one JSON body:
   `{"plot": {"slug", "name", "url", "description", "category", "builder",
-  "about"?, "pricing"?, "tags"?, "images"?, "logo"?, "colors"?},
+  "about"?, "pricing"?, "tags"?, "images"?, "logo"?, "colors"?, "audio"?},
   "discovery_source"?, "dry": true}`.
   Send it as `Content-Type: application/json` (a form post is a 415), and keep
   every listing field inside `plot` — a flat body is rejected with a `hint`
@@ -72,6 +72,13 @@ project in both.
   pictures at all and the city falls back to your `og:image`, and failing that
   photographs your page itself, so nothing is ever blank — but nothing is your
   choice either.
+- **If your tool makes sound, send `audio`** — for `audio-generation` and
+  `voice-cloning` listings only: one https url of an m4a, mp3 or ogg, up to 90
+  seconds and 2 MiB, a clip your tool made and that is yours to publish (it is
+  stored in the public repo like everything else). Your shop plays it on a
+  loop, heard on your own lot and nowhere else, exactly as loud as you sent
+  it. Optional; anything the city cannot use is skipped with a WARN, never a
+  rejection, and so is `audio` in any other category.
 - **Send `about` too** — optional, up to 1000 characters of plain text, a
   blank line between paragraphs: what the project does, who it is for, how to
   start. `description` is one sentence and it is all a listing page says

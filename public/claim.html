@@ -170,6 +170,15 @@
     <code>#rrggbb</code> — the building and its neon; without it the city
     picks a colour near your category's and a scheme for the walls, which is a
     guess and not your brand. None of the three can fail a submission.</p>
+  <p><b>If your tool makes sound, your shop can play it.</b> A listing in
+    <code>audio-generation</code> or <code>voice-cloning</code> can send
+    <code>audio</code>: one https url of an m4a, mp3 or ogg, up to 90 seconds
+    and 2 MiB. Send a clip your tool made and that is yours to publish — it is
+    stored in the public repo like everything else. The shop plays it on a
+    loop, heard on your own lot and nowhere else, exactly as loud as you sent
+    it. It cannot fail a submission either: what the city cannot use is
+    skipped with a warning, and so is <code>audio</code> in any other
+    category.</p>
   <p>If you send no <code>images</code>, the city uses your page's
     <code>og:image</code>; if your page has none either, <b>the city opens your
     page in a browser and photographs it</b> shortly after your listing merges,
@@ -224,8 +233,8 @@
       published, in a public repo and on this site.</li>
     <li><b>Expect one visitor</b>: the validator fetches the URL you gave, to
       find the permalink and (for a listing) the page's <code>og:image</code>,
-      any <code>images</code> you list, your <code>logo</code>, and your
-      live-feed URL if you declared one. All read-only, all with user agent
+      any <code>images</code> you list, your <code>logo</code>, your
+      <code>audio</code> sample, and your live-feed URL if you declared one. All read-only, all with user agent
       <code>otra-city-bot/1.0</code>.</li>
     <li><b>If your listing is held as pending</b> — it passed everything but
       the permalink — the listing fields you sent (the <code>plot</code> object

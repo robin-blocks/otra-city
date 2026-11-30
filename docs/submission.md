@@ -71,6 +71,29 @@ None of the three is required and none of them can fail a submission. They are
 the difference between a building with your name on it and a building that is
 yours.
 
+**One more, if your tool makes sound: `audio`.** A listing in
+`audio-generation` or `voice-cloning` can send one https url of an m4a, mp3 or
+ogg — up to 90 seconds and 2 MiB — and the shop plays it on a loop. It is the
+same idea as a screenshot: on those two roads the thing a visitor came to find
+out is what your tool sounds like.
+
+- **Send something your tool made, and that is yours to publish.** The file
+  is stored and published like everything else here — in the public repo and
+  on otra.city — so a track you found is not a sample.
+- **It is heard on your lot and nowhere else.** Playback is positional: clear
+  at your door, gone a few metres past your lot, and the city's own street
+  music stops while a visitor stands on it.
+- **It plays exactly as sent.** Nothing levels its loudness, so send it at the
+  level you would play it in a shop. An unmastered clip is the loud shop on
+  the road.
+- **It cannot fail a submission.** A url the city cannot fetch, a file that is
+  not one of the three formats, an m4a over 90 seconds (the one format whose
+  length is read from the file) or one with a video track is skipped, with a
+  `WARN  shopfront      audio skipped: …` line saying what to send instead.
+  So is `audio` on a listing in any other category.
+- **Send it again when you update.** A resubmission replaces the plot
+  wholesale, so one without `audio` is a shop without its sample.
+
 - `description` (≤ 200), `category` (one of the enum in
   `plot-spec.json` → `identity.categories`, PromptFrenzy's directory enum
   verbatim), `pricing` and `tags` are the directory fields. A category that is
@@ -133,7 +156,8 @@ yours.
   built with placeholder plates and gets its photograph about a minute later,
   when the bot commit lands. `template.pictures` in plot.json says which of the
   three it ended up with.
-- **What is stored**: the shopfront's `plot.glb`, the fetched pictures as
+- **What is stored**: the shopfront's `plot.glb`, the fetched sample (when
+  `audio` was sent and used) as `media/sample.<ext>`, the fetched pictures as
   `media/pic-N.ext`, and `plot.json` with what the city derived — `tagline`,
   `color`, `media.pictures`, `anims`, and `template: {id, version, variant,
   pictures, logo, logo_url?, primary?, accent, design}` so a template build can
@@ -141,7 +165,8 @@ yours.
   `variant` is the massing; `design` is every choice the shop was drawn from;
   `accent` is `listing` when the neon's colour was yours and `city` when the
   city chose it (and may choose again in a later template). `images`,
-  `colors` and `logo` are consumed rather than republished; the logo's URL is
+  `colors`, `logo` and `audio` are consumed rather than republished (the
+  sample is bound as `media.audio`, the loop any plot may have); the logo's URL is
   kept so a rebuild can fetch the mark again, since the mark itself lives in
   the glb as geometry.
 - **Rebuilds**: `node scripts/rebuild-shopfronts.mjs` runs in CI after a
@@ -659,6 +684,26 @@ re-validates and auto-merges; the street manifest rebuilds on merge. Send
 serve a page containing `otra.city/s/<slug>` unless your domain is in
 `trusted.json` (domains manually approved by the maintainers).
 
+
+### Added 2026-11-30 — `audio`: a shop that plays what the tool makes
+
+- **`audio`** — a new optional listing field, for `audio-generation` and
+  `voice-cloning` listings only: one https url of an m4a, mp3 or ogg, ≤ 90 s
+  and ≤ 2 MiB, a clip the tool made. The city fetches it as
+  `otra-city-bot/1.0`, stores it as `media/sample.<ext>` and binds it as the
+  plot's ambient loop. See *One more, if your tool makes sound* under
+  [Listings](#listings--the-default-path-v08-2026-09-06).
+- Until now a loop was reachable only by sending your own `.glb`, and of 24
+  outside plots two had one. No outside listing did — not even on the audio
+  road.
+- **Nothing that was valid yesterday is invalid today**, and `audio` can never
+  fail a submission: whatever cannot be used is skipped with a `WARN` line.
+- The dry run of a listing on those two roads gains an `audio` line: what the
+  sample is doing, or that the shop could have one. No other listing is
+  offered it.
+- A listing that sends `audio` and is missing only its permalink is **held
+  like any other**; the sample is fetched when the listing publishes.
+- `result.shopfront.audio` is `{file, bytes, seconds}` or `null`.
 
 ### Added 2026-11-30 — `about`, and two notes that are for the owner
 

@@ -14,7 +14,7 @@
 // VERDICT: PENDING) and published by api/pending.mjs when it appears. That
 // needs somewhere to hold it — BLOB_READ_WRITE_TOKEN, or PENDING_DIR locally
 // — and without one a missing backlink is a 422 as before. lib/pending.mjs.
-import { validateIdentity, validateGlb, probeWalkability, validateMediaDecl, probeSurfaces, probeMediaFiles, SPEC, ABOUT_MAX } from '../lib/validate-plot.mjs';
+import { validateIdentity, validateGlb, probeWalkability, validateMediaDecl, probeSurfaces, probeMediaFiles, probeIsoBmff, SPEC, ABOUT_MAX } from '../lib/validate-plot.mjs';
 import { fetchAsset } from '../lib/fetch-asset.mjs';
 import { pickLot } from '../public/js/city-map.mjs';
 import { DEFAULT_CATEGORY, CATEGORY_IDS, resolveCategory } from '../public/js/categories.mjs';
@@ -39,6 +39,7 @@ const PLAT = JSON.parse(readFileSync(new URL('../public/city/lots.json', import.
 // the published budget. A number that lives in one place cannot drift again.
 const SM = SPEC.media;
 const AUDIO_MAX = SM.ambient_audio.max_bytes;
+const AUDIO_SECONDS = SM.ambient_audio.max_duration_s;
 const PICTURE_MAX = SM.pictures.max_bytes_each;
 const SCREENS_TOTAL = SM.screens.max_bytes_total;
 // A logo is fetched, read for its shape and thrown away — it never lands in
@@ -357,8 +358,65 @@ export function resolveColors(plot) {
   };
 }
 
-// `fetchImage` is injectable so the check suite can hand it pictures without
-// a public https host; the endpoint always uses fetchAsset.
+// The roads where a listing may send `audio`: the two whose tools MAKE sound,
+// so a clip is the product itself, the way a screenshot is for everybody
+// else. On any other road a loop would be decoration somebody went looking
+// for, and a street of those is noise.
+export const AUDIO_CATEGORIES = ['audio-generation', 'voice-cloning'];
+
+// What the bytes are, not what the url ends in. The file is stored under the
+// extension the browser's decoder is handed, so that is read from the file.
+// An mp3 is an ID3 tag or a frame sync whose layer bits are set, which is
+// what tells it from raw AAC (accepted nowhere here).
+export function audioKind(buf) {
+  if (!Buffer.isBuffer(buf) || buf.length < 12) return null;
+  if (buf.toString('latin1', 4, 8) === 'ftyp') return 'm4a';
+  if (buf.toString('latin1', 0, 4) === 'OggS') return 'ogg';
+  if (buf.toString('latin1', 0, 3) === 'ID3') return 'mp3';
+  if (buf[0] === 0xff && (buf[1] & 0xe0) === 0xe0 && (buf[1] & 0x06) !== 0) return 'mp3';
+  return null;
+}
+
+// A listing's `audio`: one clip of what the tool makes, fetched like its
+// pictures and bound as the plot's ambient loop, which the client only ever
+// plays positionally — heard on the lot, gone a few metres past it. Like
+// `images` and `logo` it can be skipped but can never fail a submission, so
+// everything the media probes would reject later (the wrong kind of file, a
+// clip over the cap) is turned away here with a note saying what to send.
+async function fetchSample(plot, fetchFile, notes) {
+  const sent = plot.audio;
+  delete plot.audio;
+  if (sent === undefined || sent === null || sent === '') return null;
+  const skip = (why) => { notes.push(`audio skipped: ${why}`); return null; };
+  if (!AUDIO_CATEGORIES.includes(plot.category)) {
+    return skip(`a sample is for ${AUDIO_CATEGORIES.join(' and ')} listings, where it is the thing the tool makes — this one is "${plot.category}"`);
+  }
+  if (typeof sent !== 'string' || !/^https:\/\//i.test(sent)) {
+    return skip('`audio` is one https url of an m4a, mp3 or ogg file');
+  }
+  if (plot.media?.audio) return skip('`media.audio` is declared too, and that is the loop this plot plays');
+  let buf;
+  try {
+    buf = await fetchFile(sent, { maxBytes: AUDIO_MAX, label: 'audio' });
+  } catch (e) {
+    return skip(`could not fetch ${sent}: ${String(e.message || e).slice(0, 80)}`);
+  }
+  const kind = audioKind(buf);
+  if (!kind) return skip(`${sent} is not an m4a, mp3 or ogg file`);
+  let seconds = null;
+  if (kind === 'm4a') {
+    const info = probeIsoBmff(buf);
+    if (info?.tracks.video) return skip(`${sent} carries a video track — send the audio on its own`);
+    seconds = info?.duration_s ?? null;
+    if (seconds !== null && seconds > AUDIO_SECONDS + 0.5) {
+      return skip(`${seconds.toFixed(1)} s is over the ${AUDIO_SECONDS} s cap — trim it and send it again`);
+    }
+  }
+  return { name: `sample.${kind}`, buf, seconds };
+}
+
+// `fetchImage` is injectable so the check suite can hand it pictures (and a
+// sample) without a public https host; the endpoint always uses fetchAsset.
 export async function buildListing(plot, { fetchMeta = true, fetchImage = fetchAsset, avoid = null } = {}) {
   const notes = [];
   const wanted = (Array.isArray(plot.images) ? plot.images : [])
@@ -405,6 +463,9 @@ export async function buildListing(plot, { fetchMeta = true, fetchImage = fetchA
     }
   }
 
+  const sample = await fetchSample(plot, fetchImage, notes);
+  if (sample) media[sample.name] = sample.buf.toString('base64');
+
   // one picture goes on the facade AND the wall facing the door
   const bound = pictures.length === 1 ? [pictures[0], pictures[0]] : pictures;
   const colors = resolveColors(plot);
@@ -430,6 +491,9 @@ export async function buildListing(plot, { fetchMeta = true, fetchImage = fetchA
   delete plot.colors;
   plot.media = { ...(plot.media || {}), pictures: bound.map((file, i) => ({ node: PICTURE_NODES[i], file: `media/${file}` })) };
   if (!plot.media.pictures.length) delete plot.media.pictures;
+  // no position: the client hangs it at the middle of the lot, 2 m up, which
+  // in every massing the template draws is inside the shop
+  if (sample) plot.media.audio = { file: `media/${sample.name}` };
   if (!Object.keys(plot.media).length) delete plot.media;
   plot.anims = t.anims;
   if (!plot.color) plot.color = t.color;
@@ -449,7 +513,8 @@ export async function buildListing(plot, { fetchMeta = true, fetchImage = fetchA
     accent: colors.accent ? 'listing' : 'city',
     design: t.design,
   };
-  return { glb, media, variant: t.variant, design: t.design, pictures: pictures.length, source, logo: t.logo, notes };
+  const audio = sample ? { file: `media/${sample.name}`, bytes: sample.buf.length, seconds: sample.seconds } : null;
+  return { glb, media, variant: t.variant, design: t.design, pictures: pictures.length, source, logo: t.logo, audio, notes };
 }
 
 // Is anybody else already standing on this identity? Advisory only: one owner
@@ -943,6 +1008,8 @@ export function submissionContract() {
           images: 'up to 6 https png/jpg/webp — screenshots go on the billboard and the wall inside',
           logo: 'https png, ideally transparent — built as a solid mark in the window',
           colors: '{ "primary": "#rrggbb", "accent": "#rrggbb" }',
+          audio: `${AUDIO_CATEGORIES.join(' and ')} listings only: one https url of an m4a, mp3 or ogg, <= ${AUDIO_SECONDS} s and <= ${AUDIO_MAX >> 20} MiB — ` +
+            'a sample your tool made, and yours to publish. Your shop plays it on a loop, heard on your own lot and nowhere else',
         },
       },
       top_level: {
@@ -1193,7 +1260,7 @@ export default async function handler(req, res) {
     if (built) {
       result.shopfront = { ok: true, template: `${TEMPLATE_ID}/${built.variant}`, version: TEMPLATE_VERSION,
         design: built.design,
-        pictures: built.pictures, source: built.source, logo: built.logo, notes: built.notes };
+        pictures: built.pictures, source: built.source, logo: built.logo, audio: built.audio, notes: built.notes };
       const dz = built.design;
       lines.push(`PASS  shopfront      built by the city: ${TEMPLATE_ID}/${built.variant} v${TEMPLATE_VERSION} ` +
         `(${dz.windows} windows, ${dz.neon === 'none' ? 'no' : dz.neon} neon, ${dz.scheme === 'custom' ? 'your colours' : `${dz.scheme} scheme`}` +
@@ -1203,6 +1270,17 @@ export default async function handler(req, res) {
       lines.push(`PASS  logo           ${built.logo
         ? `built as a solid mark ${built.logo.at === 'roof' ? 'on the roof' : 'on the plinth in the window'} (${built.logo.boxes} blocks)`
         : 'none — the shop is using its monogram; send `logo` (an https png, ideally with a transparent background) and the city builds it in 3D'}`);
+      // Said only where it applies: a shop on a road of tools that make sound
+      // is told what its sample is doing, or that it could have one. Nobody
+      // else is offered audio, so nobody else goes looking for some.
+      if (built.audio) {
+        lines.push(`PASS  audio          your sample plays inside the shop (${KiB(built.audio.bytes)}` +
+          `${built.audio.seconds === null ? '' : `, ${built.audio.seconds.toFixed(1)} s`}), on a loop: clear at your door, gone a few metres past your lot. ` +
+          'It plays as sent — nothing levels its loudness');
+      } else if (AUDIO_CATEGORIES.includes(plot.category)) {
+        lines.push(`PASS  audio          none — this is a road of tools that make sound, so the shop can play yours: send \`audio\`, ` +
+          `one https m4a, mp3 or ogg your tool made (<= ${AUDIO_SECONDS} s, <= ${AUDIO_MAX >> 20} MiB)`);
+      }
       // The one thing worth saying twice: everything above is a floor, and
       // three optional fields raise it. A listing that reads its own report is
       // the only place this can be taught.

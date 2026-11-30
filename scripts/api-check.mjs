@@ -19,8 +19,8 @@ import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, mkdtempSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import handler, { buildListing, deriveTagline, submissionContract, refTag, withRef, prBody, otherProjects } from '../api/submit.mjs';
-import { ABOUT_MAX } from '../lib/validate-plot.mjs';
+import handler, { buildListing, deriveTagline, submissionContract, refTag, withRef, prBody, otherProjects, audioKind, AUDIO_CATEGORIES } from '../api/submit.mjs';
+import { ABOUT_MAX, SPEC, validateMediaDecl, probeMediaFiles } from '../lib/validate-plot.mjs';
 import { CATEGORY_IDS } from '../public/js/categories.mjs';
 import { parseSiteMeta, imageKind } from '../lib/site-meta.mjs';
 import pagesHandler, { renderLot, renderRoad, renderDirectory, renderShare, esc } from '../api/pages.mjs';
@@ -674,6 +674,10 @@ check('a picture is known by its bytes, not its name', imageKind(PNG) === 'png' 
     dry.status === 202 && dry.json.pending === true && dry.json.pending_listing === null && files().length === 0 &&
     /VERDICT: PENDING/.test(dry.json.report) && /without "dry"/.test(dry.json.report), `${dry.status} ${files().length} file(s)`);
 
+  const sung = await post(held({ category: 'audio-generation', audio: `${site.origin}/clip.m4a` }, { dry: true }));
+  check('a listing that sends `audio` is held like any other', sung.status === 202 && sung.json.pending === true,
+    `${sung.status} ${(sung.json.report || '').split('\n').filter((l) => l.startsWith('FAIL')).join(' | ')}`);
+
   const { r: first, line } = await logged(() => post(held()));
   const pl = first.json.pending_listing;
   check('a listing that fails only the backlink is held, not rejected',
@@ -937,6 +941,105 @@ check('a picture is known by its bytes, not its name', imageKind(PNG) === 'png' 
     [claimPage, llms].every((t) => /asks? an agent to star, follow, post, review or share anything/.test(t)));
   check('/claim says who the share line and the pull request note are for',
     /written to the project's <b>owner<\/b>/.test(claimPage) && /pr_url/.test(claimPage));
+}
+
+// --- `audio`: a shop that plays what the tool makes ---------------------------
+// A loop was only ever reachable by sending a glb, which no outside listing
+// does, so the audio road was silent. `audio` is the listing's way to one: a
+// url, fetched like a picture, on the two roads where sound is the product.
+// Like the pictures it may be skipped and may never reject, so every way a
+// clip can be unusable is a note — and each note is held to saying why.
+{
+  const LOOP = readFileSync(join(root, 'public/plots/promptfrenzy/media/promptfrenzy_loop.m4a'));
+  const VIDEO = readFileSync(join(root, 'public/plots/promptfrenzy/media/promptfrenzy_demo.mp4'));
+  const CAP = SPEC.media.ambient_audio;
+  // the same clip claiming two minutes: mvhd's duration, rewritten in place
+  const LONG = Buffer.from(LOOP);
+  {
+    const at = LONG.indexOf('mvhd') + 4;
+    const v1 = LONG[at] === 1;
+    const timescale = LONG.readUInt32BE(at + (v1 ? 20 : 12));
+    if (v1) LONG.writeBigUInt64BE(BigInt(timescale * 120), at + 24); else LONG.writeUInt32BE(timescale * 120, at + 16);
+  }
+  const base = (over = {}) => ({ slug: SLUG, name: 'X', url: 'https://example.com', builder: 'x', description: 'd',
+    category: 'audio-generation', audio: 'https://example.com/clip', ...over });
+  const build = async (plot, file) => buildListing(plot, { fetchMeta: false,
+    fetchImage: async (u, o) => { if (file instanceof Error) throw file; if (file.length > o.maxBytes) throw new Error('audio: larger than its cap'); return file; } });
+
+  check('a file is known as audio by its bytes', audioKind(LOOP) === 'm4a' && audioKind(Buffer.from('OggS' + '\0'.repeat(12))) === 'ogg' &&
+    audioKind(Buffer.from('ID3' + '\0'.repeat(12))) === 'mp3' && audioKind(Buffer.from([0xff, 0xfb, 0x90, 0, 0, 0, 0, 0, 0, 0, 0, 0])) === 'mp3');
+  check('...and raw AAC, a wav and a picture are not', audioKind(Buffer.from([0xff, 0xf1, 0x50, 0x80, 0, 0, 0, 0, 0, 0, 0, 0])) === null &&
+    audioKind(Buffer.from('RIFF\0\0\0\0WAVEfmt ')) === null && audioKind(PNG) === null);
+
+  const plot = base();
+  const built = await build(plot, LOOP);
+  check('a sample on the audio road is bound as the shop\'s loop',
+    plot.media?.audio?.file === 'media/sample.m4a' && Buffer.from(built.media['sample.m4a'], 'base64').equals(LOOP) &&
+    built.audio?.file === 'media/sample.m4a' && built.audio.bytes === LOOP.length && Math.abs(built.audio.seconds - 10.1) < 0.2 &&
+    built.notes.length === 0, JSON.stringify([plot.media, built.audio, built.notes]));
+  check('...with no position, so it hangs inside the shop', !('position' in plot.media.audio));
+  check('`audio` is consumed, not published', !('audio' in plot));
+  const names = Object.keys(built.media);
+  const files = Object.fromEntries(names.map((n) => [n, Buffer.from(built.media[n], 'base64')]));
+  check('...and what it bound passes the checks every plot\'s media meets',
+    validateMediaDecl(plot, names).ok && probeMediaFiles(plot, files).ok);
+
+  const voice = base({ category: 'voice-cloning' });
+  await build(voice, LOOP);
+  check('voice-cloning is the other road that may send one', voice.media?.audio?.file === 'media/sample.m4a' &&
+    AUDIO_CATEGORIES.join() === 'audio-generation,voice-cloning');
+
+  for (const [label, over, file, why] of [
+    ['on any other road', { category: 'agents' }, LOOP, /a sample is for audio-generation and voice-cloning listings/],
+    ['that cannot be fetched', {}, new Error('audio: timed out'), /could not fetch https:\/\/example\.com\/clip: audio: timed out/],
+    ['that is not audio', {}, PNG, /is not an m4a, mp3 or ogg file/],
+    ['with a video track', {}, VIDEO, /carries a video track/],
+    ['over the length cap', {}, LONG, new RegExp(`120\\.0 s is over the ${CAP.max_duration_s} s cap`)],
+    ['over the size cap', {}, Buffer.alloc(CAP.max_bytes + 1), /larger than its cap/],
+    ['that is not an https url', { audio: 'http://example.com/clip.m4a' }, LOOP, /one https url/],
+    ['that is not a url at all', { audio: { file: 'clip.m4a' } }, LOOP, /one https url/],
+    ['beside a declared media.audio', { media: { audio: { file: 'media/own.m4a' } } }, LOOP, /`media\.audio` is declared too/],
+  ]) {
+    const p = base(over);
+    const b = await build(p, file);
+    const kept = over.media ? p.media?.audio?.file === 'media/own.m4a' : !p.media?.audio;
+    check(`a sample ${label} is skipped with a note, never an error`,
+      b.audio === null && kept && !('audio' in p) && !('sample.m4a' in b.media) && b.notes.length === 1 &&
+      /^audio skipped: /.test(b.notes[0]) && why.test(b.notes[0]), b.notes.join(' | '));
+  }
+  const quiet = base({ audio: undefined });
+  const q = await build(quiet, LOOP);
+  check('a listing that sends no `audio` is what it always was', q.audio === null && q.notes.length === 0 && !quiet.media?.audio);
+
+  // through the endpoint: the fixture host is http, so the fetch is refused
+  // before it leaves — which is the skip a real listing would be told about
+  const sent = await post(listing({ category: 'audio-generation', audio: `${site.origin}/clip.m4a` }));
+  check('an unusable `audio` never rejects a listing', sent.status === 200 && sent.json.accepted === true &&
+    /WARN {2}shopfront {6}audio skipped: /.test(sent.json.report) && sent.json.result.shopfront.audio === null && !('audio' in sent.json.plot),
+    (sent.json.report || '').split('\n').filter((l) => /audio|FAIL/.test(l)).join(' | '));
+  check('a shop on a road of tools that make sound is told it could play one',
+    new RegExp(`PASS {2}audio {10}none — .*send \`audio\`.*<= ${CAP.max_duration_s} s, <= ${CAP.max_bytes >> 20} MiB`).test(sent.json.report));
+  const other = await post(listing({ audio: `${site.origin}/clip.m4a` }));
+  check('...and on any other road nobody is offered audio', other.json.accepted === true &&
+    !/^PASS {2}audio /m.test(other.json.report) && /WARN {2}shopfront {6}audio skipped: a sample is for/.test(other.json.report));
+  const plain = await post(listing());
+  check('a listing that never mentions audio hears nothing about it', !/audio/.test(plain.json.report));
+
+  const c = submissionContract();
+  const o = JSON.parse(readFileSync(join(root, 'public/openapi.json')));
+  const claimPage = readFileSync(join(root, 'public/claim.html'), 'utf8').replace(/\s+/g, ' ');
+  const llms = readFileSync(join(root, 'public/llms.txt'), 'utf8').replace(/\s+/g, ' ');
+  const guide = readFileSync(join(root, 'docs/submission.md'), 'utf8').replace(/\s+/g, ' ');
+  const secs = new RegExp(`\\b${CAP.max_duration_s} (s\\b|seconds)`);
+  const size = new RegExp(`\\b${CAP.max_bytes >> 20} MiB`);
+  const said = [c.body.plot.optional.audio, o.components.schemas.Listing.properties.audio?.description, SPEC.identity.fields.audio];
+  check('the contract, openapi.json and plot-spec.json give `audio` the caps the checks enforce, and both roads',
+    said.every((t) => typeof t === 'string' && secs.test(t) && size.test(t) && AUDIO_CATEGORIES.every((id) => t.includes(id))), JSON.stringify(said.map((t) => (t || '').slice(0, 40))));
+  check('/claim, llms.txt and the guide name `audio`, its caps and both roads',
+    [claimPage, llms, guide].every((t) => /`audio`|<code>audio<\/code>/.test(t) && secs.test(t) && size.test(t) && AUDIO_CATEGORIES.every((id) => t.includes(id))));
+  check('...and each says the clip must be the sender\'s to publish, and that it cannot reject',
+    [claimPage, llms, guide].every((t) => /yours to publish/.test(t) && /(never a rejection|cannot fail a submission)/.test(t)));
+  check('/claim lists the sample among the files the city fetches', /your <code>audio<\/code> sample, and your live-feed URL/.test(claimPage));
 }
 
 for (const s of [away.server, site.server, api.server]) s.close();
