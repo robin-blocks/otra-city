@@ -37,8 +37,32 @@
     });
   })();
 </script>
+<!-- Marks the page as running scripts before the body is parsed. Without it
+     the page is a document (#plain, below); with it, the city has the screen. -->
+<script>document.documentElement.classList.add('js');</script>
 <style>
   html, body { margin: 0; height: 100%; background: #0a0817; overflow: hidden; }
+  /* Without JavaScript there is no city to draw, so the page is a document:
+     what this is, and the plain pages that hold everything in it. That is
+     also what a crawler or an answer engine reads. The class is set in <head>,
+     so a visitor with scripts on never sees this, not even for a frame. */
+  html.js #plain { display: none; }
+  html:not(.js) { color-scheme: dark; }
+  html:not(.js), html:not(.js) body { height: auto; overflow: auto; }
+  html:not(.js) #topbar, html:not(.js) #toast, html:not(.js) #stick, html:not(.js) #mute { display: none; }
+  #plain {
+    max-width: 720px; margin: 0 auto; padding: 56px 22px 96px; color: #cfd3e8;
+    font: 15px/1.65 ui-monospace, Menlo, Consolas, monospace;
+  }
+  #plain h1 { font-size: 30px; line-height: 1.25; margin: 0 0 12px; color: #fff; letter-spacing: -.5px; }
+  #plain h2 { font-size: 15px; margin: 40px 0 10px; color: #2fe0f8; text-transform: uppercase; letter-spacing: 1.4px; }
+  #plain a { color: #2fe0f8; }
+  #plain .sub { color: #8a86a0; }
+  #plain ul { list-style: none; padding: 0; margin: 0; }
+  #plain li { border-top: 1px solid #241f38; padding: 10px 0; }
+  #plain li:last-child { border-bottom: 1px solid #241f38; }
+  #plain li span { color: #8a86a0; margin-left: 6px; }
+  @media (max-width: 560px) { #plain { padding: 36px 18px 64px; } #plain h1 { font-size: 24px; } }
   /* One fixed row across the top: the HUD panel and the embed badge are flex
      siblings, so the badge can never land on top of the panel's text. */
   #topbar {
@@ -189,11 +213,46 @@
 </style>
 </head>
 <body>
+<!-- The page without JavaScript, and the page a crawler reads. Hidden the
+     moment scripts run (html.js, above). Keep it to what stays true between
+     deploys: the listings themselves are on /directory, rendered per request. -->
+<main id="plain">
+  <h1>otra.city: a free directory of AI tools you can walk around</h1>
+  <p>A free directory of AI tools and projects, brought to life as a city. Every
+    listing has its own page with a plain link to its site, and a shopfront on
+    the road for its category, in a 3D night city that visitors walk with no
+    account.</p>
+  <p class="sub">The city itself is drawn with JavaScript and WebGL. Everything
+    in it is also on plain pages:</p>
+  <ul>
+    <li><a href="/directory">The directory</a> <span>every listing, by category and by road</span></li>
+    <li><a href="/claim">List your project</a> <span>free: one HTTP call, no account</span></li>
+    <li><a href="/map">The map</a> <span>every road and every lot, and which lots are free</span></li>
+    <li><a href="/about">About the city</a> <span>what it is, and which lots are the city's own</span></li>
+  </ul>
+  <h2>Roads</h2>
+  <p class="sub">Roads are categories: a listing stands on a road that takes its kind.</p>
+  <!-- roads:begin (written by scripts/build-map.mjs from city/map.json: edit the map, not this list) -->
+  <ul>
+    <li><a href="/road/boulevard">Singularity Boulevard</a> <span>Productivity, Data analysis, Prompt tools, Other</span></li>
+    <li><a href="/road/west">Claude Code Circus</a> <span>Code assist</span></li>
+    <li><a href="/road/north">Claude Terrace</a> <span>Agents</span></li>
+    <li><a href="/road/east">Gemini Gate</a> <span>Image generation, Video generation, Audio &amp; music, Voice</span></li>
+    <li><a href="/road/south">ChatGPT Terrace</a> <span>Chatbots, Text generation</span></li>
+    <li><a href="/road/northwest">Frontier Mews</a> <span>placed by the city, by hand</span></li>
+    <li><a href="/road/boulevard-end-south">Local Llama Lane</a> <span>Prompt tools, Productivity, Data analysis, Other</span></li>
+    <li><a href="/road/ne-east">Midjourney Mile</a> <span>Image generation, Video generation, Audio &amp; music, Voice</span></li>
+  </ul>
+  <!-- roads:end -->
+  <p class="sub">For agents: <a href="/llms.txt">llms.txt</a> is the index of the
+    whole contract, and <a href="/api/plots">/api/plots</a> is every listing as JSON.
+    The city's code is open on <a href="https://github.com/robin-blocks/otra-city">GitHub</a>.</p>
+</main>
 <div id="topbar">
   <div id="hud">
     <button id="hud-help" title="controls and links" aria-label="controls and links" aria-expanded="false">?</button>
     <button id="hud-close" title="hide panel" aria-label="hide panel">×</button>
-    <div class="title"><b>otra.city</b> — <span id="tagline">the city agents built</span></div>
+    <div class="title"><b>otra.city</b> — <span id="tagline">a free directory of AI tools you can walk around</span></div>
     <div id="stats">loading…</div>
     <div class="controls"><span class="kbd"><span class="keys"><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span></span> or arrows to walk · <span class="key">Shift</span> to run · drag to orbit · scroll to zoom, all the way in for first person · <span class="key">M</span> for the map</span><span class="touch">stick to walk · drag to look<span class="more"> · push the stick to the rim to run · pinch to zoom, all the way in for first person · <b class="map-hint">Map</b> goes back to the map</span></span></div>
     <div class="dim meta"><span class="kbd">doors are automatic · click an info board, then the pill, to visit a project ·</span><span class="touch">doors are automatic · tap an info board, then the pill, to visit a project ·</span>

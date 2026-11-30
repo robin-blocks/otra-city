@@ -439,6 +439,42 @@ const listing = (over = {}) => ({
   const hd = renderDirectory(manifest, plat);
   check('the directory lists every road with a listing and every category',
     hd.includes(`/road/${demo.road}`) && hd.includes('image-generation') === false /* labels, not ids */ && hd.includes('Image generation'));
+  // Titled the way someone searches, by category LABEL (an id like
+  // image-generation is a payload value, not a phrase anyone types), with the
+  // street name kept, and the city's card to unfurl with.
+  const headOf = (h) => ({
+    title: h.match(/<title>([^<]*)<\/title>/)?.[1],
+    description: h.match(/<meta name="description" content="([^"]*)">/)?.[1] || '',
+    image: h.match(/<meta property="og:image" content="([^"]*)">/)?.[1],
+    card: /<meta name="twitter:card" content="summary_large_image">/.test(h),
+  });
+  const hasId = (s) => CATEGORY_IDS.some((id) => id.includes('-') && s.includes(id));
+  const CITY_CARD = 'https://otra.city/og/city.jpg';
+  const dh = headOf(hd);
+  check('the directory is titled as the search it answers', dh.title === 'Free AI tools directory, by category · otra.city', dh.title);
+  check('the directory says its categories by label, and unfurls with the city\'s card',
+    dh.description.includes('image generation') && !hasId(dh.description) && dh.image === CITY_CARD && dh.card, dh.description);
+  const gate = manifest.roads.find((r) => r.id === 'east');
+  const gh = renderRoad('east', manifest, plat);
+  const gHead = headOf(gh);
+  check('a road is titled as the search it answers, street name kept',
+    gHead.title === `AI tools for image generation, video generation, audio &amp; music and voice — ${esc(gate.name)} · otra.city`, gHead.title);
+  const onGate = manifest.lots.filter((l) => l.road === 'east');
+  check('a road\'s description names what stands on it, by label, never by id',
+    gHead.description.startsWith('AI tools for image generation') && !hasId(gHead.description) &&
+    onGate.every((l) => gHead.description.includes(esc(l.name))), gHead.description);
+  check('a road page still gives an agent the category id to send', gh.includes('<code>image-generation</code>'));
+  const roadHeads = manifest.roads.map((r) => ({ r, h: headOf(renderRoad(r.id, manifest, plat)) }));
+  const badRoads = roadHeads.filter(({ r, h }) => !h.title?.includes(esc(r.name)) || hasId(h.title) || hasId(h.description) || h.image !== CITY_CARD || !h.card);
+  check(`every road (${roadHeads.length}) is titled with its street, by label, with a card`, !badRoads.length, badRoads.map(({ r }) => r.id).join(', '));
+  check('the city\'s own road is named, not left as a bare id',
+    roadHeads.filter(({ r }) => !(r.categories || []).length).every(({ r, h }) => h.title === `${esc(r.name)}, a road the city places by hand · otra.city`));
+  const emptied = headOf(renderRoad('east', { ...manifest, lots: manifest.lots.filter((l) => l.road !== 'east') }, plat));
+  check('an empty road says so instead of listing nobody', /Nothing listed yet; \d+ lots? free\./.test(emptied.description), emptied.description);
+  // a listing's name is a submitter's string, and a road's description now carries it
+  const hrh = renderRoad(demo.road, hostile, plat);
+  check('a hostile name in a road\'s description is text, never markup',
+    !hrh.includes('<script>alert') && headOf(hrh).description.includes('&lt;script&gt;alert(1)&lt;/script&gt;'));
   check('an unknown lot is nobody\'s page', renderLot('boulevard-999', manifest, plat) === null && renderRoad('nowhere', manifest, plat) === null);
   // a notice to quit (lib/inspector.mjs): on the lot page and the cards,
   // escaped like everything else, and absent when there is none

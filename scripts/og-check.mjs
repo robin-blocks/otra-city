@@ -20,7 +20,7 @@
 // stdlib only: the JPEG/PNG headers are read by hand.
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { renderShare } from '../api/pages.mjs';
+import { renderShare, renderDirectory, renderRoad } from '../api/pages.mjs';
 
 const ORIGIN = 'https://otra.city';
 const MAX_IMAGE_BYTES = 300 << 10;
@@ -115,6 +115,19 @@ for (const file of pages) {
     continue;
   }
   sweep(file, html);
+}
+
+// The directory and every road: rendered per request by api/pages.mjs, so not
+// in public/, and shared as often as a listing. They carry the city's card.
+{
+  const manifest = JSON.parse(readFileSync(join(pub, 'plots', 'index.json'), 'utf8'));
+  const plat = JSON.parse(readFileSync(join(pub, 'city', 'lots.json'), 'utf8'));
+  const before = failed;
+  quiet = true;
+  sweep('/directory', renderDirectory(manifest, plat));
+  for (const r of manifest.roads || []) sweep(`/road/${r.id}`, renderRoad(r.id, manifest, plat));
+  quiet = false;
+  if (failed === before) console.log(`PASS  ${`/directory and ${(manifest.roads || []).length} roads: each with the city's card`.padEnd(58)}`);
 }
 
 // The permalinks: every listing on the street, its head written over the real

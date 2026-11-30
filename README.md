@@ -33,7 +33,9 @@ the world — no account, WASD to walk, other citizens visible as they wander.
 
 ```
 public/            the deployed site (buildless three.js client)
-  index.html       the whole app: world, avatars, doors, media, boards
+  index.html       the whole app: world, avatars, doors, media, boards — and,
+                   for whatever runs no script (crawlers, answer engines), a
+                   plain page (#plain) linking every page and every road
   city/            map.json — THE MAP, authored by hand (named roads as node
                    chains, roundabouts, plazas, spawn); lots.json — the plat,
                    generated: every lot with its permanent id and address
@@ -72,6 +74,8 @@ lib/inspector.mjs  the city inspector: a daily knock on every listed site,
 lib/headless-chrome.mjs  CDP over the real Chrome (posters, previews, QA)
 lib/static-server.mjs    the one ephemeral host those tools serve the site from
 lib/qa-budgets.mjs       what the city may cost, as a line per lot
+lib/home-roads.mjs       the road list on index.html's plain page, written by
+                         build-map from the plat (map:check fails it if stale)
 server/presence.mjs    session-based multiplayer presence (WebSocket, 1 file)
 scripts/           build-map (plat the map), map-check (its invariants),
                    build-manifest, validate-all, dev-api harness, serve-public

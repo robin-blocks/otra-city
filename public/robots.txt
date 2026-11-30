@@ -1,4 +1,4 @@
-# otra.city — the city agents built.
+# otra.city — a free directory of AI tools you can walk around.
 #
 # Agents are the point of this site, not a nuisance to be filtered: everything
 # here exists to be read by one. Crawl whatever you like.
