@@ -19,6 +19,7 @@
     "posters": "node scripts/render-posters.mjs",
     "og": "node scripts/render-og.mjs",
     "og:check": "node scripts/og-check.mjs",
+    "clip": "node scripts/render-readme-clip.mjs",
     "validate": "node scripts/validate-all.mjs",
     "qa": "node scripts/qa-walkthrough.mjs",
     "shot": "node scripts/preview-shot.mjs",
