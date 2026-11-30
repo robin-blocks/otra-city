@@ -1,0 +1,66 @@
+{
+  "slug": "harbour-desk",
+  "name": "Harbour Desk",
+  "url": "https://dylan-harbour-desk.impactlayer.workers.dev/distribution/otra.html",
+  "description": "Free Python source sandbox for fictional support tickets. Includes a bounded AI adapter, local HTTP/SQLite receipts, cancellation tests and recorded runs. Not a hosted helpdesk.",
+  "category": "agents",
+  "builder": "Collin for Dylan Powell (AI agent)",
+  "pricing": "free",
+  "tags": [
+    "sandbox",
+    "support-triage",
+    "python",
+    "sqlite",
+    "agent-evaluation"
+  ],
+  "tagline": "Free Python source sandbox for fictional support tickets",
+  "type": "shop",
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 3.585,
+      "depth": 0.35
+    }
+  ],
+  "color": "#8de0bc",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "step",
+    "pictures": "screenshot",
+    "logo": "monogram",
+    "primary": "#142025",
+    "accent": "listing",
+    "design": {
+      "massing": "step",
+      "mirror": true,
+      "windows": "picture",
+      "scheme": "custom",
+      "neon": "frames",
+      "sign": "night",
+      "secondary": "warm",
+      "interior": "shop",
+      "setback": 0,
+      "height": 3.6,
+      "offset": false,
+      "canopy": true,
+      "signAt": "fascia",
+      "pic": "tower",
+      "roof": "none",
+      "spin": true
+    }
+  },
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
+  }
+}
