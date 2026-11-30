@@ -9,10 +9,16 @@
 // address is forever, and a map edit that would break that is a bug in the
 // edit, not something to write silently.
 //
+// It also writes the road list on the home page (public/index.html, between
+// its roads:begin / roads:end comments: lib/home-roads.mjs), because that
+// list is the plat's roads, the same as the sitemap's. `--check` fails when
+// the page has fallen behind the map.
+//
 // Usage: node scripts/build-map.mjs [--check]
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { platLots, roadSegments } from '../public/js/city-map.mjs';
+import { withRoadList } from '../lib/home-roads.mjs';
 
 const root = new URL('..', import.meta.url).pathname;
 const pub = join(root, 'public');
@@ -59,12 +65,19 @@ for (const r of Object.values(plat.roads)) {
   console.log(`${r.name.padEnd(20)} ${String(L.toFixed(0)).padStart(4)} m  ${String(r.lots.length).padStart(3)} lots  ${r.lots[0]} .. ${r.lots.at(-1)}`);
 }
 const platPath = join(pub, 'city', 'lots.json');
+const homePath = join(pub, 'index.html');
+const homeWas = readFileSync(homePath, 'utf8');
+const home = withRoadList(homeWas, Object.values(plat.roads));
+if (!home) { console.log('FAIL  public/index.html has no single roads:begin / roads:end pair to write the road list between'); failed += 1; }
 if (check) {
   const current = existsSync(platPath) ? readFileSync(platPath, 'utf8') : '';
   if (current !== out) { console.log('FAIL  public/city/lots.json is stale — run `npm run map`'); failed += 1; }
   else console.log('public/city/lots.json is current');
+  if (home && home !== homeWas) { console.log('FAIL  the road list in public/index.html is stale — run `npm run map`'); failed += 1; }
+  else if (home) console.log('the road list in public/index.html is current');
 } else if (!failed) {
   writeFileSync(platPath, out);
   console.log(`wrote public/city/lots.json (${Object.keys(plat.lots).length} lots on ${Object.keys(plat.roads).length} roads)`);
+  if (home !== homeWas) { writeFileSync(homePath, home); console.log('wrote the road list in public/index.html'); }
 }
 if (failed) process.exit(1);

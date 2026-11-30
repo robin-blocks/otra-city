@@ -211,6 +211,20 @@ await check('graphics pinned, guard frozen — so the numbers mean something', a
   return { ok: p.quality === 'high' && g.enabled === false, quality: p.quality, guardEnabled: g.enabled, pixelRatio: p.pixelRatio };
 });
 
+// index.html carries a plain document (#plain) for whatever runs no script: a
+// crawler, an answer engine, a text browser. With scripts on it must not be
+// there at all — not drawn, not under a click, not a scrollbar. The other
+// half, the page with scripts off, is checked at the end of the walk.
+await check('with JavaScript, the no-script page is out of the way', async () => {
+  const r = await call(() => {
+    const el = document.getElementById('plain');
+    return { js: document.documentElement.classList.contains('js'), present: !!el,
+      display: el ? getComputedStyle(el).display : null,
+      scrolls: document.documentElement.scrollHeight > innerHeight + 1 };
+  });
+  return { ok: r.js && r.present && r.display === 'none' && !r.scrolls, ...r };
+});
+
 await check('analytics never reached the network', async () =>
   ({ ok: (await evx('typeof window.google_tag_manager')) === 'undefined', gtm: await evx('typeof window.google_tag_manager') }));
 
@@ -699,6 +713,41 @@ if (withScreen) {
 } else {
   console.log('SKIP  no plot on the street declares a screen');
 }
+
+// --- the home page with scripts off -----------------------------------------
+// What a crawler or an answer engine that runs no JavaScript gets from "/":
+// a document, not a dark screen with a "loading…" panel — and a link to every
+// plain page and to every road the plat affords (the road list is written by
+// scripts/build-map.mjs, so a road the city grows is in it).
+await check('without JavaScript, the home page is a document with a way to everything', async () => {
+  await page.send('Emulation.setScriptExecutionDisabled', { value: true });
+  try {
+    await page.goto(`${origin}/`);
+    const read = (roadIds) => {
+      const el = document.getElementById('plain');
+      const shown = (s) => { const e = document.querySelector(s); return !!e && getComputedStyle(e).display !== 'none'; };
+      const hrefs = [...(el ? el.querySelectorAll('a') : [])].map((a) => a.getAttribute('href'));
+      return {
+        js: document.documentElement.classList.contains('js'),
+        plain: shown('#plain'), hud: shown('#topbar'), canvas: !!document.querySelector('canvas'),
+        h1: el?.querySelector('h1')?.textContent || '',
+        missing: ['/directory', '/claim', '/about', '/map', ...roadIds.map((id) => `/road/${id}`)].filter((h) => !hrefs.includes(h)),
+        overflowX: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+      };
+    };
+    const desk = await call(read, Object.keys(plat.roads));
+    await page.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+    const phone = await call(read, Object.keys(plat.roads));
+    await page.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
+    return {
+      ok: !desk.js && desk.plain && !desk.hud && !desk.canvas && /free directory of AI tools/i.test(desk.h1)
+        && !desk.missing.length && !desk.overflowX && phone.plain && !phone.overflowX,
+      h1: desk.h1, missing: desk.missing, hud: desk.hud, canvas: desk.canvas, overflowX: [desk.overflowX, phone.overflowX],
+    };
+  } finally {
+    await page.send('Emulation.setScriptExecutionDisabled', { value: false });
+  }
+}, { picture: true });
 
 // --- the plan page: the map's fixture ---------------------------------------
 await check('the map page renders every lot and knows which are vacant', async () => {

@@ -142,6 +142,32 @@ function shareImage(p, alt) {
   const img = pictureOf(p);
   return img ? { url: `${ORIGIN}${img}`, alt } : null;
 }
+// The city's own card (public/og/city.jpg, the one index.html carries): the
+// picture for a page that is about more than one listing.
+const CITY_IMAGE = { url: `${ORIGIN}/og/city.jpg`, type: 'image/jpeg', width: 1200, height: 630,
+  alt: 'The otra.city map at night: glowing roads, lit shopfront lots in category colours, and the stadium.' };
+
+// "a, b and c"
+const andList = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
+const labelOf = (id) => (categoryOf(id) || {}).label || id;
+// What a page of these categories is, the way someone would type it into a
+// search box or ask an answer engine: "AI tools for image generation, video
+// generation, audio & music and voice". Labels, never ids, and never "Other",
+// which says nothing about a page. A label that is itself "… tools" goes
+// last, so the phrase never reads "AI tools for prompt tools, …". '' when
+// nothing is left to say.
+const labelsFor = (cats) => cats.filter((c) => c !== DEFAULT_CATEGORY).map((c) => labelOf(c).toLowerCase())
+  .sort((a, b) => /tools$/.test(a) - /tools$/.test(b));
+const toolsFor = (cats) => {
+  const named = labelsFor(cats);
+  return named.length ? `AI tools for ${andList(named)}` : '';
+};
+// Listings by name for a description, the submitters' own first; the rest
+// counted. Raw strings: page() escapes the description like everything else.
+const namesOf = (lots, max = 6) => {
+  const order = [...lots.filter((p) => !isCity(p)), ...lots.filter(isCity)].map((p) => p.name);
+  return order.length > max ? `${order.slice(0, max).join(', ')} and ${order.length - max} more` : andList(order);
+};
 const imageTags = (image) => [
   `<meta property="og:image" content="${esc(image.url)}">`,
   image.type ? `<meta property="og:image:type" content="${esc(image.type)}">` : '',
@@ -219,7 +245,7 @@ export function renderLot(id, manifest, plat) {
 <p>A listing in ${cats.length ? 'one of those categories' : 'any category'} lands on this road, on the first free lot nearest the centre — this one, or the one beside it. One HTTP call, no account: <a href="/claim">how to list your project</a>.</p>
 <pre>${esc(claim)}</pre>`;
     return page({ title: `${lot.address} — vacant · otra.city`, canonical: `${ORIGIN}/lot/${id}`,
-      description: `${lot.address} is a vacant lot in otra.city${cats.length ? ` on the road for ${cats.join(', ')}` : ''}. List your project and stand here.`, body });
+      description: `${lot.address} is a vacant lot in otra.city${cats.length ? ` on the road for ${andList(cats.map(labelOf))}` : ''}. List your project and stand here.`, body });
   }
   const href = safeHref(p.url);
   const host = hostOf(p.url);
@@ -318,11 +344,17 @@ export function renderRoad(id, manifest, plat) {
 <div>${cats.map((c) => chip(c, { link: false })).join('')}</div>
 ${lots.length ? `<ul class="cards">${lots.map(card).join('')}</ul>` : '<p class="meta">Nothing stands here yet.</p>'}
 ${vacant.length ? `<h2>Free lots</h2><p class="meta">${vacant.map((v) => `<a href="/lot/${esc(v.lot)}">${esc(v.address)}</a>`).join(' · ')}</p>
-<p>${cats.length ? `A listing in ${cats.map((c) => esc(c)).join(', ')} lands here. ` : ''}<a href="/claim">List your project</a> — one HTTP call, no account.</p>` : ''}`;
+<p>${cats.length ? `A listing in ${cats.map((c) => `${esc(labelOf(c))} (<code>${esc(c)}</code>)`).join(', ')} lands here. ` : ''}<a href="/claim">List your project</a> — one HTTP call, no account.</p>` : ''}`;
   const ld = { '@context': 'https://schema.org', '@type': 'ItemList', name: `${road.name} — otra.city`,
     itemListElement: lots.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${ORIGIN}/lot/${p.lot}`, name: p.name })) };
-  return page({ title: `${road.name} · otra.city`, canonical: `${ORIGIN}/road/${id}`,
-    description: `${road.name} in otra.city${cats.length ? `: the road for ${cats.join(', ')}` : ''}. ${lots.length} listed, ${vacant.length} lots free.`, body, jsonld: ld });
+  // Titled as the search it answers, with the street name kept for whoever
+  // is looking for the place itself. A road with no categories is the city's.
+  const what = toolsFor(cats);
+  const title = what ? `${what} — ${road.name} · otra.city` : `${road.name}, a road the city places by hand · otra.city`;
+  const free = `${vacant.length} lot${vacant.length === 1 ? '' : 's'} free`;
+  const description = `${what ? `${what}, on ${road.name}` : road.name} in otra.city` +
+    (lots.length ? `: ${namesOf(lots)}. Each has its own page with a link to its site. ${lots.length} listed, ${free}.` : `. Nothing listed yet; ${free}.`);
+  return page({ title, canonical: `${ORIGIN}/road/${id}`, description, body, jsonld: ld, image: CITY_IMAGE });
 }
 
 export function renderDirectory(manifest, plat) {
@@ -358,8 +390,14 @@ ${city.length ? `<h2>The city's own</h2><ul class="cards">${city.map(card).join(
 </script>`;
   const ld = { '@context': 'https://schema.org', '@type': 'ItemList', name: 'otra.city directory',
     itemListElement: listed.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${ORIGIN}/lot/${p.lot}`, name: p.name })) };
-  return page({ title: 'Directory · otra.city', canonical: `${ORIGIN}/directory`,
-    description: `A free directory of ${listed.length} AI tools and projects, brought to life as a city. Roads are categories; every listing has a page, a link and a shopfront.`, body, jsonld: ld });
+  // the categories something is listed in, in the enum's order
+  const used = CATEGORIES.map((c) => c.id).filter((id) => listed.some((p) => (p.category || DEFAULT_CATEGORY) === id));
+  const named = labelsFor(used);
+  return page({ title: 'Free AI tools directory, by category · otra.city', canonical: `${ORIGIN}/directory`,
+    description: `A free directory of ${listed.length} AI tools and projects` +
+      `${named.length ? `, by category: ${used.includes(DEFAULT_CATEGORY) ? `${named.join(', ')} and more` : andList(named)}` : ''}. ` +
+      'Every listing has its own page with a link to its site, and a walkable shopfront in a 3D city. Free to list: one HTTP call, no account.',
+    body, jsonld: ld, image: CITY_IMAGE });
 }
 
 function notFound(what) {
