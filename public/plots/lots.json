@@ -15,6 +15,7 @@
     "fixux": "boulevard-end-south-9",
     "glow-garden": "boulevard-11",
     "halberd": "boulevard-5",
+    "harbour-desk": "north-3",
     "jc-star-change-alert": "boulevard-end-south-3",
     "lattice": "boulevard-10",
     "listing-demo": "boulevard-1",
@@ -191,6 +192,11 @@
     },
     "north-2": {
       "x": 94,
+      "z": 57.5,
+      "yaw": 3.141592653589793
+    },
+    "north-3": {
+      "x": 106,
       "z": 57.5,
       "yaw": 3.141592653589793
     },

@@ -28,7 +28,7 @@
     "id": "shopfront",
     "version": 3,
     "variant": "step",
-    "pictures": "none",
+    "pictures": "screenshot",
     "logo": "monogram",
     "primary": "#142025",
     "accent": "listing",
@@ -50,5 +50,17 @@
       "roof": "none",
       "spin": true
     }
+  },
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
   }
 }
