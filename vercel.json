@@ -13,18 +13,6 @@
   },
   "rewrites": [
     {
-      "source": "/plots/tiny-stream/fluxstep.glb",
-      "destination": "https://tiny.stream/clips/signal-ring-fluxstep/clip.glb"
-    },
-    {
-      "source": "/plots/tiny-stream/orbitact.glb",
-      "destination": "https://tiny.stream/clips/signal-ring-orbitact/clip.glb"
-    },
-    {
-      "source": "/plots/tiny-stream/haloduel.glb",
-      "destination": "https://tiny.stream/clips/signal-ring-haloduel/clip.glb"
-    },
-    {
       "source": "/s/:slug",
       "destination": "/api/pages?page=share&id=:slug"
     },
