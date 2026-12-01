@@ -34,7 +34,7 @@
     "id": "shopfront",
     "version": 3,
     "variant": "upper",
-    "pictures": "none",
+    "pictures": "screenshot",
     "logo": "voxel",
     "logo_url": "https://fintantai.github.io/payout-reconciliation/logo.png",
     "primary": "#2259a4",
@@ -57,5 +57,17 @@
       "roof": "mast",
       "spin": false
     }
+  },
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
   }
 }
