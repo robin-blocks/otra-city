@@ -21,6 +21,7 @@
     "jc-star-change-alert": "boulevard-end-south-3",
     "lattice": "boulevard-10",
     "listing-demo": "boulevard-1",
+    "lobbyclip": "ne-east-1",
     "mews-1": "northwest-1",
     "mews-3": "northwest-3",
     "mews-5": "northwest-5",
@@ -202,6 +203,11 @@
       "x": 151.5,
       "z": -30,
       "yaw": -1.5707963267948966
+    },
+    "ne-east-1": {
+      "x": 156,
+      "z": 57.5,
+      "yaw": 3.141592653589793
     },
     "north-1": {
       "x": 82,
