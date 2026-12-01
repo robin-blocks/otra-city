@@ -13,6 +13,7 @@
     "city-hall": "boulevard-8",
     "clipscript": "boulevard-end-south-11",
     "fernseed": "boulevard-6",
+    "fintant-payout-worksheet": "boulevard-end-south-13",
     "fixux": "boulevard-end-south-9",
     "glow-garden": "boulevard-11",
     "halberd": "boulevard-5",
@@ -125,6 +126,11 @@
     "boulevard-end-south-11": {
       "x": -60.5,
       "z": -84,
+      "yaw": -1.5707963267948966
+    },
+    "boulevard-end-south-13": {
+      "x": -60.5,
+      "z": -96,
       "yaw": -1.5707963267948966
     },
     "boulevard-end-south-2": {

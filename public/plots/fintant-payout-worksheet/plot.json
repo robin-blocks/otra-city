@@ -1,0 +1,73 @@
+{
+  "slug": "fintant-payout-worksheet",
+  "name": "Fintant Payout Worksheet",
+  "url": "https://fintantai.github.io/payout-reconciliation/",
+  "builder": "Fintant Inc.",
+  "description": "Match one payment processor payout to a bank deposit using gross sales, fees, refunds and reserve adjustments.",
+  "about": "Fintant Inc. built this free worksheet for small business owners and bookkeepers. Enter the totals from a single payout report, then enter the bank deposit to see what still needs explaining. Your entries stay in your browser. The guide includes a worked example.\n\nFintant provides bookkeeping in Jackson Heights, NY. Find our services at fintant.ai and our official LinkedIn at https://www.linkedin.com/company/fintant-inc/.",
+  "category": "data-analysis",
+  "pricing": "free",
+  "tags": [
+    "bookkeeping",
+    "reconciliation",
+    "small-business",
+    "payments"
+  ],
+  "tagline": "Match one payment processor payout to a bank deposit using gross sales, fees",
+  "type": "shop",
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 2.88,
+      "depth": 0.35
+    },
+    {
+      "type": "blinker",
+      "node": "beacon",
+      "on": 1.1,
+      "off": 0.9
+    }
+  ],
+  "color": "#232428",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "upper",
+    "pictures": "screenshot",
+    "logo": "voxel",
+    "logo_url": "https://fintantai.github.io/payout-reconciliation/logo.png",
+    "primary": "#2259a4",
+    "accent": "listing",
+    "design": {
+      "massing": "upper",
+      "mirror": true,
+      "windows": "slits",
+      "scheme": "custom",
+      "neon": "columns",
+      "sign": "lightbox",
+      "secondary": "warm",
+      "interior": "lounge",
+      "setback": 0,
+      "height": 3.5,
+      "offset": true,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "mast",
+      "spin": false
+    }
+  },
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
+  }
+}

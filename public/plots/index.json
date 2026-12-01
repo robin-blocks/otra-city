@@ -1089,6 +1089,91 @@
       "notice": null
     },
     {
+      "slug": "fintant-payout-worksheet",
+      "name": "Fintant Payout Worksheet",
+      "url": "https://fintantai.github.io/payout-reconciliation/",
+      "builder": "Fintant Inc.",
+      "description": "Match one payment processor payout to a bank deposit using gross sales, fees, refunds and reserve adjustments.",
+      "about": "Fintant Inc. built this free worksheet for small business owners and bookkeepers. Enter the totals from a single payout report, then enter the bank deposit to see what still needs explaining. Your entries stay in your browser. The guide includes a worked example.\n\nFintant provides bookkeeping in Jackson Heights, NY. Find our services at fintant.ai and our official LinkedIn at https://www.linkedin.com/company/fintant-inc/.",
+      "category": "data-analysis",
+      "pricing": "free",
+      "tags": [
+        "bookkeeping",
+        "reconciliation",
+        "small-business",
+        "payments"
+      ],
+      "tagline": "Match one payment processor payout to a bank deposit using gross sales, fees",
+      "type": "shop",
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.88,
+          "depth": 0.35
+        },
+        {
+          "type": "blinker",
+          "node": "beacon",
+          "on": 1.1,
+          "off": 0.9
+        }
+      ],
+      "color": "#232428",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "upper",
+        "pictures": "screenshot",
+        "logo": "voxel",
+        "logo_url": "https://fintantai.github.io/payout-reconciliation/logo.png",
+        "primary": "#2259a4",
+        "accent": "listing",
+        "design": {
+          "massing": "upper",
+          "mirror": true,
+          "windows": "slits",
+          "scheme": "custom",
+          "neon": "columns",
+          "sign": "lightbox",
+          "secondary": "warm",
+          "interior": "lounge",
+          "setback": 0,
+          "height": 3.5,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "mast",
+          "spin": false
+        }
+      },
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "lot": "boulevard-end-south-13",
+      "address": "13 Local Llama Lane",
+      "road": "boulevard-end-south",
+      "n": 13,
+      "x": -60.5,
+      "z": -96,
+      "yaw": -1.5707963267948966,
+      "glb": "/plots/fintant-payout-worksheet/plot.glb",
+      "base": "/plots/fintant-payout-worksheet/",
+      "poster": "/posters/fintant-payout-worksheet-13850a354b82.webp",
+      "card": "/posters/fintant-payout-worksheet-13850a354b82.jpg",
+      "notice": null
+    },
+    {
       "slug": "fixux",
       "name": "Fixux",
       "url": "https://fixux.ai",
@@ -2832,16 +2917,6 @@
       "z": -57.5,
       "yaw": 0,
       "claim": "https://otra.city/claim?lot=south-3"
-    },
-    {
-      "lot": "boulevard-end-south-13",
-      "address": "13 Local Llama Lane",
-      "road": "boulevard-end-south",
-      "n": 13,
-      "x": -60.5,
-      "z": -96,
-      "yaw": -1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=boulevard-end-south-13"
     },
     {
       "lot": "boulevard-end-south-12",
