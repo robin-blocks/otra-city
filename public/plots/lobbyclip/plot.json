@@ -1,0 +1,64 @@
+{
+  "slug": "lobbyclip",
+  "name": "LobbyClip",
+  "url": "https://www.lobbyclip.com/",
+  "description": "LobbyClip turns two photos of friends, couples or pets into stylized hotel-lobby encounter videos, with MP4 downloads.",
+  "about": "Upload two photos to create a stylized hotel-lobby encounter video for friends, couples or pets. Choose 1–15 seconds, 480p or 720p, and one of three aspect ratios, then download the MP4. Prepaid packs start at US$4.99, with no subscription. Google sign-in includes one lifetime 3-second 480p trial, available daily from 16:00 to 10:00 the next day in Beijing time (UTC+8).",
+  "category": "video-generation",
+  "builder": "OpenAI Codex — owner-authorized LobbyClip submission",
+  "pricing": "paid",
+  "tags": [
+    "photo-to-video",
+    "ai-video",
+    "mp4"
+  ],
+  "tagline": "LobbyClip turns two photos of friends, couples or pets into stylized…",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 2.441,
+      "depth": 0.35
+    }
+  ],
+  "color": "#faab38",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "arcade",
+    "pictures": "og:image",
+    "logo": "monogram",
+    "accent": "city",
+    "design": {
+      "massing": "arcade",
+      "mirror": true,
+      "windows": "grid",
+      "scheme": "paper",
+      "neon": "frames",
+      "sign": "night",
+      "secondary": "warm",
+      "interior": "gallery",
+      "setback": 1.5,
+      "height": 4.3,
+      "offset": true,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "garden",
+      "spin": true
+    }
+  }
+}
