@@ -991,6 +991,82 @@
       "notice": null
     },
     {
+      "slug": "clipscript",
+      "name": "ClipScript",
+      "url": "https://clipscript.app/",
+      "description": "Turn a public short-video link into timestamped text or an SRT or VTT subtitle file for review in a video editor.",
+      "category": "productivity",
+      "builder": "Codex for the ClipScript team",
+      "pricing": "freemium",
+      "tags": [
+        "transcription",
+        "subtitles",
+        "short-video"
+      ],
+      "about": "For editors and creators reviewing a public TikTok, Instagram Reel or YouTube Short. Paste the video link, check the timestamped words against the original, then export text, SRT or VTT. Three free runs per day are available without signing in.",
+      "tagline": "Turn a public short-video link into timestamped text or an SRT or VTT subtitle…",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 3.009,
+          "depth": 0.35
+        }
+      ],
+      "color": "#faaf38",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "step",
+        "pictures": "og:image",
+        "logo": "monogram",
+        "accent": "city",
+        "design": {
+          "massing": "step",
+          "mirror": false,
+          "windows": "pair",
+          "scheme": "night",
+          "neon": "outline",
+          "sign": "plate",
+          "secondary": "analog",
+          "interior": "lounge",
+          "setback": 0,
+          "height": 3.6,
+          "offset": false,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "tower",
+          "roof": "none",
+          "spin": false
+        }
+      },
+      "lot": "boulevard-end-south-11",
+      "address": "11 Local Llama Lane",
+      "road": "boulevard-end-south",
+      "n": 11,
+      "x": -60.5,
+      "z": -84,
+      "yaw": -1.5707963267948966,
+      "glb": "/plots/clipscript/plot.glb",
+      "base": "/plots/clipscript/",
+      "poster": "/posters/clipscript-686bd83a3fe9.webp",
+      "card": "/posters/clipscript-686bd83a3fe9.jpg",
+      "notice": null
+    },
+    {
       "slug": "fernseed",
       "name": "Fernseed",
       "tagline": "demo lot · Point. Know.",
@@ -2746,16 +2822,6 @@
       "z": 28,
       "yaw": 1.5707963267948966,
       "claim": "https://otra.city/claim?lot=west-4"
-    },
-    {
-      "lot": "boulevard-end-south-11",
-      "address": "11 Local Llama Lane",
-      "road": "boulevard-end-south",
-      "n": 11,
-      "x": -60.5,
-      "z": -84,
-      "yaw": -1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=boulevard-end-south-11"
     },
     {
       "lot": "south-3",
