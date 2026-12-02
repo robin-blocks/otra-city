@@ -104,7 +104,7 @@ function drawBlock(x, text, spec, W, fill) {
   lines.forEach((t, i) => x.fillText(t, ROW.padX, spec.y + i * lead));
 }
 
-function drawBoard(x, ox, oy, { address, title, subtitle, foot1, foot2, color }) {
+function drawBoard(x, ox, oy, { address, title, subtitle, foot1, foot2, color, foot1Color = '#8a86a0' }) {
   const W = ROW.right - ROW.padX;
   // shrink-to-fit: the widest size at or below `px` that holds `text` in W
   const fit = (text, weight, spec) => {
@@ -148,20 +148,34 @@ function drawBoard(x, ox, oy, { address, title, subtitle, foot1, foot2, color })
   // moves and never collides with it
   drawBlock(x, subtitle, ROW.subtitle, W, '#e9edf6');
 
-  line(foot1, '', ROW.foot1, '#8a86a0');
+  line(foot1, '', ROW.foot1, foot1Color);
   line(foot2, '', ROW.foot2, '#2fe0f8');
   x.restore();
 }
 
-// what a claimed lot's board says
-const claimedFields = (plot, color) => ({
-  address: (plot.address || '').toUpperCase(),
-  title: plot.name,
-  subtitle: plot.tagline,
-  foot1: `built by ${plot.builder || 'unknown'}`,
-  foot2: `otra.city/s/${plot.slug}`,
-  color,
-});
+// What a claimed lot's board says. When the project shipped something in
+// the last month (its changelog, api/changelog.mjs), the line under the
+// tagline says what, in the shop's colour, instead of who built the board.
+const FRESH_MS = 30 * 86400e3;
+const clipLine = (s, n) => (s.length <= n ? s : `${s.slice(0, n - 1).replace(/\s+\S*$/, '')}…`);
+function newsLine(latest, now = Date.now()) {
+  const t = Date.parse(latest?.date);
+  if (!latest?.title || !Number.isFinite(t) || now - t > FRESH_MS) return null;
+  const d = Math.max(0, Math.floor((now - t) / 86400e3));
+  return `NEW · ${clipLine(latest.title, 40)} · ${d === 0 ? 'today' : `${d}d ago`}`;
+}
+const claimedFields = (plot, color) => {
+  const news = newsLine(plot.latest);
+  return {
+    address: (plot.address || '').toUpperCase(),
+    title: plot.name,
+    subtitle: plot.tagline,
+    foot1: news || `built by ${plot.builder || 'unknown'}`,
+    ...(news ? { foot1Color: color } : {}),
+    foot2: `otra.city/s/${plot.slug}`,
+    color,
+  };
+};
 // and what it says once the inspector has served a notice to quit: the site
 // has stayed dead for two days, and the board says so in the city's words
 const shortDate = (iso) => {
@@ -280,7 +294,8 @@ function claimedBoards(inst, lots) {
     faces.push({
       matrix: f.matrix,
       fields: plot.notice ? noticeFields(plot) : claimedFields(plot, '#' + accent.getHexString()),
-      link: { name: plot.name, url: plot.url },
+      // the slug is what the visit counter files a click under (index.html)
+      link: { name: plot.name, url: plot.url, slug: plot.slug },
     });
   }
   return faces;
@@ -355,8 +370,27 @@ function vacantLots(inst, vacant, surface) {
 
 // `surface`: js/ground.js's patch for ground materials, for the vacant pads.
 // Optional, like buildRoads' — a page that does not pass one is unchanged.
+// Each shop's newest changelog line (api/changelog.mjs). Asked for beside
+// the manifest and never waited on for long: a slow or missing answer means
+// boards without the line, not a city that does not load.
+async function latestLines() {
+  try {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 1500);
+    const r = await fetch('/api/changelog', { signal: ctl.signal });
+    clearTimeout(t);
+    if (!r.ok) return {};
+    return (await r.json()).entries || {};
+  } catch { return {}; }
+}
+
 export async function loadStreet(scene, { surface = (m) => m } = {}) {
-  const manifest = await (await fetch('/plots/index.json?t=' + Date.now())).json();
+  const [manifest, latest] = await Promise.all([
+    fetch('/plots/index.json?t=' + Date.now()).then((r) => r.json()),
+    latestLines(),
+  ]);
+  // on the lot itself, so the map card (js/overview.js) can say it too
+  for (const p of manifest.lots) if (latest[p.slug]) p.latest = latest[p.slug];
   const g = new THREE.Group();
   g.name = 'street';
   scene.add(g);

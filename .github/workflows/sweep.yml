@@ -1,0 +1,55 @@
+# Every three hours: count yesterday's visits and read every shop's changelog.
+#
+# Two public endpoints on the city itself, so nothing is checked out and no
+# secret is used here:
+#
+#   POST /api/footfall?rollup=1   counts the days that are over into the visit
+#                                 summary and deletes their per-visitor files
+#                                 (lib/footfall.mjs); does nothing if it ran in
+#                                 the last ten minutes
+#   POST /api/changelog           reads each third-party shop's feed that is
+#                                 due, and puts its newest entry on the board
+#                                 and listing page (lib/changelog.mjs)
+#
+#   gh workflow run sweep.yml     # now
+#
+# Red means an endpoint did not answer 200: the job itself failed. A feed that
+# cannot be read is not red; it is a count in the summary.
+name: sweep — visits and changelogs
+on:
+  schedule:
+    - cron: '23 */3 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: sweep
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: count the visits
+        run: |
+          curl --fail-with-body -sS --max-time 90 -X POST 'https://otra.city/api/footfall?rollup=1' \
+            -H 'user-agent: otra-city-sweep-workflow/1.0' | tee "$RUNNER_TEMP/visits.json"
+      - name: read the changelogs
+        run: |
+          curl --fail-with-body -sS --max-time 90 -X POST https://otra.city/api/changelog \
+            -H 'user-agent: otra-city-sweep-workflow/1.0' | tee "$RUNNER_TEMP/changelog.json"
+      - name: summary
+        if: always()
+        run: |
+          {
+            echo '### visits'
+            echo '```json'
+            cat "$RUNNER_TEMP/visits.json" 2>/dev/null || echo '(no answer)'
+            echo '```'
+            echo '### changelogs'
+            echo '```json'
+            cat "$RUNNER_TEMP/changelog.json" 2>/dev/null || echo '(no answer)'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

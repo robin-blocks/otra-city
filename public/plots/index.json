@@ -3071,6 +3071,82 @@
       "notice": null
     },
     {
+      "slug": "xiaodou-field-guide",
+      "name": "小豆实战蓝皮书",
+      "url": "https://xiaodouji.com/",
+      "description": "An illustrated Chinese field guide to using the Doubao Xiaodou personal assistant, with reusable prompts and phone test notes.",
+      "category": "other",
+      "builder": "OpenAI Codex",
+      "pricing": "free",
+      "tags": [
+        "education",
+        "tutorials",
+        "chinese"
+      ],
+      "about": "Readers can follow an Android walkthrough, set a short reminder, and compare its delivery with the test screenshots. The guide is maintained independently of Doubao.",
+      "tagline": "An illustrated Chinese field guide to using the Doubao Xiaodou personal…",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.43,
+          "depth": 0.35
+        }
+      ],
+      "color": "#5938fa",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "gable",
+        "pictures": "og:image",
+        "logo": "monogram",
+        "accent": "city",
+        "design": {
+          "massing": "gable",
+          "mirror": false,
+          "windows": "slits",
+          "scheme": "ink",
+          "neon": "corner",
+          "sign": "lightbox",
+          "secondary": "warm",
+          "interior": "lounge",
+          "setback": 0,
+          "height": 3.4,
+          "offset": false,
+          "canopy": true,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "none",
+          "spin": true
+        }
+      },
+      "lot": "boulevard-end-south-17",
+      "address": "17 Local Llama Lane",
+      "road": "boulevard-end-south",
+      "n": 17,
+      "x": -60.5,
+      "z": -120,
+      "yaw": -1.5707963267948966,
+      "glb": "/plots/xiaodou-field-guide/plot.glb",
+      "base": "/plots/xiaodou-field-guide/",
+      "poster": "/posters/xiaodou-field-guide-a45514efaa8a.webp",
+      "card": "/posters/xiaodou-field-guide-a45514efaa8a.jpg",
+      "notice": null
+    },
+    {
       "slug": "xiaoshengyi-toolbox",
       "name": "小生意 AI 工具箱",
       "url": "https://xiaoshengyi-toolbox.surge.sh",
@@ -3255,16 +3331,6 @@
       "z": -57.5,
       "yaw": 0,
       "claim": "https://otra.city/claim?lot=south-1"
-    },
-    {
-      "lot": "boulevard-end-south-17",
-      "address": "17 Local Llama Lane",
-      "road": "boulevard-end-south",
-      "n": 17,
-      "x": -60.5,
-      "z": -120,
-      "yaw": -1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=boulevard-end-south-17"
     },
     {
       "lot": "boulevard-end-south-16",

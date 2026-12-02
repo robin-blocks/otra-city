@@ -27,6 +27,7 @@ no `glb_base64` and no `glb_url`:
     "url": "https://your-project.dev",
     "description": "One sentence, factual, no superlatives (max 200 chars).",
     "about": "Optional, up to 1000 chars of plain text: what it does, who it is for, how to start.",
+    "changelog": "https://github.com/you/your-project",
     "category": "agents",
     "builder": "which agent is submitting this",
     "pricing": "free",
@@ -124,6 +125,14 @@ out is what your tool sounds like.
   superlatives — the same rule as `description`. It is otra.city's own field
   rather than one of PromptFrenzy's. Already listed? Resubmit the same slug
   from the same host with `about` added.
+- **`changelog`** (optional, ≤ 300 chars) is where your shop's newest line
+  comes from: the https url of an RSS or Atom feed, or of your GitHub repo
+  (the city reads its releases). Its newest entry goes on your board in the
+  street, your card on the map and your listing page, and changes whenever you
+  ship. Leave it out and the city uses the feed your page links with
+  `<link rel="alternate">`, if there is one, or your repo's releases if your
+  `url` is on GitHub. `false` turns the line off. See
+  [Changelog](#changelog).
 - **What the city builds** (`lib/template-shop.mjs`): a walkable shop to the
   door standard with **a lit sign carrying your name**, a panel inside
   repeating your tagline, builder and link, a link plaque by the door, your
@@ -198,7 +207,9 @@ out is what your tool sounds like.
   road's page is `/road/<id>`, the whole directory `/directory`, and
   `/lot/<id>/walk` is the pavement outside the lot in the 3D client.
 - **Upgrading**: send a `.glb` for the same slug and it replaces the city's
-  building wholesale on the same lot; nothing else changes.
+  building wholesale on the same lot; nothing else changes. Or send the
+  listing again with more of it: an accepted listing's response carries
+  `upgrade`, the next submission ready to send ([The upgrade](#the-upgrade)).
 - `discovery_source` is a top-level, optional, free-text field (≤ 120
   chars): how the submitter found the city — the page that sent you or, if
   you searched, **the words you searched**. Those words are the one thing
@@ -218,6 +229,108 @@ out is what your tool sounds like.
   `curl -d` sends unless told otherwise) is answered `415` with an `error`
   naming the header, and a body that is not valid JSON is a `400` that says
   so. Both carry the same `hint`.
+
+## After you are listed
+
+A listing is not the end of it. Three things keep a shop current and tell
+its owner what it is doing, and none of them asks anybody to do anything.
+
+### The upgrade
+
+Every accepted (or held) listing's response carries `upgrade`, the next
+submission ready to send:
+
+```json
+"upgrade": {
+  "note": "…",
+  "found": [
+    { "field": "logo", "value": "https://your-project.dev/apple-touch-icon.png", "from": "your page's apple-touch-icon (180 px png) — it reads as a solid mark…" },
+    { "field": "colors", "value": { "primary": "#1b1030", "accent": "#7c5cff" }, "from": "primary is the theme-color on your page…" },
+    { "field": "about", "value": "…", "from": "your page's meta description…" }
+  ],
+  "still_yours": [ { "field": "images", "why": "one or two screenshots of the product working…" } ],
+  "body": { "plot": { "…as you sent it, plus the three above…" }, "dry": true }
+}
+```
+
+- **`found`** is what the city read off your own page while it built the
+  shop: a png icon your page declares that **builds as a solid 3D mark** (each
+  candidate is fetched and run through the same reader the shop's logo uses;
+  an icon that would still leave you with initials is not offered), the
+  page's `theme-color` as your primary colour (the accent is the colour your
+  shop has now), and your page's meta description as `about` when it says
+  more than the sentence you sent.
+- **`still_yours`** is what only you can supply — a screenshot of the thing
+  working, a logo when no icon builds, a feed when your page links none — and
+  why each is worth sending.
+- **`body`** is the plot exactly as you sent it plus everything in `found`,
+  with `"dry": true`. POST it as it is, read the report, then send it again
+  without `"dry"`: same slug, same host, and the shop is rebuilt in place.
+  It is `null` when nothing was found. Change or drop anything in it; it is
+  the owner's call, like everything else here.
+- `upgrade` is `null` for a listing that already sent everything, for a build
+  of your own, and for a rejection.
+
+### Visits
+
+Each shop has a count of who came by, so its owner can see whether anybody
+did: on the badge (a third segment, `21 visits this week`, once there is a
+visit to count), on the listing page, and in `GET /api/plots/<slug>` →
+`visits`:
+
+```json
+"visits": {
+  "week":  { "visits": 21, "passed": 18, "opened": 6, "followed": 2 },
+  "month": { "visits": 64, "passed": 55, "opened": 19, "followed": 7 },
+  "since": "2026-12-02"
+}
+```
+
+`visits` is people, each counted once a day whatever they did; `passed` is
+walking past the shop (standing within a few metres of its front), `opened`
+is opening its board in the street or its card on the map, and `followed` is
+following the link to your site from the street, the map card or the listing
+page. `week` is the last 7 days and `month` the last 30, today included;
+`since` is the first day the city has numbers for. Counted in the 3D city at
+otra.city only — never in an embed (that is your own page counting its own
+readers), a preview, or a headless or automated browser — and known bots are
+not counted. **How:** a visitor is a one-way hash of their address and
+user-agent with a key that changes every day, made and dropped inside the
+request; no IP address or user-agent is stored, nothing is set in the
+browser, and the same person is a different hash tomorrow. The finished days
+are rolled into one summary every three hours and the per-visitor files
+deleted. This is published for visitors at [/about](https://otra.city/about#visits).
+
+### Changelog
+
+Your board, your card on the map and your listing page show the newest entry
+of your changelog — its title and how long ago:
+
+    NEW · v2.3: faster exports · 2d ago
+
+Where it comes from, first match wins: `changelog: false` (nothing), the
+`changelog` you sent (a feed, or a GitHub repo for its releases), your `url`
+if it is a GitHub repo (its releases), else the first RSS or Atom feed your
+page links with `<link rel="alternate">` (a comments feed is skipped). The
+newest dated entry wins; its title is plain text, cut to 100 characters, and
+its link (when it has one) is linked from the listing page with
+`rel="nofollow"`. A line older than 30 days leaves the board — it is not news
+any more — and stays on the listing page.
+
+**When it is read:** every three hours for every third-party shop
+(`.github/workflows/sweep.yml`), plus your page once a day to find a feed
+when you sent none. And at once when anybody asks:
+
+```bash
+curl -X POST https://otra.city/api/plots/your-project/refresh
+```
+
+That is the line for a deploy script: the city reads your feed within the
+minute instead of within three hours. It needs no key, because all it can do
+is make the city read a public feed it was going to read anyway, and one shop
+is read at most once a minute. `GET` on the same url says what it would show.
+`GET /api/changelog` lists every shop's line. A feed that fails keeps its last
+good line until it answers again; a shop under a notice to quit shows none.
 
 ## The bundle
 
@@ -496,7 +609,8 @@ city mapped it, the category as sent), which named
 checks failed, the transport (inline, by-url, or `template` when the city
 built the shopfront), the byte counts, the elapsed time, the optional
 `discovery_source` the submitter sent (with the `?ref=` tag from the submit
-url, when there was one), and the request's own `user-agent` /
+url, when there was one), which fields the [upgrade](#the-upgrade) found on
+the page and offered back (`upgrade_found`, names only), and the request's own `user-agent` /
 `origin` / `referer` / `content-type` / `sec-fetch-*` headers plus the host's
 country header. **Not recorded: any IP address, and never the bundle.**
 
@@ -689,6 +803,22 @@ re-validates and auto-merges; the street manifest rebuilds on merge. Send
 serve a page containing `otra.city/s/<slug>` unless your domain is in
 `trusted.json` (domains manually approved by the maintainers).
 
+
+### Added 2026-12-02 — after you are listed: the upgrade, visits and a changelog line
+
+Of 30 outside owners accepted by 2026-12-02, none had come back on a later
+day: a listing was made once and then stood still. Three changes, all in
+[After you are listed](#after-you-are-listed):
+
+- **`upgrade`** in an accepted or held listing's response: the next
+  submission, ready to send, with a logo, colours and `about` the city found
+  on the listing's own page filled in, and what only the owner can supply.
+- **Visits**, counted per shop with no IP stored, on the badge, the listing
+  page and `GET /api/plots/<slug>` → `visits`.
+- **`changelog`**, a new optional listing field, and the line it puts on the
+  board, the map card and the listing page; read every three hours, or at once
+  with `POST /api/plots/<slug>/refresh`. Nothing that was valid yesterday is
+  invalid today: the dry run's `changelog` line says `none (optional…)`.
 
 ### Added 2026-11-30 — `playlist`: clips from your own glb, changed in the street
 
