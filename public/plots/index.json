@@ -2911,10 +2911,7 @@
     {
       "slug": "vero-homework",
       "name": "Vero",
-      "url": "https://verohomework.com/try?from=otra-city",
       "builder": "Vero",
-      "description": "Try a one-question statistics challenge. Vero brings notes, suggested answers and saved corrections into supported practice pages in desktop Chrome.",
-      "about": "Ice cream sales and sunburns both rise in summer. Does that show causation or correlation? Make a choice in the free web demo, then review the reasoning.\n\nVero includes ten free answers in its desktop Chrome extension. Monthly access is $6.99 USD if you upgrade.",
       "category": "productivity",
       "pricing": "subscription",
       "tags": [
@@ -2922,7 +2919,10 @@
         "course-notes",
         "chrome-extension"
       ],
-      "tagline": "Try a one-question statistics challenge. Vero brings notes",
+      "url": "https://verohomework.com/practice-coin?from=otra-city",
+      "description": "Four heads in a row. What is the chance of heads on the next flip? Try Vero’s free practice challenge and check your reasoning.",
+      "about": "Make your pick on an original probability problem, then reveal the answer. Move on to a statistics or physics question, or use Vero with your own course notes in desktop Chrome. The extension includes ten free answers and optional monthly access for $6.99.",
+      "tagline": "Four heads in a row. What is the chance of heads on the next flip? Try Vero’s…",
       "type": "shop",
       "media": {
         "pictures": [
@@ -2932,7 +2932,7 @@
           },
           {
             "node": "pic_2",
-            "file": "media/pic-1.png"
+            "file": "media/pic-2.png"
           }
         ]
       },
@@ -2950,7 +2950,7 @@
           "off": 0.9
         }
       ],
-      "color": "#d5ef9a",
+      "color": "#bee8ac",
       "template": {
         "id": "shopfront",
         "version": 3,
@@ -2958,7 +2958,7 @@
         "pictures": "images",
         "logo": "monogram",
         "logo_url": "https://verohomework.com/vero.png",
-        "primary": "#183b2c",
+        "primary": "#173d30",
         "accent": "listing",
         "design": {
           "massing": "pavilion",
@@ -2988,8 +2988,8 @@
       "yaw": -1.5707963267948966,
       "glb": "/plots/vero-homework/plot.glb",
       "base": "/plots/vero-homework/",
-      "poster": "/posters/vero-homework-f5d7eb915996.webp",
-      "card": "/posters/vero-homework-f5d7eb915996.jpg",
+      "poster": "/posters/vero-homework-3851a5e55912.webp",
+      "card": "/posters/vero-homework-3851a5e55912.jpg",
       "notice": null
     },
     {
