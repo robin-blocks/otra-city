@@ -48,7 +48,10 @@ jobs:
     # The walk grows with the city — every lot is stood in front of, every road
     # walked end to end — so the budget has to have room in it, not be a coin
     # toss the next plot loses.
-    timeout-minutes: 25
+    # 25 -> 45 on 2026-12-02, by the same rule: at 45 plots and 87 lots the
+    # walks that passed took 21-24 min, and three of the six before this were
+    # killed at 25 — one of them two seconds after its last check passed.
+    timeout-minutes: 45
     permissions:
       contents: read
     steps:
