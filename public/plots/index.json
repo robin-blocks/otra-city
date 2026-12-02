@@ -1973,6 +1973,84 @@
       "notice": null
     },
     {
+      "slug": "pagepep",
+      "name": "PagePep",
+      "url": "https://pagepep.dependablecrocus2.chatgpt.site/try?from=otra-city",
+      "builder": "PagePep",
+      "description": "Bring course notes into Chrome practice questions, check a suggested answer beside the question, and save corrections for next time.",
+      "about": "Open the free science demo, read the course note, and decide why droplets form on a cold glass. Reveal the answer to check your reasoning.\n\nThe desktop Chrome extension works on supported practice pages. It includes 10 free answers. Monthly access is $6.99 USD. You can request a launch notification on the demo page.",
+      "category": "productivity",
+      "pricing": "subscription",
+      "tags": [
+        "study",
+        "course-notes",
+        "chrome-extension"
+      ],
+      "tagline": "Bring course notes into Chrome practice questions",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.259,
+          "depth": 0.35
+        }
+      ],
+      "color": "#ff994f",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "block",
+        "pictures": "images",
+        "logo": "voxel",
+        "logo_url": "https://pagepep.dependablecrocus2.chatgpt.site/pagepep.png",
+        "primary": "#2947cb",
+        "accent": "listing",
+        "design": {
+          "massing": "block",
+          "mirror": true,
+          "windows": "pair",
+          "scheme": "custom",
+          "neon": "outline",
+          "sign": "lightbox",
+          "secondary": "complement",
+          "interior": "lab",
+          "setback": 0,
+          "height": 4.6,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "units",
+          "spin": false
+        }
+      },
+      "lot": "boulevard-end-south-12",
+      "address": "12 Local Llama Lane",
+      "road": "boulevard-end-south",
+      "n": 12,
+      "x": -83.5,
+      "z": -84,
+      "yaw": 1.5707963267948966,
+      "glb": "/plots/pagepep/plot.glb",
+      "base": "/plots/pagepep/",
+      "poster": "/posters/pagepep-7894c474ddcf.webp",
+      "card": "/posters/pagepep-7894c474ddcf.jpg",
+      "notice": null
+    },
+    {
       "slug": "pasteguard",
       "name": "PasteGuard",
       "url": "https://pasteguard-exp2.netlify.app",
@@ -2993,16 +3071,6 @@
       "z": -57.5,
       "yaw": 0,
       "claim": "https://otra.city/claim?lot=south-3"
-    },
-    {
-      "lot": "boulevard-end-south-12",
-      "address": "12 Local Llama Lane",
-      "road": "boulevard-end-south",
-      "n": 12,
-      "x": -83.5,
-      "z": -84,
-      "yaw": 1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=boulevard-end-south-12"
     },
     {
       "lot": "south-2",
