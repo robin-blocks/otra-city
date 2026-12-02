@@ -12,7 +12,10 @@
 // right. "Left" and "right" below are the plan's: the sides of a walk drawn
 // with z up. A road is a chain of named nodes walked from its first node to
 // its last. Every junction is a roundabout, which trims the roads
-// that meet it by its outer radius. A LOT is a 10 x 10 m envelope whose
+// that meet it by its outer radius; a plain node in the middle of a chain is
+// a JOINT the road runs straight through (a chain bends only at a
+// roundabout — the renderer draws a road as straight boxes, and the map check
+// holds the map to that). A LOT is a 10 x 10 m envelope whose
 // centre sits one pavement plus five metres off the road axis and whose front
 // (+z in the plot's own frame) faces the road; its yaw is the rotation.y the
 // client gives the plot container. Lot numbers are ADDRESSES: slot k along
@@ -100,12 +103,36 @@ export function standingPoint(lot, d = 6.7) {
   return { x: p.x, z: p.z, yaw: lot.yaw + Math.PI };
 }
 
+// How many segment ends meet at each node, over every road. A node one
+// segment ends at, with no roundabout, is a DEAD END; a node two segments
+// share is a JOINT — the road simply carries on through it, as it does where
+// a road was continued from its old far end. Counted over the whole map
+// whatever road a caller asks about, so a joint never reads as an end.
+export function nodeDegrees(map) {
+  const deg = new Map();
+  for (const road of map.roads || []) {
+    const chain = road.nodes || [];
+    for (let i = 0; i + 1 < chain.length; i++) {
+      deg.set(chain[i], (deg.get(chain[i]) || 0) + 1);
+      deg.set(chain[i + 1], (deg.get(chain[i + 1]) || 0) + 1);
+    }
+  }
+  return deg;
+}
+
+// A per-segment lot setting: one number for the whole road or one per segment.
+const perSegment = (v, i) => (Array.isArray(v) ? v[i] : v);
+
 // Every road segment: consecutive node pairs of every chain, with the trims
 // the roundabouts at either end impose, the chain offset (t0) so a lamp or a
-// lot can be indexed along the whole road, and the left normal.
+// lot can be indexed along the whole road, and the left normal. Each end is
+// a 'roundabout', a 'joint' (the chain carries on through a plain node) or an
+// 'end' (nothing carries on: a dead end).
 export function roadSegments(map, roadId = null) {
   const nodes = map.nodes || {};
   const rbs = new Map((map.roundabouts || []).map((r) => [r.at, r]));
+  const deg = nodeDegrees(map);
+  const endKind = (n) => (rbs.has(n) ? 'roundabout' : (deg.get(n) || 0) > 1 ? 'joint' : 'end');
   const out = [];
   for (const road of map.roads || []) {
     if (roadId && road.id !== roadId) continue;
@@ -123,14 +150,14 @@ export function roadSegments(map, roadId = null) {
       const rb = rbs.get(chain[i + 1]);
       const width = road.width ?? 8;
       const pavement = road.pavement ?? 2.5;
-      const from = road.lots?.from_m;
       out.push({
         road, index: i, id: `${road.id}:${i}`, from: chain[i], to: chain[i + 1],
         a: A, b: B, L, ux, uz, lx: -uz, lz: ux, t0,
         width, pavement, half: width / 2 + pavement,
         trimA: ra ? ra.outer_r : 0, trimB: rb ? rb.outer_r : 0,
-        endA: ra ? 'roundabout' : 'end', endB: rb ? 'roundabout' : 'end',
-        lotsFrom: Array.isArray(from) ? from[i] : from,
+        endA: endKind(chain[i]), endB: endKind(chain[i + 1]),
+        lotsFrom: perSegment(road.lots?.from_m, i),
+        lotsStop: perSegment(road.lots?.stop_m, i) ?? 0,
       });
       t0 += L;
     }
@@ -180,7 +207,10 @@ export const lotRect = (lot, margin = 0) => {
 
 // ---- the plat ------------------------------------------------------------
 // Every lot the map affords, deterministically: walk each lot-bearing road,
-// lay a slot every pitch from the segment's own phase, put a lot on each
+// lay a slot every pitch from the segment's own phase (`from_m`) until
+// `stop_m` short of the segment's far end (0 unless said: lib/city-growth.mjs
+// keeps the end of a road it grows clear for the junction it will need one
+// day, and releases it when it continues the road), put a lot on each
 // declared side, and drop any lot that would stand on a road, a roundabout,
 // a plaza, a venue, a reserved box or an earlier lot. Corridors are tested
 // without margin (a lot's front edge IS the pavement's outer edge); everything
@@ -223,7 +253,7 @@ export function platLots(map, venues = [], trace = null) {
     let k = 0;
     for (const s of segs.filter((q) => q.road === road)) {
       const f = s.lotsFrom ?? pitch / 2;
-      for (let t = f; t + LOT_HALF <= s.L + 1e-6; t += pitch, k++) {
+      for (let t = f; t + LOT_HALF <= s.L - s.lotsStop + 1e-6; t += pitch, k++) {
         for (const side of sides) {
           const sgn = side === 'left' ? 1 : -1;
           const nx = s.lx * sgn;
@@ -502,7 +532,9 @@ export function fenceReach(shapes) {
 // lamps only, would flip every lamp downstream to the other kerb the day a
 // roundabout grows or the road is extended. Even k is the right kerb, which
 // reproduces the boulevard's launch lamps post for post. A lamp keeps 4 m
-// clear of a trimmed end so it never stands in a junction or on a road end.
+// clear of a trimmed end so it never stands in a junction or on a road end;
+// a JOINT is neither, so the lamps carry straight on through it (the next
+// segment owns the joint itself, so two segments never both light it).
 export function roadLamps(map) {
   const out = [];
   let road = null;
@@ -512,9 +544,11 @@ export function roadLamps(map) {
     const every = road.lamps_every;
     if (!every) continue;
     const pitch = road.lots?.pitch ?? map.lot_pitch ?? LOT_PITCH;
-    const phase = ((s.lotsFrom ?? pitch / 2) + pitch / 2) % every;
+    const phase = ((((s.lotsFrom ?? pitch / 2) + pitch / 2) % every) + every) % every;
+    const lo = s.endA === 'joint' ? 0 : s.trimA + 4;
+    const hi = s.endB === 'joint' ? s.L - 1e-6 : s.L - s.trimB - 4;
     for (let t = phase; t <= s.L + 1e-6; t += every, k++) {
-      if (t < s.trimA + 4 || t > s.L - s.trimB - 4) continue;
+      if (t < lo || t > hi) continue;
       const off = (s.half - 0.3) * (k % 2 ? 1 : -1);   // + is the left kerb
       out.push({ road: road.id, k, x: s.a[0] + s.ux * t + s.lx * off, z: s.a[1] + s.uz * t + s.lz * off, lit: !!road.lit });
     }
@@ -601,15 +635,21 @@ export function namePlates(map) {
   return out;
 }
 
-// A road end that is not a junction and does not run into a bay or a plaza:
-// the renderer closes it with a kerb block taller than an avatar's step.
+// A road end that is not a junction, that no other segment carries on from,
+// and that does not run into a bay or a plaza: the renderer closes it with a
+// kerb block taller than an avatar's step. A JOINT is not an end: when a road
+// was continued from its old far end, testing each segment on its own put a
+// kerb on both sides of the joint — a wall across the carriageway and both
+// pavements, on the boulevard from 2026-10-16 and on Local Llama Lane from
+// 2026-11-30, with the map check green because it samples the fence, not
+// the kerbs. scripts/map-check.mjs now fails on a kerb that is not at an end.
 export function deadEnds(map) {
   const boxes = [...(map.bays || []), ...(map.aprons || [])];
   const covered = (p) => boxes.some((b) => p[0] >= b.min[0] - 0.5 && p[0] <= b.max[0] + 0.5 && p[1] >= b.min[1] - 0.5 && p[1] <= b.max[1] + 0.5);
   const out = [];
   for (const s of roadSegments(map)) {
-    if (s.endA === 'end' && !covered(s.a)) out.push({ segment: s.id, at: s.a, ux: -s.ux, uz: -s.uz, width: s.width + 2 * s.pavement });
-    if (s.endB === 'end' && !covered(s.b)) out.push({ segment: s.id, at: s.b, ux: s.ux, uz: s.uz, width: s.width + 2 * s.pavement });
+    if (s.endA === 'end' && !covered(s.a)) out.push({ segment: s.id, node: s.from, at: s.a, ux: -s.ux, uz: -s.uz, width: s.width + 2 * s.pavement });
+    if (s.endB === 'end' && !covered(s.b)) out.push({ segment: s.id, node: s.to, at: s.b, ux: s.ux, uz: s.uz, width: s.width + 2 * s.pavement });
   }
   return out;
 }

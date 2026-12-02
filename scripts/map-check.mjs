@@ -12,6 +12,9 @@
 //     roundabout, and from the spawn to the standing point of every lot —
 //     sampled every 25 cm, because a 1 m band belonging to no shape once
 //     shipped as an invisible wall between the boulevard and the stadium
+//   * no kerb block stands anywhere but a road's real end, and a road bends
+//     or branches only at a roundabout — a kerb is a collider on top of the
+//     fence, so the fence samples cannot see one
 //   * nothing a visitor is placed at (the spawn, every lot's standing point)
 //     is inside a lamp, a plate, a bollard or a board post; and no post the
 //     map puts up stands on another post
@@ -23,7 +26,7 @@ import { spawnSync } from 'node:child_process';
 import {
   LOT_HALF, LOT_SIZE, LOT_YARD, FENCE_FILL, BOARD_LOCAL, lotToWorld, lotRect, rectsOverlap, rectContains, roadSegments,
   fenceShapes, fenceContains, standingPoint, allLamps, namePlates, baySigns, platLots, rankFree,
-  PLATE, SIGN, postsOf, plateYaw,
+  PLATE, SIGN, postsOf, plateYaw, deadEnds, nodeDegrees,
 } from '../public/js/city-map.mjs';
 
 const root = new URL('..', import.meta.url).pathname;
@@ -234,6 +237,56 @@ const fmtGaps = (g) => g.slice(0, 3).map((q) => `[${q.from}]..[${q.to}]`).join('
     if (g.length) bad.push(`${l.id}: ${fmtGaps(g)}`);
   }
   check(`fence: a route from the spawn to every lot's standing point and centre (longest ${f1(longest)} m by road)`, bad.length === 0, bad.slice(0, 3).join('; '));
+}
+
+// ---- nothing walls a road off -------------------------------------------------
+{
+  // The fence checks above sample the walkable SHAPE; a kerb block is a
+  // collider the renderer puts up on top of it, so those checks cannot see
+  // one. From 2026-10-16 a kerb stood across Singularity Boulevard at x = -54
+  // (and from 2026-11-30 across Local Llama Lane at z = -72) because
+  // a road continued from its far end left the old end marked as an end. A
+  // kerb belongs only where a road stops: across nothing else's carriageway.
+  // The kerb stands just inside its own segment, so the question is what lies
+  // just BEYOND it: if that is road — another segment's carriageway or
+  // pavement, or a roundabout — the kerb is a wall across a road.
+  const segs = roadSegments(map);
+  const onRoad = (x, z, skip) => segs.some((s) => {
+    if (s.id === skip) return false;
+    const t = (x - s.a[0]) * s.ux + (z - s.a[1]) * s.uz;
+    const n = -(x - s.a[0]) * s.uz + (z - s.a[1]) * s.ux;
+    return t >= 0 && t <= s.L && Math.abs(n) <= s.half;
+  }) || (map.roundabouts || []).some((r) => Math.hypot(x - nodes[r.at][0], z - nodes[r.at][1]) <= r.outer_r + (r.pavement ?? 2.5));
+  const bad = [];
+  for (const e of deadEnds(map)) {
+    const across = [-e.uz, e.ux];
+    for (let w = -e.width / 2 + 0.25; w <= e.width / 2 - 0.25; w += 0.5) {
+      const x = e.at[0] + e.ux * 0.5 + across[0] * w;
+      const z = e.at[1] + e.uz * 0.5 + across[1] * w;
+      if (onRoad(x, z, e.segment)) { bad.push(`the kerb closing ${e.segment} at ${e.at} has road beyond it`); break; }
+    }
+  }
+  check(`a kerb closes only a road's real end (${deadEnds(map).length} dead ends)`, bad.length === 0, bad.slice(0, 3).join('; '));
+}
+{
+  // Where two segments meet without a roundabout the road carries straight on:
+  // the renderer draws each segment as straight boxes, so a bend there would
+  // leave a wedge of missing pavement outside the corner, and three or more
+  // roads meeting at a plain node is a junction with no roundabout.
+  const deg = nodeDegrees(map);
+  const rbs = new Set((map.roundabouts || []).map((r) => r.at));
+  const segs = roadSegments(map);
+  const bad = [];
+  for (const [node, n] of deg) {
+    if (rbs.has(node) || n < 2) continue;
+    if (n > 2) { bad.push(`${node}: ${n} roads meet with no roundabout`); continue; }
+    const [p, q] = segs.filter((s) => s.from === node || s.to === node);
+    // both directions pointing out of the node: straight on means opposite
+    const out = (s) => (s.from === node ? [s.ux, s.uz] : [-s.ux, -s.uz]);
+    const [u, v] = [out(p), out(q)];
+    if (u[0] * v[0] + u[1] * v[1] > -1 + 1e-9) bad.push(`${node}: ${p.id} and ${q.id} bend there`);
+  }
+  check('a road bends or branches only at a roundabout', bad.length === 0, bad.slice(0, 3).join('; '));
 }
 
 // ---- the way through --------------------------------------------------------
