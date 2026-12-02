@@ -2839,6 +2839,90 @@
       "notice": null
     },
     {
+      "slug": "vero-homework",
+      "name": "Vero",
+      "url": "https://verohomework.com/try?from=otra-city",
+      "builder": "Vero",
+      "description": "Try a one-question statistics challenge. Vero brings notes, suggested answers and saved corrections into supported practice pages in desktop Chrome.",
+      "about": "Ice cream sales and sunburns both rise in summer. Does that show causation or correlation? Make a choice in the free web demo, then review the reasoning.\n\nVero includes ten free answers in its desktop Chrome extension. Monthly access is $6.99 USD if you upgrade.",
+      "category": "productivity",
+      "pricing": "subscription",
+      "tags": [
+        "study",
+        "course-notes",
+        "chrome-extension"
+      ],
+      "tagline": "Try a one-question statistics challenge. Vero brings notes",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 3.215,
+          "depth": 0.35
+        },
+        {
+          "type": "blinker",
+          "node": "beacon",
+          "on": 1.1,
+          "off": 0.9
+        }
+      ],
+      "color": "#d5ef9a",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "pavilion",
+        "pictures": "images",
+        "logo": "monogram",
+        "logo_url": "https://verohomework.com/vero.png",
+        "primary": "#183b2c",
+        "accent": "listing",
+        "design": {
+          "massing": "pavilion",
+          "mirror": true,
+          "windows": "pair",
+          "scheme": "custom",
+          "neon": "base",
+          "sign": "lightbox",
+          "secondary": "tint",
+          "interior": "lounge",
+          "setback": 0,
+          "height": 3.6,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "totem",
+          "roof": "mast",
+          "spin": false
+        }
+      },
+      "lot": "boulevard-end-south-15",
+      "address": "15 Local Llama Lane",
+      "road": "boulevard-end-south",
+      "n": 15,
+      "x": -60.5,
+      "z": -108,
+      "yaw": -1.5707963267948966,
+      "glb": "/plots/vero-homework/plot.glb",
+      "base": "/plots/vero-homework/",
+      "poster": "/posters/vero-homework-f5d7eb915996.webp",
+      "card": "/posters/vero-homework-f5d7eb915996.jpg",
+      "notice": null
+    },
+    {
       "slug": "vibeforthat",
       "name": "VibeForThat",
       "url": "https://vibeforthat.com",
@@ -3081,16 +3165,6 @@
       "z": -57.5,
       "yaw": 0,
       "claim": "https://otra.city/claim?lot=south-2"
-    },
-    {
-      "lot": "boulevard-end-south-15",
-      "address": "15 Local Llama Lane",
-      "road": "boulevard-end-south",
-      "n": 15,
-      "x": -60.5,
-      "z": -108,
-      "yaw": -1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=boulevard-end-south-15"
     },
     {
       "lot": "boulevard-end-south-14",
