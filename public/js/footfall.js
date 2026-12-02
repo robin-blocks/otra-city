@@ -1,0 +1,62 @@
+// Visits: tell the city that somebody came by a shop (api/footfall.mjs,
+// lib/footfall.mjs). Three things are counted, each once per shop per page
+// load (the server then counts each visitor once a day):
+//
+//   passed     the visitor spent a moment within a few metres of the shop's
+//              front, walking or standing: not a frame or two on the way
+//              to somewhere else, and not the instant before the map opens
+//   opened     they opened its board in the street or its card on the map
+//   followed   they followed its link to the project's own site
+//
+// Only on otra.city itself, and never in an embed (that is the owner's own
+// page, counting its own readers), a headless or automated browser, or a
+// local or preview build. Nothing is stored in the browser; the beacon
+// carries the slug and the kind, and nothing else.
+import { standingPoint } from '/js/city-map.mjs';
+
+const NEAR = 9;            // metres from the pavement spot outside the shop
+const EVERY = 0.5;         // seconds between checks of where the visitor is
+const DWELL = 1.5;         // seconds near a shop before it counts as passed
+
+export function createFootfall({ embed = false, headless = false } = {}) {
+  const enabled = /^(www\.)?otra\.city$/.test(location.hostname) && !embed && !headless && !navigator.webdriver;
+  const sent = new Set();
+  let spots = [];
+  let wait = 0;
+
+  function note(slug, kind) {
+    if (!slug) return;
+    const key = `${slug}|${kind}`;
+    if (sent.has(key)) return;
+    sent.add(key);
+    if (!enabled) return;
+    const url = `/api/footfall?slug=${encodeURIComponent(slug)}&kind=${kind}`;
+    try {
+      if (!navigator.sendBeacon?.(url)) fetch(url, { method: 'POST', keepalive: true }).catch(() => {});
+    } catch { /* a count is never worth an error */ }
+  }
+
+  return {
+    enabled,
+    note,
+    /** the shops to watch for: the street manifest's lots */
+    watch(lots) {
+      spots = (lots || []).filter((l) => l.slug && Number.isFinite(l.x)).map((l) => ({ slug: l.slug, t: 0, ...standingPoint(l) }));
+    },
+    /** call every frame with the visitor's position */
+    update(dt, pos) {
+      wait -= dt;
+      if (wait > 0 || !spots.length) return;
+      wait = EVERY;
+      for (const s of spots) {
+        if (s.t >= DWELL) continue;
+        if (Math.abs(s.x - pos.x) < NEAR && Math.abs(s.z - pos.z) < NEAR && Math.hypot(s.x - pos.x, s.z - pos.z) < NEAR) {
+          s.t += EVERY;
+          if (s.t >= DWELL) note(s.slug, 'passed');
+        }
+      }
+    },
+    /** what this page has noted, for the walkthrough */
+    get noted() { return [...sent]; },
+  };
+}

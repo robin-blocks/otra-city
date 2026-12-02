@@ -295,6 +295,7 @@ import { createMediaSystem } from '/js/media.js';
 import { createAnimSystem } from '/js/anims.js';
 import { createPlaylistSystem } from '/js/playlist.js';
 import { createPresence } from '/js/presence.js';
+import { createFootfall } from '/js/footfall.js';
 import { loadWorld } from '/js/world.js';
 import { buildRoads } from '/js/roads.js';
 import { createVenues } from '/js/venues.js';
@@ -434,6 +435,9 @@ createJoystick(document.getElementById('stick'), (x, y) => player.setStick(x, y)
 const coarse = matchMedia('(pointer: coarse)').matches;
 const presence = createPresence(scene, player, params.get('ws'));
 window.__presence = presence;
+// visits to each shop, counted for its owner (js/footfall.js)
+const footfall = createFootfall({ embed, headless });
+window.__footfall = footfall;
 
 const interactables = [];
 const toastEl = document.getElementById('toast');
@@ -472,6 +476,7 @@ function armLink(link) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(dismiss, 9000);
   if (window.gtag) gtag('event', 'plot_board_click', { plot_name: link.name });
+  footfall.note(link.slug, 'opened');
 }
 
 // Step 2: the pill is the only thing that actually leaves.
@@ -480,6 +485,7 @@ toastEl.addEventListener('click', () => {
   if (window.gtag) {
     gtag('event', 'plot_link_click', { plot_name: armedLink.name, link_url: armedLink.url });
   }
+  footfall.note(armedLink.slug, 'followed');
   window.open(armedLink.url, '_blank', 'noopener');
   dismiss();
 });
@@ -528,6 +534,7 @@ const loader = new GLTFLoader().setDRACOLoader(
   new DRACOLoader().setDecoderPath('/vendor/three/jsm/libs/draco/gltf/'));
 
 const street = await loadStreet(scene, { surface: cityGround.surface });
+footfall.watch(street.manifest.lots);
 interactables.push(...street.interactables);
 for (const s of street.sources) lights.add(s);
 // The world: the map (roads, roundabouts, plazas), the plat (every lot),
@@ -666,6 +673,7 @@ function openMap({ focus = null, mode = 'door' } = {}) {
   const back = () => { mapOpen = false; mapBtn.hidden = false; renderer.setAnimationLoop(frame); };
   mountOverview({ world, manifest: street.manifest, focus, mode,
     visitor: () => ({ x: player.pos.x, z: player.pos.z, yaw: player.yaw }),
+    onVisit: (slug, kind) => footfall.note(slug, kind),
     onEnter(target) {
       back();
       if (target) placeAt(...outsideLot(target.lot));
@@ -860,6 +868,7 @@ function frame() {
   lights.update(player.pos, dt);
   presence.update(dt, clock.elapsedTime);
   media.update(player.pos, dt);
+  footfall.update(dt, player.pos);
   controls.update();
   player.updateCamera(dt);
   introApply(dt);

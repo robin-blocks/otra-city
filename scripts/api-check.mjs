@@ -34,8 +34,19 @@ import { freeSlug, heldSlug } from '../api/plot-status.mjs';
 import pendingHandler from '../api/pending.mjs';
 import { pendingStore, fileClaim, readClaim, sweep, PENDING_DAYS, PENDING_PER_OWNER } from '../lib/pending.mjs';
 import { badgeSnippets, renderBadge } from '../lib/badge.mjs';
+import { upgradeFor } from '../lib/upgrade.mjs';
+import { validateIdentity } from '../lib/validate-plot.mjs';
+import footfallHandler, { fromTheCity, overLimit } from '../api/footfall.mjs';
+import { record, rollup, visitsFor, countRaw, badgeLine, visitorKey, isBot, forgetCache, dayOf } from '../lib/footfall.mjs';
+import changelogHandler from '../api/changelog.mjs';
+import { parseFeed, githubFeed, feedFor, sweep as readFeeds, readAll, latestFor, clip, isFresh } from '../lib/changelog.mjs';
+import { liveSection, ago } from '../api/pages.mjs';
+import { cityStore } from '../lib/city-store.mjs';
 
 const root = new URL('..', import.meta.url).pathname;
+// the city's private store is a temp dir for the whole run: nothing here may
+// ever read or write the real one, whatever this shell has in its env
+process.env.CITY_STORE_DIR = mkdtempSync(join(tmpdir(), 'otra-store-'));
 const GLB = readFileSync(join(root, 'public/plots/archive-9/plot.glb')).toString('base64');
 
 let failed = 0;
@@ -278,6 +289,51 @@ const listing = (over = {}) => ({
   check('the report says the city built it', /PASS {2}shopfront {6}built by the city/.test(json.report));
   check('it hands back the listing page', json.lot_url === `https://otra.city/lot/${json.lot}`);
 }
+// --- the upgrade: the next submission, ready to send ---------------------------
+{
+  const page = `<html><head><meta name="theme-color" content="#3A6">
+    <link rel="icon" href="/favicon.ico"><link rel="icon" type="image/png" sizes="32x32" href="/f32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/touch.png">
+    <link rel="alternate" type="application/rss+xml" title="Comments" href="/comments/feed">
+    <link rel="alternate" type="application/atom+xml" href="/releases.xml">
+    <meta name="description" content="A longer account of the tool than its one sentence: what it does, who it is for, and why that matters."></head></html>`;
+  const meta = parseSiteMeta(page, 'https://ex.example/');
+  check('the page reader takes a short theme-color as hex', meta.themeColor === '#33aa66', meta.themeColor);
+  check('...offers png icons biggest first, never the .ico',
+    meta.icons.map((i) => i.url).join() === 'https://ex.example/touch.png,https://ex.example/f32.png', JSON.stringify(meta.icons));
+  check('...and finds the page\'s own feed, not its comments feed', meta.feeds.join() === 'https://ex.example/releases.xml', meta.feeds.join());
+  const icon = readFileSync(join(root, 'public/apple-touch-icon.png'));
+  const sent = { slug: 'ex-tool', name: 'Ex', url: 'https://ex.example/', description: 'A tool.', category: 'agents', builder: 'api-check' };
+  const up = await upgradeFor({ sent, plot: { color: '#ff2d95' }, built: { source: 'og:image', logo: null, meta },
+    fetchImage: async () => icon });
+  const by = Object.fromEntries(up.found.map((f) => [f.field, f.value]));
+  check('the upgrade offers an icon from the page that builds as a 3D mark', by.logo === 'https://ex.example/touch.png', JSON.stringify(up.found));
+  check('...the theme-color as primary, the shop\'s own colour as accent',
+    by.colors?.primary === '#33aa66' && by.colors.accent === '#ff2d95');
+  check('...the meta description as `about`, when it says more than the sentence', /longer account/.test(by.about || ''));
+  check('...and names what only the owner has: screenshots', up.still_yours.some((s) => s.field === 'images'));
+  check('...not a changelog, when the page links a feed the city will read anyway', !up.still_yours.some((s) => s.field === 'changelog'));
+  check('its body is the plot as sent plus what was found, as a dry run',
+    up.body.dry === true && up.body.plot.slug === 'ex-tool' && up.body.plot.description === 'A tool.' &&
+    up.body.plot.logo === by.logo && up.body.plot.about === by.about);
+  check('...and is worded as the owner\'s call', /owner's call/.test(up.note));
+  const flat = await upgradeFor({ sent, plot: {}, built: { source: 'images', logo: null, meta: { icons: [{ url: 'https://ex.example/x.png', rel: 'icon', size: 1 }], feeds: [] } },
+    fetchImage: async () => PNG });
+  check('an icon that does not read as a mark is not offered', !flat.found.some((f) => f.field === 'logo') &&
+    flat.still_yours.some((s) => s.field === 'logo'));
+  check('with nothing found there is no body, only what to send', flat.body === null && flat.still_yours.some((s) => s.field === 'changelog'));
+  const done = await upgradeFor({ sent: { ...sent, logo: 'https://ex.example/l.png', colors: { primary: '#111111', accent: '#222222' },
+    about: 'All said.', changelog: false }, plot: {}, built: { source: 'images', logo: { boxes: 9 }, meta: null }, fetchImage: async () => PNG });
+  check('a listing that sent everything gets no upgrade', done === null);
+  // over the wire: the fixture page is http, so nothing is found, but the
+  // offer of what to send is there on an accepted listing and absent on a rejection
+  const { json } = await post(listing());
+  check('an accepted listing carries the upgrade', json.accepted === true && Array.isArray(json.upgrade?.still_yours) &&
+    json.upgrade.still_yours.some((s) => s.field === 'images'), JSON.stringify(json.upgrade)?.slice(0, 120));
+  const bad = await post(listing({ url: `${site.origin}/bare.html` }));
+  check('a rejected one does not', bad.json.accepted === false && !bad.json.upgrade);
+}
+
 {
   const { json } = await post(listing({ category: 'agents', lot: 'boulevard-2' }));
   check('a listing cannot pick its lot — its category places it',
@@ -420,7 +476,10 @@ const listing = (over = {}) => ({
   const demo = manifest.lots.find((l) => l.slug === 'listing-demo');
   const html = renderLot(demo.lot, manifest, plat);
   check('a listing page carries a plain link to the site',
-    html.includes(`<a href="${esc(demo.url)}">`) && html.includes('application/ld+json'), demo.url);
+    // plain: a direct href, no redirect and no nofollow. The ping is the
+    // browser's own way to count a click without standing in front of it.
+    new RegExp(`<a href="${esc(demo.url).replace(/[.?*+^$()|[\]\\]/g, '\\$&')}"( ping="[^"]*")?>`).test(html) &&
+    !/rel="nofollow"/.test(html.split('<b>Website</b>')[1]?.split('</p>')[0] || '') && html.includes('application/ld+json'), demo.url);
   check('the page names the address and the walk path',
     html.includes(demo.address) && html.includes(`/lot/${demo.lot}/walk`));
   check('the page offers the badge, ready to paste',
@@ -1229,6 +1288,175 @@ check('a picture is known by its bytes, not its name', imageKind(PNG) === 'png' 
   check('growth: a kerb only ever closes a real end (never a joint)', walls.length === 0, walls.slice(0, 3).join('; '));
   check(`growth: no dead end longer than ${S.max_dead_end} m from its junction`, long.length === 0, long.slice(0, 3).join('; '));
   check(`growth: a continued road keeps its frontage, one pitch across the joint (${continued} continued)`, continued > 0 && holes.length === 0, holes.slice(0, 3).join('; '));
+}
+
+
+// --- visits -------------------------------------------------------------------
+{
+  const dir = mkdtempSync(join(tmpdir(), 'otra-visits-'));
+  process.env.CITY_STORE_DIR = dir;
+  const store = cityStore();
+  const t0 = Date.parse('2026-12-01T10:00:00Z');
+  const a = { ip: '203.0.113.7', ua: 'Mozilla/5.0 (Macintosh) Safari/605' };
+  const b = { ip: '198.51.100.4', ua: 'Mozilla/5.0 (Windows) Chrome/130' };
+  const p1 = await record(store, { slug: 'listing-demo', kind: 'passed', ...a, now: t0 });
+  const p2 = await record(store, { slug: 'listing-demo', kind: 'passed', ...a, now: t0 + 60e3 });
+  check('one visitor walking past twice is one file', p1 === p2 && (await store.list('visits/raw/')).length === 1);
+  await record(store, { slug: 'listing-demo', kind: 'opened', ...a, now: t0 });
+  await record(store, { slug: 'listing-demo', kind: 'passed', ...b, now: t0 });
+  await record(store, { slug: 'listing-demo', kind: 'followed', ...b, now: t0 });
+  const raw = await store.list('visits/raw/');
+  check('nothing about the visitor is in the name but a hash', raw.every((p) => !p.includes('203.0') && !p.includes('Mozilla')), raw[0]);
+  check('the hash changes from one day to the next',
+    visitorKey({ ...a, day: '2026-12-01', secret: 's' }) !== visitorKey({ ...a, day: '2026-12-02', secret: 's' }));
+  const c = countRaw(raw)['2026-12-01']['listing-demo'];
+  check('two people, four things they did', c.visits === 2 && c.passed === 2 && c.opened === 1 && c.followed === 1, JSON.stringify(c));
+  forgetCache();
+  const before = await visitsFor(store, 'listing-demo', { now: t0 + 3600e3 });
+  check('today counts before any rollup', before.week.visits === 2 && before.month.followed === 1, JSON.stringify(before.week));
+  const next = t0 + 86400e3;
+  const r1 = await rollup(store, { now: next });
+  check('a rollup counts the finished day and deletes its files',
+    r1.days_counted === 1 && (await store.list('visits/raw/')).length === 0, JSON.stringify(r1));
+  const r2 = await rollup(store, { now: next + 60e3 });
+  forgetCache();
+  const after = await visitsFor(store, 'listing-demo', { now: next });
+  check('a second rollup counts nothing twice', r2.days_counted === 0 && after.week.visits === 2, JSON.stringify(after.week));
+  await record(store, { slug: 'listing-demo', kind: 'passed', ...a, now: next });
+  forgetCache();
+  const both = await visitsFor(store, 'listing-demo', { now: next });
+  check('the week is the summary plus today', both.week.visits === 3 && both.week.passed === 3, JSON.stringify(both.week));
+  forgetCache();
+  const later = await visitsFor(store, 'listing-demo', { now: next + 8 * 86400e3 });
+  // the second day was never rolled up, so it is still counted from its files
+  check('a week later the old days leave the week, not the month', later.week.visits === 0 && later.month.visits === 3, JSON.stringify(later));
+  check('the badge says nothing until there is something to say', badgeLine(later) === null && badgeLine(both) === '3 visits this week');
+  check('bots, scripts and headless browsers are not people',
+    isBot('curl/8.7.1') && isBot('Mozilla/5.0 HeadlessChrome/130') && isBot('facebookexternalhit/1.1 (+preview)') && isBot('') && !isBot(a.ua));
+  check('a beacon from another site is not a visit to the city',
+    !fromTheCity({ 'sec-fetch-site': 'cross-site' }) && !fromTheCity({ origin: 'https://evil.example' }) &&
+    fromTheCity({ 'sec-fetch-site': 'same-origin', origin: 'https://otra.city' }) && fromTheCity({}));
+  // the endpoint
+  const manifest = JSON.parse(readFileSync(join(root, 'public/plots/index.json')));
+  const f = await listen('localhost', (req, res) => footfallHandler(req, res, { store, manifest, now: next }));
+  const beacon = async (q, ua = a.ua, headers = {}) => (await fetch(`${f.origin}/api/footfall?${q}`, { method: 'POST', headers: { 'user-agent': ua, ...headers } })).status;
+  const n0 = (await store.list('visits/raw/')).length;
+  check('a beacon is answered 204', await beacon('slug=listing-demo&kind=opened') === 204);
+  check('...and recorded', (await store.list('visits/raw/')).length === n0 + 1);
+  await beacon('slug=not-on-the-street&kind=opened');
+  await beacon('slug=listing-demo&kind=bought');
+  await beacon('slug=listing-demo&kind=passed', 'curl/8.7.1');
+  await beacon('slug=listing-demo&kind=followed', a.ua, { origin: 'https://evil.example' });
+  check('an unknown shop, an unknown kind, a bot or another site\'s page counts nothing',
+    (await store.list('visits/raw/')).length === n0 + 1, String((await store.list('visits/raw/')).length - n0));
+  const roll = await (await fetch(`${f.origin}/api/footfall?rollup=1`, { method: 'POST' })).json();
+  check('the rollup endpoint skips a run inside ten minutes of the last', /^ran at/.test(roll.skipped || ''), JSON.stringify(roll));
+  check('GET is not a visit', (await fetch(`${f.origin}/api/footfall?slug=listing-demo&kind=passed`)).status === 405);
+  const tm = Date.parse('2026-12-03T10:00:30Z');
+  const tries = Array.from({ length: 45 }, () => overLimit('192.0.2.9', tm));
+  check('one address cannot write more than 40 visits a minute', tries.filter((x) => !x).length === 40 && !overLimit('192.0.2.9', tm + 60e3));
+  f.server.close();
+  // where the number is shown
+  const svg = renderBadge('8 Singularity Boulevard', '21 visits this week');
+  check('the badge carries the week\'s visits as a third segment', svg.includes('21 visits this week') && svg.includes('fill="#2a1246"'));
+  check('...and stays two segments without them', !renderBadge('8 Singularity Boulevard', null).includes('#2a1246'));
+  const demo = manifest.lots.find((l) => l.slug === 'listing-demo');
+  const html = liveSection(demo, { visits: both, latest: null });
+  check('the listing page says the week in words, and how it is counted',
+    /3 visits: 3 walked past, 1 opened its board, 1 followed the link/.test(html) && html.includes('/about#visits'), html);
+  check('...and "no visits yet" rather than a row of zeros', /no visits yet/.test(liveSection(demo, { visits: later })));
+  const plat = JSON.parse(readFileSync(join(root, 'public/city/lots.json')));
+  check('the listing page\'s link to the site is counted by its ping, not a redirect',
+    renderLot(demo.lot, manifest, plat).includes(`ping="/api/footfall?slug=${demo.slug}&amp;kind=followed"`) &&
+    renderLot(demo.lot, manifest, plat).includes(`href="${demo.url}"`));
+}
+
+// --- the changelog line ---------------------------------------------------------
+{
+  const dir = mkdtempSync(join(tmpdir(), 'otra-changelog-'));
+  process.env.CITY_STORE_DIR = dir;
+  const store = cityStore();
+  const now = Date.parse('2026-12-02T12:00:00Z');
+  const rss = `<?xml version="1.0"?><rss><channel><title>Blog</title>
+    <item><title>Older &amp; wiser</title><link>https://ex.example/old</link><pubDate>Mon, 01 Dec 2025 10:00:00 GMT</pubDate></item>
+    <item><title><![CDATA[v2.3 — <b>faster</b> exports]]></title><link>https://ex.example/v23</link><pubDate>Sun, 30 Nov 2026 09:00:00 GMT</pubDate></item>
+    <item><title>From the future</title><pubDate>Fri, 01 Jan 2027 00:00:00 GMT</pubDate></item>
+    <item><title>No date at all</title></item></channel></rss>`;
+  const top = parseFeed(rss, { now });
+  check('the newest dated RSS item wins, whatever order the feed is in',
+    top?.title === 'v2.3 — faster exports' && top.link === 'https://ex.example/v23' && top.date === '2026-11-30T09:00:00.000Z', JSON.stringify(top));
+  const atom = `<feed xmlns="http://www.w3.org/2005/Atom"><entry><title type="html">Release &lt;b&gt;1.4.0&lt;/b&gt;</title>
+    <link rel="alternate" type="text/html" href="https://github.com/o/r/releases/tag/1.4.0"/><updated>2026-11-28T08:00:00Z</updated></entry></feed>`;
+  const at = parseFeed(atom, { now });
+  check('an Atom entry: escaped markup becomes plain text, the alternate link is kept',
+    at?.title === 'Release 1.4.0' && at.link === 'https://github.com/o/r/releases/tag/1.4.0', JSON.stringify(at));
+  check('a feed with nothing dated is no line', parseFeed('<rss><item><title>x</title></item></rss>') === null);
+  check('a long title is clipped at a word, with an ellipsis', clip('word '.repeat(40).trim()).length <= 100 && clip('word '.repeat(40)).endsWith('…'));
+  check('a GitHub repo url means its releases', githubFeed('https://github.com/o/r') === 'https://github.com/o/r/releases.atom' &&
+    githubFeed('https://github.com/o/r.git') === 'https://github.com/o/r/releases.atom' &&
+    githubFeed('https://github.com/o/r/tags.atom') === 'https://github.com/o/r/tags.atom' &&
+    githubFeed('https://github.com/o') === null && githubFeed('https://ex.example/o/r') === null);
+  check('the feed: changelog first, then a GitHub url, then the page\'s own link',
+    feedFor({ changelog: 'https://github.com/o/r', url: 'https://ex.example' }, 'https://ex.example/feed').url === 'https://github.com/o/r/releases.atom' &&
+    feedFor({ url: 'https://github.com/o/r' }, 'https://x/feed').source === 'github' &&
+    feedFor({ url: 'https://ex.example' }, 'https://ex.example/feed').source === 'page' &&
+    feedFor({ changelog: false, url: 'https://github.com/o/r' }, 'https://x/feed') === null &&
+    feedFor({ url: 'https://ex.example' }, null) === null);
+  const idc = (v) => validateIdentity({ slug: 'abc', name: 'A', tagline: 't', url: 'https://a.co', type: 'shop', builder: 'b', changelog: v })
+    .checks.find((x) => x.name === 'changelog');
+  check('`changelog` takes an https url or false, nothing else',
+    idc('https://a.co/feed.xml').ok && idc(false).ok && idc(undefined).ok && !idc('http://a.co/feed').ok && !idc(true).ok && !idc('x'.repeat(400)).ok);
+  // a sweep over three shops: an explicit feed, one found on the page, one with none, and the city's own
+  const lots = [
+    { slug: 'feed-a', url: 'https://a.example', changelog: 'https://a.example/feed.xml' },
+    { slug: 'feed-b', url: 'https://b.example' },
+    { slug: 'feed-c', url: 'https://c.example' },
+    { slug: 'city-own', url: 'https://otra.city/about' },
+  ];
+  const metas = { 'https://b.example': { feeds: ['https://b.example/atom.xml'] }, 'https://c.example': { feeds: [] } };
+  let reads = [];
+  const fetchText = async (u) => { reads.push(u); if (u.includes('b.example')) return atom; return rss; };
+  const fetchMeta = async (u) => metas[u] || null;
+  const out = await readFeeds(store, lots, { now, fetchMeta, fetchText });
+  const all = await readAll(store);
+  check('a sweep reads the named feed and the one the page links', out.read === 2 && reads.sort().join() === 'https://a.example/feed.xml,https://b.example/atom.xml', JSON.stringify(out));
+  check('...says when a shop has none, and never reads the city\'s own',
+    all.entries['feed-c']?.error === 'no feed' && !('city-own' in all.entries));
+  check('...and keeps the line it found', all.entries['feed-a'].title === 'v2.3 — faster exports' && all.entries['feed-b'].source === 'page');
+  reads = [];
+  const again = await readFeeds(store, lots, { now: now + 30 * 60e3, fetchMeta, fetchText });
+  check('within the sweep gap nothing is read again', again.due === 0 && reads.length === 0, JSON.stringify(again));
+  const poke = await readFeeds(store, lots, { now: now + 30 * 60e3 + 61e3, slug: 'feed-a', fetchMeta, fetchText });
+  check('a refresh reads one shop at once', poke.read === 1 && reads.join() === 'https://a.example/feed.xml');
+  const soon = await readFeeds(store, lots, { now: now + 30 * 60e3 + 70e3, slug: 'feed-a', fetchMeta, fetchText });
+  check('...but not twice in a minute', soon.due === 0);
+  const broken = await readFeeds(store, lots, { now: now + 4 * 3600e3, fetchMeta, fetchText: async () => { throw new Error('503'); } });
+  const kept = await latestFor(store, 'feed-a');
+  check('a feed that fails keeps its last good line', broken.failed >= 1 && kept?.title === 'v2.3 — faster exports', JSON.stringify(kept));
+  await readFeeds(store, lots.slice(1), { now: now + 8 * 3600e3, fetchMeta, fetchText });
+  check('a shop that leaves the street takes its line with it', !('feed-a' in (await readAll(store)).entries));
+  check('a line is news for thirty days', isFresh({ date: '2026-11-30T09:00:00Z' }, now) && !isFresh({ date: '2026-10-01T00:00:00Z' }, now));
+  // the endpoint, over the wire
+  const manifest = JSON.parse(readFileSync(join(root, 'public/plots/index.json')));
+  const c = await listen('localhost', (req, res) => changelogHandler(req, res, { store, manifest }));
+  const list = await (await fetch(`${c.origin}/api/changelog`)).json();
+  check('GET lists the lines, and nothing a reader need not see',
+    list.entries['feed-b']?.title === 'Release 1.4.0' && !('error' in list.entries['feed-b']) && !('feed-c' in list.entries), JSON.stringify(list.entries).slice(0, 160));
+  const ghost = await fetch(`${c.origin}/api/changelog?slug=not-on-the-street`, { method: 'POST' });
+  check('a refresh for a shop that is not on the street is a 404', ghost.status === 404);
+  const badSlug = await fetch(`${c.origin}/api/changelog?slug=..%2Fx`, { method: 'POST' });
+  check('...and a malformed slug a 400', badSlug.status === 400);
+  c.server.close();
+  // where the line is shown
+  const demo = manifest.lots.find((l) => l.slug === 'listing-demo');
+  const html = liveSection(demo, { latest: { title: 'v2 <script>', date: '2026-11-30T09:00:00Z', link: 'https://ex.example/v2' } }, now);
+  check('the listing page shows the line as text, with how new it is',
+    html.includes('v2 &lt;script&gt;') && html.includes('2 days ago') && html.includes('rel="nofollow"'), html);
+  check('"yesterday" and dates past a fortnight read as people say them',
+    ago('2026-12-01T10:00:00Z', now) === 'yesterday' && /Oct 2026/.test(ago('2026-10-01T00:00:00Z', now)));
+  const contract = submissionContract();
+  check('the contract names `changelog` and the refresh link',
+    JSON.stringify(contract).includes('changelog') && JSON.stringify(contract).includes('/refresh'));
 }
 
 for (const s of [away.server, site.server, api.server]) s.close();

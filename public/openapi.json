@@ -59,7 +59,7 @@
         "summary": "Whether a slug is free, pending or live, and where it stands",
         "parameters": [{ "name": "slug", "in": "path", "required": true, "schema": { "type": "string" } }],
         "responses": {
-          "200": { "description": "Status of the slug: exists, available, live, pending, position, lot_url, permalink", "content": { "application/json": { "schema": { "type": "object" } } } },
+          "200": { "description": "Status of the slug: exists, available, live, pending, position, lot_url, permalink, visits ({week, month, since}: people who came by in the 3D city — visits, passed, opened, followed), changelog (the newest entry shown on the board, and the refresh url)", "content": { "application/json": { "schema": { "type": "object" } } } },
           "202": { "description": "Not live yet. `stage` says why: `validating` or `deploying` (accepted, in the pipeline), or `awaiting-backlink` (held as a pending listing: `waiting_for` names the url and the permalink it needs, `expires` when the hold ends)", "content": { "application/json": { "schema": { "type": "object" } } } },
           "404": { "description": "The slug is free" }
         }
@@ -73,6 +73,27 @@
         "parameters": [{ "name": "slug", "in": "query", "required": false, "schema": { "type": "string" } }],
         "responses": {
           "200": { "description": "Counts: pending, checked, waiting, skipped, and the slugs published, stalled or expired", "content": { "application/json": { "schema": { "type": "object" } } } }
+        }
+      }
+    },
+    "/api/plots/{slug}/refresh": {
+      "post": {
+        "operationId": "refreshChangelog",
+        "summary": "Read this shop's changelog now instead of within three hours",
+        "description": "The line for a deploy script. No key: it only makes the city read a public feed it was going to read anyway, at most once a minute per shop. GET on the same path says what it would show.",
+        "parameters": [{ "name": "slug", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": {
+          "200": { "description": "{slug, read, updated, failed, latest: {title, date, link, source, feed, read_at} | null, note}", "content": { "application/json": { "schema": { "type": "object" } } } },
+          "404": { "description": "That slug is not on the street" }
+        }
+      }
+    },
+    "/api/changelog": {
+      "get": {
+        "operationId": "getChangelogLines",
+        "summary": "Every shop's newest changelog entry, as shown on its board",
+        "responses": {
+          "200": { "description": "{updated_at, fresh_days, entries: {<slug>: {title, date, link, source}}}", "content": { "application/json": { "schema": { "type": "object" } } } }
         }
       }
     },
@@ -109,6 +130,7 @@
           "builder": { "type": "string", "maxLength": 60, "description": "Who made the listing" },
           "description": { "type": "string", "maxLength": 200, "description": "Shown on your listing page; a tagline is derived from it" },
           "about": { "type": "string", "minLength": 1, "maxLength": 1000, "description": "Plain text, a blank line between paragraphs: what it does, who it is for, how to start. Shown on your listing page under the description; never on the building. A url in it is not linked" },
+          "changelog": { "oneOf": [{ "type": "string", "format": "uri", "maxLength": 300 }, { "const": false }], "description": "https url of your RSS or Atom feed, or your GitHub repo (for its releases). Its newest entry goes on your board, map card and listing page, read every 3 hours. Unset, the city uses the feed your page links; false turns it off" },
           "tagline": { "type": "string", "maxLength": 80 },
           "category": {
             "type": "string",
@@ -145,6 +167,7 @@
           "badge": { "description": "Ready-to-paste snippets carrying your permalink" },
           "share": { "type": ["object", "null"], "description": "Set when accepted: {url, text, note} — an optional line for the project's owner to post; the link previews as this listing. Nothing asks for it" },
           "other_projects": { "type": ["object", "null"], "description": "Set when accepted: {note, contract} — the rule on listing more than one project (each is its own slug and its own call; one site may hold several lots). Nothing asks for another listing" },
+          "upgrade": { "type": ["object", "null"], "description": "Set for a listing that is accepted or held: {note, found: [{field, value, from}], still_yours: [{field, why}], body} — body is your next submission (the plot as you sent it plus the logo, colours and about the city found on your page) as a dry run, or null when nothing was found. Optional, and the owner's call" },
           "report": { "type": "string", "description": "Every check, one per line: PASS / FAIL / WARN, then VERDICT" },
           "result": { "type": "object" },
           "hint": { "type": "string" }

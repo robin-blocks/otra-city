@@ -14,6 +14,9 @@
 // `awaiting-backlink` and the one thing it is waiting for.
 import { badgeSnippets } from '../lib/badge.mjs';
 import { pendingStore, readClaim, publicView } from '../lib/pending.mjs';
+import { cityStore, within } from '../lib/city-store.mjs';
+import { visitsFor } from '../lib/footfall.mjs';
+import { latestFor } from '../lib/changelog.mjs';
 
 const UA = { 'user-agent': 'otra-city-bot/1.0' };
 
@@ -125,6 +128,10 @@ async function evictedRecord(base, slug) {
   } catch { return {}; }
 }
 
+const VISITS_WHAT = 'week = the last 7 days, month = the last 30, today included. visits: people (one per person per day); ' +
+  'passed: walked past the shop; opened: opened its board or map card; followed: followed the link to your site. ' +
+  'Counted in the 3D city at otra.city only; no IP address is stored. https://otra.city/about#visits';
+
 export default async function handler(req, res) {
   res.setHeader('content-type', 'application/json');
   res.setHeader('access-control-allow-origin', '*');
@@ -175,6 +182,12 @@ export default async function handler(req, res) {
     const plot = await plotRes.json();
     const index = indexRes.ok ? await indexRes.json() : { lots: [] };
     const lot = index.lots.find((l) => l.slug === slug);
+    // What has happened since it was listed: who came by, and the newest line
+    // of its changelog. Both are best effort, and neither may hold this up.
+    const store = lot ? cityStore() : null;
+    const [visits, latest] = store
+      ? await Promise.all([within(1500, visitsFor(store, slug)), within(1500, latestFor(store, slug))])
+      : [null, null];
     res.statusCode = 200;
     res.end(JSON.stringify({
       slug,
@@ -197,6 +210,13 @@ export default async function handler(req, res) {
       // knock for 48 h, and the plot is evicted on evict_on unless it comes
       // back. null when there is none. See docs/submission.md.
       notice: lot?.notice ?? null,
+      // people who came by in the 3D city, at most once each a day: `visits`
+      // is how many people, the rest is what they did (lib/footfall.mjs).
+      // null when the city has no numbers to give.
+      visits: visits ? { ...visits, what: VISITS_WHAT } : null,
+      // the newest entry of its changelog, as shown on its board and listing
+      // page, and how to have it re-read now (lib/changelog.mjs)
+      changelog: latest ? { ...latest, refresh: `POST https://otra.city/api/plots/${slug}/refresh` } : null,
       preview: `https://otra.city/preview?glb=/plots/${slug}/plot.glb`,
       plot,
     }, null, 2));
