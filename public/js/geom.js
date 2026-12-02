@@ -12,6 +12,8 @@
 // offer their own link.
 import * as THREE from 'three';
 
+const WHITE = new THREE.Color(1, 1, 1);
+
 export function createInstancer(group, colliders) {
   const kinds = new Map();
   const dummy = new THREE.Object3D();
@@ -20,7 +22,10 @@ export function createInstancer(group, colliders) {
     kind(key, geometry, material, { collide = false, dynamic = false } = {}) {
       kinds.set(key, { geometry, material, collide, dynamic, items: [] });
     },
-    add(key, { x = 0, y = 0, z = 0, ry = 0, rx = 0, sx = 1, sy = 1, sz = 1 } = {}) {
+    // `color` (a THREE.Color) becomes the instance's colour: what it tints
+    // is the material's business (see js/street.js's glow for one that tints
+    // the emissive). Instances added without one are white.
+    add(key, { x = 0, y = 0, z = 0, ry = 0, rx = 0, sx = 1, sy = 1, sz = 1, color = null } = {}) {
       const k = kinds.get(key);
       if (!k) throw new Error(`instancer: unknown kind "${key}"`);
       dummy.position.set(x, y, z);
@@ -28,6 +33,7 @@ export function createInstancer(group, colliders) {
       dummy.scale.set(sx, sy, sz);
       dummy.updateMatrix();
       k.items.push(dummy.matrix.clone());
+      if (color) (k.colors ||= [])[k.items.length - 1] = color;
       return k.items.length - 1;
     },
     // Build the meshes. Returns { key: InstancedMesh } for anything that
@@ -39,6 +45,7 @@ export function createInstancer(group, colliders) {
         const mesh = new THREE.InstancedMesh(k.geometry, k.material, k.items.length);
         mesh.name = `inst:${key}`;
         for (let i = 0; i < k.items.length; i++) mesh.setMatrixAt(i, k.items[i]);
+        if (k.colors) for (let i = 0; i < k.items.length; i++) mesh.setColorAt(i, k.colors[i] || WHITE);
         mesh.instanceMatrix.setUsage(k.dynamic ? THREE.DynamicDrawUsage : THREE.StaticDrawUsage);
         mesh.computeBoundingSphere();
         group.add(mesh);

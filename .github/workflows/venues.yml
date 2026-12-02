@@ -8,6 +8,11 @@
 # server/ is here too. Nothing else in CI touches it, and the presence server
 # now carries a promise made to RFL in writing — a full house must not take the
 # broadcast off the air — which is exactly the kind of thing that rots quietly.
+#
+# public/plots/** is NOT in the paths, on purpose, though the city's listings
+# stand in the stadium's match view: the validate-plots bot merges a listing
+# inside its own run, before this could finish, and its merge starts no push
+# workflow. stadium-budget.yml measures that view on main every week instead.
 name: venues
 on:
   pull_request:

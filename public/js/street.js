@@ -5,12 +5,16 @@
 // page for exactly that lot. The roads themselves are js/roads.js; where a
 // lot stands is the manifest's word (x, z, yaw), decided by the plat.
 //
-// A claimed lot's board is its own mesh with its own texture — there are as
-// many as plots, and they are inside the per-plot budget. Vacant lots are
-// unbounded, so theirs are instanced (pads, strips, posts, markers, board
-// hardware) and their board faces share one atlas texture per 64 lots,
-// merged into one mesh: a district of thirty vacant lots costs about ten
-// draw calls, and a click still resolves to the one board that was hit.
+// Every board is batched, claimed or vacant: the hardware is instanced (posts,
+// glowing cubes, backings, and a vacant lot's pad, strips and marker) and the
+// faces share one atlas texture per 64 boards, merged into one mesh, so a
+// click still resolves to the one board that was hit. A claimed board used to
+// be four meshes of its own (post, cube, backing, face), which made every
+// listing four more draw calls in any view that could see it — and the
+// stadium's match view, which looks down the avenue, sees a dozen of them
+// with a match budget to keep (scripts/venue-check.mjs, MATCH_CALLS). Now the
+// whole street costs the same dozen or so draw calls at forty lots or four
+// hundred: one more per 64 boards.
 import * as THREE from 'three';
 import { lotToWorld, BOARD_LOCAL, LOT_HALF } from '/js/city-map.mjs';
 import { createInstancer, mergedQuads } from '/js/geom.js';
@@ -232,17 +236,6 @@ const vacantFields = (v) => ({
   color: '#47f2ff',
 });
 
-function boardTexture(fields) {
-  const c = document.createElement('canvas');
-  c.width = BOARD_W;
-  c.height = BOARD_H;
-  drawBoard(c.getContext('2d'), 0, 0, fields);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
-  return t;
-}
-
 // The board's frame in world space: on the pavement beside the frontage,
 // tilted back a little, facing the road like the plot does.
 function boardFrame(lot) {
@@ -255,36 +248,96 @@ function boardFrame(lot) {
   return { x: p.x, z: p.z, matrix: o.matrix.clone() };
 }
 
-function claimedBoard(parent, colliders, interactables, plot) {
-  const accent = new THREE.Color(plot.notice ? NOTICE_RED : plot.color || '#47f2ff');
-  const f = boardFrame(plot);
-  const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.95, 0.16), new THREE.MeshStandardMaterial({ color: 0x241f38 }));
-  post.position.set(f.x, 0.48, f.z);
-  parent.add(post);
-  colliders.push(post);
-  const cube = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 0.18), emat(accent, 1.8));
-  cube.position.set(f.x, 1.0, f.z);
-  parent.add(cube);
-  const grp = new THREE.Group();
-  grp.matrixAutoUpdate = false;
-  grp.matrix.copy(f.matrix);
-  const backing = new THREE.Mesh(new THREE.BoxGeometry(1.78, 1.16, 0.06),
-    new THREE.MeshStandardMaterial({ color: 0x241f38, roughness: 0.8 }));
-  grp.add(backing);
-  const face = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.06),
-    new THREE.MeshBasicMaterial({ map: boardTexture(plot.notice ? noticeFields(plot) : claimedFields(plot, '#' + accent.getHexString())) }));
-  face.position.z = 0.036;
-  grp.add(face);
-  parent.add(grp);
-  face.userData.link = { name: plot.name, url: plot.url, slug: plot.slug };
-  interactables.push(face);
+// A claimed board's cube glows in its plot's own colour, so the colour is the
+// instance's and this material puts it on the EMISSIVE: three applies an
+// instance colour to the diffuse, which for a near-black base is invisible.
+// The base keeps its own colour, so a cube is what emat(accent, …) drew.
+//
+// The city caps every emissive's peak at 1.2 (EMISSIVE_PEAK, index.html), and
+// it caps a MATERIAL: one shared by every cube would be capped once, for all of
+// them, by white. So the same rule is applied here, per plot, before the colour
+// goes in: a bright accent is held to a 1.2 peak, a dark one keeps the full 1.8.
+const CUBE_GLOW = 1.8;
+const EMISSIVE_PEAK = 1.2;
+const cubeGlow = (accent) => accent.clone().multiplyScalar(
+  Math.min(CUBE_GLOW, EMISSIVE_PEAK / Math.max(accent.r, accent.g, accent.b, 1e-6)));
+function instanceGlowMaterial() {
+  const m = new THREE.MeshStandardMaterial({ color: 0x0d0a14, emissive: 0xffffff, emissiveIntensity: 1, roughness: 0.7 });
+  m.onBeforeCompile = (shader) => {
+    const f = shader.fragmentShader;
+    if (!f.includes('#include <color_fragment>') || !f.includes('#include <emissivemap_fragment>')) {
+      console.warn('otra.city street: shader chunks moved; board cubes glow white');
+      return;
+    }
+    shader.fragmentShader = f
+      .replace('#include <color_fragment>', '')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance *= vColor.rgb;');
+  };
+  m.customProgramCacheKey = () => 'otra-city-instance-glow';
+  return m;
 }
 
-// Everything a vacant lot shows, for every vacant lot at once.
-function vacantLots(parent, colliders, interactables, vacant, surface) {
+// Every claimed lot's board at once: hardware into the street's instancer,
+// faces returned for the atlas. Sizes and materials are the ones each board
+// used to build for itself, so the street looks as it did.
+function claimedBoards(inst, lots) {
+  const unit = new THREE.BoxGeometry(1, 1, 1);
+  inst.kind('plot_post', unit, new THREE.MeshStandardMaterial({ color: 0x241f38 }), { collide: true });
+  inst.kind('plot_cube', unit, instanceGlowMaterial());
+  const faces = [];
+  for (const plot of lots) {
+    const accent = new THREE.Color(plot.notice ? NOTICE_RED : plot.color || '#47f2ff');
+    const f = boardFrame(plot);
+    inst.add('plot_post', { x: f.x, y: 0.48, z: f.z, sx: 0.16, sy: 0.95, sz: 0.16 });
+    inst.add('plot_cube', { x: f.x, y: 1.0, z: f.z, sx: 0.18, sy: 0.18, sz: 0.18, color: cubeGlow(accent) });
+    inst.add('backing', { x: f.x, y: 1.34, z: f.z, ry: plot.yaw, rx: -0.3, sx: 1.78, sy: 1.16, sz: 0.06 });
+    faces.push({
+      matrix: f.matrix,
+      fields: plot.notice ? noticeFields(plot) : claimedFields(plot, '#' + accent.getHexString()),
+      // the slug is what the visit counter files a click under (index.html)
+      link: { name: plot.name, url: plot.url, slug: plot.slug },
+    });
+  }
+  return faces;
+}
+
+// Board faces, any number: one atlas texture and one merged mesh per 64.
+function boardAtlases(parent, interactables, faces, prefix) {
+  const per = ATLAS_COLS * ATLAS_COLS;
+  for (let start = 0; start < faces.length; start += per) {
+    const chunk = faces.slice(start, start + per);
+    const cols = Math.min(ATLAS_COLS, chunk.length);
+    const rows = Math.ceil(chunk.length / cols);
+    const c = document.createElement('canvas');
+    c.width = cols * BOARD_W;
+    c.height = rows * BOARD_H;
+    const x = c.getContext('2d');
+    const quads = chunk.map((b, i) => {
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      drawBoard(x, col * BOARD_W, row * BOARD_H, b.fields);
+      // atlas cell -> uv; v = 1 is the canvas top
+      return { matrix: b.matrix, w: 1.7, h: 1.06, dz: 0.036, uv: [col / cols, 1 - (row + 1) / rows, (col + 1) / cols, 1 - row / rows] };
+    });
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    const mesh = new THREE.Mesh(mergedQuads(quads), new THREE.MeshBasicMaterial({ map: tex }));
+    mesh.name = `${prefix}:${start / per}`;
+    const links = chunk.map((b) => b.link);
+    // the link for whichever quad a ray hit: two triangles per quad, in order
+    mesh.userData.linkAt = (faceIndex) => links[Math.floor(faceIndex / 2)] || null;
+    parent.add(mesh);
+    interactables.push(mesh);
+  }
+}
+
+// Everything a vacant lot shows, for every vacant lot at once: hardware into
+// the street's instancer, faces returned for the atlas.
+function vacantLots(inst, vacant, surface) {
   const animated = [];
-  if (!vacant.length) return { animated, marker: null };
-  const inst = createInstancer(parent, colliders);
+  const faces = [];
+  if (!vacant.length) return { animated, faces };
   const unit = new THREE.BoxGeometry(1, 1, 1);
   const cyan = 0x47f2ff;
   inst.kind('pad', unit, surface(mat(0x1b1926), { wet: 0.6 }), { collide: true });
@@ -293,13 +346,10 @@ function vacantLots(parent, colliders, interactables, vacant, surface) {
   inst.kind('marker', unit, emat(cyan, 1.6), { collide: true, dynamic: true });
   inst.kind('board_post', unit, mat(0x241f38), { collide: true });
   inst.kind('board_cube', unit, emat(cyan, 1.8));
-  inst.kind('backing', unit, mat(0x241f38, { roughness: 0.8 }));
   const at = (lot, lx, ly, lz, extra = {}) => {
     const p = lotToWorld(lot, lx, lz);
     return { x: p.x, y: ly, z: p.z, ry: lot.yaw, ...extra };
   };
-  const quads = [];
-  const links = [];
   for (const v of vacant) {
     inst.add('pad', at(v, 0, 0.01, 0, { sx: 10, sy: 0.1, sz: 10 }));
     for (const lz of [-5, 5]) inst.add('strip', at(v, 0, 0.09, lz, { sx: 10, sy: 0.05, sz: 0.1 }));
@@ -313,40 +363,9 @@ function vacantLots(parent, colliders, interactables, vacant, surface) {
     inst.add('board_post', { x: f.x, y: 0.48, z: f.z, ry: v.yaw, sx: 0.16, sy: 0.95, sz: 0.16 });
     inst.add('board_cube', { x: f.x, y: 1.0, z: f.z, ry: v.yaw, sx: 0.18, sy: 0.18, sz: 0.18 });
     inst.add('backing', { x: f.x, y: 1.34, z: f.z, ry: v.yaw, rx: -0.3, sx: 1.78, sy: 1.16, sz: 0.06 });
-    quads.push({ matrix: f.matrix, w: 1.7, h: 1.06, dz: 0.036 });
-    links.push({ name: `vacant lot ${v.lot}`, url: v.claim });
+    faces.push({ matrix: f.matrix, fields: vacantFields(v), link: { name: `vacant lot ${v.lot}`, url: v.claim } });
   }
-  const meshes = inst.flush();
-  // board faces: one atlas per 64 lots, one mesh per atlas
-  const per = ATLAS_COLS * ATLAS_COLS;
-  for (let start = 0; start < vacant.length; start += per) {
-    const chunk = vacant.slice(start, start + per);
-    const cols = Math.min(ATLAS_COLS, chunk.length);
-    const rows = Math.ceil(chunk.length / cols);
-    const c = document.createElement('canvas');
-    c.width = cols * BOARD_W;
-    c.height = rows * BOARD_H;
-    const x = c.getContext('2d');
-    const chunkQuads = [];
-    chunk.forEach((v, i) => {
-      const col = i % cols;
-      const row = Math.floor(i / cols);
-      drawBoard(x, col * BOARD_W, row * BOARD_H, vacantFields(v));
-      // atlas cell -> uv; v = 1 is the canvas top
-      chunkQuads.push({ ...quads[start + i], uv: [col / cols, 1 - (row + 1) / rows, (col + 1) / cols, 1 - row / rows] });
-    });
-    const tex = new THREE.CanvasTexture(c);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 4;
-    const faces = new THREE.Mesh(mergedQuads(chunkQuads), new THREE.MeshBasicMaterial({ map: tex }));
-    faces.name = `vacant_boards:${start / per}`;
-    const chunkLinks = links.slice(start, start + per);
-    // the link for whichever quad a ray hit: two triangles per quad, in order
-    faces.userData.linkAt = (faceIndex) => chunkLinks[Math.floor(faceIndex / 2)] || null;
-    parent.add(faces);
-    interactables.push(faces);
-  }
-  return { animated, marker: meshes.marker };
+  return { animated, faces };
 }
 
 // `surface`: js/ground.js's patch for ground materials, for the vacant pads.
@@ -376,12 +395,19 @@ export async function loadStreet(scene, { surface = (m) => m } = {}) {
   g.name = 'street';
   scene.add(g);
   const colliders = [];
-  const animated = [];
   const interactables = [];
   const sources = [];   // lamps are the roads' now; kept so callers need not care
 
-  for (const p of manifest.lots) claimedBoard(g, colliders, interactables, p);
-  const vac = vacantLots(g, colliders, interactables, manifest.vacant || [], surface);
+  // one instancer for the whole street: a kind is one draw call however many
+  // lots use it, and a kind nobody used (no vacant lots, say) draws nothing
+  const inst = createInstancer(g, colliders);
+  inst.kind('backing', new THREE.BoxGeometry(1, 1, 1), mat(0x241f38, { roughness: 0.8 }));
+  const plotFaces = claimedBoards(inst, manifest.lots);
+  const vac = vacantLots(inst, manifest.vacant || [], surface);
+  const meshes = inst.flush();
+  boardAtlases(g, interactables, plotFaces, 'plot_boards');
+  boardAtlases(g, interactables, vac.faces, 'vacant_boards');
+  const marker = meshes.marker || null;
   const dummy = new THREE.Object3D();
 
   let t = 0;
@@ -394,15 +420,15 @@ export async function loadStreet(scene, { surface = (m) => m } = {}) {
     get vacant() { return manifest.vacant || []; },
     update(dt) {
       t += dt;
-      if (!vac.marker) return;
+      if (!marker) return;
       for (const m of vac.animated) {
         dummy.position.set(m.lot.x, 1.9 + Math.sin(t * 1.4) * 0.08, m.lot.z);
         dummy.rotation.set(0, t * 0.8, 0);
         dummy.scale.setScalar(0.45);
         dummy.updateMatrix();
-        vac.marker.setMatrixAt(m.index, dummy.matrix);
+        marker.setMatrixAt(m.index, dummy.matrix);
       }
-      vac.marker.instanceMatrix.needsUpdate = true;
+      marker.instanceMatrix.needsUpdate = true;
     },
   };
 }

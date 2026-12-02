@@ -510,9 +510,9 @@ renderer.domElement.addEventListener('pointerdown', (e) => {
     pressed = { action, id: e.pointerId, x: e.clientX, y: e.clientY };
     return;
   }
-  // Every vacant lot's board is ONE mesh (js/street.js), which answers with
-  // the link of the face that was hit; a plot's own board or link fixture
-  // carries its link on the object, or on a parent.
+  // Every lot's board, a plot's or a vacant lot's, is one quad of an atlas
+  // mesh (js/street.js), which answers with the link of the face that was
+  // hit; a plot's link fixture carries its link on the object, or on a parent.
   let link = hit.object.userData.linkAt ? hit.object.userData.linkAt(hit.faceIndex) : null;
   for (let o = hit.object; !link && o; o = o.parent) link = o.userData.link || null;
   if (link && link.url) armLink(link);

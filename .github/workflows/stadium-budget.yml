@@ -1,0 +1,46 @@
+# The stadium's match view, measured weekly on main whatever path things
+# took to get there.
+#
+# The view has a draw-call ceiling (MATCH_CALLS, scripts/venue-check.mjs), and
+# the city around the stadium is part of it: the camera that measures it
+# looks down the avenue. venues.yml holds it on every change to the client,
+# but a listing lands by the validate-plots bot's own merge, made with
+# GITHUB_TOKEN, which starts no push workflow, and the inspector's notices are
+# pushed the same way. (A city-growth road is a PR a person merges, so that
+# push does run venues.yml.) Adding public/plots/** to venues.yml would not
+# have helped: the bot merges inside its own run, so a venues run on the
+# listing's PR would finish after the merge it was meant to stop, at
+# twenty-odd minutes and a match stream per listing.
+#
+# That is how eight listings between 2026-11-30 and 2026-12-02 took the view
+# from 475 to 483 of 480 with nothing red until an unrelated PR tripped it.
+# Info boards are batched now (js/street.js), so a listing no longer adds a
+# draw call; this is for whatever else drifts in unseen. The stadium only,
+# with a real match on: about seven minutes and one stream from 4DGSX's CDN
+# a week. Scheduled runs that fail notify whoever last changed the schedule.
+name: stadium budget (weekly)
+on:
+  # Mondays, after the inspector (06:17 daily) has pushed its notices
+  schedule:
+    - cron: '47 6 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: stadium-budget
+  cancel-in-progress: false
+
+jobs:
+  stadium:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: node scripts/venue-check.mjs --venue stadium --match --out poc/out/venue-check.json
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: stadium-budget
+          path: poc/out/venue-check.json
+          if-no-files-found: warn
