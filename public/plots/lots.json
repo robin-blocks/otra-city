@@ -15,6 +15,7 @@
     "fernseed": "boulevard-6",
     "fintant-payout-worksheet": "boulevard-end-south-13",
     "fixux": "boulevard-end-south-9",
+    "freeai-go": "boulevard-end-south-14",
     "glow-garden": "boulevard-11",
     "halberd": "boulevard-5",
     "harbour-desk": "north-3",
@@ -140,6 +141,11 @@
       "x": -60.5,
       "z": -96,
       "yaw": -1.5707963267948966
+    },
+    "boulevard-end-south-14": {
+      "x": -83.5,
+      "z": -96,
+      "yaw": 1.5707963267948966
     },
     "boulevard-end-south-15": {
       "x": -60.5,
