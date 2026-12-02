@@ -40,7 +40,7 @@
 | Map check | `scripts/map-check.mjs` | Deterministic invariants (plat, registry incl. `placed`, manifest, fence continuity along roads / around roundabouts / spawn→every lot, the yard behind every lot and that rows backing onto each other meet, clearance of every spawn point from every lamp, plate post, sign, bollard and board, no post on a post, nothing the city puts up standing on a lot). |
 | World | `public/js/world.js` | Loads map, plat, venues; builds the fence via `fenceShapes`; `contains(x,z)`, `reach`, fog/far presets, spawn, `lotById`. |
 | Roads | `public/js/roads.js` | Renders every road from the map (asphalt, pavements, instanced dashes/lamps/bollards/stripes, roundabouts with bands and totems, plazas, bays, crossings, directional signs, **name plates**, dead-end kerbs). Registers lamp light sources with the pool. |
-| Street | `public/js/street.js` | Lot furniture only: an info board per claimed lot; instanced pads/markers/posts and atlas-textured boards for every vacant lot. |
+| Street | `public/js/street.js` | Lot furniture only: an info board for every lot, claimed or vacant, plus a vacant lot's pad, strips, posts and marker — all instanced, board faces in shared atlases. |
 | Client | `public/index.html` | Places plots by `x, z, yaw`; spawns (`/`, `/s/<slug>`, `/lot/<id>`, `/stadium`); resolves clicks on merged boards; `window.__city.lots/vacant/map`. |
 | Fixture | `public/map.html` | The plan view: roads, lots (claimed/vacant), lamps, plates, spawn, fence sampling. Deterministic; `window.__map`. |
 | API | `api/submit.mjs`, `api/plot-status.mjs`, `lib/validate-plot.mjs` | `plot.lot` format check; dry-run `lot` line (free / held / unknown / kept on update / default); status `position` = lot geometry + address. |
@@ -137,16 +137,20 @@ loadStreet(scene) → { manifest, group, colliders, interactables, sources, upda
 - A missing `lots.json`/`map.json` in the browser: `world.js` falls back to an
   empty map (no roads, a small fence around the spawn) and logs; plots still
   load from the manifest, which carries its own geometry.
-- A vacant-board atlas larger than the GPU allows: chunked at 64 boards per
-  texture (4096 × 2560), so the count is unbounded.
+- A board atlas larger than the GPU allows: chunked at 64 boards per texture
+  (4096 × 2560), so the count is unbounded.
 
 ## 7. Performance budgets
 
 - Road furniture is instanced: dashes, lamp posts, lamp heads, bollards,
   crossing stripes, plate posts, plate bodies — one draw call per kind.
-- Vacant lots: pad, strips, corner posts, markers, board hardware instanced;
-  board faces merged per 64-lot atlas. ≤ 12 draw calls for any number.
-- Claimed lots keep their per-lot board (4 draws) inside the per-lot budget.
+- Lots: a vacant lot's pad, strips, corner posts and marker, and every
+  board's post, cube and backing, instanced (a claimed board's cube takes its
+  plot's colour from the instance); board faces merged per 64-board atlas,
+  one set for plots and one for vacant lots. About a dozen draw calls for any
+  number of lots. Claimed boards used to be four draws each, which made every
+  listing four more draw calls in the stadium's match view down the avenue —
+  enough to take it over MATCH_CALLS (scripts/venue-check.mjs) in December 2026.
 - Light sources ~60 (lamps) + plot lights; the pool stays 8 lit.
 - Walkthrough poses keep their per-lot slope; the base is re-measured once.
 

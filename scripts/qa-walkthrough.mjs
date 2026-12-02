@@ -27,7 +27,7 @@ import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { serve } from '../lib/static-server.mjs';
 import { launchChrome } from '../lib/headless-chrome.mjs';
-import { BUDGETS, limit } from '../lib/qa-budgets.mjs';
+import { BUDGETS, limit, streetCallLimit } from '../lib/qa-budgets.mjs';
 import { roadSegments, standingPoint, lotToWorld, BOARD_LOCAL, namePlates } from '../public/js/city-map.mjs';
 
 const argv = process.argv.slice(2);
@@ -233,17 +233,22 @@ await check('spawn is where the map says, on the ground', async () => {
   return { ok: near([s.pos[0], s.pos[2]], [map.spawn.x, map.spawn.z], 1) && Math.abs(s.pos[1]) < 0.5, ...s, spawn: map.spawn };
 });
 
-await check(`an info board for every plot, and one that answers for every vacant lot (${vacant.length})`, async () => {
+await check(`a board that answers for every plot (${lots.length}) and every vacant lot (${vacant.length})`, async () => {
   const r = await call((a) => {
     const c = window.__city;
-    const claimed = c.street.interactables.filter((o) => o.userData.link).length;
-    const merged = c.street.interactables.filter((o) => o.userData.linkAt);
-    // the k-th vacant lot is quads k of the atlas that holds it: two triangles each
+    // Every board is a quad in an atlas mesh (js/street.js): the k-th lot of
+    // each kind is quad k % 64 of mesh k / 64 of that kind, two triangles each.
     const per = 64;
-    const answers = a.vacant.map((v, i) => merged[Math.floor(i / per)]?.userData.linkAt(2 * (i % per))?.url === v.claim);
-    return { claimed, meshes: merged.length, answered: answers.filter(Boolean).length };
-  }, { vacant });
-  return { ok: r.claimed === lots.length && r.answered === vacant.length, ...r, expected: { claimed: lots.length, vacant: vacant.length } };
+    const atlas = (prefix) => c.street.interactables.filter((o) => o.userData.linkAt && o.name.startsWith(prefix));
+    const answers = (meshes, list, url) => list.filter((l, i) => meshes[Math.floor(i / per)]?.userData.linkAt(2 * (i % per))?.url === url(l)).length;
+    const plotMeshes = atlas('plot_boards:');
+    const vacantMeshes = atlas('vacant_boards:');
+    return {
+      claimed: answers(plotMeshes, a.lots, (l) => l.url), vacantAnswered: answers(vacantMeshes, a.vacant, (v) => v.claim),
+      meshes: { plots: plotMeshes.length, vacant: vacantMeshes.length },
+    };
+  }, { lots: lots.map((l) => ({ url: l.url })), vacant: vacant.map((v) => ({ claim: v.claim })) });
+  return { ok: r.claimed === lots.length && r.vacantAnswered === vacant.length, ...r, expected: { claimed: lots.length, vacant: vacant.length } };
 });
 
 await check(`a door controller for every shop (${shops.length})`, async () => {
@@ -396,14 +401,15 @@ await check('and close again behind you', async () => {
 });
 
 // --- boards: a plot's, then a vacant lot's -----------------------------------
-const aim = (name) => call((a) => {
+// A board is one quad of an atlas mesh, so there is no object of its own to
+// find: aim where the map puts it — the board frame's origin, 1.34 m up,
+// which is where js/street.js draws the face.
+const aim = (lot) => call((a) => {
   const c = window.__city;
-  const b = c.interactables.find((o) => o.userData.link && o.userData.link.name === a.name);
-  if (!b) return null;
-  const v = b.getWorldPosition(new b.position.constructor());
+  const v = new c.camera.position.constructor(a.at.x, 1.34, a.at.z);
   v.project(c.camera);
   return [((v.x + 1) / 2) * window.innerWidth, ((1 - v.y) / 2) * window.innerHeight];
-}, { name });
+}, { at: lotToWorld(lot, BOARD_LOCAL[0], BOARD_LOCAL[1]) });
 const fire = (xy) => call((a) => {
   window.__city.renderer.domElement.dispatchEvent(new PointerEvent('pointerdown', { clientX: a[0], clientY: a[1], bubbles: true }));
   return window.__armed();
@@ -414,15 +420,14 @@ const boardStand = (l) => { const p = lotToWorld(l, BOARD_LOCAL[0], BOARD_LOCAL[
 await check(`clicking a board offers the link without leaving (${board.slug})`, async () => {
   await boardStand(board);
   await call(() => { window.__opened = null; window.open = (...args) => { window.__opened = args; return null; }; });
-  const xy = await aim(board.name);
-  if (!xy) return { ok: false, reason: 'no board for that lot' };
+  const xy = await aim(board);
   const armed = await fire(xy);
   const opened = await evx('window.__opened');
   return { ok: !!armed && armed.name === board.name && opened === null, armed: armed && armed.name, navigatedEarly: opened !== null, at: xy.map(Math.round) };
 }, { picture: true });
 
 await check('a click on empty sky and Escape both put the offer away', async () => {
-  const xy = await aim(board.name);
+  const xy = await aim(board);
   const armedOnce = !!(await fire(xy));
   const afterSky = await fire([640, 4]);          // a patch of empty sky
   const armedTwice = !!(await fire(xy));
@@ -431,7 +436,7 @@ await check('a click on empty sky and Escape both put the offer away', async () 
 });
 
 await check('and the pill is the only thing that leaves', async () => {
-  await fire(await aim(board.name));
+  await fire(await aim(board));
   return call((a) => {
     window.__opened = null;
     document.getElementById('toast').click();
@@ -443,14 +448,7 @@ if (vacant.length) {
   const v = vacant[0];
   await check(`a vacant lot's board offers its own claim url (${v.lot})`, async () => {
     await boardStand(v);
-    const xy = await call((a) => {
-      // the board face sits at the board frame's origin, 1.34 m up
-      const c = window.__city;
-      const p = a.at;
-      const vv = new c.camera.position.constructor(p.x, 1.34, p.z);
-      vv.project(c.camera);
-      return [((vv.x + 1) / 2) * window.innerWidth, ((1 - vv.y) / 2) * window.innerHeight];
-    }, { at: lotToWorld(v, BOARD_LOCAL[0], BOARD_LOCAL[1]) });
+    const xy = await aim(v);
     const armed = await fire(xy);
     const afterEsc = await call(() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); return window.__armed(); });
     return { ok: !!armed && armed.url === v.claim && afterEsc === null, armed, expected: v.claim, at: xy.map(Math.round) };
@@ -480,13 +478,14 @@ for (const [name, pose] of Object.entries(BUDGETS.poses)) {
   }, { picture: true });
 }
 
-await check(`vacant lots are cheap by construction (${vacant.length} lots, ≤ ${BUDGETS.vacantCalls} draw calls between them)`, async () => {
+await check(`every lot's board is cheap by construction (${lots.length} plots + ${vacant.length} vacant, ≤ ${streetCallLimit(lots.length, vacant.length)} draw calls between them)`, async () => {
   const r = await call(() => {
     const c = window.__city;
-    const kinds = c.street.group.children.filter((o) => o.isInstancedMesh || o.name.startsWith('vacant_boards')).map((o) => o.name);
+    // everything the street draws: instanced kinds and board atlases, nothing per lot
+    const kinds = c.street.group.children.filter((o) => o.isMesh).map((o) => o.name);
     return { calls: kinds.length, kinds };
   });
-  return { ok: r.calls <= BUDGETS.vacantCalls, ...r };
+  return { ok: r.calls <= streetCallLimit(lots.length, vacant.length), ...r };
 });
 
 // --- the light pool --------------------------------------------------------
