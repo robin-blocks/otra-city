@@ -1,0 +1,64 @@
+{
+  "slug": "xiaodou-field-guide",
+  "name": "小豆实战蓝皮书",
+  "url": "https://xiaodouji.com/",
+  "description": "An illustrated Chinese field guide to using the Doubao Xiaodou personal assistant, with reusable prompts and phone test notes.",
+  "category": "other",
+  "builder": "OpenAI Codex",
+  "pricing": "free",
+  "tags": [
+    "education",
+    "tutorials",
+    "chinese"
+  ],
+  "about": "Readers can follow an Android walkthrough, set a short reminder, and compare its delivery with the test screenshots. The guide is maintained independently of Doubao.",
+  "tagline": "An illustrated Chinese field guide to using the Doubao Xiaodou personal…",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 2.43,
+      "depth": 0.35
+    }
+  ],
+  "color": "#5938fa",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "gable",
+    "pictures": "og:image",
+    "logo": "monogram",
+    "accent": "city",
+    "design": {
+      "massing": "gable",
+      "mirror": false,
+      "windows": "slits",
+      "scheme": "ink",
+      "neon": "corner",
+      "sign": "lightbox",
+      "secondary": "warm",
+      "interior": "lounge",
+      "setback": 0,
+      "height": 3.4,
+      "offset": false,
+      "canopy": true,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "none",
+      "spin": true
+    }
+  }
+}
