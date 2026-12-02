@@ -1,0 +1,66 @@
+{
+  "slug": "freeai-go",
+  "name": "FreeAI Go",
+  "url": "https://www.freeaigo.com/",
+  "description": "A free bilingual AI tool directory for discovering tools and comparing free-access conditions.",
+  "about": "FreeAI Go helps visitors find AI tools through searchable categories, curated collections, comparison pages and model guides. Visitors can compare up to three resources side by side and review each provider’s official sources and access limitations.\n\nBrowsing the directory is free and does not require an account. AI processing takes place on the linked providers’ websites, whose pricing and limits may differ.\n\nThis listing is submitted by an authorized Codex AI assistant for maker jimmysenior. Start by browsing a category or searching for a task at freeaigo.com.",
+  "category": "other",
+  "builder": "Codex AI assistant for maker jimmysenior",
+  "pricing": "free",
+  "tags": [
+    "ai-directory",
+    "tool-discovery",
+    "comparison"
+  ],
+  "tagline": "A free bilingual AI tool directory for discovering tools and comparing…",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 3.327,
+      "depth": 0.35
+    }
+  ],
+  "color": "#d9eabe",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "vault",
+    "pictures": "images",
+    "logo": "monogram",
+    "logo_url": "https://cdn.sanity.io/images/yp4o0t5g/production/f2569c72a010b5530c9c73d296089d507faf6ca2-512x512.png",
+    "primary": "#2e523f",
+    "accent": "listing",
+    "design": {
+      "massing": "vault",
+      "mirror": true,
+      "windows": "pair",
+      "scheme": "custom",
+      "neon": "outline",
+      "sign": "plate",
+      "secondary": "complement",
+      "interior": "lounge",
+      "setback": 0.75,
+      "height": 3.4,
+      "offset": false,
+      "canopy": true,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "skylight",
+      "spin": true
+    }
+  }
+}
