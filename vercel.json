@@ -9,6 +9,9 @@
     },
     "api/pages.mjs": {
       "includeFiles": "public/index.html"
+    },
+    "api/changelog.mjs": {
+      "maxDuration": 60
     }
   },
   "rewrites": [
@@ -91,6 +94,10 @@
     {
       "source": "/api/plots/submit",
       "destination": "/api/submit"
+    },
+    {
+      "source": "/api/plots/:slug/refresh",
+      "destination": "/api/changelog?slug=:slug"
     },
     {
       "source": "/api/plots/:slug",

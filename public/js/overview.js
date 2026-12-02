@@ -104,7 +104,7 @@ const safeHref = (u) => (/^https?:\/\/[^\s"'<>]+$/i.test(String(u || '')) ? Stri
 const SEA = '#060a1c';
 const labelFont = (px) => `700 ${px}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
 
-export function mountOverview({ world, manifest, focus = null, onEnter, onClose = null, mode = 'door', visitor = null }) {
+export function mountOverview({ world, manifest, focus = null, onEnter, onClose = null, mode = 'door', visitor = null, onVisit = null }) {
   const map = world.map;
   const plat = world.plat;
   const venues = world.venues || [];
@@ -393,8 +393,9 @@ export function mountOverview({ world, manifest, focus = null, onEnter, onClose 
         <div class="ov-meta">${cat ? `<span class="ov-chip"><i style="background:${categoryColor(cat.id)}"></i>${esc(cat.label)}</span> · ` : isCity(p) ? `<span class="ov-chip">the city's own</span> · ` : ''}${esc(lot.address)}</div>
         ${p.notice ? `<div class="ov-quit">NOTICE TO QUIT · site silent since ${esc(String(p.notice.since).slice(0, 10))} · eviction ${esc(p.notice.evict_on)} unless it comes back</div>` : ''}
         ${p.description ? `<div class="ov-desc">${esc(p.description)}</div>` : ''}
+        ${p.latest?.title ? `<div class="ov-meta">latest · ${esc(p.latest.title)} · ${esc(String(p.latest.date || '').slice(0, 10))}</div>` : ''}
         <div class="ov-row"><button class="ov-btn" data-enter="${esc(lot.id)}">${go}</button>
-          ${href && !isCity(p) ? `<a class="ov-link" href="${esc(href)}" target="_blank" rel="noopener">${esc(host)} ↗</a>` : ''}
+          ${href && !isCity(p) ? `<a class="ov-link" href="${esc(href)}" target="_blank" rel="noopener" data-follow="${esc(p.slug)}">${esc(host)} ↗</a>` : ''}
           <a class="ov-link" href="/lot/${esc(lot.id)}">listing page</a></div>`;
     } else {
       img.innerHTML = '';
@@ -406,6 +407,8 @@ export function mountOverview({ world, manifest, focus = null, onEnter, onClose 
     }
     card.classList.add('on');
     draw();
+    // a visit to that shop, counted for its owner (js/footfall.js)
+    if (p && !isCity(p)) onVisit?.(p.slug, 'opened');
   }
   function closeCard() { selected = null; card.classList.remove('on'); draw(); }
 
@@ -550,6 +553,7 @@ export function mountOverview({ world, manifest, focus = null, onEnter, onClose 
   }, { passive: false });
   root.addEventListener('click', (e) => {
     const b = e.target.closest('[data-enter]'); if (b) { enter(b.dataset.enter); return; }
+    const f = e.target.closest('[data-follow]'); if (f) { onVisit?.(f.dataset.follow, 'followed'); return; }
     if (e.target.closest('[data-walk]')) { enter(null); return; }
     if (e.target.closest('[data-close]')) { close(); return; }
     if (e.target.closest('.ov-x')) closeCard();

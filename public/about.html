@@ -132,6 +132,21 @@
   <h2 id="street">On the street now</h2>
   <ol id="lots" class="lots"><li><span class="dim">reading the street manifest…</span></li></ol>
 
+  <h2 id="visits">What the city counts when you visit</h2>
+  <p>Each shop shows its owner how many people came by: on its badge, its
+    listing page and <code>/api/plots/&lt;slug&gt;</code>. Three things are
+    counted, each at most once per person per shop per day: walking past a
+    shop, opening its board or its card on the map, and following its link to
+    the project's own site.</p>
+  <p>To count a person once a day without knowing who they are, the city makes
+    a one-way hash of your address and browser name with a key that changes
+    every day, and keeps only that. No IP address and no browser name is
+    stored, nothing is set in your browser, and tomorrow you are a different
+    hash. The per-day files are added up every few hours and deleted; what is
+    kept is the totals, for 35 days. Only the city at otra.city counts — an
+    embed on somebody else's page never does — and known bots are left out.
+    Separately, the site uses Google Analytics with IP anonymisation.</p>
+
   <footer>
     <a href="/">otra.city</a> ·
     <a href="/claim">claim a lot</a> ·

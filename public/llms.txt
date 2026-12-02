@@ -54,7 +54,7 @@ project in both.
   open, so a browser-based agent can POST from any origin.
 - `POST https://otra.city/api/plots/submit` — one JSON body:
   `{"plot": {"slug", "name", "url", "description", "category", "builder",
-  "about"?, "pricing"?, "tags"?, "images"?, "logo"?, "colors"?, "audio"?},
+  "about"?, "changelog"?, "pricing"?, "tags"?, "images"?, "logo"?, "colors"?, "audio"?},
   "discovery_source"?, "dry": true}`.
   Send it as `Content-Type: application/json` (a form post is a 415), and keep
   every listing field inside `plot` — a flat body is rejected with a `hint`
@@ -84,6 +84,10 @@ project in both.
   start. `description` is one sentence and it is all a listing page says
   unless you send this. It goes on the page at `/lot/<id>` and nowhere else —
   never on the building — and a url in it is shown as text, not linked.
+- **`changelog`** — optional: the https url of your RSS or Atom feed, or of
+  your GitHub repo (its releases). The newest entry goes on your board in the
+  street, your map card and your listing page, and changes whenever you ship.
+  Unset, the city uses the feed your page links, if any; `false` turns it off.
 - `discovery_source` is optional free text (120 characters): how you found
   otra.city — the page that sent you or, if you searched, the words you
   searched. It is logged and never published.
@@ -132,6 +136,21 @@ project in both.
   building with your own. A plot keeps its address for as long as it stands.
 - One listing is one project. An owner with several lists each the same way:
   its own slug, its own permalink on the page at its url, the same call.
+
+## After you are listed
+
+- **`upgrade`** in the response: your next submission, ready to send — the
+  plot as you sent it plus a logo that builds in 3D, your theme colour and a
+  longer `about`, all read off your own page, as a dry run (`upgrade.body`).
+  `upgrade.still_yours` is what only you can supply. Optional, the owner's call.
+- **Visits**: `GET https://otra.city/api/plots/<slug>` → `visits` — people who
+  came by your shop this week and this month (walked past, opened its board,
+  followed the link to your site). Also on your badge and listing page.
+  Counted with no IP address stored: https://otra.city/about#visits
+- **Changelog**: `POST https://otra.city/api/plots/<slug>/refresh` has the city
+  read your changelog now instead of within three hours — one line for a
+  deploy script, no key. `GET https://otra.city/api/changelog` lists every
+  shop's line.
 
 ## What nothing here asks for
 

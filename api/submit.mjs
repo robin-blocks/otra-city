@@ -23,6 +23,7 @@ import { buildTemplate, TEMPLATE_ID, TEMPLATE_VERSION, PICTURE_NODES } from '../
 import { avoidFor } from '../lib/neighbours.mjs';
 import { badgeSnippets, SLUG_RE } from '../lib/badge.mjs';
 import { fetchSiteMeta, imageKind } from '../lib/site-meta.mjs';
+import { upgradeFor } from '../lib/upgrade.mjs';
 import { pendingStore, fileClaim, dropClaims, publicView, INTERNAL, PENDING_DAYS, PENDING_PER_OWNER } from '../lib/pending.mjs';
 import { readFileSync } from 'node:fs';
 
@@ -442,8 +443,13 @@ export async function buildListing(plot, { fetchMeta = true, fetchImage = fetchA
   const wanted = (Array.isArray(plot.images) ? plot.images : [])
     .filter((u) => typeof u === 'string' && /^https:\/\//i.test(u)).slice(0, IMAGE_MAX);
   let source = wanted.length ? 'images' : 'none';
+  // The page is read once either way: for its og:image when no pictures were
+  // sent, and for what lib/upgrade.mjs offers back (icons, theme-color, feeds).
+  // `fetchMeta` may be the reader itself, so the check suite can hand it a page.
+  const meta = fetchMeta && plot.url
+    ? await (typeof fetchMeta === 'function' ? fetchMeta : fetchSiteMeta)(plot.url)
+    : null;
   if (!wanted.length && fetchMeta && plot.url) {
-    const meta = await fetchSiteMeta(plot.url);
     if (meta?.image) { wanted.push(meta.image); source = 'og:image'; }
     else {
       notes.push(`no og:image on ${plot.url} and no images[] sent — the city will photograph your page and use that; send images[] to choose the picture yourself`);
@@ -534,7 +540,7 @@ export async function buildListing(plot, { fetchMeta = true, fetchImage = fetchA
     design: t.design,
   };
   const audio = sample ? { file: `media/${sample.name}`, bytes: sample.buf.length, seconds: sample.seconds } : null;
-  return { glb, media, variant: t.variant, design: t.design, pictures: pictures.length, source, logo: t.logo, audio, notes };
+  return { glb, media, variant: t.variant, design: t.design, pictures: pictures.length, source, logo: t.logo, audio, notes, meta };
 }
 
 // Is anybody else already standing on this identity? Advisory only: one owner
@@ -1028,6 +1034,8 @@ export function submissionContract() {
           images: 'up to 6 https png/jpg/webp — screenshots go on the billboard and the wall inside',
           logo: 'https png, ideally transparent — built as a solid mark in the window',
           colors: '{ "primary": "#rrggbb", "accent": "#rrggbb" }',
+          changelog: 'https url of your RSS or Atom feed, or your GitHub repo (for its releases), <= 300 chars; false turns it off. ' +
+            'Its newest entry goes on your board, map card and listing page, read every 3 hours. Unset, the city uses the feed your page links, if any',
           audio: `${AUDIO_CATEGORIES.join(' and ')} listings only: one https url of an m4a, mp3 or ogg, <= ${AUDIO_SECONDS} s and <= ${AUDIO_MAX >> 20} MiB — ` +
             'a sample your tool made, and yours to publish. Your shop plays it on a loop, heard on your own lot and nowhere else',
         },
@@ -1042,8 +1050,9 @@ export function submissionContract() {
     },
     example: CONTRACT_EXAMPLE,
     responses: {
-      200: '{ accepted: true, pr_url, permalink, lot, lot_url, badge, share, other_projects, report, … }',
-      202: '{ accepted: false, pending: true, pending_listing, badge, report, … } — everything passes except the permalink on your page; held, and published when it appears',
+      200: '{ accepted: true, pr_url, permalink, lot, lot_url, badge, share, other_projects, upgrade, report, … } — ' +
+        '`upgrade.body`, when present, is your next submission with what the city found on your page (logo, colours, about) filled in',
+      202: '{ accepted: false, pending: true, pending_listing, badge, upgrade, report, … } — everything passes except the permalink on your page; held, and published when it appears',
       422: '{ accepted: false, report, result } — every check, PASS/FAIL/WARN, with what to change',
       415: 'the body was not sent as application/json',
     },
@@ -1051,6 +1060,8 @@ export function submissionContract() {
       status: `${ORIGIN}/api/plots/<slug>`,
       listing: `${ORIGIN}/lot/<lot id>`,
       walk: `${ORIGIN}/s/<slug>`,
+      visits: `${ORIGIN}/api/plots/<slug> → visits: people who came by your shop this week and this month, also on your badge`,
+      refresh: `POST ${ORIGIN}/api/plots/<slug>/refresh — the city reads your changelog now instead of within 3 hours; one line for a deploy script`,
     },
     links: LINKS,
   };
@@ -1250,6 +1261,13 @@ export default async function handler(req, res) {
     }
     // the sweeper publishing a claim whose page changed its mind is still waiting
     const pending = !!held || (pendable && !!req[INTERNAL]);
+    // A listing that is in, or will be: the next submission, ready to send
+    // (lib/upgrade.mjs). Never for the sweeper, which has nobody to hand it to.
+    let upgrade = null;
+    if (built && (accepted || pending) && !req[INTERNAL]) {
+      try { upgrade = await upgradeFor({ sent, plot, built, fetchImage: fetchAsset, maxBytes: LOGO_MAX }); }
+      catch (e) { console.error('upgrade failed:', e.message || e); }
+    }
     const lines = [];
     if (wrapperMissing) {
       const stray = ['slug', 'name', 'url', 'tagline', 'description', 'builder'].filter((k) => k in body);
@@ -1320,7 +1338,10 @@ export default async function handler(req, res) {
       // three optional fields raise it. A listing that reads its own report is
       // the only place this can be taught.
       lines.push('PASS  make it better  send `images` (screenshots), `logo` (png) and `colors` '
-        + '{primary, accent} on your next submission — same slug, same host — and the city rebuilds the shop around them');
+        + '{primary, accent} on your next submission — same slug, same host — and the city rebuilds the shop around them'
+        + (upgrade?.body
+          ? `. \`upgrade.body\` in this response is that submission, ready to send, with ${upgrade.found.map((f) => `\`${f.field}\``).join(', ')} from your page filled in`
+          : ''));
       for (const n of built.notes) lines.push(`WARN  shopfront      ${n}`);
     }
     // "url host", not "url": validateIdentity already reports a check called
@@ -1381,6 +1402,9 @@ export default async function handler(req, res) {
       fetched_bytes: fetchedBytes,
       failed: failedChecks(result),
       duplicate_owner: !!result.duplicate,
+      // which fields the upgrade found on the page and offered back: the
+      // denominator for whether a ready-made second submission gets sent
+      ...(upgrade?.found.length ? { upgrade_found: upgrade.found.map((f) => f.field) } : {}),
       ms: Date.now() - started,
     });
 
@@ -1417,6 +1441,8 @@ export default async function handler(req, res) {
       // and, for whoever the agent is working for: the rule on listing more
       // than one project, which nothing else in the response states
       other_projects: accepted ? otherProjects() : null,
+      // the next submission, with what the city found on the page filled in
+      upgrade,
       preview: 'https://otra.city/preview — drop your glb to see it in the real pipeline',
       report,
       result,

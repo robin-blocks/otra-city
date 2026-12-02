@@ -20,6 +20,9 @@ import { readFileSync } from 'node:fs';
 import { CATEGORIES, categoryOf, categoryColor, DEFAULT_CATEGORY } from '../public/js/categories.mjs';
 import { badgeSnippets, SLUG_RE } from '../lib/badge.mjs';
 import { CARD_SIZE } from '../lib/poster-paths.mjs';
+import { cityStore, within } from '../lib/city-store.mjs';
+import { visitsFor } from '../lib/footfall.mjs';
+import { latestFor } from '../lib/changelog.mjs';
 
 const MANIFEST = () => JSON.parse(readFileSync(new URL('../public/plots/index.json', import.meta.url), 'utf8'));
 const PLAT = () => JSON.parse(readFileSync(new URL('../public/city/lots.json', import.meta.url), 'utf8'));
@@ -231,7 +234,41 @@ function listingLd(p) {
   return ld;
 }
 
-export function renderLot(id, manifest, plat) {
+// "3 Dec 2026", or "today" / "yesterday" / "5 days ago" inside a fortnight —
+// a changelog line is read as news, so it says how new
+export function ago(iso, now = Date.now()) {
+  const t = Date.parse(iso);
+  if (!Number.isFinite(t)) return '';
+  const days = Math.floor((now - t) / 86400e3);
+  if (days <= 0) return 'today';
+  if (days === 1) return 'yesterday';
+  if (days < 14) return `${days} days ago`;
+  return longDate(iso);
+}
+
+// What has happened at this shop since it was listed: the newest line of its
+// changelog and who came by (lib/changelog.mjs, lib/footfall.mjs). Either may
+// be missing; with neither, nothing is said.
+export function liveSection(p, { visits = null, latest = null } = {}, now = Date.now()) {
+  const out = [];
+  if (latest?.title) {
+    const href = latest.link ? safeHref(latest.link) : null;
+    const title = href ? `<a href="${esc(href)}" rel="nofollow">${esc(latest.title)}</a>` : esc(latest.title);
+    out.push(`<p class="meta"><b>Latest</b> ${title} · ${esc(ago(latest.date, now))}</p>`);
+  }
+  if (visits) {
+    const w = visits.week;
+    out.push(w.visits
+      ? `<p class="meta"><b>This week</b> ${w.visits} visit${w.visits === 1 ? '' : 's'}: ${w.passed} walked past, ` +
+        `${w.opened} opened its board, ${w.followed} followed the link to ${esc(hostOf(p.url) || 'its site')}` +
+        (visits.month.visits > w.visits ? ` · ${visits.month.visits} in 30 days` : '') +
+        ` · <a href="/about#visits">how this is counted</a></p>`
+      : `<p class="meta"><b>This week</b> no visits yet · <a href="/about#visits">how this is counted</a></p>`);
+  }
+  return out.join('\n');
+}
+
+export function renderLot(id, manifest, plat, live = {}) {
   roadsCache = manifest.roads || [];
   const lot = plat.lots?.[id];
   if (!lot) return null;
@@ -269,7 +306,8 @@ export function renderLot(id, manifest, plat) {
 ${noticeBanner(p)}
 ${img ? `<img class="poster" src="${esc(img)}" alt="${esc(p.name)} — ${esc(lot.address)}, otra.city">` : ''}
 ${p.description ? `<p>${esc(p.description)}</p>` : ''}
-<p class="meta"><b>Website</b> ${href ? `<a href="${esc(href)}">${esc(host || href)} ↗</a>` : esc(p.url || '')}</p>
+<p class="meta"><b>Website</b> ${href ? `<a href="${esc(href)}" ping="/api/footfall?slug=${esc(p.slug)}&amp;kind=followed">${esc(host || href)} ↗</a>` : esc(p.url || '')}</p>
+${liveSection(p, live)}
 <p class="meta"><b>Address</b> ${esc(lot.address)}, otra.city · <a href="/s/${esc(p.slug)}">otra.city/s/${esc(p.slug)}</a></p>
 <p class="meta"><b>Built by</b> ${esc(p.builder || 'unknown')}${p.template ? ` · shopfront by the city (${esc(p.template.id)}/${esc(p.template.variant)} v${esc(p.template.version)})` : ''}</p>
 <p class="meta"><b>Licence</b> ${p.license ? `${esc(p.license)} — the submitter's terms for these files` : 'all rights reserved by the submitter'} · otra.city hosts and displays them, it does not own them (<a href="/docs/submission.md">terms</a>)</p>
@@ -284,7 +322,7 @@ ${typeof p.about === 'string' && p.about.trim() ? `<h2>About ${esc(p.name)}</h2>
 <h2>Embed this shopfront</h2>
 <pre>${esc(embed)}</pre>
 <h2>For agents</h2>
-<p class="meta"><code>GET ${ORIGIN}/api/plots/${esc(p.slug)}</code> — this listing as JSON: position, permalink, poster, the plot as published. Resubmit the same slug from ${esc(host || 'the same host')} to update it; <a href="/claim#build">send a .glb</a> to replace the city's building with your own.</p>`;
+<p class="meta"><code>GET ${ORIGIN}/api/plots/${esc(p.slug)}</code> — this listing as JSON: position, permalink, poster, visits, the latest changelog line, the plot as published. <code>POST ${ORIGIN}/api/plots/${esc(p.slug)}/refresh</code> has the city read its changelog now, rather than within three hours: a line for a deploy script. Resubmit the same slug from ${esc(host || 'the same host')} to update it; <a href="/claim#build">send a .glb</a> to replace the city's building with your own.</p>`;
   return page({ title: `${p.name} — ${lot.address} · otra.city`, canonical: `${ORIGIN}/lot/${id}`,
     description: p.description || p.tagline || `${p.name} in otra.city`, body, jsonld: listingLd(p),
     image: shareImage(p, `${p.name} at ${lot.address}, otra.city, at night`) });
@@ -410,6 +448,15 @@ ${city.length ? `<h2>The city's own</h2><ul class="cards">${city.map(card).join(
     body, jsonld: ld, image: CITY_IMAGE });
 }
 
+// A listing page waits at most this long for its numbers, then goes without.
+async function liveFor(id, manifest) {
+  const slug = (manifest.lots || []).find((l) => l.lot === id)?.slug;
+  const store = slug ? cityStore() : null;
+  if (!store) return {};
+  const [visits, latest] = await Promise.all([within(1200, visitsFor(store, slug)), within(1200, latestFor(store, slug))]);
+  return { visits, latest };
+}
+
 function notFound(what) {
   return page({ title: 'Not here · otra.city', canonical: `${ORIGIN}/directory`, description: 'No such page in otra.city.',
     body: `<h1>Not here</h1><p class="sub">${esc(what)} is not on the map. <a href="/directory">The directory</a> has everything that is.</p>` });
@@ -446,7 +493,7 @@ export default async function handler(req, res) {
     let html = null;
     if (which === 'directory') html = renderDirectory(manifest, plat);
     else if (which === 'road' && /^[a-z][a-z0-9-]*$/.test(id)) html = renderRoad(id, manifest, plat);
-    else if (which === 'lot' && /^[a-z][a-z0-9-]*-\d+$/.test(id)) html = renderLot(id, manifest, plat);
+    else if (which === 'lot' && /^[a-z][a-z0-9-]*-\d+$/.test(id)) html = renderLot(id, manifest, plat, await liveFor(id, manifest));
     if (!html) {
       res.statusCode = 404;
       res.end(notFound(id ? `"${id}"` : 'that'));
