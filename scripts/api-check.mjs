@@ -465,7 +465,20 @@ const listing = (over = {}) => ({
   check('a road\'s description names what stands on it, by label, never by id',
     gHead.description.startsWith('AI tools for image generation') && !hasId(gHead.description) &&
     onGate.every((l) => gHead.description.includes(esc(l.name))), gHead.description);
-  check('a road page still gives an agent the category id to send', gh.includes('<code>image-generation</code>'));
+  {
+    // The id line stands under "Free lots", so it is shown only while the road
+    // has one. Read Gemini Gate with one of its lots freed rather than as it
+    // is today: it filled up when tiny.stream landed, and from then this
+    // check failed for every PR that ran it.
+    const freed = manifest.lots.find((l) => l.road === 'east');
+    const withRoom = {
+      ...manifest,
+      lots: manifest.lots.filter((l) => l !== freed),
+      vacant: [...(manifest.vacant || []), { lot: freed.lot, road: 'east', address: freed.address, claim: `https://otra.city/claim?lot=${freed.lot}` }],
+    };
+    check('a road page with a free lot gives an agent the category id to send',
+      renderRoad('east', withRoom, plat).includes('<code>image-generation</code>'));
+  }
   const roadHeads = manifest.roads.map((r) => ({ r, h: headOf(renderRoad(r.id, manifest, plat)) }));
   const badRoads = roadHeads.filter(({ r, h }) => !h.title?.includes(esc(r.name)) || hasId(h.title) || hasId(h.description) || h.image !== CITY_CARD || !h.card);
   check(`every road (${roadHeads.length}) is titled with its street, by label, with a card`, !badRoads.length, badRoads.map(({ r }) => r.id).join(', '));
