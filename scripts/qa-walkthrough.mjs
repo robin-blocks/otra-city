@@ -267,8 +267,13 @@ for (const road of map.roads) {
     const legs = [];
     let ok = true;
     for (const s of segs) {
+      // A leg stops short of a roundabout or a dead end's kerb, but runs ON
+      // through a joint into the next segment: stopping short of every joint
+      // is how a kerb across the boulevard at a joint passed this walk from
+      // 2026-10-16 to 2026-12-02.
+      const stop = s.endB === 'joint' ? s.L + 3 : s.L - s.trimB - 1.5;
       const a = [s.a[0] + s.ux * (s.trimA + 1), s.a[1] + s.uz * (s.trimA + 1)];
-      const b = [s.a[0] + s.ux * (s.L - s.trimB - 1.5), s.a[1] + s.uz * (s.L - s.trimB - 1.5)];
+      const b = [s.a[0] + s.ux * stop, s.a[1] + s.uz * stop];
       const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
       await teleport(a[0], a[1], faceYaw(s.ux, s.uz));
       const r = await walk(L / 5.6 + 1.5);   // run speed, plus a margin to arrive

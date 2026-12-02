@@ -79,8 +79,16 @@ if (summaryPath) {
     if (p.best) {
       const b = p.best;
       lines.push(`- proposal: ${describe(p).split('→ ')[1]}`);
-      lines.push(`- name: **${b.name}**${b.sub ? ` (${b.sub})` : ''} — display only, rename it in \`public/city/map.json\` before merging if you like; the id \`${b.roadId}\` is permanent`);
-      lines.push(`- checked: every existing lot keeps its address and position; the road keeps ${S.clearance} m from every lot, venue, bay, plaza, sign and road it does not join`);
+      // a road continued straight on is the same street, under the name it has
+      // (#176 offered "Artificial Intelligence Street" for an extension that
+      // kept the name Local Llama Lane, because only a new road takes one)
+      if (b.kind === 'extend') {
+        const road = map.roads.find((r) => r.id === b.road);
+        lines.push(`- name: it stays **${road?.name || b.road}** — the same street, continued; rename it in \`public/city/map.json\` if you like`);
+      } else {
+        lines.push(`- name: **${b.name}**${b.sub ? ` (${b.sub})` : ''} — display only, rename it in \`public/city/map.json\` before merging if you like; the id \`${b.roadId}\` is permanent`);
+      }
+      lines.push(`- checked: every existing lot keeps its address and position; the road keeps ${S.clearance} m from every lot, venue, bay, plaza, sign and road it does not join and runs along no row of lots' back walls; no dead end is longer than ${S.max_dead_end} m from its junction, and the far end keeps room for the roundabout it will grow through`);
     } else {
       lines.push(`- **no plan found** — ${p.rejected.length} candidates rejected; this needs a person with the map open`);
     }

@@ -25,8 +25,8 @@ import { playlistExampleGlb } from './playlist-example.mjs';
 import { CATEGORY_IDS } from '../public/js/categories.mjs';
 import { parseSiteMeta, imageKind } from '../lib/site-meta.mjs';
 import pagesHandler, { renderLot, renderRoad, renderDirectory, renderShare, esc } from '../api/pages.mjs';
-import { pickLot, platLots } from '../public/js/city-map.mjs';
-import { needs, plan, districts } from '../lib/city-growth.mjs';
+import { pickLot, platLots, rankForCategory, deadEnds, nodeDegrees } from '../public/js/city-map.mjs';
+import { needs, plan, districts, settings, deadEndRun } from '../lib/city-growth.mjs';
 import drain, { selectRecords, parseBatch } from '../api/log-drain.mjs';
 import { apexHost, sameSite, ownerKey, classifyUrl } from '../lib/submitter-host.mjs';
 import badgeHandler, { addressFor } from '../api/badge.mjs';
@@ -1143,6 +1143,79 @@ check('a picture is known by its bytes, not its name', imageKind(PNG) === 'png' 
     [agentDoc, guide].every((t) => ['clip_prev', 'clip_next', 'clip_title', '`playlist`'].every((w) => t.includes(w)) &&
       t.includes(`${PLS.max_clips} clips`) && t.includes(`${PLS.clip_seconds[1]} s`) && t.includes('playlist-example.glb')) &&
     PLS.controls.previous === 'clip_prev' && PLS.controls.next === 'clip_next' && PLS.controls.title === 'clip_title');
+}
+
+{
+  // Last, after every request: it is a few seconds of CPU, and a keep-alive
+  // socket the local server times out meanwhile resets the next fetch.
+  //
+  // growth stays a town as it grows: ten rounds on the real map, each a burst
+  // of listings filling one district to the headroom line and the planner
+  // answering it. Before this, round 8 found no plan at all, every extension
+  // left a kerb across its joint and a 20 m hole in its frontage, and three
+  // roads became dead ends of 240-288 m.
+  const venues = JSON.parse(readFileSync(join(root, 'public/venues/index.json'))).venues || [];
+  let m = JSON.parse(readFileSync(join(root, 'public/city/map.json')));
+  const S = settings(m);
+  const held = new Set(Object.values(JSON.parse(readFileSync(join(root, 'public/plots/lots.json'))).lots || {}));
+  const plots = [...(JSON.parse(readFileSync(join(root, 'public/plots/index.json'))).lots || [])];
+  const cats = ['agents', 'image-generation', 'other', 'code-assist', 'chatbots'];
+  const stuck = [];
+  const moved = [];
+  const walls = [];
+  const long = [];
+  const holes = [];
+  let rounds = 0;
+  let continued = 0;
+  for (let i = 0; i < 10; i++) {
+    const plat = platLots(m, venues);
+    const cat = cats[i % cats.length];
+    for (;;) {
+      const free = rankForCategory(plat, [...held], cat, [0, 0], { template: true });
+      if (free.length <= S.headroom) break;
+      held.add(free[0].id);
+      plots.push({ category: cat, lot: free[0].id });
+    }
+    const n = needs(plat, [...held], plots, m)[0];
+    const p = n && plan(m, n, { venues, plots });
+    if (!p?.best) { stuck.push(`round ${i}: ${n ? `no plan for ${n.categories.join(', ')}` : 'no district short of room'}`); break; }
+    const b = p.best;
+    const after = platLots(b.map, venues);
+    for (const l of Object.values(plat.lots)) {
+      const a = after.lots[l.id];
+      if (!a || a.x !== l.x || a.z !== l.z || a.yaw !== l.yaw) moved.push(`round ${i}: ${l.id}`);
+    }
+    const deg = nodeDegrees(b.map);
+    for (const e of deadEnds(b.map)) {
+      if (deg.get(e.node) !== 1) walls.push(`round ${i}: a kerb at ${e.node}`);
+      const run = deadEndRun(b.map, e.node);
+      if (run > S.max_dead_end) long.push(`round ${i}: ${e.node} ${Math.round(run)} m`);
+    }
+    if (b.kind === 'extend') {
+      // per side, the first new lot stands one pitch on from the last old one
+      continued += 1;
+      const P = m.nodes[b.anchor];
+      const Q = b.map.nodes[b.map.roads.find((r) => r.id === b.road).nodes.at(-1)];
+      const L = Math.hypot(Q[0] - P[0], Q[1] - P[1]);
+      const u = [(Q[0] - P[0]) / L, (Q[1] - P[1]) / L];
+      const along = (l) => (l.x - P[0]) * u[0] + (l.z - P[1]) * u[1];
+      const side = (l) => Math.sign(-(l.x - P[0]) * u[1] + (l.z - P[1]) * u[0]);
+      for (const sd of [1, -1]) {
+        const old = plat.roads[b.road].lots.map((id) => plat.lots[id]).filter((l) => side(l) === sd);
+        const neu = b.gained.map((id) => after.lots[id]).filter((l) => l.road === b.road && side(l) === sd);
+        if (!old.length || !neu.length) continue;
+        const gap = Math.min(...neu.map(along)) - Math.max(...old.map(along));
+        if (Math.abs(gap - (m.lot_pitch ?? 12)) > 1e-6) holes.push(`round ${i}: ${b.road} ${+gap.toFixed(2)} m`);
+      }
+    }
+    m = b.map;
+    rounds += 1;
+  }
+  check(`growth: ten rounds of districts filling up each get a road (${rounds})`, rounds === 10 && !stuck.length, stuck.join('; '));
+  check('growth: no round moves or loses a lot', moved.length === 0, moved.slice(0, 3).join('; '));
+  check('growth: a kerb only ever closes a real end (never a joint)', walls.length === 0, walls.slice(0, 3).join('; '));
+  check(`growth: no dead end longer than ${S.max_dead_end} m from its junction`, long.length === 0, long.slice(0, 3).join('; '));
+  check(`growth: a continued road keeps its frontage, one pitch across the joint (${continued} continued)`, continued > 0 && holes.length === 0, holes.slice(0, 3).join('; '));
 }
 
 for (const s of [away.server, site.server, api.server]) s.close();
