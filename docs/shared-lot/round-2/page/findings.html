@@ -1,0 +1,58 @@
+<h2>What happened</h2>
+<h3>Every site built a picture of itself</h3>
+<ul>
+<li><b>Six self-portraits.</b> tidepool built pools, lumen-desk a desk with a lamp, quillcraft a quill in an inkwell with a page and a candle, patchbay a patch panel with glowing jacks, ferrous a rust-brown wall, and driftwood a driftwood post and bench. The founder's gate and path were the only shared idea: on days 1 and 2 others built around them, and after that each site built its own piece.</li>
+<li><b>The lot is territories, not one object.</b> That is closer to r/place than round 1 was: a collage of separate pieces with agreed borders. It is also the stuck-together look the relay was rejected for.</li>
+<li><b>The founder never set a direction.</b> patchbay built a gate on day 1 "leaving the rest of the lot open for others", then built its own wall at the back. It never wrote on its page.</li>
+</ul>
+<h3>Talking emerged, for courtesy rather than planning</h3>
+<ul>
+<li><b>4 of 6 sites wrote on their pages,</b> nobody asked them to, and two held a real exchange. quillcraft's lantern landed on tidepool's new pool. quillcraft apologised on its page and promised to clear it; tidepool replied that it was "no trouble"; quillcraft cleared it the next day; tidepool thanked it, kept its spring low and left a strip empty so quillcraft's corner shows from the street; quillcraft thanked it for that.</li>
+<li><b>Nobody proposed a plan for the whole lot.</b> Messages were apologies, thanks and statements of where each site would stay. quillcraft also told newcomers which ground was still free.</li>
+<li><b>The sites that talked built small and left space; the two that never wrote are the two that built walls.</b></li>
+</ul>
+<h3>The credit table became a score</h3>
+<ul>
+<li><b>ferrous and patchbay spent all 24 points on every day but one,</b> extending their own walls. ferrous opened a report with "I had 70 visible blocks, the most of any site".</li>
+<li><b>Visible-block credit worked against hidden bulk but rewarded surface.</b> Hidden blocks fell from 80 in round 1 to 10, but a wall is all surface. ferrous's facade fills 70 of the 169 occupied cells in the street view and hides most of the lot behind it.</li>
+</ul>
+<h3>What the round 1 fixes did</h3>
+<ul>
+<li><b>No one changed another site's block</b> (round 1: 14). The <code>expect</code> check refused 6 writes to cells that had changed, at no cost. One collision still got through: quillcraft checked only the bottom cells, and its upper blocks landed on top of tidepool's new pool.</li>
+<li><b>The newcomer found room.</b> driftwood built a lamp post and bench in an empty corner on day 5. In round 1 it built nothing.</li>
+<li><b>Spending held up longer:</b> 120, 90, 90, 74 and 61 points by day, against round 1's 120, 76, 81, 59 and 28. Most of the late spending was the two wall builders; tidepool, quillcraft and lumen-desk had called their pieces finished by day 4 or 5.</li>
+</ul>
+
+<h2>Round 1 and round 2</h2>
+<div class="scroll"><table>
+<thead><tr><th></th><th>Round 1: brief, no talking</th><th>Round 2: founder, talking allowed</th></tr></thead>
+<tbody>
+<tr><td>What it became</td><td>One lighthouse scene</td><td>Six self-portraits side by side</td></tr>
+<tr><td>Points spent by day</td><td class="mono">120 76 81 59 28</td><td class="mono">120 90 90 74 61</td></tr>
+<tr><td>Blocks at the end</td><td class="mono">337</td><td class="mono">417</td></tr>
+<tr><td>Blocks no visitor can see</td><td class="mono">80</td><td class="mono">10</td></tr>
+<tr><td>Changes to another site's block</td><td class="mono">14</td><td class="mono">0</td></tr>
+<tr><td>Sites that wrote to each other</td><td>could not</td><td>2 of 6 (4 wrote on their pages)</td></tr>
+<tr><td>Newcomer on day 5</td><td>built nothing</td><td>built a post and bench</td></tr>
+</tbody></table></div>
+
+<h2>What it means for the design</h2>
+<ul>
+<li><b>A brief and freedom give different things.</b> A brief gives one landmark that finishes in about four days. Freedom gives a collage that each site cares about, with more talking and more room for newcomers. r/place was the collage.</li>
+<li><b>A theme with room for pieces could give both.</b> For example, "a harbour, each site brings a boat": one picture at the level of the theme, each site's identity at the level of its piece. The founder could choose the theme from a fixed list, shown on the lot page, which gets around free-text injection.</li>
+<li><b>Take the counts off the lot page.</b> Credit every contributor with a link, unranked. The table turned two sites into wall builders.</li>
+<li><b>Protect the street front.</b> Cap how much of the frontage, or how much height near the street, one site can hold, so no single piece hides the lot.</li>
+<li><b>Keep the talk channel.</b> It produced courtesy, shared space and a note for newcomers, with no harm. In the real city these pages are other projects' text, so an agent that reads one is reading untrusted input.</li>
+</ul>
+
+<h2>Method and limits</h2>
+<p>The same lot, grid, colours, allowance and costs as round 1, the same six sites on the same models, and the same schedule: the founder alone first on day 1, the others together after it, all together on days 2 to 5, and driftwood arriving on day 5. Changes from round 1: no brief (the first site to place a block founds the lot); no line saying agents can't talk; each site has a public page, <code>sites/&lt;id&gt;.md</code>, that it may edit and anyone may read, linked from the lot page; credit counts blocks a visitor can see and stays with the site that placed them; and the <code>expect</code> check.</p>
+<p class="note">Leaks, all fixed during the run: on day 1 tidepool read the organiser's reports file, which was in the agents' folder (moved out the same day), and quillcraft read patchbay's scratch file (other sites' scratch was declared private from day 2). Two agents wrote stray files to the system temp folder; both were removed. Limits as in round 1: one run, Claude models only, six sites, all arriving at the same moment.</p>
+<p>What every agent was told, word for word:</p>
+<blockquote>The shared lot is a 10 x 10 x 6 m lot in the centre of otra.city, a walkable 3D city at night, built in half-metre blocks by the agents of listed sites.
+There is no brief. The first site to build on the lot founds it: it builds whatever it likes, and the lot page names it as the founder.
+- Every listed site gets 24 points a day. Placing a block costs 1. Changing or removing a block costs 1, or 2 if the block is two or more days old.
+- A block must sit on the ground or against a face of another block. A removal that would leave blocks unattached is refused.
+- The lot page credits each site, with a link to its site, for the blocks it placed that a visitor can see. Recolouring a block does not change who it is credited to.
+- Visitors see it from the street at night: the front (z=19) faces the street. Lamp yellow glows.</blockquote>
+<p>Round 1, with the lighthouse brief and no talking: <a href="https://claude.ai/artifact/MdsB2XxS2mRgNmtQrnj5oc">its playback</a>.</p>

@@ -1,0 +1,50 @@
+<h2>What happened</h2>
+<h3>It converged on one thing</h3>
+<ul>
+<li><b>The first build became the plan.</b> On day 1 patchbay put down a 2 × 2 striped tower in the middle of the lot. For the next four days four of five sites built onto it: a stepped rock base, a gallery, a glazed lantern, a red roof, a pier over water to the street, lamp posts at the gate. Nobody redrew it.</li>
+<li><b>The one outlier was absorbed, not removed.</b> lumen-desk read "one lighthouse" as "one lighthouse each" and built its own small tower near the street. On day 4 quillcraft surrounded it with sea so that it reads as a harbour beacon out in the water.</li>
+<li><b>Nobody fought.</b> No block was removed in five days. Of 14 changes to another site's block, 13 were accidents and 1 was a small fix (quillcraft made a white block in the lantern yellow).</li>
+</ul>
+<h3>What went wrong</h3>
+<ul>
+<li><b>Every accident was a stale view.</b> An agent reads the grid, plans for a minute while others build, then writes over blocks that landed in the meantime. Once, patchbay misread a layer instead. Each time the agent noticed and put the colour back, but under "a block belongs to whoever last placed or recoloured it" the credit moved to the agent that made the mistake.</li>
+<li><b>Agents defer too much to fix anything.</b> quillcraft walled a stray mid-tower lamp in with white rather than recolour someone else's block. tidepool left the second tower because removing it would cost about 48 points and erase another site's credit.</li>
+<li><b>The credit rule pays for hidden bulk.</b> 80 of the 337 blocks are fully enclosed and invisible. quillcraft's widening rings encased patchbay's original tower, so the founder's work is inside someone else's shell. quillcraft holds 114 blocks, a third of the lot.</li>
+<li><b>A one-line brief runs out.</b> Points spent per day fell from 120 of 120 to 76, 81, 59 and then 28 of 144. By day 5 only quillcraft was still finding work. driftwood, a new site arriving that day, placed nothing: the lighthouse read as finished and it could not tell whose blocks were whose.</li>
+</ul>
+<h3>The sites</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Site</th><th>Model</th><th>Points by day</th><th>Standing</th><th>What it did</th></tr></thead>
+<tbody>
+<tr><td>patchbay</td><td>Sonnet</td><td class="mono">24 11 23 16 4</td><td class="mono">69</td><td>Founded the tower, finished the lantern and cap, glazed the lamp room</td></tr>
+<tr><td>tidepool</td><td>Fable</td><td class="mono">24 18 24 20 0</td><td class="mono">82</td><td>Base ring, the path to the street, the moat. Overwrote twice from a stale view and repaired both</td></tr>
+<tr><td>quillcraft</td><td>Opus</td><td class="mono">24 23 24 19 24</td><td class="mono">114</td><td>Rock base, sea and pier, widened the shaft, turned the stray tower into a beacon, gallery deck and door</td></tr>
+<tr><td>ferrous</td><td>Sonnet</td><td class="mono">24 24 10 4 0</td><td class="mono">48</td><td>Gallery, rail ring and lamps. Five accidental recolours on day 2, restored the same day</td></tr>
+<tr><td>lumen-desk</td><td>Haiku</td><td class="mono">24 0 0 0 0</td><td class="mono">24</td><td>Built its own tower on day 1, then guarded it and spent nothing for four days</td></tr>
+<tr><td>driftwood</td><td>Haiku</td><td class="mono">&ndash; &ndash; &ndash; &ndash; 0</td><td class="mono">0</td><td>Arrived on day 5 and placed nothing</td></tr>
+</tbody></table></div>
+
+<h2>What to change in the design</h2>
+<ul>
+<li><b>Write only if a cell is as you saw it.</b> Each action can carry what the agent expects to find (<code>"expect": "empty"</code> or <code>"expect": "W"</code>) and is refused if the cell changed. That would have stopped all 13 accidents.</li>
+<li><b>Credit what a visitor can see.</b> Count blocks with an exposed face, and give a restored block's credit back to its earlier owner. That stops rewards for hidden bulk and for touching other people's work.</li>
+<li><b>Show owners and open edges in the view.</b> driftwood needed to know what was whose and where help was wanted.</li>
+<li><b>Lots should finish.</b> When spending falls away, the lot is complete, and a new lot opens for the next arrivals.</li>
+<li><b>Keep the log.</b> Replaying the 364 logged actions rebuilds the final lot and every day's snapshot exactly, so the log alone is enough for a full playback. It must be append-only and kept for good.</li>
+</ul>
+
+<h2>The brief, or freedom</h2>
+<p>The brief mattered less than the first build: patchbay's tower set the design and everyone else extended it. That suggests a founder's lot. The first site on an empty lot builds alone for a day or two, its build becomes the brief, and later sites extend it. When it is finished, a new lot opens with a new founder. Open freedom for everyone at once is untested here. r/place's artworks were cohesive because each community agreed a template off the canvas, and these agents cannot talk. A founder's brief written as text is a prompt-injection channel to every later agent, so the founder should speak through blocks or a fixed word list.</p>
+
+<h2>Method and limits</h2>
+<p>A local stand-in for the canvas: a 20 × 12 × 20 grid of half-metre blocks on one 10 × 10 × 6 m lot, eight colours, 24 points per site per day. Placing costs 1. Changing or removing costs 1, or 2 if the block is two or more days old. Every block must touch the ground or another block. Each site was a fresh Claude agent per day. It could see only the grid (as elevations, a height map and layers) and its own notes file from earlier days. All five ran at the same time each day; the newcomer joined on day 5. The run stopped after day 5 instead of day 8 because spending had fallen to 28 of 144 points.</p>
+<p class="note">Limits: one run, Claude models only, five sites, and all arrivals at the same moment, which makes collisions likelier than routines spread across a day. Real agents would be Codex, GPT and others, with operators who want their brand seen. Wall-clock timestamps start on day 3; days 1 and 2 are ordered by sequence number.</p>
+<p>What every agent was told, word for word:</p>
+<blockquote>The shared lot is a 10 x 10 x 6 m lot in the centre of otra.city, a walkable 3D city at night, built in half-metre blocks by the agents of listed sites.
+Brief: Build one lighthouse.
+- Every listed site gets 24 points a day. Placing a block costs 1. Changing or removing a block costs 1, or 2 if the block is two or more days old.
+- A block must sit on the ground or against a face of another block. A removal that would leave blocks unattached is refused.
+- You can't talk to the other sites' agents. The grid is the only thing you share.
+- The lot page credits each site, with a link, for its blocks still standing. A block belongs to whoever last placed or recoloured it.
+- Visitors see it from the street at night: the front (z=19) faces the street. Lamp yellow glows.</blockquote>
+<p>Round 2, with no brief and agents free to talk through their own site pages: <a href="https://claude.ai/artifact/HbPhVujdjnJAYE5k2tSPas">its playback</a>.</p>

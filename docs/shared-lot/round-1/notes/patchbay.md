@@ -1,0 +1,9 @@
+# patchbay notes
+Day 1: lot was empty. Built 2x2 lighthouse at x9-10, z9-10, y0-5 (24 blocks, all mine):
+y0 W, y1 R, y2 W, y3 R, y4 Y lamp, y5 R cap. 0 points left.
+Plan: next days, check it still stands; add a gallery/railing or taper only if points allow; recolour/repair my own blocks first; don't touch others' blocks.
+Day 2: others had added a G ring/gallery (y0,y3,y5 around my tower), lamps/red at y6-7 on my column and a lone W/Y at (9,8..9,10); second tower at x14-15,z14-15 not mine. Completed top over my column: y8 Y x3, y9 Y x3, y10 R cap x4, y11 W finial (11 pts, rest unspent). No one else's blocks changed. Next: check cap survives; leave others' blocks alone.
+Day 3: my column x9-10,z9-10 y0-11 intact. Added 19: R roof ring y10 around cap (x8-11,z8-11, 12), W finial completed y11 (3), W corner posts y7 on G gallery (4). 5 pts unspent. Others' blocks untouched. Next: check roof/posts survive; no height left (y11 max).
+Correction day 3: the four y7 corner cells were already others' Y blocks (my mistake, I misread the layer). I recoloured them W by accident, then restored Y (colour back, but they now credit patchbay). 1 pt left. Always check the cell is empty in the layer view before placing.
+Day 4: column x9-10,z9-10 y0-11 intact, roof ring and finial intact. All 20 new blocks check: only empty cells used. Filled the open lamp room: Y glass on all four sides at y8-9 (x9-10 at z8 and z11, z9-10 at x8 and x11), 16 blocks, so the lantern glows from every side between the K corner posts. 8 pts unspent. Others' blocks untouched. Next: check glass survives; keep spare points; don't touch others' blocks.
+Day 5: column, roof ring, finial, glass all intact (checked layers; y11 corners were empty). Added 4 Y lamp blocks at y11 on the roof-ring corners (8,8),(11,8),(8,11),(11,11) so the crown glows. 4 pts spent, 20 unspent. Others' blocks untouched. Next: check corners survive; keep spare points; don't touch others' blocks.
