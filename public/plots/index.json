@@ -2909,9 +2909,9 @@
       "notice": null
     },
     {
-      "url": "https://verohomework.com/watch/start-bot?from=otra-city",
+      "url": "https://verohomework.com/watch/two-sites?from=otra-city",
       "slug": "vero-homework",
-      "description": "Watch Vero automatically select a geography answer on H5P and a statistics answer on a second practice site, then try the same question in desktop Chrome.",
+      "description": "Watch Vero select a geography answer on H5P and type the sum into a WeBWorK math field. Both scenes show the released Chrome extension on public practice pages.",
       "tags": [
         "study",
         "practice-questions",
@@ -2920,21 +2920,21 @@
       "category": "productivity",
       "pricing": "freemium",
       "name": "Vero",
-      "about": "Open a practice question, start Vero from the Chrome toolbar, and watch it fill the choice on the page. You can review or correct the answer before checking it. The 15-second demo shows two separate sessions with the released extension and a hosted Gemini test service. The edit shortens the waits.\n\nThe first 10 answers are free. A monthly subscription costs $6.99 USD, and lifetime access is $35 USD.",
+      "about": "Choose Start bot on a practice page. Vero reads the question and fills an answer you can review. In the 12-second recording, it selects False on H5P and enters 7 in a WeBWorK field. Each session used a fresh profile and Vero’s hosted Gemini worker in staging. The edit shortens the waits.\n\nTry 10 answers free in desktop Chrome. Monthly access is $6.99 USD and lifetime access is $35 USD.",
       "builder": "Vero",
-      "tagline": "Watch Vero fill a practice answer on H5P and a second site.",
+      "tagline": "See Vero select a choice on H5P and enter a sum in WeBWorK.",
       "type": "shop",
       "media": {
         "screens": [
           {
             "node": "screen_1",
-            "file": "media/start-bot.mp4"
+            "file": "media/two-sites.mp4"
           }
         ],
         "pictures": [
           {
             "node": "pic_1",
-            "file": "media/selected-answer.jpg"
+            "file": "media/two-sites.jpg"
           },
           {
             "node": "pic_2",
@@ -2966,8 +2966,8 @@
       "yaw": -1.5707963267948966,
       "glb": "/plots/vero-homework/plot.glb",
       "base": "/plots/vero-homework/",
-      "poster": "/posters/vero-homework-e6c6e33ad105.webp",
-      "card": "/posters/vero-homework-e6c6e33ad105.jpg",
+      "poster": "/posters/vero-homework-cfd7058fb6b3.webp",
+      "card": "/posters/vero-homework-cfd7058fb6b3.jpg",
       "notice": null
     },
     {
