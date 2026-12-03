@@ -2928,11 +2928,11 @@
         "pictures": [
           {
             "node": "pic_1",
-            "file": "media/pic-1.webp"
+            "file": "media/pic-1.jpg"
           },
           {
             "node": "pic_2",
-            "file": "media/pic-2.png"
+            "file": "media/pic-2.webp"
           }
         ]
       },
@@ -2988,8 +2988,8 @@
       "yaw": -1.5707963267948966,
       "glb": "/plots/vero-homework/plot.glb",
       "base": "/plots/vero-homework/",
-      "poster": "/posters/vero-homework-8085b4ec0f96.webp",
-      "card": "/posters/vero-homework-8085b4ec0f96.jpg",
+      "poster": "/posters/vero-homework-502ad793107a.webp",
+      "card": "/posters/vero-homework-502ad793107a.jpg",
       "notice": null
     },
     {
