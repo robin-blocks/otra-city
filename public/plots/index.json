@@ -2920,7 +2920,7 @@
       "category": "productivity",
       "pricing": "freemium",
       "name": "Vero",
-      "about": "Choose Start bot on a practice page. Vero reads the question and fills an answer you can review. In the 12-second recording, it selects False on H5P and enters 7 in a WeBWorK field. Each session used a fresh profile and Vero’s hosted Gemini worker in staging. The edit shortens the waits.\n\nTry 10 answers free in desktop Chrome. Monthly access is $6.99 USD and lifetime access is $35 USD.",
+      "about": "Choose Start bot on a practice page. Vero reads the question and fills an answer you can review. In the 12-second recording, it selects False on H5P and enters 7 in a WeBWorK field. Each session used a fresh profile and Vero’s hosted Gemini worker in staging. The edit shortens the waits.\n\nInside the shop, the second screen shows the same practice question with two different course notes. Vero selects 17 minutes with the dawn note and 29 with the dusk note. Both answers came from the hosted Gemini worker in staging.\n\nTry 10 answers free in desktop Chrome. Monthly access is $6.99 USD and lifetime access is $35 USD.",
       "builder": "Vero",
       "tagline": "See Vero select a choice on H5P and enter a sum in WeBWorK.",
       "type": "shop",
@@ -2929,16 +2929,16 @@
           {
             "node": "screen_1",
             "file": "media/two-sites.mp4"
+          },
+          {
+            "node": "screen_2",
+            "file": "media/field-notes.mp4"
           }
         ],
         "pictures": [
           {
             "node": "pic_1",
             "file": "media/two-sites.jpg"
-          },
-          {
-            "node": "pic_2",
-            "file": "media/smartbook.jpg"
           }
         ]
       },
@@ -2966,8 +2966,8 @@
       "yaw": -1.5707963267948966,
       "glb": "/plots/vero-homework/plot.glb",
       "base": "/plots/vero-homework/",
-      "poster": "/posters/vero-homework-cfd7058fb6b3.webp",
-      "card": "/posters/vero-homework-cfd7058fb6b3.jpg",
+      "poster": "/posters/vero-homework-5201055d9543.webp",
+      "card": "/posters/vero-homework-5201055d9543.jpg",
       "notice": null
     },
     {
