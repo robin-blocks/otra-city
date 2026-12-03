@@ -2,27 +2,27 @@
   "slug": "vero-homework",
   "name": "Vero",
   "builder": "Vero",
+  "url": "https://verohomework.com/replay-demo?from=otra-city",
+  "description": "Watch Vero fill a practice answer in SmartBook. The 17-second demo also shows saved answers filling on recreated Canvas, Connect and Top Hat practice pages.",
+  "about": "Watch the selected answer change on screen. The first clip shows SmartBook. The next three show Vero recalling saved answers on recreated practice pages. You control final quiz submission.\n\nTry 10 answers free in desktop Chrome. An optional monthly subscription costs $6.99 USD.",
   "category": "productivity",
-  "pricing": "subscription",
+  "pricing": "freemium",
   "tags": [
     "study",
-    "course-notes",
+    "practice-questions",
     "chrome-extension"
   ],
-  "url": "https://verohomework.com/practice-coin?from=otra-city",
-  "description": "Four heads in a row. What is the chance of heads on the next flip? Try Vero’s free practice challenge and check your reasoning.",
-  "about": "Make your pick on an original probability problem, then reveal the answer. Move on to a statistics or physics question, or use Vero with your own course notes in desktop Chrome. The extension includes ten free answers and optional monthly access for $6.99.",
-  "tagline": "Four heads in a row. What is the chance of heads on the next flip? Try Vero’s…",
+  "tagline": "Watch Vero fill a practice answer in SmartBook",
   "type": "shop",
   "media": {
     "pictures": [
       {
         "node": "pic_1",
-        "file": "media/pic-1.png"
+        "file": "media/pic-1.webp"
       },
       {
         "node": "pic_2",
-        "file": "media/pic-1.png"
+        "file": "media/pic-2.png"
       }
     ]
   },
@@ -40,19 +40,21 @@
       "off": 0.9
     }
   ],
-  "color": "#fa6138",
+  "color": "#bee8ac",
   "template": {
     "id": "shopfront",
     "version": 3,
     "variant": "pavilion",
-    "pictures": "og:image",
+    "pictures": "images",
     "logo": "monogram",
-    "accent": "city",
+    "logo_url": "https://verohomework.com/vero.png",
+    "primary": "#173d30",
+    "accent": "listing",
     "design": {
       "massing": "pavilion",
       "mirror": true,
       "windows": "pair",
-      "scheme": "brick",
+      "scheme": "custom",
       "neon": "base",
       "sign": "lightbox",
       "secondary": "tint",
