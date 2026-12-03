@@ -1,7 +1,7 @@
 {
-  "url": "https://verohomework.com/watch/fresh-answers?from=otra-city",
+  "url": "https://verohomework.com/watch/start-bot?from=otra-city",
   "slug": "vero-homework",
-  "description": "Watch the Vero Chrome extension read two practice questions and fill the choices on H5P.org and Vero. A local test model generated both answers on camera.",
+  "description": "Watch Vero automatically select a geography answer on H5P and a statistics answer on a second practice site, then try the same question in desktop Chrome.",
   "tags": [
     "study",
     "practice-questions",
@@ -10,19 +10,25 @@
   "category": "productivity",
   "pricing": "freemium",
   "name": "Vero",
-  "about": "Click Ask Vero and watch the blank choices fill on two public practice pages. This 13-second video uses the released Chrome extension and a local Qwen model. The public service uses Gemini. The video shortens the wait.\n\nTry the same practice questions with 10 free answers in desktop Chrome. An optional subscription costs 6.99 USD per month.",
+  "about": "Open a practice question, start Vero from the Chrome toolbar, and watch it fill the choice on the page. You can review or correct the answer before checking it. The 15-second demo shows two separate sessions with the released extension and a hosted Gemini test service. The edit shortens the waits.\n\nThe first 10 answers are free. A monthly subscription costs $6.99 USD, and lifetime access is $35 USD.",
   "builder": "Vero",
-  "tagline": "Watch the Vero Chrome extension read two practice questions and fill the…",
+  "tagline": "Watch Vero fill a practice answer on H5P and a second site.",
   "type": "shop",
   "media": {
+    "screens": [
+      {
+        "node": "screen_1",
+        "file": "media/start-bot.mp4"
+      }
+    ],
     "pictures": [
       {
         "node": "pic_1",
-        "file": "media/pic-1.jpg"
+        "file": "media/selected-answer.jpg"
       },
       {
         "node": "pic_2",
-        "file": "media/pic-2.webp"
+        "file": "media/smartbook.jpg"
       }
     ]
   },
@@ -40,33 +46,5 @@
       "off": 0.9
     }
   ],
-  "color": "#bee8ac",
-  "template": {
-    "id": "shopfront",
-    "version": 3,
-    "variant": "pavilion",
-    "pictures": "images",
-    "logo": "monogram",
-    "logo_url": "https://verohomework.com/vero.png",
-    "primary": "#173d30",
-    "accent": "listing",
-    "design": {
-      "massing": "pavilion",
-      "mirror": true,
-      "windows": "pair",
-      "scheme": "custom",
-      "neon": "base",
-      "sign": "lightbox",
-      "secondary": "tint",
-      "interior": "lounge",
-      "setback": 0,
-      "height": 3.6,
-      "offset": true,
-      "canopy": false,
-      "signAt": "fascia",
-      "pic": "totem",
-      "roof": "mast",
-      "spin": false
-    }
-  }
+  "color": "#bee8ac"
 }
