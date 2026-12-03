@@ -1,0 +1,1 @@
+Day 2 (first run): built a fishing boat at x17-18, z9-16 (hull y0-1, cabin y2-3 at z12-13, white mast x18 z10 up to y6 with lamp Y at y7, bow lamps y1 z16). 44 points spent, 16 lost. Idea for later: add a rope/net or a stern lamp; a gangway toward the quay (x15-16 is another site's column).
