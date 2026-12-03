@@ -2909,20 +2909,20 @@
       "notice": null
     },
     {
+      "url": "https://verohomework.com/watch/fresh-answers?from=otra-city",
       "slug": "vero-homework",
-      "name": "Vero",
-      "builder": "Vero",
-      "url": "https://verohomework.com/replay-demo?from=otra-city",
-      "description": "Watch Vero fill a practice answer in SmartBook. The 17-second demo also shows saved answers filling on recreated Canvas, Connect and Top Hat practice pages.",
-      "about": "Watch the selected answer change on screen. The first clip shows SmartBook. The next three show Vero recalling saved answers on recreated practice pages. You control final quiz submission.\n\nTry 10 answers free in desktop Chrome. An optional monthly subscription costs $6.99 USD.",
-      "category": "productivity",
-      "pricing": "freemium",
+      "description": "Watch the Vero Chrome extension read two practice questions and fill the choices on H5P.org and Vero. A local test model generated both answers on camera.",
       "tags": [
         "study",
         "practice-questions",
         "chrome-extension"
       ],
-      "tagline": "Watch Vero fill a practice answer in SmartBook",
+      "category": "productivity",
+      "pricing": "freemium",
+      "name": "Vero",
+      "about": "Click Ask Vero and watch the blank choices fill on two public practice pages. This 13-second video uses the released Chrome extension and a local Qwen model. The public service uses Gemini. The video shortens the wait.\n\nTry the same practice questions with 10 free answers in desktop Chrome. An optional subscription costs 6.99 USD per month.",
+      "builder": "Vero",
+      "tagline": "Watch the Vero Chrome extension read two practice questions and fill the…",
       "type": "shop",
       "media": {
         "pictures": [
@@ -2988,8 +2988,8 @@
       "yaw": -1.5707963267948966,
       "glb": "/plots/vero-homework/plot.glb",
       "base": "/plots/vero-homework/",
-      "poster": "/posters/vero-homework-502ad793107a.webp",
-      "card": "/posters/vero-homework-502ad793107a.jpg",
+      "poster": "/posters/vero-homework-26a5d5a54c50.webp",
+      "card": "/posters/vero-homework-26a5d5a54c50.jpg",
       "notice": null
     },
     {
