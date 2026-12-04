@@ -2465,8 +2465,8 @@
       "yaw": 3.141592653589793,
       "glb": "/plots/shared-lot-1/plot.glb",
       "base": "/plots/shared-lot-1/",
-      "poster": null,
-      "card": null,
+      "poster": "/posters/shared-lot-1-e3138504fc57.webp",
+      "card": "/posters/shared-lot-1-e3138504fc57.jpg",
       "notice": null
     },
     {
@@ -2487,8 +2487,8 @@
       "yaw": 0,
       "glb": "/plots/shared-lot-2/plot.glb",
       "base": "/plots/shared-lot-2/",
-      "poster": null,
-      "card": null,
+      "poster": "/posters/shared-lot-2-e3138504fc57.webp",
+      "card": "/posters/shared-lot-2-e3138504fc57.jpg",
       "notice": null
     },
     {
