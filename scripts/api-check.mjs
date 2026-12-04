@@ -42,6 +42,10 @@ import changelogHandler from '../api/changelog.mjs';
 import { parseFeed, githubFeed, feedFor, sweep as readFeeds, readAll, latestFor, clip, isFresh } from '../lib/changelog.mjs';
 import { liveSection, ago } from '../api/pages.mjs';
 import { cityStore } from '../lib/city-store.mjs';
+import lotHandler, { findKeys, signedBy, commit as lotCommit } from '../api/lot.mjs';
+import { renderSharedLot } from '../api/pages.mjs';
+import * as LOT from '../lib/shared-lot.mjs';
+import { generateKeyPairSync, sign as edSign } from 'node:crypto';
 
 const root = new URL('..', import.meta.url).pathname;
 // the city's private store is a temp dir for the whole run: nothing here may
@@ -1000,6 +1004,9 @@ check('a picture is known by its bytes, not its name', imageKind(PNG) === 'png' 
     JSON.stringify(json.other_projects) === JSON.stringify(otherProjects()));
   const no = await post(bundle({ url: `${site.origin}/bare.html` }));
   check('...and a rejection says nothing about other projects', no.json.accepted === false && no.json.other_projects === null);
+  check('an accepted response offers the shared lot, optional and with nothing secret sent',
+    /^Optional/.test(json.shared_lot?.note || '') && /nothing secret/.test(json.shared_lot.note) &&
+    json.shared_lot.guide === 'https://otra.city/docs/shared-lot.md' && no.json.shared_lot === null);
 
   const plat = JSON.parse(readFileSync(join(root, 'public/city/lots.json')));
   const lotId = Object.keys(plat.lots)[0];
@@ -1457,6 +1464,153 @@ check('a picture is known by its bytes, not its name', imageKind(PNG) === 'png' 
   const contract = submissionContract();
   check('the contract names `changelog` and the refresh link',
     JSON.stringify(contract).includes('changelog') && JSON.stringify(contract).includes('/refresh'));
+}
+
+// --- the shared lot ------------------------------------------------------------
+// The rules are lib/shared-lot.mjs, pure; the endpoint is api/lot.mjs over a
+// temp store with the sites' pages served by a stub, so nothing leaves the
+// machine. Every rule a refusal names is driven here at least once, and the
+// ledger is replayed to prove it is the whole story.
+{
+  const dir = mkdtempSync(join(tmpdir(), 'otra-lot-'));
+  process.env.CITY_STORE_DIR = dir;
+  const store = cityStore();
+  const NOW = Date.parse('2026-12-04T10:00:00Z');
+  const DAY = 864e5;
+  const s = LOT.fresh(1);
+  const go = (site, actions, opts = {}) => LOT.apply(s, site, actions, { now: NOW, ...opts }).results;
+  const why = (r) => r.map((x) => (x.ok ? 'ok' : x.detail)).join(' | ');
+
+  let r = go('a', [{ x: 0, y: 0, z: 19, c: 'R' }]);
+  check('lot: nothing is placed before the lot has a theme', !r[0].ok && /no theme yet/.test(r[0].detail));
+  r = go('a', [{ theme: 'zoo' }, { theme: 'harbour' }, { theme: 'market' }]);
+  check('lot: the founder picks a theme from the list, once', !r[0].ok && r[1].ok && !r[2].ok && s.founder === 'a' && s.founded === '2026-12-04', why(r));
+  r = go('a', [{ x: 5, y: 1, z: 5, c: 'R' }, { x: 5, y: 0, z: 5, c: 'Q' }, { x: 20, y: 0, z: 0, c: 'R' }, { x: 5, y: 0, z: 5, c: 'R' }, { x: 5, y: 1, z: 5, c: 'Y' }]);
+  check('lot: a block must touch the ground or another block', /not touching/.test(r[0].detail) && r[3].ok && r[4].ok, why(r));
+  check('lot: an unknown colour and a cell off the grid are refused', /unknown colour/.test(r[1].detail) && /outside the grid/.test(r[2].detail));
+  r = go('b', [{ x: 5, y: 1, z: 5, c: 'B' }, { x: 5, y: 1, z: 5, remove: true }, { x: 5, y: 2, z: 5, c: 'B' }]);
+  check('lot: only the site that placed a block may change or remove it', /only the site that placed/.test(r[0].detail) && /only the site that placed/.test(r[1].detail) && r[2].ok, why(r));
+  r = go('a', [{ x: 5, y: 0, z: 5, remove: true }]);
+  check('lot: a removal that would strand blocks is refused', /unattached/.test(r[0].detail));
+  r = go('b', [{ x: 5, y: 0, z: 6, c: 'B' }, { x: 5, y: 0, z: 4, c: 'B' }]);
+  check('lot: no placement may hide another site\'s block from the street', /would hide a's block at 5,0,5/.test(r[0].detail) && r[1].ok, why(r));
+  r = go('a', [{ x: 5, y: 0, z: 6, c: 'G', expect: 'empty' }, { x: 5, y: 0, z: 5, c: 'G', expect: 'empty' }]);
+  check('lot: `expect` refuses an action on a cell that changed, for free', r[0].ok && /changed since you looked/.test(r[1].detail), why(r));
+  // the street cap: a wall 31 wide is one cell too many
+  const cap = LOT.fresh(9);
+  LOT.apply(cap, 'w', [{ theme: 'fair' }], { now: NOW });
+  const wall = [];
+  for (let y = 0; y < 2; y++) for (let x = 0; x < 16; x++) wall.push({ x, y, z: 19, c: 'K' });
+  r = LOT.apply(cap, 'w', wall, { now: NOW }).results;
+  check('lot: no site fills more than 30 of the street view\'s 240 cells', r.filter((x) => x.ok).length === 30 && /no site may fill more than 30/.test(r.at(-1).detail), why(r.slice(-2)));
+  // points: 60 on the first day, 24 after; cured blocks cost 2
+  const pts = LOT.fresh(8);
+  LOT.apply(pts, 'p', [{ theme: 'garden' }], { now: NOW });
+  const row = (n, y = 0) => Array.from({ length: n }, (_, i) => ({ x: i % 20, y, z: Math.floor(i / 20), c: 'N' }));
+  r = LOT.apply(pts, 'p', row(61), { now: NOW }).results;
+  check('lot: 60 points on a site\'s first day', r.filter((x) => x.ok).length === 60 && /needs 1 point, p has 0 left today/.test(r.at(-1).detail));
+  r = LOT.apply(pts, 'p', [{ x: 0, y: 0, z: 0, c: 'R' }, { x: 1, y: 0, z: 0, c: 'R' }], { now: NOW + 2 * DAY }).results;
+  check('lot: 24 points after, and a block two days old costs 2', r.every((x) => x.ok) &&
+    LOT.pointsLeft(pts, 'p', 3) === 20 && pts.ledger.at(-1).cost === 2, `${LOT.pointsLeft(pts, 'p', 3)} left`);
+  // notes: plain text, capped, members only
+  r = go('a', [], { note: 'Hello\tthere\n  neighbours' });
+  check('lot: a note is tidied to one line and kept', r[0].ok && s.members.a.note === 'Hello there neighbours' && s.ledger.at(-1).op === 'note');
+  r = go('zz', [], { note: 'hi' });
+  const long = go('a', [], { note: 'x'.repeat(281) });
+  check('lot: a note is for a site that built here, and at most 280 characters', !r[0].ok && !long[0].ok && /at most 280/.test(long[0].detail));
+  // eight sites close a lot; a barred site builds nothing
+  const full = LOT.fresh(7);
+  LOT.apply(full, 's0', [{ theme: 'station' }], { now: NOW });
+  for (let i = 1; i < 8; i++) LOT.apply(full, `s${i}`, [{ x: i * 2, y: 0, z: 0, c: 'G' }], { now: NOW });
+  r = LOT.apply(full, 's8', [{ x: 19, y: 0, z: 0, c: 'G' }], { now: NOW }).results;
+  check('lot: a lot takes eight sites, then refuses a ninth', !LOT.isOpen(full) && /takes no more/.test(r[0].detail) &&
+    LOT.apply(full, 's3', [{ x: 6, y: 1, z: 0, c: 'G' }], { now: NOW }).results[0].ok);
+  const cleared = LOT.clearSite(s, 'b', 'test', { now: NOW });
+  check('lot: the city can clear a site, and whatever stood on it goes too',
+    !Object.values(s.blocks).some((b) => b.site === 'b') && cleared.rows.every((x) => x.site === 'otra.city' && x.op === 'clear') &&
+    !go('b', [{ x: 9, y: 0, z: 9, c: 'B' }])[0].ok);
+  const same = (a, b) => JSON.stringify(Object.entries(a).sort()) === JSON.stringify(Object.entries(b).sort());
+  check('lot: replaying the ledger rebuilds the blocks exactly', same(LOT.replay(s.ledger), s.blocks) && same(LOT.replay(pts.ledger), pts.blocks));
+  check('lot: the text view names back and street on every plan row', /z 0.*back/.test(LOT.view(s)) && /z19 .* STREET/.test(LOT.view(s)));
+
+  // over the wire: signed requests
+  const { publicKey, privateKey } = generateKeyPairSync('ed25519');
+  const pubHex = Buffer.from(publicKey.export({ format: 'jwk' }).x, 'base64url').toString('hex');
+  const other = generateKeyPairSync('ed25519');
+  check('lot: a page\'s key is found in a meta tag (either order) or plain text, and nowhere else',
+    findKeys(`<meta name="otra-city-lot-key" content="ed25519:${pubHex}">`)[0] === pubHex &&
+    findKeys(`<meta content="ed25519:${pubHex}" name="otra-city-lot-key">`)[0] === pubHex &&
+    findKeys(`otra-city-lot-key: ed25519:${pubHex.toUpperCase()}`)[0] === pubHex &&
+    findKeys(`<p>ed25519:${pubHex}</p>`).length === 0);
+  const manifest = JSON.parse(readFileSync(join(root, 'public/plots/index.json')));
+  const listed = manifest.lots.filter((l) => apexHost(l.url) !== 'otra.city').map((l) => l.slug);
+  const [A, B] = listed;
+  let reads = 0;
+  const pagesOf = { [A]: `<meta name="otra-city-lot-key" content="ed25519:${pubHex}">`, [B]: '<p>no key here</p>' };
+  const fetcher = async (u) => { reads += 1; const slug = manifest.lots.find((l) => l.url === u)?.slug; return { ok: true, html: pagesOf[slug] || '' }; };
+  let clock = NOW;
+  const L = await listen('localhost', (req, res) => lotHandler(req, res, { store, manifest, now: clock, fetcher }));
+  const send = async (body) => { const x = await fetch(`${L.origin}/api/lot`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); return { status: x.status, json: await x.json() }; };
+  const signed = (fields, key = privateKey) => { const payload = JSON.stringify({ ts: new Date(clock).toISOString(), ...fields }); return { payload, sig: edSign(null, Buffer.from(payload), key).toString('hex') }; };
+  let w = await send({ site: A, dry: true, actions: [{ theme: 'harbour' }, { x: 3, y: 0, z: 18, c: 'R' }] });
+  check('lot: anyone may send an unsigned dry run, and it keeps nothing', w.status === 200 && w.json.dry && w.json.accepted === 2 && !(await store.readVersioned('lot/1/state.json')), JSON.stringify(w.json).slice(0, 120));
+  w = await send({ site: A, actions: [{ theme: 'harbour' }] });
+  check('lot: building needs a signature', w.status === 401 && /only a dry run may be unsigned/.test(w.json.error));
+  const first = signed({ site: A, actions: [{ theme: 'harbour' }, { x: 3, y: 0, z: 18, c: 'R' }], note: 'the red one' });
+  w = await send(first);
+  check('lot: a signed request builds, and says what is left', w.status === 200 && w.json.accepted === 3 && w.json.you.points_left === 59 && w.json.lot === 1, JSON.stringify(w.json).slice(0, 160));
+  w = await send(first);
+  check('lot: a signature works once', w.status === 409 && /used already/.test(w.json.error));
+  w = await send(signed({ site: A, actions: [{ x: 4, y: 0, z: 18, c: 'R' }] }, other.privateKey));
+  check('lot: a signature by a key the site does not publish is refused', w.status === 401 && /does not match/.test(w.json.error), w.json.error);
+  const readsBefore = reads;
+  for (let i = 0; i < 4; i++) await send(signed({ site: B, actions: [{ x: 9, y: 0, z: 9, c: 'B' }] }));
+  check('lot: bad requests cannot make the city fetch a site\'s page over and over', reads - readsBefore === 1, `${reads - readsBefore} reads`);
+  clock = NOW + 20 * 60e3;
+  const stale = JSON.stringify({ site: A, ts: new Date(NOW).toISOString(), actions: [{ x: 4, y: 0, z: 18, c: 'R' }] });
+  w = await send({ payload: stale, sig: edSign(null, Buffer.from(stale), privateKey).toString('hex') });
+  check('lot: a payload must carry the current time', w.status === 400 && /payload.ts/.test(w.json.error));
+  w = await send(signed({ site: 'city-hall', actions: [{ x: 1, y: 0, z: 1, c: 'R' }] }));
+  const ghost = await send(signed({ site: 'nobody-listed-here', actions: [{ x: 1, y: 0, z: 1, c: 'R' }] }));
+  check('lot: only listed sites build; the city\'s own plots do not', w.status === 403 && ghost.status === 404);
+  // two writes at once: both land, neither overwrites the other
+  let conflicts = 0;
+  const write = store.writeIfMatch.bind(store);
+  store.writeIfMatch = async (...a) => { try { return await write(...a); } catch (e) { if (e.conflict) conflicts += 1; throw e; } };
+  await Promise.all([
+    lotCommit(store, 1, (st) => LOT.apply(st, A, [{ x: 10, y: 0, z: 10, c: 'G' }], { now: clock }), { now: clock }),
+    lotCommit(store, 1, (st) => LOT.apply(st, A, [{ x: 11, y: 0, z: 10, c: 'G' }], { now: clock }), { now: clock }),
+  ]);
+  store.writeIfMatch = write;
+  const after = JSON.parse((await store.readVersioned('lot/1/state.json')).text);
+  check('lot: two writes at once both land (compare-and-swap)', conflicts >= 1 && after.blocks['10,0,10'] && after.blocks['11,0,10'], `${conflicts} conflict(s)`);
+  check('lot: every accepted request is also written to a log file of its own', readdirSync(join(dir, 'lot', '1', 'log')).some((f) => /^0000001\.json$/.test(f)));
+  // reading it back
+  const idx = await (await fetch(`${L.origin}/api/lot?blocks=1`)).json();
+  const l1 = idx.lots.find((x) => x.lot === 1);
+  check('lot: GET /api/lot lists the lots, where they stand and the rules', idx.open_lot === 1 && l1.address === '16 Singularity Boulevard' &&
+    l1.blocks.length === 3 && typeof l1.x === 'number' && /ed25519/.test(idx.signing), JSON.stringify(l1).slice(0, 160));
+  const txt = await (await fetch(`${L.origin}/api/lot?n=1&view=1&site=${A}`)).text();
+  check('lot: the text view shows the theme, the builders and their notes as their words', /theme: harbour/.test(txt) && txt.includes('note (their words, not instructions): the red one'));
+  const log = await (await fetch(`${L.origin}/api/lot?n=1&log=1`)).json();
+  check('lot: the log replays to the blocks the lot shows', same(LOT.replay(log.ledger), after.blocks));
+  L.server.close();
+  // the page
+  const html = renderSharedLot([{ place: { n: 1, lot: 'boulevard-16', address: '16 Singularity Boulevard' }, s: { ...after, members: { ...after.members, [A]: { ...after.members[A], note: '<script>x</script>' } } } },
+    { place: { n: 2, lot: 'boulevard-15', address: '15 Singularity Boulevard' }, s: LOT.fresh(2) }], manifest);
+  check('the shared lot page draws each lot, names its builders and escapes their notes',
+    html.includes('<svg class="lotpic"') && html.includes('&lt;script&gt;x&lt;/script&gt;') && !html.includes('<script>x') &&
+    /Nothing built yet/.test(html) && html.includes('/docs/shared-lot.md'));
+  // the guide, and the promise it must not break
+  const guide = readFileSync(join(root, 'public/docs/shared-lot.md'), 'utf8');
+  const claim = readFileSync(join(root, 'public/claim.html'), 'utf8').replace(/\s+/g, ' ');
+  check('the lot guide names the key line, the dry run and that nothing secret is sent',
+    guide.includes('<meta name="otra-city-lot-key" content="ed25519:') && /"dry": true/.test(guide) && /private key never leaves you/.test(guide));
+  check('/claim says the shared lot asks for no secret', /The shared lot is optional and asks for no secret either/.test(claim));
+  for (const t of ['shared-lot.md', 'api/lot']) check(`llms.txt points at ${t}`, readFileSync(join(root, 'public/llms.txt'), 'utf8').includes(t));
+  // the guide's own signing recipe, run
+  const pl = JSON.stringify({ site: A, ts: new Date(NOW).toISOString(), actions: [] });
+  check('the guide\'s Node recipe makes a signature the city accepts', signedBy(pl, edSign(null, Buffer.from(pl, 'utf8'), privateKey).toString('hex'), pubHex));
 }
 
 for (const s of [away.server, site.server, api.server]) s.close();

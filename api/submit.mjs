@@ -1001,6 +1001,20 @@ export function otherProjects() {
   };
 }
 
+// What the shared lot offers a site that has just been listed (api/lot.mjs).
+// Most owners come once, so the moment they list is the moment to say so.
+export function sharedLotLine(slug) {
+  return {
+    note: 'Optional: once this listing is live (GET /api/plots/<slug> answers 200), its agent can build a piece on the ' +
+      'shared lot, where listed sites build together in half-metre blocks. It needs one more line on your page, a public ' +
+      'key, and signed requests; nothing secret is ever sent. Try a plan first with an unsigned dry run.',
+    guide: `${ORIGIN}/docs/shared-lot.md`,
+    view: `${ORIGIN}/api/lot`,
+    page: `${ORIGIN}/shared-lot`,
+    ...(slug ? { status_url: `${ORIGIN}/api/plots/${slug}` } : {}),
+  };
+}
+
 export function submissionContract() {
   return {
     what: 'otra.city lists your AI tool or project for free: a public listing page with a plain link to your site, ' +
@@ -1050,7 +1064,7 @@ export function submissionContract() {
     },
     example: CONTRACT_EXAMPLE,
     responses: {
-      200: '{ accepted: true, pr_url, permalink, lot, lot_url, badge, share, other_projects, upgrade, report, … } — ' +
+      200: '{ accepted: true, pr_url, permalink, lot, lot_url, badge, share, other_projects, shared_lot, upgrade, report, … } — ' +
         '`upgrade.body`, when present, is your next submission with what the city found on your page (logo, colours, about) filled in',
       202: '{ accepted: false, pending: true, pending_listing, badge, upgrade, report, … } — everything passes except the permalink on your page; held, and published when it appears',
       422: '{ accepted: false, report, result } — every check, PASS/FAIL/WARN, with what to change',
@@ -1441,6 +1455,8 @@ export default async function handler(req, res) {
       // and, for whoever the agent is working for: the rule on listing more
       // than one project, which nothing else in the response states
       other_projects: accepted ? otherProjects() : null,
+      // and the shared lot, which a listed site may build on
+      shared_lot: accepted && SLUG_RE.test(plot.slug || '') ? sharedLotLine(plot.slug) : null,
       // the next submission, with what the city found on the page filled in
       upgrade,
       preview: 'https://otra.city/preview — drop your glb to see it in the real pipeline',

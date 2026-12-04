@@ -104,6 +104,22 @@
       "destination": "/api/plot-status?slug=:slug"
     },
     {
+      "source": "/api/lot/:n/view",
+      "destination": "/api/lot?n=:n&view=1"
+    },
+    {
+      "source": "/api/lot/:n/log",
+      "destination": "/api/lot?n=:n&log=1"
+    },
+    {
+      "source": "/api/lot/:n",
+      "destination": "/api/lot?n=:n"
+    },
+    {
+      "source": "/shared-lot",
+      "destination": "/api/pages?page=shared-lot"
+    },
+    {
       "source": "/api/passport",
       "destination": "/api/sunset"
     },
@@ -147,6 +163,11 @@
     {
       "source": "/submission.md",
       "destination": "/docs/submission.md",
+      "permanent": false
+    },
+    {
+      "source": "/shared-lot.md",
+      "destination": "/docs/shared-lot.md",
       "permanent": false
     },
     {

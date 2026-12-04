@@ -44,6 +44,12 @@ on:
       - 'scripts/inspector-check.mjs'
       - 'scripts/build-manifest.mjs'
       - '.github/workflows/inspector.yml'
+      - 'lib/shared-lot.mjs'
+      - 'lib/city-store.mjs'
+      - 'public/docs/shared-lot.md'
+      - 'public/claim.html'
+      - 'public/llms.txt'
+      - 'scripts/shared-lot-pads.mjs'
   push:
     branches: [main]
     paths:
@@ -77,6 +83,12 @@ on:
       - 'scripts/inspector-check.mjs'
       - 'scripts/build-manifest.mjs'
       - '.github/workflows/inspector.yml'
+      - 'lib/shared-lot.mjs'
+      - 'lib/city-store.mjs'
+      - 'public/docs/shared-lot.md'
+      - 'public/claim.html'
+      - 'public/llms.txt'
+      - 'scripts/shared-lot-pads.mjs'
   # the growth workflow opens its proposals with GITHUB_TOKEN, which starts no
   # pull_request run, so it dispatches this one onto the proposal's branch
   workflow_dispatch:
@@ -95,3 +107,6 @@ jobs:
       # The daily inspector (dead-site notices and evictions): a fixture server
       # on loopback and a scratch copy of the street, never the real one.
       - run: npm run inspector:check
+      # The shared lots' city plots are generated: their plot.json and pad
+      # must match what scripts/shared-lot-pads.mjs writes.
+      - run: node scripts/shared-lot-pads.mjs

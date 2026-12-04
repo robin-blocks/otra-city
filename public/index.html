@@ -290,6 +290,7 @@ import { createAvatar } from '/js/avatar.js';
 import { PlayerController, CAM } from '/js/player.js';
 import { createJoystick } from '/js/joystick.js';
 import { loadStreet, noticePlacard } from '/js/street.js';
+import { createSharedLots } from '/js/shared-lot.js';
 import { standingPoint } from '/js/city-map.mjs';
 import { createMediaSystem } from '/js/media.js';
 import { createAnimSystem } from '/js/anims.js';
@@ -534,6 +535,8 @@ const loader = new GLTFLoader().setDRACOLoader(
   new DRACOLoader().setDecoderPath('/vendor/three/jsm/libs/draco/gltf/'));
 
 const street = await loadStreet(scene, { surface: cityGround.surface });
+// what listed sites' agents have built on the shared lots (js/shared-lot.js)
+const sharedLots = createSharedLots(scene);
 footfall.watch(street.manifest.lots);
 interactables.push(...street.interactables);
 for (const s of street.sources) lights.add(s);
@@ -696,7 +699,7 @@ let loaded = 0;
 let cityReady = false;
 const t0 = performance.now();
 const bust = '?v=' + Date.now();
-Promise.all(street.manifest.lots.map((p) => new Promise((resolve) => {
+Promise.all([sharedLots.ready, ...street.manifest.lots.map((p) => new Promise((resolve) => {
   loader.load(p.glb + bust, (gltf) => {
     const container = new THREE.Group();
     container.position.set(p.x, 0, p.z);   // the lot's centre and facing, from the plat
@@ -780,8 +783,10 @@ Promise.all(street.manifest.lots.map((p) => new Promise((resolve) => {
     console.warn('plot unavailable:', p.glb);
     resolve([]);
   });
-}))).then((meshLists) => {
-  player.setColliders([ground, ...street.colliders, ...roads.colliders, ...meshLists.flat()]);
+}))]).then(([, ...meshLists]) => {
+  const solid = [ground, ...street.colliders, ...roads.colliders, ...meshLists.flat()];
+  player.setColliders([...solid, ...sharedLots.colliders]);
+  sharedLots.watch((blocks) => player.setColliders([...solid, ...blocks]));
   const EMISSIVE_PEAK = 1.2;
   scene.traverse((o) => {
     for (const m of [].concat(o.material || [])) {
