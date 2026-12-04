@@ -190,6 +190,29 @@
       "categories": [
         "agents"
       ]
+    },
+    "boulevard-end-west": {
+      "id": "boulevard-end-west",
+      "name": "Artificial Intelligence Street",
+      "lots": [
+        "boulevard-end-west-2",
+        "boulevard-end-west-3",
+        "boulevard-end-west-4",
+        "boulevard-end-west-5",
+        "boulevard-end-west-6",
+        "boulevard-end-west-7",
+        "boulevard-end-west-8",
+        "boulevard-end-west-9",
+        "boulevard-end-west-10",
+        "boulevard-end-west-11",
+        "boulevard-end-west-12"
+      ],
+      "categories": [
+        "prompt-tools",
+        "productivity",
+        "data-analysis",
+        "other"
+      ]
     }
   },
   "lots": {
@@ -975,6 +998,105 @@
       "x": 151.5,
       "z": 130,
       "yaw": -1.5707963267948966
+    },
+    "boulevard-end-west-2": {
+      "id": "boulevard-end-west-2",
+      "road": "boulevard-end-west",
+      "n": 2,
+      "address": "2 Artificial Intelligence Street",
+      "x": -88,
+      "z": 11.5,
+      "yaw": 3.141592653589793
+    },
+    "boulevard-end-west-3": {
+      "id": "boulevard-end-west-3",
+      "road": "boulevard-end-west",
+      "n": 3,
+      "address": "3 Artificial Intelligence Street",
+      "x": -100,
+      "z": -11.5,
+      "yaw": 0
+    },
+    "boulevard-end-west-4": {
+      "id": "boulevard-end-west-4",
+      "road": "boulevard-end-west",
+      "n": 4,
+      "address": "4 Artificial Intelligence Street",
+      "x": -100,
+      "z": 11.5,
+      "yaw": 3.141592653589793
+    },
+    "boulevard-end-west-5": {
+      "id": "boulevard-end-west-5",
+      "road": "boulevard-end-west",
+      "n": 5,
+      "address": "5 Artificial Intelligence Street",
+      "x": -112,
+      "z": -11.5,
+      "yaw": 0
+    },
+    "boulevard-end-west-6": {
+      "id": "boulevard-end-west-6",
+      "road": "boulevard-end-west",
+      "n": 6,
+      "address": "6 Artificial Intelligence Street",
+      "x": -112,
+      "z": 11.5,
+      "yaw": 3.141592653589793
+    },
+    "boulevard-end-west-7": {
+      "id": "boulevard-end-west-7",
+      "road": "boulevard-end-west",
+      "n": 7,
+      "address": "7 Artificial Intelligence Street",
+      "x": -124,
+      "z": -11.5,
+      "yaw": 0
+    },
+    "boulevard-end-west-8": {
+      "id": "boulevard-end-west-8",
+      "road": "boulevard-end-west",
+      "n": 8,
+      "address": "8 Artificial Intelligence Street",
+      "x": -124,
+      "z": 11.5,
+      "yaw": 3.141592653589793
+    },
+    "boulevard-end-west-9": {
+      "id": "boulevard-end-west-9",
+      "road": "boulevard-end-west",
+      "n": 9,
+      "address": "9 Artificial Intelligence Street",
+      "x": -136,
+      "z": -11.5,
+      "yaw": 0
+    },
+    "boulevard-end-west-10": {
+      "id": "boulevard-end-west-10",
+      "road": "boulevard-end-west",
+      "n": 10,
+      "address": "10 Artificial Intelligence Street",
+      "x": -136,
+      "z": 11.5,
+      "yaw": 3.141592653589793
+    },
+    "boulevard-end-west-11": {
+      "id": "boulevard-end-west-11",
+      "road": "boulevard-end-west",
+      "n": 11,
+      "address": "11 Artificial Intelligence Street",
+      "x": -148,
+      "z": -11.5,
+      "yaw": 0
+    },
+    "boulevard-end-west-12": {
+      "id": "boulevard-end-west-12",
+      "road": "boulevard-end-west",
+      "n": 12,
+      "address": "12 Artificial Intelligence Street",
+      "x": -148,
+      "z": 11.5,
+      "yaw": 3.141592653589793
     }
   }
 }
