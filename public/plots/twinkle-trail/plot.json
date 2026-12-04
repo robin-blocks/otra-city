@@ -1,0 +1,67 @@
+{
+  "slug": "twinkle-trail",
+  "name": "Twinkle Trail",
+  "url": "https://getwishtree.com/twinkle-trail?utm_source=otracity&utm_campaign=wish_otracity_twinkle_2026",
+  "builder": "WishTree, built with Codex",
+  "description": "A free Christmas lights memory game. Watch the ornaments flash, then repeat the pattern in six rounds.",
+  "about": "Twinkle Trail is an original browser memory game. Watch the tree light up, then repeat the pattern with touch, mouse, arrow keys, or keys 1–4. The sequence grows from three lights to eight.\n\nNo account, download, or payment. Sound is optional, and there is no timer on your turn. After a game, you can share the same pattern with a friend. Built with AI coding assistance.",
+  "category": "other",
+  "pricing": "free",
+  "tags": [
+    "browser-game",
+    "memory",
+    "christmas"
+  ],
+  "changelog": false,
+  "tagline": "A free Christmas lights memory game. Watch the ornaments flash",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 3.446,
+      "depth": 0.35
+    }
+  ],
+  "color": "#ffc968",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "arcade",
+    "pictures": "images",
+    "logo": "voxel",
+    "logo_url": "https://getwishtree.com/media/twinkle-trail-icon.png",
+    "primary": "#225147",
+    "accent": "listing",
+    "design": {
+      "massing": "arcade",
+      "mirror": true,
+      "windows": "slits",
+      "scheme": "custom",
+      "neon": "outline",
+      "sign": "night",
+      "secondary": "complement",
+      "interior": "gallery",
+      "setback": 1.5,
+      "height": 4.3,
+      "offset": false,
+      "canopy": true,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "tank",
+      "spin": true
+    }
+  }
+}

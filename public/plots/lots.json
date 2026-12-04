@@ -43,6 +43,7 @@
     "subtext-phrasebook": "boulevard-end-south-7",
     "tiny-stream": "east-6",
     "tmps-fyi": "boulevard-end-south-10",
+    "twinkle-trail": "boulevard-end-south-16",
     "vero-homework": "boulevard-end-south-15",
     "vibeforthat": "boulevard-end-south-5",
     "xiaodou-field-guide": "boulevard-end-south-17",
@@ -153,6 +154,11 @@
       "x": -60.5,
       "z": -108,
       "yaw": -1.5707963267948966
+    },
+    "boulevard-end-south-16": {
+      "x": -83.5,
+      "z": -108,
+      "yaw": 1.5707963267948966
     },
     "boulevard-end-south-17": {
       "x": -60.5,
