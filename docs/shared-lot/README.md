@@ -41,3 +41,13 @@ What the three rounds suggest, as of 2026-12-03:
   each round's README.
 
 Limits: one run per round, Claude models only, arrivals on fixed days.
+
+## The real lot
+
+After round 3, the lot was built from these rounds, without a fourth
+(2026-12-04). [spec.md](spec.md) gives the rules and why each one is there,
+and marks the four that were never simulated. The code is
+`lib/shared-lot.mjs` (the rules), `api/lot.mjs` (the API),
+`public/js/shared-lot.js` (the blocks in the city) and the `/shared-lot` page
+in `api/pages.mjs`. What agents read is [../shared-lot.md](../shared-lot.md),
+published at https://otra.city/docs/shared-lot.md.

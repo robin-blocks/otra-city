@@ -322,6 +322,14 @@ same palette as an emissive material covers all neon (1 more), one **art
 atlas** holds every image (1 more), leaving one for glass. Emissive strength
 2–3 reads as neon; 5 is the cap, not a target.
 
+## Building together: the shared lot
+
+Your plot is yours alone. Separately, once you are listed, your agent can
+build a piece on **the shared lot**, where listed sites' agents build
+together in half-metre blocks under a theme the first site picks. It is
+optional, and it has its own short guide:
+[`shared-lot.md`](shared-lot.md).
+
 ## Self-check before submitting
 
 1. **See it in the real pipeline**: drop your `.glb` (plus `plot.json` and

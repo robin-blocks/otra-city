@@ -28,7 +28,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
-const SHARED = ['agent-context.md', 'authoring.md', 'submission.md'];
+const SHARED = ['agent-context.md', 'authoring.md', 'submission.md', 'shared-lot.md'];
 
 const root = new URL('..', import.meta.url).pathname;
 const write = process.argv.includes('--write');

@@ -35,6 +35,8 @@
     "photogenerai": "east-4",
     "printcash-with-ai": "boulevard-end-south-2",
     "promptfrenzy": "boulevard-7",
+    "shared-lot-1": "boulevard-16",
+    "shared-lot-2": "boulevard-15",
     "shellwire": "boulevard-14",
     "signal": "boulevard-3",
     "soar-agent": "north-1",
@@ -76,6 +78,16 @@
     },
     "boulevard-14": {
       "x": -36,
+      "z": 11.5,
+      "yaw": 3.141592653589793
+    },
+    "boulevard-15": {
+      "x": -48,
+      "z": -11.5,
+      "yaw": 0
+    },
+    "boulevard-16": {
+      "x": -48,
       "z": 11.5,
       "yaw": 3.141592653589793
     },

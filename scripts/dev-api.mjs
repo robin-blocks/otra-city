@@ -9,6 +9,7 @@ import handler from '../api/submit.mjs';
 import pages from '../api/pages.mjs';
 import badge from '../api/badge.mjs';
 import pending from '../api/pending.mjs';
+import lot from '../api/lot.mjs';
 import { MIME } from '../lib/static-server.mjs';
 
 // public/ is served too, so a page's poster and pictures resolve here the way
@@ -23,6 +24,13 @@ createServer((req, res) => {
   // pending listings: run with PENDING_DIR=<dir> to have somewhere to hold them
   if (url.pathname === '/api/pending') return pending(req, res);
   let m;
+  // the shared lots: run with CITY_STORE_DIR=<dir> to have somewhere to keep them
+  if (url.pathname === '/api/lot') return lot(req, res);
+  if ((m = /^\/api\/lot\/(\d+)(?:\/(view|log))?$/.exec(url.pathname))) {
+    req.url = `/api/lot?n=${m[1]}${m[2] ? `&${m[2]}=1` : ''}${url.search ? `&${url.search.slice(1)}` : ''}`;
+    return lot(req, res);
+  }
+  if (url.pathname === '/shared-lot') { req.url = '/api/pages?page=shared-lot'; return pages(req, res); }
   if ((m = /^\/lot\/([^/]+)$/.exec(url.pathname))) { req.url = `/api/pages?page=lot&id=${m[1]}`; return pages(req, res); }
   if ((m = /^\/road\/([^/]+)$/.exec(url.pathname))) { req.url = `/api/pages?page=road&id=${m[1]}`; return pages(req, res); }
   if ((m = /^\/s\/([^/]+)$/.exec(url.pathname))) { req.url = `/api/pages?page=share&id=${m[1]}`; return pages(req, res); }
