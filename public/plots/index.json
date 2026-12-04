@@ -2986,6 +2986,85 @@
       "notice": null
     },
     {
+      "slug": "twinkle-trail",
+      "name": "Twinkle Trail",
+      "url": "https://getwishtree.com/twinkle-trail?utm_source=otracity&utm_campaign=wish_otracity_twinkle_2026",
+      "builder": "WishTree, built with Codex",
+      "description": "A free Christmas lights memory game. Watch the ornaments flash, then repeat the pattern in six rounds.",
+      "about": "Twinkle Trail is an original browser memory game. Watch the tree light up, then repeat the pattern with touch, mouse, arrow keys, or keys 1–4. The sequence grows from three lights to eight.\n\nNo account, download, or payment. Sound is optional, and there is no timer on your turn. After a game, you can share the same pattern with a friend. Built with AI coding assistance.",
+      "category": "other",
+      "pricing": "free",
+      "tags": [
+        "browser-game",
+        "memory",
+        "christmas"
+      ],
+      "changelog": false,
+      "tagline": "A free Christmas lights memory game. Watch the ornaments flash",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 3.446,
+          "depth": 0.35
+        }
+      ],
+      "color": "#ffc968",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "arcade",
+        "pictures": "images",
+        "logo": "voxel",
+        "logo_url": "https://getwishtree.com/media/twinkle-trail-icon.png",
+        "primary": "#225147",
+        "accent": "listing",
+        "design": {
+          "massing": "arcade",
+          "mirror": true,
+          "windows": "slits",
+          "scheme": "custom",
+          "neon": "outline",
+          "sign": "night",
+          "secondary": "complement",
+          "interior": "gallery",
+          "setback": 1.5,
+          "height": 4.3,
+          "offset": false,
+          "canopy": true,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "tank",
+          "spin": true
+        }
+      },
+      "lot": "boulevard-end-south-16",
+      "address": "16 Local Llama Lane",
+      "road": "boulevard-end-south",
+      "n": 16,
+      "x": -83.5,
+      "z": -108,
+      "yaw": 1.5707963267948966,
+      "glb": "/plots/twinkle-trail/plot.glb",
+      "base": "/plots/twinkle-trail/",
+      "poster": "/posters/twinkle-trail-54a72440fae7.webp",
+      "card": "/posters/twinkle-trail-54a72440fae7.jpg",
+      "notice": null
+    },
+    {
       "url": "https://verohomework.com/watch/two-sites?from=otra-city",
       "slug": "vero-homework",
       "description": "Watch Vero select a geography answer on H5P and type the sum into a WeBWorK math field. Both scenes show the released Chrome extension on public practice pages.",
@@ -3386,16 +3465,6 @@
       "z": -57.5,
       "yaw": 0,
       "claim": "https://otra.city/claim?lot=south-1"
-    },
-    {
-      "lot": "boulevard-end-south-16",
-      "address": "16 Local Llama Lane",
-      "road": "boulevard-end-south",
-      "n": 16,
-      "x": -83.5,
-      "z": -108,
-      "yaw": 1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=boulevard-end-south-16"
     },
     {
       "lot": "boulevard-end-south-19",
