@@ -353,66 +353,89 @@ for (const id of ids) {
           // right all along, which is exactly why this is asserted as the
           // two agreeing rather than as either one alone.
           //
-          // Polled across the whole window rather than aimed at the hold:
-          // the hold is about five seconds of WALL time (a live fixture's
-          // clock is the wall clock, so stepping frames does not move it)
-          // and the mount before it is not instant. Sampling throughout
-          // means the hold only has to pass while we are watching, and
-          // "a hold was seen at all" is asserted too — a check that can
-          // pass by never reaching the thing it tests is not a check.
+          // THE CLOCK IS STOPPED WHERE WE WANT IT, INSIDE THE HOLD, and where
+          // the hold is comes from the bundle's map, not from the module
+          // under test.
+          //
+          // A live fixture's clock is the wall clock, and this used to aim at
+          // the hold: hand the rehearsal a `startsAt` two seconds before it and
+          // sample as it went by. The hold is five seconds, and it was only
+          // seen when two samples in a row landed inside it. But `step` runs a
+          // frame's updates and THEN renders it, and the first render after a
+          // mount compiles the stage on software GL, so the second sample
+          // waited for that render: 1.9 s on main on 2026-12-04 (pass), and
+          // 36 s and then 6 s on #212's head in the same hour, which left one
+          // sample in the hold and the next 0.1 s after it ("0 with the match
+          // clock held"). #196's head failed the same way on the run where the
+          // SDK took 22 s to load. Neither PR touched the stadium: the check
+          // was timing the runner.
+          //
+          // `rehearseAt` stops the rehearsal's wall clock at an instant we name.
+          // The module still reads that clock and does its own arithmetic from
+          // `startsAt`, so the code path is the live one; only the instant is
+          // ours, and a slow frame now costs time and nothing else. Three
+          // instants across the hold. At each, the offset we publish must be
+          // the programme instant and the stem must be where the offset says;
+          // between them the match clock must stand while the tape runs on.
+          // A PA driven by the match clock fails every way round: its offset
+          // stands still with the picture, or its stem does while the offset
+          // runs.
           const goal = (msA?.goals || [])[0];
           if (goal && mcfg.pa) {
             const bundleUrl = arg('bundle', DEFAULT_BUNDLE);
-            // THE AIM IS TAKEN IN THE PAGE, AT THE MOMENT OF THE CALL, and the
-            // first shot is deliberately thrown away.
-            //
-            // A live fixture's clock is the WALL clock from the `startsAt` we
-            // hand it, so aiming at the hold means naming an instant and then
-            // arriving before it. The mount in between is the problem: the SDK
-            // fetches the bundle again, and on a cold CI runner that took over
-            // 65 s — long enough to overshoot a five-second hold by a minute,
-            // and long enough to trip the fixture's default evaluate budget,
-            // which is how this turned main red the first time. So: mount once
-            // to warm the browser's cache, THEN aim, because the second mount
-            // is the fast one. Budget raised for both.
             const mod = `window.__venue.venues.module(${JSON.stringify(id)}, 'match-4dgsx')`;
-            const rehearse = (secondsAgo) => mx.evaluate(
+            const modState = async () => (await mx.state()).venues.find((v) => v.id === id).modules[0].state;
+            // Where the rehearsal starts no longer matters. The budget stays
+            // raised: on a cold runner the SDK's fetch alone took over 65 s.
+            const up = await mx.evaluate(
               `${mod}.rehearseLive({ bundleUrl: ${JSON.stringify(bundleUrl)},`
-              + ` startsAt: new Date(Date.now() - ${secondsAgo} * 1000).toISOString() })`,
+              + ` startsAt: new Date(Date.now() - 200 * 1000).toISOString() })`,
               { timeoutMs: 180000 });
-            const read = async () => {
-              // The first read after each mount is the frame that waits for
-              // the mount's compile and whatever was queued before it: 30 s
-              // on a green run, 44 s on a slow one, of the default 60. Same
-              // budget as the mount beside it; nothing about the sampling moves.
-              await mx.step(2, 1 / 60, { timeoutMs: 180000 });
-              const st = (await mx.state()).venues.find((v) => v.id === id).modules[0].state;
-              return { t: st.bug?.t, off: st.bug?.audioOffset, stem: st.pa?.stemT, drive: st.drive };
-            };
-            let up = await rehearse(200);            // warm-up: anywhere in play
-            let held = 0, worst = 0, samples = 0, worstAt = null;
-            // Two shots at the hold. The first aimed mount is usually enough;
-            // a runner slow enough to miss it is slow enough to deserve another.
-            for (let attempt = 0; attempt < 2 && !held; attempt += 1) {
-              up = await rehearse(180 + goal.t - 2) && up;
-              let prev = null;
-              for (const until = Date.now() + 12000; Date.now() < until;) {
-                const r = await read();
-                if (r.drive !== 'wall' || r.stem == null || r.off == null) { await new Promise((z) => setTimeout(z, 200)); continue; }
-                samples += 1;
-                if (Math.abs(r.stem - r.off) > worst) { worst = Math.abs(r.stem - r.off); worstAt = r; }
-                // a hold: the picture is on one instant while the tape moves
-                if (prev && Math.abs(r.t - prev.t) < 0.05 && r.off - prev.off > 0.15) held += 1;
-                prev = r;
-                if (held) break;
-                await new Promise((z) => setTimeout(z, 200));
+            // The goal's hold: a match instant the map lists twice, and the
+            // span of programme time between the two.
+            const map = up === true ? (await modState()).programme?.map || [] : [];
+            const holdT = goal.replay_t ?? goal.t;
+            const k = map.findIndex((a, i) => i + 1 < map.length && a[0] === map[i + 1][0]
+              && map[i + 1][1] > a[1] && Math.abs(a[0] - holdT) < 0.05);
+            const hold = k >= 0 ? { t: map[k][0], p0: map[k][1], p1: map[k + 1][1] } : null;
+            const want = hold ? [0.2, 0.5, 0.8].map((f) => +(hold.p0 + f * (hold.p1 - hold.p0)).toFixed(3)) : [];
+            const read = async (p) => {
+              const at = await mx.evaluate(`${mod}.rehearseAt(${p})`);
+              // The first read after the mount is the frame that compiles it:
+              // 30 s on a green run, 44 s on a slow one, of the default 60.
+              // Same budget as the mount beside it.
+              for (let tries = 0; tries < 20; tries += 1) {
+                await mx.step(2, 1 / 60, { timeoutMs: 180000 });
+                const st = await modState();
+                const r = { p: at, t: st.bug?.t, off: st.bug?.audioOffset, stem: st.pa?.stemT, drive: st.drive };
+                if (r.drive === 'wall' && r.t != null && r.stem != null && r.off != null) return r;
+                await new Promise((z) => setTimeout(z, 250));
               }
-            }
+              return { p: at, t: null, off: null, stem: null, drive: null };
+            };
+            const samples = [];
+            for (const p of want) samples.push(await read(p));
+            const pinned = samples.length === 3 && samples.every((r, i) => r.p === want[i] && r.drive === 'wall');
+            const gapOf = (a, b) => (a == null || b == null ? Infinity : Math.abs(a - b));
+            let held = 0, worst = 0, worstAt = null, drift = 0;
+            samples.forEach((r, i) => {
+              if (gapOf(r.stem, r.off) > worst) { worst = gapOf(r.stem, r.off); worstAt = r; }
+              drift = Math.max(drift, gapOf(r.off, r.p));
+              // a hold: the picture is on one instant while the tape moves
+              const prev = samples[i - 1];
+              if (prev && Math.abs(r.t - prev.t) < 0.05 && r.off - prev.off > 0.15) held += 1;
+            });
             check('match: through a goal hold the PA follows the programme, not the match clock',
-              up === true && held > 0 && worst < 0.05,
-              `${samples} samples over the goal at ${goal.t}s: ${held} with the match clock held and the tape still running, `
-              + `worst gap between where we play and the offset we publish ${worst.toFixed(3)}s${worstAt ? ` (stem ${worstAt.stem} vs offset ${worstAt.off} at match ${worstAt.t})` : ''}`
-              + (up === true ? '' : ' — THE REHEARSAL DID NOT MOUNT'));
+              up === true && !!hold && pinned && held === samples.length - 1 && drift < 0.05 && worst < 0.05,
+              (hold ? `programme ${hold.p0}-${hold.p1}s holds the goal at ${goal.t}s; clock stopped at ${want.join(', ')}s: ` : `goal at ${goal.t}s: `)
+              + `${held} of ${Math.max(0, samples.length - 1)} steps with the match clock held and the tape still running, `
+              + `published offset off the programme by ${Number.isFinite(drift) ? drift.toFixed(3) : 'n/a'}s at worst, `
+              + `worst gap between where we play and the offset we publish ${Number.isFinite(worst) ? worst.toFixed(3) : 'n/a'}s`
+              + `${worstAt ? ` (stem ${worstAt.stem} vs offset ${worstAt.off} at match ${worstAt.t})` : ''}`
+              + ` [${samples.map((r) => `p ${r.p}: match ${r.t}, offset ${r.off}, stem ${r.stem}`).join('; ')}]`
+              + (up !== true ? ' — THE REHEARSAL DID NOT MOUNT'
+                : !hold ? ` — THE BUNDLE'S MAP HAS NO HOLD AT MATCH ${holdT}s`
+                  : !pinned ? ' — THE REHEARSAL CLOCK WAS NOT STOPPED WHERE ASKED' : ''));
             await mx.evaluate(`${mod}.rehearseLive(null)`, { timeoutMs: 60000 });
             await mx.step(5);
           }
