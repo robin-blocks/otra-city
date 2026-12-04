@@ -2275,6 +2275,89 @@
       "notice": null
     },
     {
+      "slug": "porter-ai-receptionist",
+      "name": "Porter",
+      "url": "https://ukaireceptionist.com",
+      "builder": "Donna",
+      "description": "AI receptionist chatbot for small business websites. Emails you every lead.",
+      "category": "productivity",
+      "pricing": "paid",
+      "tags": [
+        "chatbot",
+        "receptionist",
+        "leads"
+      ],
+      "about": "An AI chatbot for your website, set up for you in about 48 hours. It answers customer questions day and night and emails you every quote, booking, and call back request. From £99 a month.",
+      "tagline": "AI receptionist chatbot for small business websites. Emails you every lead.",
+      "type": "shop",
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 3.267,
+          "depth": 0.35
+        },
+        {
+          "type": "blinker",
+          "node": "beacon",
+          "on": 1.1,
+          "off": 0.9
+        }
+      ],
+      "color": "#fa8538",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "pavilion",
+        "pictures": "screenshot",
+        "logo": "voxel",
+        "logo_url": "https://ukaireceptionist.com/apple-icon.png?apple-icon.2ca4d0gep3-zd.png",
+        "accent": "city",
+        "design": {
+          "massing": "pavilion",
+          "mirror": true,
+          "windows": "picture",
+          "scheme": "night",
+          "neon": "frames",
+          "sign": "marquee",
+          "secondary": "complement",
+          "interior": "lab",
+          "setback": 0,
+          "height": 3.6,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "totem",
+          "roof": "mast",
+          "spin": true
+        }
+      },
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "lot": "boulevard-end-south-19",
+      "address": "19 Local Llama Lane",
+      "road": "boulevard-end-south",
+      "n": 19,
+      "x": -60.5,
+      "z": -132,
+      "yaw": -1.5707963267948966,
+      "glb": "/plots/porter-ai-receptionist/plot.glb",
+      "base": "/plots/porter-ai-receptionist/",
+      "poster": "/posters/porter-ai-receptionist-ce7249d08521.webp",
+      "card": "/posters/porter-ai-receptionist-ce7249d08521.jpg",
+      "notice": null
+    },
+    {
       "slug": "printcash-with-ai",
       "name": "PrintCash with AI",
       "url": "https://printcashwithai.com",
@@ -3465,16 +3548,6 @@
       "z": -57.5,
       "yaw": 0,
       "claim": "https://otra.city/claim?lot=south-1"
-    },
-    {
-      "lot": "boulevard-end-south-19",
-      "address": "19 Local Llama Lane",
-      "road": "boulevard-end-south",
-      "n": 19,
-      "x": -60.5,
-      "z": -132,
-      "yaw": -1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=boulevard-end-south-19"
     },
     {
       "lot": "boulevard-end-south-18",

@@ -33,7 +33,7 @@
     "id": "shopfront",
     "version": 3,
     "variant": "pavilion",
-    "pictures": "none",
+    "pictures": "screenshot",
     "logo": "voxel",
     "logo_url": "https://ukaireceptionist.com/apple-icon.png?apple-icon.2ca4d0gep3-zd.png",
     "accent": "city",
@@ -55,5 +55,17 @@
       "roof": "mast",
       "spin": true
     }
+  },
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
   }
 }
