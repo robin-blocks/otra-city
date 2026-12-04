@@ -69,6 +69,10 @@
     "ne_north": [
       140,
       142
+    ],
+    "boulevard_end_west": [
+      -168,
+      0
     ]
   },
   "roads": [
@@ -359,6 +363,36 @@
         "from_m": 12
       },
       "comment": "grown by lib/city-growth.mjs on 2026-11-30 for agents (1 free lot left). Its id is positional (it leaves ne heading north) and permanent; rename it freely."
+    },
+    {
+      "id": "boulevard-end-west",
+      "name": "Artificial Intelligence Street",
+      "sub": "r/ArtificialInteligence",
+      "categories": [
+        "prompt-tools",
+        "productivity",
+        "data-analysis",
+        "other"
+      ],
+      "kind": "street",
+      "nodes": [
+        "boulevard_end",
+        "boulevard_end_west"
+      ],
+      "width": 8,
+      "pavement": 2.5,
+      "dashes": true,
+      "lamps_every": 12,
+      "lit": true,
+      "lots": {
+        "sides": [
+          "left",
+          "right"
+        ],
+        "from_m": 16,
+        "stop_m": 10
+      },
+      "comment": "grown by lib/city-growth.mjs on 2026-12-04 for prompt-tools, productivity, data-analysis, other (2 free lots left). Its id is positional (it leaves boulevard_end heading west) and permanent; rename it freely."
     }
   ],
   "roundabouts": [

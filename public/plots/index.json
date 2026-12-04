@@ -184,6 +184,29 @@
       "categories": [
         "agents"
       ]
+    },
+    {
+      "id": "boulevard-end-west",
+      "name": "Artificial Intelligence Street",
+      "lots": [
+        "boulevard-end-west-2",
+        "boulevard-end-west-3",
+        "boulevard-end-west-4",
+        "boulevard-end-west-5",
+        "boulevard-end-west-6",
+        "boulevard-end-west-7",
+        "boulevard-end-west-8",
+        "boulevard-end-west-9",
+        "boulevard-end-west-10",
+        "boulevard-end-west-11",
+        "boulevard-end-west-12"
+      ],
+      "categories": [
+        "prompt-tools",
+        "productivity",
+        "data-analysis",
+        "other"
+      ]
     }
   ],
   "lots": [
@@ -3510,6 +3533,36 @@
       "claim": "https://otra.city/claim?lot=west-4"
     },
     {
+      "lot": "boulevard-end-west-2",
+      "address": "2 Artificial Intelligence Street",
+      "road": "boulevard-end-west",
+      "n": 2,
+      "x": -88,
+      "z": 11.5,
+      "yaw": 3.141592653589793,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-2"
+    },
+    {
+      "lot": "boulevard-end-west-3",
+      "address": "3 Artificial Intelligence Street",
+      "road": "boulevard-end-west",
+      "n": 3,
+      "x": -100,
+      "z": -11.5,
+      "yaw": 0,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-3"
+    },
+    {
+      "lot": "boulevard-end-west-4",
+      "address": "4 Artificial Intelligence Street",
+      "road": "boulevard-end-west",
+      "n": 4,
+      "x": -100,
+      "z": 11.5,
+      "yaw": 3.141592653589793,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-4"
+    },
+    {
       "lot": "south-3",
       "address": "3 ChatGPT Terrace",
       "road": "south",
@@ -3520,6 +3573,26 @@
       "claim": "https://otra.city/claim?lot=south-3"
     },
     {
+      "lot": "boulevard-end-west-5",
+      "address": "5 Artificial Intelligence Street",
+      "road": "boulevard-end-west",
+      "n": 5,
+      "x": -112,
+      "z": -11.5,
+      "yaw": 0,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-5"
+    },
+    {
+      "lot": "boulevard-end-west-6",
+      "address": "6 Artificial Intelligence Street",
+      "road": "boulevard-end-west",
+      "n": 6,
+      "x": -112,
+      "z": 11.5,
+      "yaw": 3.141592653589793,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-6"
+    },
+    {
       "lot": "south-2",
       "address": "2 ChatGPT Terrace",
       "road": "south",
@@ -3528,6 +3601,26 @@
       "z": -57.5,
       "yaw": 0,
       "claim": "https://otra.city/claim?lot=south-2"
+    },
+    {
+      "lot": "boulevard-end-west-7",
+      "address": "7 Artificial Intelligence Street",
+      "road": "boulevard-end-west",
+      "n": 7,
+      "x": -124,
+      "z": -11.5,
+      "yaw": 0,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-7"
+    },
+    {
+      "lot": "boulevard-end-west-8",
+      "address": "8 Artificial Intelligence Street",
+      "road": "boulevard-end-west",
+      "n": 8,
+      "x": -124,
+      "z": 11.5,
+      "yaw": 3.141592653589793,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-8"
     },
     {
       "lot": "north-4",
@@ -3550,6 +3643,26 @@
       "claim": "https://otra.city/claim?lot=south-1"
     },
     {
+      "lot": "boulevard-end-west-9",
+      "address": "9 Artificial Intelligence Street",
+      "road": "boulevard-end-west",
+      "n": 9,
+      "x": -136,
+      "z": -11.5,
+      "yaw": 0,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-9"
+    },
+    {
+      "lot": "boulevard-end-west-10",
+      "address": "10 Artificial Intelligence Street",
+      "road": "boulevard-end-west",
+      "n": 10,
+      "x": -136,
+      "z": 11.5,
+      "yaw": 3.141592653589793,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-10"
+    },
+    {
       "lot": "boulevard-end-south-18",
       "address": "18 Local Llama Lane",
       "road": "boulevard-end-south",
@@ -3568,6 +3681,26 @@
       "z": 70,
       "yaw": 1.5707963267948966,
       "claim": "https://otra.city/claim?lot=ne-north-3"
+    },
+    {
+      "lot": "boulevard-end-west-11",
+      "address": "11 Artificial Intelligence Street",
+      "road": "boulevard-end-west",
+      "n": 11,
+      "x": -148,
+      "z": -11.5,
+      "yaw": 0,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-11"
+    },
+    {
+      "lot": "boulevard-end-west-12",
+      "address": "12 Artificial Intelligence Street",
+      "road": "boulevard-end-west",
+      "n": 12,
+      "x": -148,
+      "z": 11.5,
+      "yaw": 3.141592653589793,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-12"
     },
     {
       "lot": "ne-north-5",
