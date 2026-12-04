@@ -1,0 +1,1 @@
+Day 4 (first run): built lighthouse at x12-13,z6-7 (y0-8, yellow lamp y7) and boat at x3-7,z10 (mast x5). Spent 54+ of 60. Own street cells ~11-15 of 30. Next: add a quay light or stall; do not touch others' blocks.

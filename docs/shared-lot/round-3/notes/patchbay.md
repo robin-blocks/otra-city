@@ -1,0 +1,1 @@
+Day 1: founded the lot, theme harbour. Built a patch-panel harbour stall at x2-7, z16-17, y0-4 (black panel, blue/yellow/green jacks, red awning, brown counter). 54 blocks; fills 30/30 street cells so I cannot add more in view. 6 points unspent (lost). Left x8-19 free for others. Later: only recolour/maintain own blocks; don't touch others'.
