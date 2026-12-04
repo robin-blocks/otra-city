@@ -2713,6 +2713,83 @@
       "notice": null
     },
     {
+      "builder": "Codex",
+      "changelog": false,
+      "slug": "stand-atlas-jojo",
+      "name": "Stand Atlas",
+      "pricing": "paid",
+      "tags": [
+        "character-design",
+        "manga",
+        "roleplaying"
+      ],
+      "url": "https://jojostandcreator.com/",
+      "about": "Stand Atlas is a browser-based creative studio for JOJO fans, original-character creators and roleplayers. Choose Part 7 or classic-inspired looks, in color or black and white. Portrait-only costs US$1.49; Stand-only starts at US$0.99; you with an original Stand costs US$2.49. Stand and duo artwork include an editable ability card with a name, ability and six E-A grades. PNG downloads are available. Independent product, not affiliated with the JOJO franchise.",
+      "category": "image-generation",
+      "description": "Create JoJo-style portraits, original Stands and editable ability cards from text or permitted adult photos. Paid generation starts at US$0.99, with one-time purchases and no subscription.",
+      "tagline": "Create JoJo-style portraits, original Stands and editable ability cards from…",
+      "type": "shop",
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 3.384,
+          "depth": 0.35
+        }
+      ],
+      "color": "#fa386e",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "arcade",
+        "pictures": "screenshot",
+        "logo": "monogram",
+        "accent": "city",
+        "design": {
+          "massing": "arcade",
+          "mirror": false,
+          "windows": "picture",
+          "scheme": "night",
+          "neon": "base",
+          "sign": "night",
+          "secondary": "analog",
+          "interior": "shop",
+          "setback": 1.5,
+          "height": 4.3,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "skylight",
+          "spin": true
+        }
+      },
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "lot": "ne-east-4",
+      "address": "4 Midjourney Mile",
+      "road": "ne-east",
+      "n": 4,
+      "x": 168,
+      "z": 34.5,
+      "yaw": 0,
+      "glb": "/plots/stand-atlas-jojo/plot.glb",
+      "base": "/plots/stand-atlas-jojo/",
+      "poster": "/posters/stand-atlas-jojo-a7181a1d486d.webp",
+      "card": "/posters/stand-atlas-jojo-a7181a1d486d.jpg",
+      "notice": null
+    },
+    {
       "slug": "subtext-phrasebook",
       "name": "Subtext",
       "url": "https://subtext-phrasebook.jsidjfisji.chatgpt.site/",
@@ -3399,16 +3476,6 @@
       "z": 70,
       "yaw": -1.5707963267948966,
       "claim": "https://otra.city/claim?lot=ne-north-4"
-    },
-    {
-      "lot": "ne-east-4",
-      "address": "4 Midjourney Mile",
-      "road": "ne-east",
-      "n": 4,
-      "x": 168,
-      "z": 34.5,
-      "yaw": 0,
-      "claim": "https://otra.city/claim?lot=ne-east-4"
     },
     {
       "lot": "ne-north-6",
