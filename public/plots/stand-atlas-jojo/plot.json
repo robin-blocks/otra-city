@@ -28,7 +28,7 @@
     "id": "shopfront",
     "version": 3,
     "variant": "arcade",
-    "pictures": "none",
+    "pictures": "screenshot",
     "logo": "monogram",
     "accent": "city",
     "design": {
@@ -49,5 +49,17 @@
       "roof": "skylight",
       "spin": true
     }
+  },
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
   }
 }

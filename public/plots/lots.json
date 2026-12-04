@@ -39,6 +39,7 @@
     "signal": "boulevard-3",
     "soar-agent": "north-1",
     "songluna-ai": "east-3",
+    "stand-atlas-jojo": "ne-east-4",
     "subtext-phrasebook": "boulevard-end-south-7",
     "tiny-stream": "east-6",
     "tmps-fyi": "boulevard-end-south-10",
@@ -232,6 +233,11 @@
       "x": 156,
       "z": 57.5,
       "yaw": 3.141592653589793
+    },
+    "ne-east-4": {
+      "x": 168,
+      "z": 34.5,
+      "yaw": 0
     },
     "north-1": {
       "x": 82,
