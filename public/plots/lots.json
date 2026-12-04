@@ -33,6 +33,7 @@
     "pagepep": "boulevard-end-south-12",
     "pasteguard": "boulevard-2",
     "photogenerai": "east-4",
+    "porter-ai-receptionist": "boulevard-end-south-19",
     "printcash-with-ai": "boulevard-end-south-2",
     "promptfrenzy": "boulevard-7",
     "shellwire": "boulevard-14",
@@ -163,6 +164,11 @@
     "boulevard-end-south-17": {
       "x": -60.5,
       "z": -120,
+      "yaw": -1.5707963267948966
+    },
+    "boulevard-end-south-19": {
+      "x": -60.5,
+      "z": -132,
       "yaw": -1.5707963267948966
     },
     "boulevard-end-south-2": {
