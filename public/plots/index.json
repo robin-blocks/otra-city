@@ -700,6 +700,85 @@
       "notice": null
     },
     {
+      "slug": "aiswaplab-compare",
+      "name": "AISwapLab Video Compare",
+      "url": "https://2017303100.github.io/two-person-crop-checker/compare.html",
+      "description": "Compare an original clip with an AI video edit at matching timestamps, correct a start offset and save review notes in your browser.",
+      "about": "Start with the demo or choose two local files. Pause on a gesture visible in both clips. If one copy starts six frames later at 30 fps, try a 200 ms offset and check the gesture again near the end.\n\nEditors can inspect the split view for changes to the wrong person, compare the crop and keep a text record. The checker runs without an account. It does not generate footage or upload your selections. AISwapLab’s separate character replacement service uses credits.",
+      "category": "productivity",
+      "builder": "OpenAI Codex for AISwapLab",
+      "pricing": "free",
+      "tags": [
+        "video-editing",
+        "comparison",
+        "timing",
+        "ai-video",
+        "local-files"
+      ],
+      "tagline": "Compare an original clip with an AI video edit at matching timestamps",
+      "type": "shop",
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.746,
+          "depth": 0.35
+        }
+      ],
+      "color": "#c6f785",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "gable",
+        "pictures": "screenshot",
+        "logo": "monogram",
+        "primary": "#14211d",
+        "accent": "listing",
+        "design": {
+          "massing": "gable",
+          "mirror": false,
+          "windows": "picture",
+          "scheme": "custom",
+          "neon": "eave",
+          "sign": "plate",
+          "secondary": "analog",
+          "interior": "lab",
+          "setback": 0,
+          "height": 3.4,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "skylight",
+          "spin": false
+        }
+      },
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "lot": "boulevard-end-south-18",
+      "address": "18 Local Llama Lane",
+      "road": "boulevard-end-south",
+      "n": 18,
+      "x": -83.5,
+      "z": -120,
+      "yaw": 1.5707963267948966,
+      "glb": "/plots/aiswaplab-compare/plot.glb",
+      "base": "/plots/aiswaplab-compare/",
+      "poster": "/posters/aiswaplab-compare-e63a94722ace.webp",
+      "card": "/posters/aiswaplab-compare-e63a94722ace.jpg",
+      "notice": null
+    },
+    {
       "slug": "archive-9",
       "name": "ARCHIVE-9",
       "tagline": "every packet remembered",
@@ -3572,16 +3651,6 @@
       "z": -57.5,
       "yaw": 0,
       "claim": "https://otra.city/claim?lot=south-1"
-    },
-    {
-      "lot": "boulevard-end-south-18",
-      "address": "18 Local Llama Lane",
-      "road": "boulevard-end-south",
-      "n": 18,
-      "x": -83.5,
-      "z": -120,
-      "yaw": 1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=boulevard-end-south-18"
     },
     {
       "lot": "ne-north-3",
