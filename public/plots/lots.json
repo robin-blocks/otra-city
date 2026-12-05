@@ -31,6 +31,7 @@
     "modumath": "boulevard-end-south-4",
     "museverse": "boulevard-9",
     "myseasonhue": "boulevard-13",
+    "naizi": "boulevard-end-south-20",
     "pagepep": "boulevard-end-south-12",
     "pasteguard": "boulevard-2",
     "photogenerai": "east-4",
@@ -192,6 +193,11 @@
     "boulevard-end-south-2": {
       "x": -83.5,
       "z": -16,
+      "yaw": 1.5707963267948966
+    },
+    "boulevard-end-south-20": {
+      "x": -83.5,
+      "z": -132,
       "yaw": 1.5707963267948966
     },
     "boulevard-end-south-3": {
