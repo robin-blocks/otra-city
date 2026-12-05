@@ -1,0 +1,73 @@
+{
+  "slug": "naizi",
+  "name": "Naizi",
+  "url": "https://naizi.online/en",
+  "builder": "Naizi team",
+  "description": "Voice AI tutoring for Russian-speaking school students with live speech and a shared interactive whiteboard.",
+  "about": "Naizi is a browser-based voice AI tutor for Russian-speaking school students. Students speak aloud instead of typing to a chatbot, while the tutor explains and writes formulas, diagrams and worked solutions on a shared interactive whiteboard.\n\nIt supports mathematics, Russian, physics, chemistry, English and social studies. Access is opening gradually through an early-access waitlist; planned pricing is a free trial followed by paid lesson packages from 299 RUB.",
+  "category": "other",
+  "pricing": "freemium",
+  "tags": [
+    "education",
+    "tutoring",
+    "voice-ai",
+    "whiteboard",
+    "exam-prep"
+  ],
+  "tagline": "Voice AI tutoring for Russian-speaking school students with live speech and a…",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.jpg"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.jpg"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 3.126,
+      "depth": 0.35
+    },
+    {
+      "type": "spinner",
+      "node": "prop",
+      "rpm": 3
+    }
+  ],
+  "color": "#ddf7d6",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "pavilion",
+    "pictures": "images",
+    "logo": "voxel",
+    "logo_url": "https://naizi.online/favicon.png",
+    "primary": "#4ecb40",
+    "accent": "listing",
+    "design": {
+      "massing": "pavilion",
+      "mirror": false,
+      "windows": "band",
+      "scheme": "custom",
+      "neon": "outline",
+      "sign": "night",
+      "secondary": "analog",
+      "interior": "gallery",
+      "setback": 0,
+      "height": 3.6,
+      "offset": false,
+      "canopy": true,
+      "signAt": "fascia",
+      "pic": "totem",
+      "roof": "icon",
+      "spin": true
+    }
+  }
+}
