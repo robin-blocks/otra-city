@@ -267,8 +267,12 @@ in the bowl with sound on. `stemSeconds()` in the module is now the single
 source for both the PA and the `audioOffset` we publish, and `pa.stemT` reports
 where the tape is being driven to even while silent, so the two can be seen to
 agree from outside. Guarded in `venue-check --match` (a rehearsed live fixture
-polled across its first goal) and in `broadcast-check` (the offset must run on
-while the match clock stands still).
+with its clock stopped at three instants inside its first goal hold, through the
+module's `rehearseAt`) and in `broadcast-check` (the offset must run on while
+the match clock stands still). The venue check used to aim a running clock at
+the five-second hold and catch it going by, which made the result depend on how
+long the runner took to render the frame after the mount; it went red twice on
+PRs that touched no stadium file (#196, #212) before it was pinned.
 
 `/broadcast` deletes the `pa` block, so none of this is the stream's sound —
 that is RFL's premix, and §2 of `docs/broadcast/REPLY-13.md` is where it goes

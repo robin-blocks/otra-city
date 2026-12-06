@@ -1034,9 +1034,12 @@ export function create(ctx) {
    * feed's `now` is the generation time of a response the CDN caches for
    * 30 s, so correcting by it put the programme up to half a minute behind
    * — measured at 11 s — and by a different amount on every client.
+   *
+   * `pinnedMs` is a rehearsal's clock stopped by a harness (`rehearseAt`);
+   * a fixture from the schedule never has one.
    */
   function wallProgrammeT() {
-    const p = (Date.now() - wallDrive.startsAtMs) / 1000;
+    const p = ((wallDrive.pinnedMs ?? Date.now()) - wallDrive.startsAtMs) / 1000;
     const total = programme?.duration_s || Infinity;
     return Math.min(Math.max(0, p), total);
   }
@@ -2174,7 +2177,26 @@ export function create(ctx) {
         title: opts.title || `Rehearsal · ${bundleName(bundleUrl)}`, home: opts.home || null, away: opts.away || null,
       };
       await adoptScheduled(st, item);
+      if (wallDrive) wallDrive.rehearsal = true;
       return !!wallDrive;
+    },
+    /**
+     * Stop a rehearsal's wall clock `p` seconds into its programme, or let it
+     * run again with null. Returns where it stopped, or null.
+     *
+     * For a harness, and only on a rehearsal: nothing in the venue calls it,
+     * and a fixture from the schedule ignores it. A live fixture's clock is
+     * the wall clock, so a check that wants a particular instant — the five
+     * seconds of a goal hold, say — otherwise has to aim at it and arrive in
+     * time, which on a software renderer depends on how long the frame before
+     * took. The module still reads its clock and does its own arithmetic
+     * from `startsAt`; only the instant is the harness's to choose. The pin
+     * goes with the rehearsal (`rehearseLive(null)`, or the next one).
+     */
+    rehearseAt(p) {
+      if (!wallDrive?.rehearsal) return null;
+      wallDrive.pinnedMs = Number.isFinite(p) ? wallDrive.startsAtMs + p * 1000 : null;
+      return wallDrive.pinnedMs == null ? null : p;
     },
     /**
      * The stage, for a page that tone maps: their shader writes display-ready
