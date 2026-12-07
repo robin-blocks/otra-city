@@ -49,6 +49,7 @@
     "subtext-phrasebook": "boulevard-end-south-7",
     "tiny-stream": "east-6",
     "tmps-fyi": "boulevard-end-south-10",
+    "travel-itinerary-template": "west-1",
     "twinkle-trail": "boulevard-end-south-16",
     "vero-homework": "boulevard-end-south-15",
     "vibeforthat": "boulevard-end-south-5",
@@ -316,6 +317,11 @@
       "x": 82,
       "z": -57.5,
       "yaw": 0
+    },
+    "west-1": {
+      "x": 48.5,
+      "z": -28,
+      "yaw": 1.5707963267948966
     },
     "west-2": {
       "x": 48.5,
