@@ -3572,6 +3572,85 @@
       "notice": null
     },
     {
+      "slug": "videosays",
+      "name": "视频说 Videosays",
+      "url": "https://videosays.cn/",
+      "builder": "Videosays",
+      "description": "Extract spoken scripts from Douyin, Bilibili and other public video links, one video or a batch. Copy the full text or download TXT.",
+      "about": "视频说把抖音、B站、小红书等平台的公开视频链接转成可复制的完整文案，适合整理短视频口播、对照博主内容和保存视频讲解。\n\n粘贴单条或多条视频链接即可提交，也可以浏览抖音博主主页并选择作品批量提取。转写完成后复制文字，或下载 TXT。需要注册；新账号有一次性 10 分钟试用，之后购买预付分钟包，无自动续费订阅。",
+      "category": "productivity",
+      "pricing": "paid",
+      "tags": [
+        "transcription",
+        "douyin",
+        "bilibili",
+        "video-to-text",
+        "batch-processing"
+      ],
+      "tagline": "Extract spoken scripts from Douyin, Bilibili and other public video links",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.jpg"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.jpg"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 3.193,
+          "depth": 0.35
+        }
+      ],
+      "color": "#fa8738",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "pavilion",
+        "pictures": "og:image",
+        "logo": "voxel",
+        "logo_url": "https://videosays.cn/images/brand/apple-touch-icon.png",
+        "accent": "city",
+        "design": {
+          "massing": "pavilion",
+          "mirror": false,
+          "windows": "picture",
+          "scheme": "ink",
+          "neon": "eave",
+          "sign": "lightbox",
+          "secondary": "warm",
+          "interior": "gallery",
+          "setback": 0,
+          "height": 3.6,
+          "offset": true,
+          "canopy": true,
+          "signAt": "fascia",
+          "pic": "totem",
+          "roof": "logo",
+          "spin": true
+        }
+      },
+      "lot": "west-3",
+      "address": "3 Claude Code Circus",
+      "road": "west",
+      "n": 3,
+      "x": 48.5,
+      "z": 16,
+      "yaw": 1.5707963267948966,
+      "glb": "/plots/videosays/plot.glb",
+      "base": "/plots/videosays/",
+      "poster": "/posters/videosays-a4561d0755fb.webp",
+      "card": "/posters/videosays-a4561d0755fb.jpg",
+      "notice": null
+    },
+    {
       "slug": "xiaodou-field-guide",
       "name": "小豆实战蓝皮书",
       "url": "https://xiaodouji.com/",
@@ -3733,16 +3812,6 @@
     }
   ],
   "vacant": [
-    {
-      "lot": "west-3",
-      "address": "3 Claude Code Circus",
-      "road": "west",
-      "n": 3,
-      "x": 48.5,
-      "z": 16,
-      "yaw": 1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=west-3"
-    },
     {
       "lot": "west-1",
       "address": "1 Claude Code Circus",
