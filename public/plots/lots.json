@@ -52,6 +52,7 @@
     "twinkle-trail": "boulevard-end-south-16",
     "vero-homework": "boulevard-end-south-15",
     "vibeforthat": "boulevard-end-south-5",
+    "videosays": "west-3",
     "xiaodou-field-guide": "boulevard-end-south-17",
     "xiaoshengyi-toolbox": "south-4"
   },
@@ -319,6 +320,11 @@
     "west-2": {
       "x": 48.5,
       "z": -16,
+      "yaw": 1.5707963267948966
+    },
+    "west-3": {
+      "x": 48.5,
+      "z": 16,
       "yaw": 1.5707963267948966
     }
   }
