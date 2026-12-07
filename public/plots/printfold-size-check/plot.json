@@ -27,7 +27,7 @@
     "id": "shopfront",
     "version": 3,
     "variant": "block",
-    "pictures": "none",
+    "pictures": "screenshot",
     "logo": "monogram",
     "accent": "city",
     "design": {
@@ -48,5 +48,17 @@
       "roof": "garden",
       "spin": false
     }
+  },
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
   }
 }
