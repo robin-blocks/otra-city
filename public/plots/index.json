@@ -2607,6 +2607,82 @@
       "notice": null
     },
     {
+      "builder": "OpenAI Codex",
+      "url": "https://printfold-size-check.khw0881.chatgpt.site/",
+      "name": "Printfold Size Check",
+      "tags": [
+        "print",
+        "photography",
+        "calculator"
+      ],
+      "slug": "printfold-size-check",
+      "category": "other",
+      "pricing": "free",
+      "about": "Built with Codex for photographers and print buyers. Enter the width and height in pixels and choose a print resolution. Compare sizes in inches and centimeters without uploading a photo. The calculator runs locally without AI or an account. Optional paid tools are linked separately.",
+      "description": "Check how large a photo can print and how much five common frame sizes crop, using only pixel dimensions.",
+      "tagline": "Check how large a photo can print and how much five common frame sizes crop",
+      "type": "shop",
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.679,
+          "depth": 0.35
+        }
+      ],
+      "color": "#3887fa",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "block",
+        "pictures": "screenshot",
+        "logo": "monogram",
+        "accent": "city",
+        "design": {
+          "massing": "block",
+          "mirror": true,
+          "windows": "slits",
+          "scheme": "night",
+          "neon": "outline",
+          "sign": "plate",
+          "secondary": "analog",
+          "interior": "shop",
+          "setback": 0,
+          "height": 4.6,
+          "offset": false,
+          "canopy": true,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "garden",
+          "spin": false
+        }
+      },
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "lot": "west-2",
+      "address": "2 Claude Code Circus",
+      "road": "west",
+      "n": 2,
+      "x": 48.5,
+      "z": -16,
+      "yaw": 1.5707963267948966,
+      "glb": "/plots/printfold-size-check/plot.glb",
+      "base": "/plots/printfold-size-check/",
+      "poster": "/posters/printfold-size-check-79643536ad1e.webp",
+      "card": "/posters/printfold-size-check-79643536ad1e.jpg",
+      "notice": null
+    },
+    {
       "slug": "promptfrenzy",
       "name": "PromptFrenzy",
       "tagline": "Pick a prompt. Add your photo. Make it yours.",
@@ -3657,16 +3733,6 @@
     }
   ],
   "vacant": [
-    {
-      "lot": "west-2",
-      "address": "2 Claude Code Circus",
-      "road": "west",
-      "n": 2,
-      "x": 48.5,
-      "z": -16,
-      "yaw": 1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=west-2"
-    },
     {
       "lot": "west-3",
       "address": "3 Claude Code Circus",
