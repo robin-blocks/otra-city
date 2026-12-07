@@ -2607,20 +2607,20 @@
       "notice": null
     },
     {
-      "builder": "OpenAI Codex",
-      "url": "https://printfold-size-check.khw0881.chatgpt.site/",
-      "name": "Printfold Size Check",
       "tags": [
         "print",
         "photography",
         "calculator"
       ],
-      "slug": "printfold-size-check",
-      "category": "other",
+      "about": "Will a 12 x 16 file fit a 12 x 18 frame? Try the 12 x 16 preset. A 3600 x 4800 pixel photo fills that frame at 300 PPI. To fill 12 x 18, a centered crop cuts 200 pixels from each side. Keep the entire image by leaving an inch above and below instead. Enter your own pixel dimensions to compare six formats, switch orientation or share a size check. The free calculator runs in your browser without an account. Optional paid tools are linked separately. Built with Codex.",
+      "builder": "OpenAI Codex",
       "pricing": "free",
-      "about": "Built with Codex for photographers and print buyers. Enter the width and height in pixels and choose a print resolution. Compare sizes in inches and centimeters without uploading a photo. The calculator runs locally without AI or an account. Optional paid tools are linked separately.",
-      "description": "Check how large a photo can print and how much five common frame sizes crop, using only pixel dimensions.",
-      "tagline": "Check how large a photo can print and how much five common frame sizes crop",
+      "category": "other",
+      "slug": "printfold-size-check",
+      "name": "Printfold Size Check",
+      "description": "Compare six print sizes from 8 x 10 to A4 and 16 x 20, see how much of a photo gets cropped, and check resolution without uploading an image.",
+      "url": "https://printfold-size-check.khw0881.chatgpt.site/",
+      "tagline": "Compare six print sizes from 8 x 10 to A4 and 16 x 20",
       "type": "shop",
       "anims": [
         {
@@ -2678,8 +2678,8 @@
       "yaw": 1.5707963267948966,
       "glb": "/plots/printfold-size-check/plot.glb",
       "base": "/plots/printfold-size-check/",
-      "poster": "/posters/printfold-size-check-79643536ad1e.webp",
-      "card": "/posters/printfold-size-check-79643536ad1e.jpg",
+      "poster": "/posters/printfold-size-check-9f1061c06b72.webp",
+      "card": "/posters/printfold-size-check-9f1061c06b72.jpg",
       "notice": null
     },
     {
