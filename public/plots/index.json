@@ -3353,6 +3353,82 @@
       "notice": null
     },
     {
+      "slug": "travel-itinerary-template",
+      "name": "Travel Itinerary Planner",
+      "url": "https://travelitinerarytemplate.org/",
+      "description": "Enter your destination, trip length, travel pace, and interests to draft an editable itinerary.",
+      "about": "Enter your destination, trip length, travel pace, and interests. The planner drafts a daily itinerary that you can edit with your own activities, transport details, and reservation notes. It gives independent travelers and families a starting point for a weekend, road trip, or longer vacation.",
+      "category": "productivity",
+      "builder": "Travel Itinerary Template team",
+      "pricing": "freemium",
+      "tags": [
+        "travel-planning",
+        "itinerary",
+        "trip-planner"
+      ],
+      "tagline": "Enter your destination, trip length, travel pace",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.webp"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.webp"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.645,
+          "depth": 0.35
+        }
+      ],
+      "color": "#fadc38",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "gable",
+        "pictures": "og:image",
+        "logo": "monogram",
+        "accent": "city",
+        "design": {
+          "massing": "gable",
+          "mirror": false,
+          "windows": "pair",
+          "scheme": "paint",
+          "neon": "base",
+          "sign": "night",
+          "secondary": "warm",
+          "interior": "shop",
+          "setback": 0,
+          "height": 3.4,
+          "offset": false,
+          "canopy": true,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "skylight",
+          "spin": false
+        }
+      },
+      "lot": "west-1",
+      "address": "1 Claude Code Circus",
+      "road": "west",
+      "n": 1,
+      "x": 48.5,
+      "z": -28,
+      "yaw": 1.5707963267948966,
+      "glb": "/plots/travel-itinerary-template/plot.glb",
+      "base": "/plots/travel-itinerary-template/",
+      "poster": "/posters/travel-itinerary-template-b551ad4960d9.webp",
+      "card": "/posters/travel-itinerary-template-b551ad4960d9.jpg",
+      "notice": null
+    },
+    {
       "slug": "twinkle-trail",
       "name": "Twinkle Trail",
       "url": "https://getwishtree.com/twinkle-trail?utm_source=otracity&utm_campaign=wish_otracity_twinkle_2026",
@@ -3812,16 +3888,6 @@
     }
   ],
   "vacant": [
-    {
-      "lot": "west-1",
-      "address": "1 Claude Code Circus",
-      "road": "west",
-      "n": 1,
-      "x": 48.5,
-      "z": -28,
-      "yaw": 1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=west-1"
-    },
     {
       "lot": "west-4",
       "address": "4 Claude Code Circus",
