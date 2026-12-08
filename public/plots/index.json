@@ -184,6 +184,49 @@
       "categories": [
         "agents"
       ]
+    },
+    {
+      "id": "boulevard-end-west",
+      "name": "ChatGPT Pro Parade",
+      "lots": [
+        "boulevard-end-west-2",
+        "boulevard-end-west-3",
+        "boulevard-end-west-4",
+        "boulevard-end-west-5",
+        "boulevard-end-west-6",
+        "boulevard-end-west-7",
+        "boulevard-end-west-8",
+        "boulevard-end-west-9",
+        "boulevard-end-west-10",
+        "boulevard-end-west-11",
+        "boulevard-end-west-12"
+      ],
+      "categories": [
+        "prompt-tools",
+        "productivity",
+        "data-analysis",
+        "other"
+      ]
+    },
+    {
+      "id": "sw-west",
+      "name": "Cursor Close",
+      "lots": [
+        "sw-west-1",
+        "sw-west-3",
+        "sw-west-4",
+        "sw-west-5",
+        "sw-west-6",
+        "sw-west-7",
+        "sw-west-8",
+        "sw-west-9",
+        "sw-west-10",
+        "sw-west-11",
+        "sw-west-12"
+      ],
+      "categories": [
+        "code-assist"
+      ]
     }
   ],
   "lots": [
@@ -4104,6 +4147,186 @@
   ],
   "vacant": [
     {
+      "lot": "sw-west-10",
+      "address": "10 Cursor Close",
+      "road": "sw-west",
+      "n": 10,
+      "x": -4,
+      "z": -34.5,
+      "yaw": 3.141592653589793,
+      "claim": "https://otra.city/claim?lot=sw-west-10"
+    },
+    {
+      "lot": "sw-west-8",
+      "address": "8 Cursor Close",
+      "road": "sw-west",
+      "n": 8,
+      "x": 8,
+      "z": -34.5,
+      "yaw": 3.141592653589793,
+      "claim": "https://otra.city/claim?lot=sw-west-8"
+    },
+    {
+      "lot": "sw-west-12",
+      "address": "12 Cursor Close",
+      "road": "sw-west",
+      "n": 12,
+      "x": -16,
+      "z": -34.5,
+      "yaw": 3.141592653589793,
+      "claim": "https://otra.city/claim?lot=sw-west-12"
+    },
+    {
+      "lot": "sw-west-6",
+      "address": "6 Cursor Close",
+      "road": "sw-west",
+      "n": 6,
+      "x": 20,
+      "z": -34.5,
+      "yaw": 3.141592653589793,
+      "claim": "https://otra.city/claim?lot=sw-west-6"
+    },
+    {
+      "lot": "sw-west-4",
+      "address": "4 Cursor Close",
+      "road": "sw-west",
+      "n": 4,
+      "x": 32,
+      "z": -34.5,
+      "yaw": 3.141592653589793,
+      "claim": "https://otra.city/claim?lot=sw-west-4"
+    },
+    {
+      "lot": "sw-west-9",
+      "address": "9 Cursor Close",
+      "road": "sw-west",
+      "n": 9,
+      "x": -4,
+      "z": -57.5,
+      "yaw": 0,
+      "claim": "https://otra.city/claim?lot=sw-west-9"
+    },
+    {
+      "lot": "sw-west-7",
+      "address": "7 Cursor Close",
+      "road": "sw-west",
+      "n": 7,
+      "x": 8,
+      "z": -57.5,
+      "yaw": 0,
+      "claim": "https://otra.city/claim?lot=sw-west-7"
+    },
+    {
+      "lot": "sw-west-11",
+      "address": "11 Cursor Close",
+      "road": "sw-west",
+      "n": 11,
+      "x": -16,
+      "z": -57.5,
+      "yaw": 0,
+      "claim": "https://otra.city/claim?lot=sw-west-11"
+    },
+    {
+      "lot": "sw-west-5",
+      "address": "5 Cursor Close",
+      "road": "sw-west",
+      "n": 5,
+      "x": 20,
+      "z": -57.5,
+      "yaw": 0,
+      "claim": "https://otra.city/claim?lot=sw-west-5"
+    },
+    {
+      "lot": "sw-west-3",
+      "address": "3 Cursor Close",
+      "road": "sw-west",
+      "n": 3,
+      "x": 32,
+      "z": -57.5,
+      "yaw": 0,
+      "claim": "https://otra.city/claim?lot=sw-west-3"
+    },
+    {
+      "lot": "sw-west-1",
+      "address": "1 Cursor Close",
+      "road": "sw-west",
+      "n": 1,
+      "x": 44,
+      "z": -57.5,
+      "yaw": 0,
+      "claim": "https://otra.city/claim?lot=sw-west-1"
+    },
+    {
+      "lot": "boulevard-end-west-2",
+      "address": "2 ChatGPT Pro Parade",
+      "road": "boulevard-end-west",
+      "n": 2,
+      "x": -88,
+      "z": 11.5,
+      "yaw": 3.141592653589793,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-2"
+    },
+    {
+      "lot": "boulevard-end-west-3",
+      "address": "3 ChatGPT Pro Parade",
+      "road": "boulevard-end-west",
+      "n": 3,
+      "x": -100,
+      "z": -11.5,
+      "yaw": 0,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-3"
+    },
+    {
+      "lot": "boulevard-end-west-4",
+      "address": "4 ChatGPT Pro Parade",
+      "road": "boulevard-end-west",
+      "n": 4,
+      "x": -100,
+      "z": 11.5,
+      "yaw": 3.141592653589793,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-4"
+    },
+    {
+      "lot": "boulevard-end-west-5",
+      "address": "5 ChatGPT Pro Parade",
+      "road": "boulevard-end-west",
+      "n": 5,
+      "x": -112,
+      "z": -11.5,
+      "yaw": 0,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-5"
+    },
+    {
+      "lot": "boulevard-end-west-6",
+      "address": "6 ChatGPT Pro Parade",
+      "road": "boulevard-end-west",
+      "n": 6,
+      "x": -112,
+      "z": 11.5,
+      "yaw": 3.141592653589793,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-6"
+    },
+    {
+      "lot": "boulevard-end-west-7",
+      "address": "7 ChatGPT Pro Parade",
+      "road": "boulevard-end-west",
+      "n": 7,
+      "x": -124,
+      "z": -11.5,
+      "yaw": 0,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-7"
+    },
+    {
+      "lot": "boulevard-end-west-8",
+      "address": "8 ChatGPT Pro Parade",
+      "road": "boulevard-end-west",
+      "n": 8,
+      "x": -124,
+      "z": 11.5,
+      "yaw": 3.141592653589793,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-8"
+    },
+    {
       "lot": "north-4",
       "address": "4 Claude Terrace",
       "road": "north",
@@ -4124,6 +4347,26 @@
       "claim": "https://otra.city/claim?lot=south-1"
     },
     {
+      "lot": "boulevard-end-west-9",
+      "address": "9 ChatGPT Pro Parade",
+      "road": "boulevard-end-west",
+      "n": 9,
+      "x": -136,
+      "z": -11.5,
+      "yaw": 0,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-9"
+    },
+    {
+      "lot": "boulevard-end-west-10",
+      "address": "10 ChatGPT Pro Parade",
+      "road": "boulevard-end-west",
+      "n": 10,
+      "x": -136,
+      "z": 11.5,
+      "yaw": 3.141592653589793,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-10"
+    },
+    {
       "lot": "ne-north-3",
       "address": "3 AI Agents Alley",
       "road": "ne-north",
@@ -4132,6 +4375,26 @@
       "z": 70,
       "yaw": 1.5707963267948966,
       "claim": "https://otra.city/claim?lot=ne-north-3"
+    },
+    {
+      "lot": "boulevard-end-west-11",
+      "address": "11 ChatGPT Pro Parade",
+      "road": "boulevard-end-west",
+      "n": 11,
+      "x": -148,
+      "z": -11.5,
+      "yaw": 0,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-11"
+    },
+    {
+      "lot": "boulevard-end-west-12",
+      "address": "12 ChatGPT Pro Parade",
+      "road": "boulevard-end-west",
+      "n": 12,
+      "x": -148,
+      "z": 11.5,
+      "yaw": 3.141592653589793,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-12"
     },
     {
       "lot": "ne-north-5",
