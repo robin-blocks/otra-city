@@ -277,8 +277,13 @@ const listing = (over = {}) => ({
     ['windows', 'neon', 'scheme', 'sign', 'roof', 'interior'].every((a) => typeof json.plot.template.design[a] === 'string') &&
     json.plot.template.accent === 'city' && json.result.shopfront.design?.massing === json.plot.template.variant,
     JSON.stringify(json.plot?.template));
+  // any road that serves code-assist, not Claude Code Circus by name: city
+  // growth adds roads for a district, and the check runs against the map a
+  // growth proposal has just written (Cursor Close was the first, 2026-12-07)
+  const codeAssist = Object.values(JSON.parse(readFileSync(join(root, 'public/city/lots.json'))).roads)
+    .filter((r) => (r.categories || []).includes('code-assist')).flatMap((r) => r.lots);
   check('a listing lands on the road for its category',
-    /^west-/.test(json.lot || '') && json.result.lot.mode === 'category', `${json.lot} ${json.result?.lot?.mode}`);
+    codeAssist.includes(json.lot) && json.result.lot.mode === 'category', `${json.lot} ${json.result?.lot?.mode}`);
   check('an og:image the city cannot fetch is a warning, never a rejection',
     json.accepted === true && /WARN {2}shopfront/.test(json.report) && json.result.shopfront.pictures === 0);
   // Everything the city builds is a floor. The report is the only place a
