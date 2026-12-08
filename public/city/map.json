@@ -69,6 +69,14 @@
     "ne_north": [
       140,
       142
+    ],
+    "boulevard_end_west": [
+      -168,
+      0
+    ],
+    "sw_west": [
+      -36,
+      -46
     ]
   },
   "roads": [
@@ -359,6 +367,63 @@
         "from_m": 12
       },
       "comment": "grown by lib/city-growth.mjs on 2026-11-30 for agents (1 free lot left). Its id is positional (it leaves ne heading north) and permanent; rename it freely."
+    },
+    {
+      "id": "boulevard-end-west",
+      "name": "ChatGPT Pro Parade",
+      "sub": "r/ChatGPTPro",
+      "categories": [
+        "prompt-tools",
+        "productivity",
+        "data-analysis",
+        "other"
+      ],
+      "kind": "street",
+      "nodes": [
+        "boulevard_end",
+        "boulevard_end_west"
+      ],
+      "width": 8,
+      "pavement": 2.5,
+      "dashes": true,
+      "lamps_every": 12,
+      "lit": true,
+      "lots": {
+        "sides": [
+          "left",
+          "right"
+        ],
+        "from_m": 16,
+        "stop_m": 10
+      },
+      "comment": "grown by lib/city-growth.mjs on 2026-12-08 for prompt-tools, productivity, data-analysis, other (0 free lots left). Its id is positional (it leaves boulevard_end heading west) and permanent; rename it freely."
+    },
+    {
+      "id": "sw-west",
+      "name": "Cursor Close",
+      "sub": "r/cursor",
+      "categories": [
+        "code-assist"
+      ],
+      "kind": "street",
+      "nodes": [
+        "sw",
+        "sw_west"
+      ],
+      "width": 8,
+      "pavement": 2.5,
+      "dashes": true,
+      "lamps_every": 12,
+      "lit": true,
+      "lots": {
+        "sides": [
+          "left",
+          "right"
+        ],
+        "from_m": 16,
+        "stop_m": 10
+      },
+      "comment": "grown by lib/city-growth.mjs on 2026-12-08 for code-assist (0 free lots left). Its id is positional (it leaves sw heading west) and permanent; rename it freely."
     }
   ],
   "roundabouts": [
