@@ -11,6 +11,7 @@
     "archive-9": "boulevard-12",
     "bulin47ai": "east-1",
     "canonical-x402-routes": "boulevard-end-south-8",
+    "catering-cost-calculator": "south-3",
     "city-hall": "boulevard-8",
     "clipscript": "boulevard-end-south-11",
     "fernseed": "boulevard-6",
@@ -312,6 +313,11 @@
     "northwest-7": {
       "x": 0,
       "z": 34.5,
+      "yaw": 0
+    },
+    "south-3": {
+      "x": 94,
+      "z": -57.5,
       "yaw": 0
     },
     "south-4": {
