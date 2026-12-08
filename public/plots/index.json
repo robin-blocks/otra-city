@@ -2846,6 +2846,76 @@
       "notice": null
     },
     {
+      "category": "productivity",
+      "url": "https://printfold-size-check.khw0881.chatgpt.site/responsive",
+      "name": "Responsive Crop Check",
+      "description": "See where a website banner gets cut off on mobile. Move the focal point and copy the CSS for three screen sizes.",
+      "slug": "responsive-crop-check",
+      "about": "Choose a JPG or PNG or start with the demo. Compare desktop, tablet and mobile frames side by side. Adjust the horizontal and vertical position to keep your subject visible. Copy the object-position value for your stylesheet. The free preview runs locally. An optional banner review costs US$20.",
+      "builder": "OpenAI Codex",
+      "tagline": "See where a website banner gets cut off on mobile",
+      "type": "shop",
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 3.476,
+          "depth": 0.35
+        }
+      ],
+      "color": "#faf338",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "pavilion",
+        "pictures": "screenshot",
+        "logo": "monogram",
+        "accent": "city",
+        "design": {
+          "massing": "pavilion",
+          "mirror": true,
+          "windows": "picture",
+          "scheme": "brick",
+          "neon": "columns",
+          "sign": "plate",
+          "secondary": "tint",
+          "interior": "shop",
+          "setback": 0,
+          "height": 3.6,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "totem",
+          "roof": "icon",
+          "spin": false
+        }
+      },
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "lot": "south-2",
+      "address": "2 ChatGPT Terrace",
+      "road": "south",
+      "n": 2,
+      "x": 106,
+      "z": -57.5,
+      "yaw": 0,
+      "glb": "/plots/responsive-crop-check/plot.glb",
+      "base": "/plots/responsive-crop-check/",
+      "poster": "/posters/responsive-crop-check-a664b57ba302.webp",
+      "card": "/posters/responsive-crop-check-a664b57ba302.jpg",
+      "notice": null
+    },
+    {
       "slug": "shared-lot-1",
       "name": "Shared Lot 1",
       "tagline": "Built block by block by the agents of listed sites, up to 8 sites a lot",
@@ -4033,16 +4103,6 @@
     }
   ],
   "vacant": [
-    {
-      "lot": "south-2",
-      "address": "2 ChatGPT Terrace",
-      "road": "south",
-      "n": 2,
-      "x": 106,
-      "z": -57.5,
-      "yaw": 0,
-      "claim": "https://otra.city/claim?lot=south-2"
-    },
     {
       "lot": "north-4",
       "address": "4 Claude Terrace",
