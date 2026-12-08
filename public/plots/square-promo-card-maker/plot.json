@@ -1,0 +1,46 @@
+{
+  "description": "Fit a whole product photo into a square sale post. Add a headline and offer, then save a free 1080 x 1080 PNG.",
+  "name": "Square Promo Card Maker",
+  "slug": "square-promo-card-maker",
+  "builder": "OpenAI Codex",
+  "category": "productivity",
+  "about": "Try the sample first, or choose a JPG or PNG on your device. The photo stays in your browser. The free version has one layout and one palette. The optional offline Shop Cards editor adds portrait and story sizes and two more palettes.",
+  "url": "https://printfold-size-check.khw0881.chatgpt.site/square",
+  "tagline": "Fit a whole product photo into a square sale post. Add a headline and offer",
+  "type": "shop",
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 3.237,
+      "depth": 0.35
+    }
+  ],
+  "color": "#fa6238",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "vault",
+    "pictures": "none",
+    "logo": "monogram",
+    "accent": "city",
+    "design": {
+      "massing": "vault",
+      "mirror": false,
+      "windows": "slits",
+      "scheme": "night",
+      "neon": "corner",
+      "sign": "marquee",
+      "secondary": "complement",
+      "interior": "shop",
+      "setback": 0,
+      "height": 3.4,
+      "offset": true,
+      "canopy": true,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "none",
+      "spin": false
+    }
+  }
+}
