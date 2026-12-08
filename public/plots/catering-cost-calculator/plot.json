@@ -1,0 +1,63 @@
+{
+  "category": "productivity",
+  "url": "https://printfold-size-check.khw0881.chatgpt.site/lunch",
+  "name": "Catering Cost Calculator",
+  "description": "Estimate a lunch budget for 10 to 150 guests. Change meal prices, add drinks or delivery, then copy the itemized estimate.",
+  "slug": "catering-cost-calculator",
+  "about": "Planning a team lunch? Try 24 guests and compare the two example menus, or enter your own prices in USD. Drinks are charged per person and delivery is a flat fee. The free estimate excludes taxes and does not place an order. The page also links to custom calculator development.",
+  "builder": "OpenAI Codex",
+  "tagline": "Estimate a lunch budget for 10 to 150 guests. Change meal prices",
+  "type": "shop",
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 3.528,
+      "depth": 0.35
+    },
+    {
+      "type": "spinner",
+      "node": "prop",
+      "rpm": 3
+    }
+  ],
+  "color": "#fa6938",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "block",
+    "pictures": "screenshot",
+    "logo": "monogram",
+    "accent": "city",
+    "design": {
+      "massing": "block",
+      "mirror": true,
+      "windows": "pair",
+      "scheme": "paper",
+      "neon": "frames",
+      "sign": "night",
+      "secondary": "warm",
+      "interior": "shop",
+      "setback": 0,
+      "height": 4.6,
+      "offset": false,
+      "canopy": true,
+      "signAt": "fascia",
+      "pic": "high",
+      "roof": "icon",
+      "spin": true
+    }
+  },
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
+  }
+}
