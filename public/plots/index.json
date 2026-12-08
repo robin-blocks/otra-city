@@ -3080,6 +3080,76 @@
       "notice": null
     },
     {
+      "description": "Fit a whole product photo into a square sale post. Add a headline and offer, then save a free 1080 x 1080 PNG.",
+      "name": "Square Promo Card Maker",
+      "slug": "square-promo-card-maker",
+      "builder": "OpenAI Codex",
+      "category": "productivity",
+      "about": "Try the sample first, or choose a JPG or PNG on your device. The photo stays in your browser. The free version has one layout and one palette. The optional offline Shop Cards editor adds portrait and story sizes and two more palettes.",
+      "url": "https://printfold-size-check.khw0881.chatgpt.site/square",
+      "tagline": "Fit a whole product photo into a square sale post. Add a headline and offer",
+      "type": "shop",
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 3.237,
+          "depth": 0.35
+        }
+      ],
+      "color": "#fa6238",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "vault",
+        "pictures": "screenshot",
+        "logo": "monogram",
+        "accent": "city",
+        "design": {
+          "massing": "vault",
+          "mirror": false,
+          "windows": "slits",
+          "scheme": "night",
+          "neon": "corner",
+          "sign": "marquee",
+          "secondary": "complement",
+          "interior": "shop",
+          "setback": 0,
+          "height": 3.4,
+          "offset": true,
+          "canopy": true,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "none",
+          "spin": false
+        }
+      },
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "lot": "west-4",
+      "address": "4 Claude Code Circus",
+      "road": "west",
+      "n": 4,
+      "x": 48.5,
+      "z": 28,
+      "yaw": 1.5707963267948966,
+      "glb": "/plots/square-promo-card-maker/plot.glb",
+      "base": "/plots/square-promo-card-maker/",
+      "poster": "/posters/square-promo-card-maker-c87cd48ff0ee.webp",
+      "card": "/posters/square-promo-card-maker-c87cd48ff0ee.jpg",
+      "notice": null
+    },
+    {
       "builder": "Codex",
       "changelog": false,
       "slug": "stand-atlas-jojo",
@@ -3888,16 +3958,6 @@
     }
   ],
   "vacant": [
-    {
-      "lot": "west-4",
-      "address": "4 Claude Code Circus",
-      "road": "west",
-      "n": 4,
-      "x": 48.5,
-      "z": 28,
-      "yaw": 1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=west-4"
-    },
     {
       "lot": "south-3",
       "address": "3 ChatGPT Terrace",
