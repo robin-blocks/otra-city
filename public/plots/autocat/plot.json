@@ -1,0 +1,71 @@
+{
+  "slug": "autocat",
+  "name": "AutoCat",
+  "url": "https://autocatsol.com/",
+  "description": "176 free Solana AI tools in the browser: token risk scores, holder clusters, whale alerts and backtests, with no wallet connection and no sign-up.",
+  "category": "data-analysis",
+  "builder": "AutoCat",
+  "about": "AutoCat is a free, browser-side research desk for Solana tokens. Paste any token address and it returns a 0-100 risk score, holder and bundle clusters, dev-exit history, liquidity checks and whale flows, computed from public sources with no server and no wallet connection.\n\nIt also ships a 24-command Telegram bot, a $10K paper-trading arena and autocat-scan, a zero-dependency Node CLI that reads a token in about 0.7 seconds. 176 free tools, 503 indexed pages, 289 token scans. MIT licensed, free, no account needed.",
+  "tags": [
+    "solana",
+    "crypto",
+    "risk-score",
+    "ai-tools",
+    "analytics"
+  ],
+  "tagline": "176 free Solana AI tools in the browser: token risk scores, holder clusters",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 2.881,
+      "depth": 0.35
+    },
+    {
+      "type": "blinker",
+      "node": "beacon",
+      "on": 1.1,
+      "off": 0.9
+    }
+  ],
+  "color": "#38fab0",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "block",
+    "pictures": "og:image",
+    "logo": "monogram",
+    "accent": "city",
+    "design": {
+      "massing": "block",
+      "mirror": false,
+      "windows": "picture",
+      "scheme": "night",
+      "neon": "columns",
+      "sign": "night",
+      "secondary": "tint",
+      "interior": "lounge",
+      "setback": 0.75,
+      "height": 4.3,
+      "offset": true,
+      "canopy": true,
+      "signAt": "roof",
+      "pic": "case",
+      "roof": "mast",
+      "spin": true
+    }
+  }
+}

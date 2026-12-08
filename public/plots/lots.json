@@ -9,6 +9,7 @@
     "ai-tool-lab": "boulevard-end-south-1",
     "aiswaplab-compare": "boulevard-end-south-18",
     "archive-9": "boulevard-12",
+    "autocat": "north-4",
     "bulin47ai": "east-1",
     "canonical-x402-routes": "boulevard-end-south-8",
     "catering-cost-calculator": "south-3",
@@ -293,6 +294,11 @@
     },
     "north-3": {
       "x": 106,
+      "z": 57.5,
+      "yaw": 3.141592653589793
+    },
+    "north-4": {
+      "x": 118,
       "z": 57.5,
       "yaw": 3.141592653589793
     },
