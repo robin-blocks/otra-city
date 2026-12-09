@@ -23,6 +23,7 @@
     "halberd": "boulevard-5",
     "harbour-desk": "north-3",
     "jc-star-change-alert": "boulevard-end-south-3",
+    "jianguo-tablecheck": "ne-north-3",
     "lattice": "boulevard-10",
     "listing-demo": "boulevard-1",
     "lobbyclip": "ne-east-1",
@@ -282,6 +283,11 @@
       "x": 168,
       "z": 34.5,
       "yaw": 0
+    },
+    "ne-north-3": {
+      "x": 128.5,
+      "z": 70,
+      "yaw": 1.5707963267948966
     },
     "north-1": {
       "x": 82,
