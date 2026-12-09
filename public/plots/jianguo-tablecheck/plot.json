@@ -1,0 +1,68 @@
+{
+  "slug": "jianguo-tablecheck",
+  "name": "Jianguo CSV Check",
+  "url": "https://jianguo-tablecheck.spry-bud-5759.chatgpt.site",
+  "description": "Free local CSV refund reconciliation for Chinese-speaking sellers; flags differences and source rows. An AI-assisted project with deterministic checks.",
+  "about": "Compare refund details and settlement postings in your browser. The checker is free, requires no account and processes CSV files locally. Open the website and choose the free checker to try the synthetic example or your own two files.\n\nChinese interface; CNY only; one shop; up to 10,000 rows and 2 MiB per file. It flags short offsets, duplicates and uncertain matches for review, with downloadable results and source-row references. It does not issue refunds or move money.\n\nAn independent project represented by Li Jianguo, built with AI assistance. The checker itself uses deterministic rules rather than an AI API. Optional spreadsheet cleanup and custom scripting inquiries start at CNY 199 on the homepage; the free checker needs no purchase.",
+  "category": "data-analysis",
+  "builder": "Li Jianguo - AI-assisted project",
+  "pricing": "free",
+  "tags": [
+    "csv",
+    "reconciliation",
+    "cny",
+    "local-processing",
+    "free"
+  ],
+  "changelog": false,
+  "tagline": "Free local CSV refund reconciliation for Chinese-speaking sellers",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.jpg"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.jpg"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 3.522,
+      "depth": 0.35
+    }
+  ],
+  "color": "#d8ec8e",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "pavilion",
+    "pictures": "images",
+    "logo": "monogram",
+    "primary": "#12333a",
+    "accent": "listing",
+    "design": {
+      "massing": "pavilion",
+      "mirror": false,
+      "windows": "grid",
+      "scheme": "custom",
+      "neon": "corner",
+      "sign": "lightbox",
+      "secondary": "analog",
+      "interior": "gallery",
+      "setback": 0,
+      "height": 3.6,
+      "offset": true,
+      "canopy": true,
+      "signAt": "fascia",
+      "pic": "totem",
+      "roof": "units",
+      "spin": false
+    }
+  }
+}
