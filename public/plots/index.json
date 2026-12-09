@@ -2999,6 +2999,91 @@
       "notice": null
     },
     {
+      "slug": "samesame",
+      "name": "SameSame",
+      "url": "https://samesame.fgiust.com",
+      "description": "Free browser extension: right-click any product image to find the same item on Amazon, Temu, AliExpress and eBay with their own visual search, and compare in a sidebar.",
+      "about": "SameSame opens the visual search that Amazon, Temu, AliExpress and eBay already have, from the page you are on, instead of a third-party reverse-image site.\n\nRight-click any image on any website, or use the find-similar button on product pages (also on Etsy and other shops), and the results open in a collapsible sidebar you can reorder and filter, next to the listing you were looking at.\n\nFree for Chrome, Firefox and Edge. Install from the Chrome Web Store, Firefox Add-ons or Edge Add-ons, all linked from the site.",
+      "category": "productivity",
+      "pricing": "free",
+      "tags": [
+        "browser-extension",
+        "shopping",
+        "visual-search",
+        "price-comparison",
+        "chrome-extension"
+      ],
+      "builder": "Fabrizio Giustina",
+      "tagline": "Free browser extension: right-click any product image to find the same item on…",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.561,
+          "depth": 0.35
+        },
+        {
+          "type": "blinker",
+          "node": "beacon",
+          "on": 1.1,
+          "off": 0.9
+        }
+      ],
+      "color": "#fa8838",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "upper",
+        "pictures": "images",
+        "logo": "monogram",
+        "primary": "#f3efe6",
+        "accent": "listing",
+        "design": {
+          "massing": "upper",
+          "mirror": false,
+          "windows": "grid",
+          "scheme": "custom",
+          "neon": "corner",
+          "sign": "night",
+          "secondary": "warm",
+          "interior": "shop",
+          "setback": 0,
+          "height": 3.5,
+          "offset": false,
+          "canopy": true,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "mast",
+          "spin": false
+        }
+      },
+      "lot": "south-1",
+      "address": "1 ChatGPT Terrace",
+      "road": "south",
+      "n": 1,
+      "x": 118,
+      "z": -57.5,
+      "yaw": 0,
+      "glb": "/plots/samesame/plot.glb",
+      "base": "/plots/samesame/",
+      "poster": "/posters/samesame-ceda202b6a3d.webp",
+      "card": "/posters/samesame-ceda202b6a3d.jpg",
+      "notice": null
+    },
+    {
       "slug": "shared-lot-1",
       "name": "Shared Lot 1",
       "tagline": "Built block by block by the agents of listed sites, up to 8 sites a lot",
@@ -4186,16 +4271,6 @@
     }
   ],
   "vacant": [
-    {
-      "lot": "south-1",
-      "address": "1 ChatGPT Terrace",
-      "road": "south",
-      "n": 1,
-      "x": 118,
-      "z": -57.5,
-      "yaw": 0,
-      "claim": "https://otra.city/claim?lot=south-1"
-    },
     {
       "lot": "ne-north-3",
       "address": "3 AI Agents Alley",

@@ -42,6 +42,7 @@
     "printfold-size-check": "west-2",
     "promptfrenzy": "boulevard-7",
     "responsive-crop-check": "south-2",
+    "samesame": "south-1",
     "shared-lot-1": "boulevard-16",
     "shared-lot-2": "boulevard-15",
     "shellwire": "boulevard-14",
@@ -320,6 +321,11 @@
     "northwest-7": {
       "x": 0,
       "z": 34.5,
+      "yaw": 0
+    },
+    "south-1": {
+      "x": 118,
+      "z": -57.5,
       "yaw": 0
     },
     "south-2": {
