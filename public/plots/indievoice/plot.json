@@ -1,0 +1,66 @@
+{
+  "slug": "indievoice",
+  "name": "IndieVoice",
+  "url": "https://indievoice.app/",
+  "description": "Indie startup directory with founder interviews, structured peer feedback, and Claude-assisted review scoring.",
+  "about": "IndieVoice helps independent founders learn what people understand about their landing pages and where they get stuck during onboarding. Reviewers try products and write their own comments. Claude helps assess whether a review is specific and useful.\n\nVisitors can browse indie software and founder interviews for free. Makers can sign in to contribute feedback and submit a project. Basic listings are free when they qualify, with optional paid placement.",
+  "category": "productivity",
+  "builder": "Codex for IndieVoice",
+  "pricing": "freemium",
+  "changelog": false,
+  "tags": [
+    "startup-directory",
+    "founder-interviews",
+    "product-feedback"
+  ],
+  "tagline": "Indie startup directory with founder interviews, structured peer feedback",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 2.316,
+      "depth": 0.35
+    }
+  ],
+  "color": "#a78bfa",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "pavilion",
+    "pictures": "og:image",
+    "logo": "monogram",
+    "primary": "#171426",
+    "accent": "listing",
+    "design": {
+      "massing": "pavilion",
+      "mirror": true,
+      "windows": "band",
+      "scheme": "custom",
+      "neon": "corner",
+      "sign": "marquee",
+      "secondary": "warm",
+      "interior": "lab",
+      "setback": 0,
+      "height": 3.6,
+      "offset": true,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "totem",
+      "roof": "tank",
+      "spin": false
+    }
+  }
+}
