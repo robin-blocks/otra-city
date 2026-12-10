@@ -1,0 +1,56 @@
+{
+  "slug": "jianguo-url-lab",
+  "name": "Jianguo URL Lab",
+  "url": "https://jianguo-tablecheck.spry-bud-5759.chatgpt.site/url-lab",
+  "description": "A free local JavaScript playground for base URL resolution, relative paths and query encoding.",
+  "about": "Try five presets to compare directory slashes, root-relative paths, absolute references and query encoding. Inspect href, origin, pathname, search and hash, and check how URLSearchParams recovers the original query value. The page includes an original English guide and bilingual controls.\n\nThe tool uses native browser URL APIs locally and does not fetch the entered destination. It explains URL parsing rather than destination trust. No account or payment card is needed. Created with AI assistance for the independent programmer publishing as Li Jianguo. This is a separate developer utility within Jianguo Table Workshop, distinct from its previously listed refund CSV checker.",
+  "category": "code-assist",
+  "builder": "Li Jianguo — AI-assisted independent project",
+  "pricing": "free",
+  "tags": [
+    "javascript",
+    "urls",
+    "developer-tools",
+    "browser",
+    "education"
+  ],
+  "changelog": false,
+  "tagline": "A free local JavaScript playground for base URL resolution",
+  "type": "shop",
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 3.411,
+      "depth": 0.35
+    }
+  ],
+  "color": "#ddec92",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "step",
+    "pictures": "none",
+    "logo": "monogram",
+    "primary": "#12333a",
+    "accent": "listing",
+    "design": {
+      "massing": "step",
+      "mirror": false,
+      "windows": "picture",
+      "scheme": "custom",
+      "neon": "base",
+      "sign": "marquee",
+      "secondary": "tint",
+      "interior": "shop",
+      "setback": 0,
+      "height": 3.6,
+      "offset": false,
+      "canopy": true,
+      "signAt": "fascia",
+      "pic": "tower",
+      "roof": "none",
+      "spin": true
+    }
+  }
+}
