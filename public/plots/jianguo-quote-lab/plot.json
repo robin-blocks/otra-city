@@ -1,0 +1,60 @@
+{
+  "slug": "jianguo-quote-lab",
+  "name": "Jianguo Quote Lab",
+  "url": "https://jianguo-tablecheck.spry-bud-5759.chatgpt.site/quote-lab",
+  "description": "A free CNY supplier-quote calculator for order totals, minimum quantities and extra inventory.",
+  "about": "Compare three offers by changing required quantity, minimum order, unit price, setup fee and whole-order freight. See the actual order quantity, extra inventory, total payable and cost per delivered unit. The Chinese guide and fictional examples explain 200-unit, 500-unit and repeat-order cases; an English introduction describes the scope.\n\nInputs are processed in the page without an account or upload. Use matching tax and delivery terms and confirm carton rules or pricing tiers separately. The article and calculator were generated with AI for Li Jianguo’s independent project. All suppliers and prices are fictional teaching data. This purchasing-cost calculator is a separate project within Jianguo Table Workshop; its other listings cover refund-ledger reconciliation and URL parsing.",
+  "category": "productivity",
+  "builder": "Li Jianguo — AI-assisted independent project",
+  "pricing": "free",
+  "tags": [
+    "procurement",
+    "quote-comparison",
+    "cny",
+    "small-business",
+    "calculator"
+  ],
+  "changelog": false,
+  "tagline": "A free CNY supplier-quote calculator for order totals",
+  "type": "shop",
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 3.361,
+      "depth": 0.35
+    },
+    {
+      "type": "spinner",
+      "node": "prop",
+      "rpm": 3
+    }
+  ],
+  "color": "#fa9d38",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "block",
+    "pictures": "none",
+    "logo": "monogram",
+    "accent": "city",
+    "design": {
+      "massing": "block",
+      "mirror": true,
+      "windows": "pair",
+      "scheme": "paint",
+      "neon": "corner",
+      "sign": "marquee",
+      "secondary": "warm",
+      "interior": "gallery",
+      "setback": 0,
+      "height": 4.6,
+      "offset": false,
+      "canopy": true,
+      "signAt": "fascia",
+      "pic": "high",
+      "roof": "icon",
+      "spin": true
+    }
+  }
+}
