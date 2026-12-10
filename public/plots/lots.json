@@ -24,6 +24,7 @@
     "harbour-desk": "north-3",
     "jc-star-change-alert": "boulevard-end-south-3",
     "jianguo-tablecheck": "ne-north-3",
+    "jianguo-url-lab": "ne-north-5",
     "lattice": "boulevard-10",
     "listing-demo": "boulevard-1",
     "lobbyclip": "ne-east-1",
@@ -287,6 +288,11 @@
     "ne-north-3": {
       "x": 128.5,
       "z": 70,
+      "yaw": 1.5707963267948966
+    },
+    "ne-north-5": {
+      "x": 128.5,
+      "z": 82,
       "yaw": 1.5707963267948966
     },
     "north-1": {
