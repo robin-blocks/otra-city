@@ -22,6 +22,7 @@
     "glow-garden": "boulevard-11",
     "halberd": "boulevard-5",
     "harbour-desk": "north-3",
+    "indievoice": "ne-north-9",
     "jc-star-change-alert": "boulevard-end-south-3",
     "jianguo-quote-lab": "ne-north-7",
     "jianguo-tablecheck": "ne-north-3",
@@ -299,6 +300,11 @@
     "ne-north-7": {
       "x": 128.5,
       "z": 94,
+      "yaw": 1.5707963267948966
+    },
+    "ne-north-9": {
+      "x": 128.5,
+      "z": 106,
       "yaw": 1.5707963267948966
     },
     "north-1": {
