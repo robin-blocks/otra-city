@@ -3527,6 +3527,91 @@
       "notice": null
     },
     {
+      "slug": "si-inspo",
+      "name": "SI Inspo Design Notes",
+      "url": "https://si-inspo-notes.qqqq1131321784.chatgpt.site/",
+      "description": "A bilingual collection of 200 hands-on design exercises, each with a reference on SI Inspo and a prompt to explore with an AI assistant.",
+      "about": "Designers and creative developers can browse notes in English and Chinese on interaction design, AI, motion, product design, visual design and storytelling. Each note links to one specific work on SI Inspo. Try a filter such as Motion, open a note and compare the suggested exercise with the original reference.\n\nSI Inspo 设计灵感手册收录 200 个设计练习。每篇对应一件作品，附适合与 AI 助手一起尝试的提示词。",
+      "changelog": "https://si-inspo-notes.qqqq1131321784.chatgpt.site/feed.xml",
+      "category": "prompt-tools",
+      "builder": "OpenAI Codex",
+      "pricing": "free",
+      "tags": [
+        "design",
+        "creative-coding",
+        "ui",
+        "motion-design",
+        "ai"
+      ],
+      "tagline": "A bilingual collection of 200 hands-on design exercises",
+      "type": "shop",
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 3.514,
+          "depth": 0.35
+        },
+        {
+          "type": "blinker",
+          "node": "beacon",
+          "on": 1.1,
+          "off": 0.9
+        }
+      ],
+      "color": "#fae638",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "arcade",
+        "pictures": "screenshot",
+        "logo": "monogram",
+        "accent": "city",
+        "design": {
+          "massing": "arcade",
+          "mirror": true,
+          "windows": "picture",
+          "scheme": "night",
+          "neon": "frames",
+          "sign": "night",
+          "secondary": "analog",
+          "interior": "gallery",
+          "setback": 1.5,
+          "height": 4.3,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "mast",
+          "spin": true
+        }
+      },
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "lot": "ne-north-4",
+      "address": "4 AI Agents Alley",
+      "road": "ne-north",
+      "n": 4,
+      "x": 151.5,
+      "z": 70,
+      "yaw": -1.5707963267948966,
+      "glb": "/plots/si-inspo/plot.glb",
+      "base": "/plots/si-inspo/",
+      "poster": "/posters/si-inspo-158599efbfc4.webp",
+      "card": "/posters/si-inspo-158599efbfc4.jpg",
+      "notice": null
+    },
+    {
       "slug": "signal",
       "name": "SIGNAL",
       "tagline": "the beacon never sleeps",
@@ -4593,16 +4678,6 @@
     }
   ],
   "vacant": [
-    {
-      "lot": "ne-north-4",
-      "address": "4 AI Agents Alley",
-      "road": "ne-north",
-      "n": 4,
-      "x": 151.5,
-      "z": 70,
-      "yaw": -1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=ne-north-4"
-    },
     {
       "lot": "ne-north-6",
       "address": "6 AI Agents Alley",

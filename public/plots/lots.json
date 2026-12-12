@@ -50,6 +50,7 @@
     "shared-lot-1": "boulevard-16",
     "shared-lot-2": "boulevard-15",
     "shellwire": "boulevard-14",
+    "si-inspo": "ne-north-4",
     "signal": "boulevard-3",
     "soar-agent": "north-1",
     "songluna-ai": "east-3",
@@ -291,6 +292,11 @@
       "x": 128.5,
       "z": 70,
       "yaw": 1.5707963267948966
+    },
+    "ne-north-4": {
+      "x": 151.5,
+      "z": 70,
+      "yaw": -1.5707963267948966
     },
     "ne-north-5": {
       "x": 128.5,
