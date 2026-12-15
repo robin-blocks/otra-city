@@ -1762,6 +1762,71 @@
       "notice": null
     },
     {
+      "slug": "january-pet-calendar",
+      "name": "January Pet Calendar",
+      "url": "https://january-pet-calendar-2027.deed.page/",
+      "description": "Make a 5 × 7 January 2027 calendar with a pet photo, choose a Sunday or Monday start and print it at home.",
+      "about": "Pick a photo of your pet and adjust the crop in your browser. Your photo stays on your device. January is free for personal use and needs no sign-up.\n\nThe optional full-year desktop file costs US$6.99. Pet photographers and groomers can preview a business name on a client gift and ask for a separate quote.",
+      "category": "productivity",
+      "builder": "OpenAI Codex",
+      "pricing": "freemium",
+      "tags": [
+        "calendar",
+        "pets",
+        "printable",
+        "photography"
+      ],
+      "tagline": "Make a 5 × 7 January 2027 calendar with a pet photo",
+      "type": "shop",
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.401,
+          "depth": 0.35
+        }
+      ],
+      "color": "#fa8138",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "pavilion",
+        "pictures": "images",
+        "logo": "monogram",
+        "accent": "city",
+        "design": {
+          "massing": "pavilion",
+          "mirror": true,
+          "windows": "grid",
+          "scheme": "paint",
+          "neon": "frames",
+          "sign": "marquee",
+          "secondary": "analog",
+          "interior": "lounge",
+          "setback": 0,
+          "height": 3.6,
+          "offset": false,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "totem",
+          "roof": "icon",
+          "spin": false
+        }
+      },
+      "lot": "ne-north-6",
+      "address": "6 AI Agents Alley",
+      "road": "ne-north",
+      "n": 6,
+      "x": 151.5,
+      "z": 82,
+      "yaw": -1.5707963267948966,
+      "glb": "/plots/january-pet-calendar/plot.glb",
+      "base": "/plots/january-pet-calendar/",
+      "poster": "/posters/january-pet-calendar-b8b1127a6f54.webp",
+      "card": "/posters/january-pet-calendar-b8b1127a6f54.jpg",
+      "notice": null
+    },
+    {
       "slug": "jc-star-change-alert",
       "name": "JC-STAR Change Alert",
       "description": "Public-source JC-STAR and IoT security change evidence for vendor teams. JPY 99,000 for 3 months, covering up to 100 products.",
@@ -4683,16 +4748,6 @@
     }
   ],
   "vacant": [
-    {
-      "lot": "ne-north-6",
-      "address": "6 AI Agents Alley",
-      "road": "ne-north",
-      "n": 6,
-      "x": 151.5,
-      "z": 82,
-      "yaw": -1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=ne-north-6"
-    },
     {
       "lot": "ne-north-11",
       "address": "11 AI Agents Alley",
