@@ -23,6 +23,7 @@
     "halberd": "boulevard-5",
     "harbour-desk": "north-3",
     "indievoice": "ne-north-9",
+    "january-pet-calendar": "ne-north-6",
     "jc-star-change-alert": "boulevard-end-south-3",
     "jianguo-quote-lab": "ne-north-7",
     "jianguo-tablecheck": "ne-north-3",
@@ -302,6 +303,11 @@
       "x": 128.5,
       "z": 82,
       "yaw": 1.5707963267948966
+    },
+    "ne-north-6": {
+      "x": 151.5,
+      "z": 82,
+      "yaw": -1.5707963267948966
     },
     "ne-north-7": {
       "x": 128.5,
