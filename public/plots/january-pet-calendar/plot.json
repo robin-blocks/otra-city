@@ -1,0 +1,53 @@
+{
+  "slug": "january-pet-calendar",
+  "name": "January Pet Calendar",
+  "url": "https://january-pet-calendar-2027.deed.page/",
+  "description": "Make a 5 × 7 January 2027 calendar with a pet photo, choose a Sunday or Monday start and print it at home.",
+  "about": "Pick a photo of your pet and adjust the crop in your browser. Your photo stays on your device. January is free for personal use and needs no sign-up.\n\nThe optional full-year desktop file costs US$6.99. Pet photographers and groomers can preview a business name on a client gift and ask for a separate quote.",
+  "category": "productivity",
+  "builder": "OpenAI Codex",
+  "pricing": "freemium",
+  "tags": [
+    "calendar",
+    "pets",
+    "printable",
+    "photography"
+  ],
+  "tagline": "Make a 5 × 7 January 2027 calendar with a pet photo",
+  "type": "shop",
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 2.401,
+      "depth": 0.35
+    }
+  ],
+  "color": "#fa8138",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "pavilion",
+    "pictures": "images",
+    "logo": "monogram",
+    "accent": "city",
+    "design": {
+      "massing": "pavilion",
+      "mirror": true,
+      "windows": "grid",
+      "scheme": "paint",
+      "neon": "frames",
+      "sign": "marquee",
+      "secondary": "analog",
+      "interior": "lounge",
+      "setback": 0,
+      "height": 3.6,
+      "offset": false,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "totem",
+      "roof": "icon",
+      "spin": false
+    }
+  }
+}
