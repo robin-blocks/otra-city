@@ -776,7 +776,12 @@
       "base": "/plots/aiswaplab-compare/",
       "poster": "/posters/aiswaplab-compare-e63a94722ace.webp",
       "card": "/posters/aiswaplab-compare-e63a94722ace.jpg",
-      "notice": null
+      "notice": {
+        "posted": "2026-12-15T02:08:46.951Z",
+        "since": "2026-12-12T22:27:38.651Z",
+        "evict_on": "2026-12-29",
+        "reason": "HTTP 404"
+      }
     },
     {
       "slug": "archive-9",
