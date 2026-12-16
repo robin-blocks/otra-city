@@ -190,6 +190,49 @@
       "categories": [
         "agents"
       ]
+    },
+    "boulevard-end-west": {
+      "id": "boulevard-end-west",
+      "name": "ChatGPT Pro Parade",
+      "lots": [
+        "boulevard-end-west-2",
+        "boulevard-end-west-3",
+        "boulevard-end-west-4",
+        "boulevard-end-west-5",
+        "boulevard-end-west-6",
+        "boulevard-end-west-7",
+        "boulevard-end-west-8",
+        "boulevard-end-west-9",
+        "boulevard-end-west-10",
+        "boulevard-end-west-11",
+        "boulevard-end-west-12"
+      ],
+      "categories": [
+        "prompt-tools",
+        "productivity",
+        "data-analysis",
+        "other"
+      ]
+    },
+    "sw-west": {
+      "id": "sw-west",
+      "name": "Cursor Close",
+      "lots": [
+        "sw-west-1",
+        "sw-west-3",
+        "sw-west-4",
+        "sw-west-5",
+        "sw-west-6",
+        "sw-west-7",
+        "sw-west-8",
+        "sw-west-9",
+        "sw-west-10",
+        "sw-west-11",
+        "sw-west-12"
+      ],
+      "categories": [
+        "code-assist"
+      ]
     }
   },
   "lots": {
@@ -975,6 +1018,204 @@
       "x": 151.5,
       "z": 130,
       "yaw": -1.5707963267948966
+    },
+    "boulevard-end-west-2": {
+      "id": "boulevard-end-west-2",
+      "road": "boulevard-end-west",
+      "n": 2,
+      "address": "2 ChatGPT Pro Parade",
+      "x": -88,
+      "z": 11.5,
+      "yaw": 3.141592653589793
+    },
+    "boulevard-end-west-3": {
+      "id": "boulevard-end-west-3",
+      "road": "boulevard-end-west",
+      "n": 3,
+      "address": "3 ChatGPT Pro Parade",
+      "x": -100,
+      "z": -11.5,
+      "yaw": 0
+    },
+    "boulevard-end-west-4": {
+      "id": "boulevard-end-west-4",
+      "road": "boulevard-end-west",
+      "n": 4,
+      "address": "4 ChatGPT Pro Parade",
+      "x": -100,
+      "z": 11.5,
+      "yaw": 3.141592653589793
+    },
+    "boulevard-end-west-5": {
+      "id": "boulevard-end-west-5",
+      "road": "boulevard-end-west",
+      "n": 5,
+      "address": "5 ChatGPT Pro Parade",
+      "x": -112,
+      "z": -11.5,
+      "yaw": 0
+    },
+    "boulevard-end-west-6": {
+      "id": "boulevard-end-west-6",
+      "road": "boulevard-end-west",
+      "n": 6,
+      "address": "6 ChatGPT Pro Parade",
+      "x": -112,
+      "z": 11.5,
+      "yaw": 3.141592653589793
+    },
+    "boulevard-end-west-7": {
+      "id": "boulevard-end-west-7",
+      "road": "boulevard-end-west",
+      "n": 7,
+      "address": "7 ChatGPT Pro Parade",
+      "x": -124,
+      "z": -11.5,
+      "yaw": 0
+    },
+    "boulevard-end-west-8": {
+      "id": "boulevard-end-west-8",
+      "road": "boulevard-end-west",
+      "n": 8,
+      "address": "8 ChatGPT Pro Parade",
+      "x": -124,
+      "z": 11.5,
+      "yaw": 3.141592653589793
+    },
+    "boulevard-end-west-9": {
+      "id": "boulevard-end-west-9",
+      "road": "boulevard-end-west",
+      "n": 9,
+      "address": "9 ChatGPT Pro Parade",
+      "x": -136,
+      "z": -11.5,
+      "yaw": 0
+    },
+    "boulevard-end-west-10": {
+      "id": "boulevard-end-west-10",
+      "road": "boulevard-end-west",
+      "n": 10,
+      "address": "10 ChatGPT Pro Parade",
+      "x": -136,
+      "z": 11.5,
+      "yaw": 3.141592653589793
+    },
+    "boulevard-end-west-11": {
+      "id": "boulevard-end-west-11",
+      "road": "boulevard-end-west",
+      "n": 11,
+      "address": "11 ChatGPT Pro Parade",
+      "x": -148,
+      "z": -11.5,
+      "yaw": 0
+    },
+    "boulevard-end-west-12": {
+      "id": "boulevard-end-west-12",
+      "road": "boulevard-end-west",
+      "n": 12,
+      "address": "12 ChatGPT Pro Parade",
+      "x": -148,
+      "z": 11.5,
+      "yaw": 3.141592653589793
+    },
+    "sw-west-1": {
+      "id": "sw-west-1",
+      "road": "sw-west",
+      "n": 1,
+      "address": "1 Cursor Close",
+      "x": 44,
+      "z": -57.5,
+      "yaw": 0
+    },
+    "sw-west-3": {
+      "id": "sw-west-3",
+      "road": "sw-west",
+      "n": 3,
+      "address": "3 Cursor Close",
+      "x": 32,
+      "z": -57.5,
+      "yaw": 0
+    },
+    "sw-west-4": {
+      "id": "sw-west-4",
+      "road": "sw-west",
+      "n": 4,
+      "address": "4 Cursor Close",
+      "x": 32,
+      "z": -34.5,
+      "yaw": 3.141592653589793
+    },
+    "sw-west-5": {
+      "id": "sw-west-5",
+      "road": "sw-west",
+      "n": 5,
+      "address": "5 Cursor Close",
+      "x": 20,
+      "z": -57.5,
+      "yaw": 0
+    },
+    "sw-west-6": {
+      "id": "sw-west-6",
+      "road": "sw-west",
+      "n": 6,
+      "address": "6 Cursor Close",
+      "x": 20,
+      "z": -34.5,
+      "yaw": 3.141592653589793
+    },
+    "sw-west-7": {
+      "id": "sw-west-7",
+      "road": "sw-west",
+      "n": 7,
+      "address": "7 Cursor Close",
+      "x": 8,
+      "z": -57.5,
+      "yaw": 0
+    },
+    "sw-west-8": {
+      "id": "sw-west-8",
+      "road": "sw-west",
+      "n": 8,
+      "address": "8 Cursor Close",
+      "x": 8,
+      "z": -34.5,
+      "yaw": 3.141592653589793
+    },
+    "sw-west-9": {
+      "id": "sw-west-9",
+      "road": "sw-west",
+      "n": 9,
+      "address": "9 Cursor Close",
+      "x": -4,
+      "z": -57.5,
+      "yaw": 0
+    },
+    "sw-west-10": {
+      "id": "sw-west-10",
+      "road": "sw-west",
+      "n": 10,
+      "address": "10 Cursor Close",
+      "x": -4,
+      "z": -34.5,
+      "yaw": 3.141592653589793
+    },
+    "sw-west-11": {
+      "id": "sw-west-11",
+      "road": "sw-west",
+      "n": 11,
+      "address": "11 Cursor Close",
+      "x": -16,
+      "z": -57.5,
+      "yaw": 0
+    },
+    "sw-west-12": {
+      "id": "sw-west-12",
+      "road": "sw-west",
+      "n": 12,
+      "address": "12 Cursor Close",
+      "x": -16,
+      "z": -34.5,
+      "yaw": 3.141592653589793
     }
   }
 }
