@@ -308,7 +308,7 @@ import { PlayerController, CAM } from '/js/player.js';
 import { createJoystick } from '/js/joystick.js';
 import { loadStreet, noticePlacard } from '/js/street.js';
 import { createSharedLots } from '/js/shared-lot.js';
-import { standingPoint } from '/js/city-map.mjs';
+import { standingPoint, islands } from '/js/city-map.mjs';
 import { roadGraph, routeTo } from '/js/route.mjs';
 import { createMediaSystem } from '/js/media.js';
 import { createAnimSystem } from '/js/anims.js';
@@ -654,6 +654,7 @@ for (const s of street.sources) lights.add(s);
 const world = await loadWorld();
 window.__world = world;
 player.setBounds(world.contains);
+player.setIslands(islands(world.map || {}));   // walked round, not into
 // The plane runs past the fog line from anywhere a visitor can stand, so its
 // edge is always fully fogged: with a sky that is no longer black, a nearer
 // edge would show as a dark shelf against the horizon.

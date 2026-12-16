@@ -26,7 +26,7 @@ import { spawnSync } from 'node:child_process';
 import {
   LOT_HALF, LOT_SIZE, LOT_YARD, FENCE_FILL, BOARD_LOCAL, lotToWorld, lotRect, rectsOverlap, rectContains, roadSegments,
   fenceShapes, fenceContains, standingPoint, allLamps, namePlates, baySigns, platLots, rankFree,
-  PLATE, SIGN, postsOf, plateYaw, deadEnds, nodeDegrees,
+  PLATE, SIGN, CHEVRON, postsOf, plateYaw, deadEnds, nodeDegrees, islandChevrons,
 } from '../public/js/city-map.mjs';
 
 const root = new URL('..', import.meta.url).pathname;
@@ -349,7 +349,8 @@ const fmtGaps = (g) => g.slice(0, 3).map((q) => `[${q.from}]..[${q.to}]`).join('
 {
   // A plate or a board is its two posts AND the panel between them, at the
   // dimensions js/city-map.mjs gives the renderer; a directional sign and a
-  // bay lamp are placed from map.json too, so they are counted here as well.
+  // bay lamp are placed from map.json too, so they are counted here as well,
+  // and so are a roundabout's island lamp and chevron boards.
   // A group is skipped against itself but not against another of the same road.
   let group = 0;
   const assembly = (spec, what, at, yaw) => {
@@ -364,6 +365,7 @@ const fmtGaps = (g) => g.slice(0, 3).map((q) => `[${q.from}]..[${q.to}]`).join('
     ...namePlates(map).flatMap((p) => assembly(PLATE, `plate ${p.road}`, p.at, plateYaw(p))),
     ...(map.signs || []).flatMap((s) => assembly(SIGN, `sign "${(s.lines || [])[0]}"`, s.at, s.yaw ?? 0)),
     ...baySigns(map).flatMap((s) => assembly(SIGN, `sign "${s.label}"`, s.at, s.yaw)),
+    ...(map.roundabouts || []).flatMap((r) => islandChevrons(map, r).map((c) => assembly(CHEVRON, `chevron ${r.id}/${c.road}`, c.at, plateYaw(c)))).flat(),
     ...(map.bollards || []).map(([x, z]) => ({ what: 'bollard', x, z, r: 0.12 })),
     ...lots.map((l) => { const b = lotToWorld(l, ...BOARD_LOCAL); return { what: `board ${l.id}`, x: b.x, z: b.z, r: 0.1 }; }),
   ];

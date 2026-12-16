@@ -32,6 +32,13 @@
 // posts at 0.62 cut the first and last letter of every street name.
 export const PLATE = { w: 1.6, h: 0.3, y: 0.95, post: 1.15, spread: 0.8, back: 0.05, r: 0.03 };
 export const SIGN = { w: 1.6, h: 0.8, y: 2.0, post: 2.4, spread: 0.68, back: 0.06, r: 0.05 };
+// The chevron board on a roundabout island, one facing each arm, `inset`
+// inside the island kerb (see islandChevrons).
+export const CHEVRON = { w: 1.4, h: 0.45, y: 0.95, post: 1.15, spread: 0.55, back: 0.08, r: 0.03, inset: 0.45 };
+// The lamp column in the middle of a roundabout island: taller than a street
+// lamp, so it lights the whole carriageway ring and its heads show down every
+// arm (see roundaboutLamps).
+export const ISLAND_LAMP_H = 5.6;
 /** The two posts of a plate or a board whose face looks along `yaw`. */
 export function postsOf(spec, at, yaw) {
   const wx = Math.cos(yaw);
@@ -614,6 +621,16 @@ export function roundaboutArcs(map, r) {
 // at its midpoint: the widest arc faces whatever the roundabout serves, so a
 // midpoint lamp lands exactly on the line people walk — at the stadium it
 // stood in the spawn. 1.2 rad ~ 69 deg.
+//
+// Plus one lamp column in the middle of the island. The ring lamps alone
+// left half the city's roundabouts black: a pavement arc only survives
+// between two arms that are far enough apart, and four arms 90 degrees apart
+// (13 m corridors at an 8 m ring) leave none. nw lost its lamps when
+// Frontier Mews joined it (2026-09-03), ne when growth gave it a fourth arm
+// (2026-11-30) and sw the same way (2026-12-16): three islands — kerbs taller
+// than a step, so walls — stood unlit in the road.
+// The island column stands where no arm can take it away, and where nobody
+// walks. An island with a totem has its totem there instead, already lit.
 export function roundaboutLamps(map, r) {
   const [cx, cz] = map.nodes[r.at];
   const rr = r.outer_r + (r.pavement ?? 2.5) - 0.3;
@@ -622,7 +639,24 @@ export function roundaboutLamps(map, r) {
     const angles = a1 - a0 > 1.2 ? [a0 + (a1 - a0) / 3, a1 - (a1 - a0) / 3] : [(a0 + a1) / 2];
     for (const a of angles) out.push({ roundabout: r.id, x: cx + rr * Math.cos(a), z: cz + rr * Math.sin(a), lit: !!r.lit });
   }
+  if (!r.totem) out.push({ roundabout: r.id, island: true, x: cx, z: cz, h: ISLAND_LAMP_H, lit: !!r.lit });
   return out;
+}
+// Every roundabout's island as a circle: what js/player.js steers a walk
+// round instead of stopping it dead against the kerb.
+export const islands = (map) => (map.roundabouts || []).filter((r) => map.nodes?.[r.at])
+  .map((r) => ({ id: r.id, x: map.nodes[r.at][0], z: map.nodes[r.at][1], r: r.island_r }));
+// A chevron board on the island facing each arm, the British way: white
+// chevrons on black, pointing left, at the kerb. Walking a road's centre line
+// you meet the island head on, so the board stands on that line.
+export function islandChevrons(map, r) {
+  const [cx, cz] = map.nodes[r.at];
+  const d = r.island_r - CHEVRON.inset;
+  return roundaboutArms(map, r).map((a) => ({
+    roundabout: r.id, road: a.road,
+    at: [cx + d * Math.cos(a.ang), cz + d * Math.sin(a.ang)],
+    face: [Math.cos(a.ang), Math.sin(a.ang)],
+  }));
 }
 // A bay opens toward the road it hangs off: `open` in map.json ('n' | 's'),
 // or, unsaid, toward z = 0. Its label and its unlit lamp stand on the far
