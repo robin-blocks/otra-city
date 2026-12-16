@@ -28,6 +28,7 @@
     "jianguo-quote-lab": "ne-north-7",
     "jianguo-tablecheck": "ne-north-3",
     "jianguo-url-lab": "ne-north-5",
+    "kk-capital": "boulevard-end-west-2",
     "lattice": "boulevard-10",
     "listing-demo": "boulevard-1",
     "lobbyclip": "ne-east-1",
@@ -248,6 +249,11 @@
       "x": -60.5,
       "z": -64,
       "yaw": -1.5707963267948966
+    },
+    "boulevard-end-west-2": {
+      "x": -88,
+      "z": 11.5,
+      "yaw": 3.141592653589793
     },
     "east-1": {
       "x": 151.5,
