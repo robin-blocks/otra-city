@@ -25,6 +25,15 @@ name: city growth
 # rebuilds a branch every commit of which is this bot's, because the body
 # invites a person to rename the road on the branch; anything else is reported
 # and left for that person.
+#
+# A run that means to open or rebuild a proposal and cannot (a check fails, or
+# the push does) says so where it will be read, not only in the Actions tab:
+# a comment on the open proposal, or else one issue labelled city-growth,
+# naming the step and quoting its FAIL lines. Once for each failure: a later
+# run that fails at the same place adds nothing, and a run that gets through
+# closes the issue (on a proposal, its "Rebuilt on main" comment says so).
+# From 2026-12-08 to 12-16 every run failed api:check, #223 sat conflicting,
+# and nobody knew for 8 days.
 on:
   schedule:
     - cron: '41 5 * * *'
@@ -39,6 +48,7 @@ on:
 permissions:
   contents: write        # push the proposal branch
   pull-requests: write   # open the proposal
+  issues: write          # report a proposal it could not build, when none is open
   actions: write         # dispatch the walkthrough and api checks onto it
 
 concurrency:
@@ -128,12 +138,17 @@ jobs:
           fi
 
       - name: re-plat and rebuild the manifest
+        id: checks
         if: steps.act.outputs.do == 'open' || steps.act.outputs.do == 'refresh'
         run: |
-          npm run map            # writes public/city/lots.json and the home page's road list; refuses if a held lot would move
-          npm run validate       # rebuilds public/plots/index.json (vacant[]) and the sitemap
-          npm run map:check      # the plat on disk agrees with the map, and every post is placed
-          npm run api:check      # the allocator and the growth rules, against the new map
+          # each check leaves its name and its output in RUNNER_TEMP, so that
+          # if it fails the last step can name it and quote its FAIL lines
+          set -o pipefail
+          check() { echo "$1" > "$RUNNER_TEMP/check"; npm run "$1" 2>&1 | tee "$RUNNER_TEMP/check.log"; }
+          check map            # writes public/city/lots.json and the home page's road list; refuses if a held lot would move
+          check validate       # rebuilds public/plots/index.json (vacant[]) and the sitemap
+          check map:check      # the plat on disk agrees with the map, and every post is placed
+          check api:check      # the allocator and the growth rules, against the new map
 
       - name: write the commit and the pull request's text
         id: text
@@ -165,6 +180,7 @@ jobs:
           } > body.md
 
       - name: open the proposal
+        id: opened
         if: steps.act.outputs.do == 'open'
         run: |
           branch="city/grow-$(date -u +%Y%m%d-%H%M)"
@@ -174,6 +190,7 @@ jobs:
           gh workflow run api.yml --ref "$branch"
 
       - name: rebuild the open proposal on main
+        id: rebuilt
         if: steps.act.outputs.do == 'refresh'
         run: |
           branch="${{ steps.open.outputs.branch }}"
@@ -184,3 +201,88 @@ jobs:
           gh pr comment "$number" --body "Rebuilt on main ${{ steps.text.outputs.main }}: ${{ steps.act.outputs.why }}. The branch was at ${{ steps.open.outputs.sha }}."
           gh workflow run city-walkthrough.yml --ref "$branch"
           gh workflow run api.yml --ref "$branch"
+
+      # A proposal that could not be built, said where it will be read: on the
+      # open proposal, or else on one issue labelled city-growth. Once for each
+      # failure: when the bot's last word there already names this step (and
+      # check), it says nothing more, so a failure that persists through every
+      # listing and every morning is one comment, not dozens.
+      - name: say so where it will be read, if the proposal could not be built
+        if: failure() && (steps.act.outputs.do == 'open' || steps.act.outputs.do == 'refresh')
+        env:
+          DO: ${{ steps.act.outputs.do }}
+          WHY: ${{ steps.act.outputs.why }}
+          NUMBER: ${{ steps.open.outputs.number }}
+          CHECKS: ${{ steps.checks.outcome }}
+          TEXT: ${{ steps.text.outcome }}
+          OPENED: ${{ steps.opened.outcome }}
+          REBUILT: ${{ steps.rebuilt.outcome }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          # which step failed; `key` is what a repeat of the same failure matches
+          excerpt=""
+          if [ "$DO" = refresh ]; then head="City growth could not rebuild #$NUMBER."; so="It is still stale: $WHY."
+          else head="City growth could not open a proposal."; so="No proposal is open."; fi
+          if [ "$CHECKS" = failure ]; then
+            check=$(cat "$RUNNER_TEMP/check" 2>/dev/null || echo '?')
+            key="checks $check"
+            what="\`npm run $check\` failed in *re-plat and rebuild the manifest*"
+            # its FAIL lines, or the end of its output when it printed none (a crash, or the map's refusal)
+            excerpt=$(grep -E '^[[:space:]]*FAIL' "$RUNNER_TEMP/check.log" | head -n 8 || true)
+            [ -n "$excerpt" ] || excerpt=$(tail -n 15 "$RUNNER_TEMP/check.log" 2>/dev/null || true)
+          elif [ "$TEXT" = failure ]; then
+            key="text"; what="*write the commit and the pull request's text* failed"
+          elif [ "$OPENED" = failure ]; then
+            key="opened"; what="*open the proposal* failed"
+            so="It may not be open, or it is open without its walkthrough and api runs."
+          elif [ "$REBUILT" = failure ]; then
+            key="rebuilt"; what="*rebuild the open proposal on main* failed; the push is refused if anything reached the branch since this job read it"
+            so="It may be as it was, or rebuilt without its walkthrough and api runs."
+          else
+            key="other"; what="a step after the plan failed"
+          fi
+          # the districts it was building for: "### <categories>" then "- now: <roads> — **N free** of M"
+          short=$(awk '/^### /{c=substr($0,5)} /^- now: /{print "- " c ": " substr($0,8)}' growth.md 2>/dev/null || true)
+          # quoted in a code block, so no backtick may close it early
+          excerpt=$(printf '%s\n' "$excerpt" | tr -d '`' | cut -c1-300)
+          {
+            echo "<!-- city-growth-failure: $key -->"
+            echo "**$head** $what ([run $GITHUB_RUN_ID]($RUN))."
+            if [ -n "$excerpt" ]; then echo; echo '```'; printf '%s\n' "$excerpt"; echo '```'; fi
+            echo
+            echo "$so Until a run gets through, every listing for a district short of room lands for good on whatever road has a free lot, not on its own."
+            if [ -n "$short" ]; then echo; echo "Short of room:"; echo "$short"; fi
+            echo
+            echo "Fix the cause on main, then \`gh workflow run city-growth.yml --ref main\`. Later runs that fail at the same place add nothing here. @$OWNER"
+          } > "$RUNNER_TEMP/report.md"
+          cat "$RUNNER_TEMP/report.md"
+
+          said() { grep -qF "<!-- city-growth-failure: $key -->" <<< "$1"; }
+          pr=$(gh pr list --state open --json number,headRefName --jq '[.[] | select(.headRefName | startswith("city/grow-"))] | first | .number // empty')
+          if [ -n "$pr" ]; then
+            last=$(gh pr view "$pr" --json comments --jq '[.comments[] | select(.author.login // "" | startswith("github-actions"))] | last | .body // ""')
+            if said "$last"; then echo "::notice::#$pr already says this ($key), so nothing more"
+            else gh pr comment "$pr" --body-file "$RUNNER_TEMP/report.md"; fi
+          else
+            issue=$(gh issue list --label city-growth --state open --json number --jq '.[0].number // empty')
+            if [ -z "$issue" ]; then
+              gh label create city-growth --color B60205 --description "city-growth.yml could not build its proposal" --force
+              gh issue create --title "City growth could not build its proposal" --label city-growth --body-file "$RUNNER_TEMP/report.md"
+            else
+              last=$(gh issue view "$issue" --json body,comments --jq '([.comments[] | select(.author.login // "" | startswith("github-actions"))] | last | .body) // .body')
+              if said "$last"; then echo "::notice::#$issue already says this ($key), so nothing more"
+              else gh issue comment "$issue" --body-file "$RUNNER_TEMP/report.md"; fi
+            fi
+          fi
+
+      - name: close the failure issue, now that a run got through
+        if: success() && (steps.act.outputs.do == 'open' || steps.act.outputs.do == 'refresh')
+        env:
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          issue=$(gh issue list --label city-growth --state open --json number --jq '.[0].number // empty')
+          if [ -n "$issue" ]; then
+            pr=$(gh pr list --state open --json number,headRefName --jq '[.[] | select(.headRefName | startswith("city/grow-"))] | first | .number // empty')
+            gh issue close "$issue" --comment "[Run $GITHUB_RUN_ID]($RUN) got through and built the proposal${pr:+, #$pr}, so growth is working again."
+          fi
