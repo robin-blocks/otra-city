@@ -2190,6 +2190,87 @@
       "notice": null
     },
     {
+      "slug": "kk-capital",
+      "name": "KK Capital MCP",
+      "url": "https://keiicapital.cn/en/mcp-server",
+      "builder": "KK Capital",
+      "description": "Free keyless MCP server for China A-share limit-up review archives, ladders, promotion rates, themes and stock history.",
+      "about": "KK Capital MCP is a free read-only streamable HTTP server for China A-share limit-up review data. It exposes 7 tools for archived market KPI, consecutive-board ladders, promotion-rate baselines, theme lifecycle and per-stock limit-up history since October 2021.\n\nIt is for traders, researchers and AI agents that need factual post-close review data rather than model memory. Connect https://keiicapital.cn/mcp in Claude, Cursor, VS Code, ChatGPT or any MCP-compatible agent; no signup or API key is required.",
+      "category": "data-analysis",
+      "pricing": "freemium",
+      "tags": [
+        "mcp",
+        "a-share",
+        "market-data",
+        "limit-up",
+        "china"
+      ],
+      "changelog": "https://github.com/fod3/kk-stock-mcp",
+      "tagline": "Free keyless MCP server for China A-share limit-up review archives, ladders",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 3.052,
+          "depth": 0.35
+        }
+      ],
+      "color": "#0f172a",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "pavilion",
+        "pictures": "images",
+        "logo": "voxel",
+        "logo_url": "https://keiicapital.cn/apple-touch-icon.png",
+        "primary": "#22c55e",
+        "accent": "listing",
+        "design": {
+          "massing": "pavilion",
+          "mirror": true,
+          "windows": "slits",
+          "scheme": "custom",
+          "neon": "columns",
+          "sign": "lightbox",
+          "secondary": "warm",
+          "interior": "shop",
+          "setback": 0.75,
+          "height": 3.6,
+          "offset": false,
+          "canopy": true,
+          "signAt": "fascia",
+          "pic": "totem",
+          "roof": "logo",
+          "spin": false
+        }
+      },
+      "lot": "boulevard-end-west-2",
+      "address": "2 ChatGPT Pro Parade",
+      "road": "boulevard-end-west",
+      "n": 2,
+      "x": -88,
+      "z": 11.5,
+      "yaw": 3.141592653589793,
+      "glb": "/plots/kk-capital/plot.glb",
+      "base": "/plots/kk-capital/",
+      "poster": "/posters/kk-capital-6c1f22127f44.webp",
+      "card": "/posters/kk-capital-6c1f22127f44.jpg",
+      "notice": null
+    },
+    {
       "slug": "lattice",
       "name": "Lattice",
       "tagline": "demo lot · Every write, everywhere, forever.",
@@ -4900,16 +4981,6 @@
       "z": -57.5,
       "yaw": 0,
       "claim": "https://otra.city/claim?lot=sw-west-1"
-    },
-    {
-      "lot": "boulevard-end-west-2",
-      "address": "2 ChatGPT Pro Parade",
-      "road": "boulevard-end-west",
-      "n": 2,
-      "x": -88,
-      "z": 11.5,
-      "yaw": 3.141592653589793,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-2"
     },
     {
       "lot": "boulevard-end-west-3",
