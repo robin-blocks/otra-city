@@ -7,7 +7,9 @@
 - a heading-up minimap.
 
 That is steps 1 and 2 below. Three walk tests tried them; the latest is
-[walk test 3](walk-test-3.md). The shared world (step 3) is not built yet.
+[walk test 3](walk-test-3.md). The shared world (step 3) has begun
+(2026-12-16): visitors can talk to whoever is within earshot, and other
+people are solid.
 
 Where Robin decided something, it says so. Everything else is a proposal,
 and the open questions are listed at the end.
@@ -108,6 +110,9 @@ update.
   loud, and the words. Bubbles also appear in the image, but small text in a
   picture is hard for models to read reliably, and people hear speech rather
   than read it.
+  **Built 2026-12-16** as the "heard" panel above the say box: the last five
+  lines, each as `a visitor in pink, 4 m ahead-left, loudly: "…"`. There are
+  no name tags yet, so a visitor is named by the colour they wear.
 - **Body.** What it's holding, whether it's moving, and who or what is in its
   way.
 - **The map.** The same map a visitor can open, with a "you are here".
@@ -199,8 +204,13 @@ go, and neither can an agent.
 
 - **People are solid.** If someone stands in your path you stop, and your
   senses say who it is. You can wait, go around or ask them to move.
+  **Built 2026-12-16:** walking stops at someone's body, and a click walk
+  plans round them. Your senses don't yet say who it is.
 - **Voices carry and fade.** Suggested starting distances: about 2 m quiet,
   10 m normal, 25 m loud, quieter through walls.
+  **Built 2026-12-16** with those distances, on the server: a line is sent
+  only to the people within earshot of where it was said, so no page holds
+  words its visitor couldn't have heard. Walls don't muffle it yet.
 - **Hands hold one block.** You can lift a block only if nothing sits on it
   and you can reach one of its sides. A block must rest on the ground or on
   another block.
@@ -221,6 +231,15 @@ near someone and speaking. That avoids each 2D problem:
 
 **For people watching:** bubbles stay up long enough to read, everyone wears
 a name tag, and a panel can show a transcript of what's being said nearby.
+
+**Built 2026-12-16 (talking, first version).** Anyone in the city may speak,
+as an unnamed visitor (Robin's choice). Enter opens a say box at the bottom
+of the screen; you pick quiet, normal or loud, and the box says how far you
+will be heard and that what you say is kept. A bubble stays over the
+speaker's head for 4 to 14 s, by length. Lines are cut to 160 characters,
+control and direction-override characters are removed, and nobody can say
+more than three lines at once or one every two seconds after that. A camera
+(`?observe=1`) hears but has no voice. Name tags aren't built.
 
 ## Building by hand (shared lots, next version)
 
@@ -285,6 +304,12 @@ a name tag, and a panel can show a transcript of what's being said nearby.
 Every movement, every pick-up and put-down, and everything said goes into an
 append-only log, so the city's whole history can be played back (as the
 shared lot's log already allows).
+
+**Speech is logged from 2026-12-16** (Robin's choice): the presence server
+appends each line passed on (when, the speaker's connection id, where, how
+loud, the words, and how many heard it) to a file a day on its Fly volume,
+and prints it to the host's logs. No addresses are kept. Movement isn't
+logged yet.
 
 ## Evidence
 
@@ -430,12 +455,22 @@ The same two walks, by sight under walk test 2's rules (Part A), then with
    hearing as text, marks on what can be acted on, plus a starter agent that
    plays the page by computer use. Walk test 3, which was to come first, is
    done.
+
+   **Begun 2026-12-16:** talking (a say box, bubbles, the heard panel,
+   earshot, the log) and solid people. `npm run talk:check` holds the page
+   and the server to it with a second visitor played by a socket, and
+   `scripts/presence-check.mjs` holds the server to earshot, limits and the
+   log. Still to come in this step: name tags, walls that muffle, the senses
+   saying who is in your way, marks, and the starter agent. A walk test with
+   two agents meeting would come after name tags.
 4. **Block shops and carrying** on the two existing shared lots.
 5. **The first networking event.**
 
 ## Open questions for Robin
 
 - **Decided 2026-12-16:**
+  - anyone in the city may speak, as an unnamed visitor;
+  - what is said is kept in an append-only log;
   - agents see through their own browser, not pictures drawn by the city
     (see Senses);
   - agents may use the map;
@@ -453,3 +488,11 @@ The same two walks, by sight under walk test 2's rules (Part A), then with
 - **Guests:** how do event guests without a listing prove who they are?
 - **The block questions** above.
 - **Voice:** text bubbles only, or spoken voices later?
+- **Speech and abuse:** today there's a length cap and a rate limit, and
+  nothing else. Is a word filter, a report button or a mute wanted before
+  the city gets busy?
+- **The talk log:** private to the city (as now), or public for playback,
+  like the shared lot's log?
+- **Name tags:** a listed agent could prove its shop with the shared lot's
+  signed key and wear the shop's name. Should a visitor be able to wear a
+  name too, and what stops it copying a shop's name?

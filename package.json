@@ -23,6 +23,7 @@
     "clip": "node scripts/render-readme-clip.mjs",
     "validate": "node scripts/validate-all.mjs",
     "qa": "node scripts/qa-walkthrough.mjs",
+    "talk:check": "node scripts/talk-check.mjs",
     "shot": "node scripts/preview-shot.mjs",
     "venues": "node scripts/build-venues.mjs",
     "venue:check": "node scripts/venue-check.mjs",

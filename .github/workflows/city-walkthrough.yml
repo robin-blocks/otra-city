@@ -16,6 +16,7 @@ on:
       - '!public/posters/**'
       - 'lib/**'
       - 'scripts/**'
+      - 'server/**'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/city-walkthrough.yml'
@@ -27,6 +28,7 @@ on:
       - '!public/posters/**'
       - 'lib/**'
       - 'scripts/**'
+      - 'server/**'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/city-walkthrough.yml'
@@ -79,6 +81,11 @@ jobs:
       # really there at its declared size. Also a second, not a browser.
       - name: check the social cards
         run: npm run og:check
+
+      # Talking and solid people, end to end: the real presence server, the
+      # page, and a second visitor played by a socket (scripts/talk-check.mjs).
+      - name: talk in the city
+        run: npm run talk:check
 
       - name: walk the city
         run: npm run qa

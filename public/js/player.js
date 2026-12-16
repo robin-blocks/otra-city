@@ -115,6 +115,10 @@ function shutCells(g, objects, lo, hi, r) {
   }
 }
 
+// Is this key going into a text box (the say box, js/talk.js)? Then it is
+// not the body's.
+export const typing = (e) => !!e.target?.closest?.('input, textarea, select, [contenteditable=""], [contenteditable="true"]');
+
 export class PlayerController {
   constructor(avatar, camera, controls) {
     this.avatar = avatar;
@@ -128,6 +132,10 @@ export class PlayerController {
     this.colliders = [];   // the world: ground, street, plots
     this.extra = [];       // added and removed at runtime (venues)
     this.all = [];
+    // Other people's bodies (js/presence.js): solid to walking and to a walk's
+    // plan, but not to the camera (a passer-by behind you does not shove the
+    // shot onto your back) nor underfoot. An array the presence keeps in place.
+    this.people = [];
     this.enabled = false;
     this.ray = new THREE.Raycaster();
     this.radius = 0.28;
@@ -203,6 +211,7 @@ export class PlayerController {
     el.addEventListener('pointercancel', release);
 
     addEventListener('keydown', (e) => {
+      if (typing(e)) return;   // a letter for the say box, not a step
       if (KEYS.has(e.code)) {
         this.keys.add(e.code);
         e.preventDefault();
@@ -240,6 +249,7 @@ export class PlayerController {
     // the body's half-width, and half a cell's diagonal, so a way through
     // open cells keeps the whole body clear
     shutCells(g, this.all, lo, hi, this.radius + g.cell * Math.SQRT1_2);
+    shutCells(g, this.people, lo, hi, this.radius + g.cell * Math.SQRT1_2);
     return findWay(g, this.pos.x, this.pos.z, x, z, { free: (px, pz) => this.inBounds(px, pz) });
   }
 
@@ -488,7 +498,11 @@ export class PlayerController {
     for (const [s, h] of this.castRays) {
       this.ray.set(new THREE.Vector3(this.pos.x + dir.z * s, this.pos.y + h, this.pos.z - dir.x * s), dir);
       this.ray.far = dist + this.radius;
-      const hit = this.ray.intersectObjects(this.all, false)[0];
+      let hit = this.ray.intersectObjects(this.all, false)[0];
+      if (this.people.length) {
+        const someone = this.ray.intersectObjects(this.people, false)[0];
+        if (someone && (!hit || someone.distance < hit.distance)) hit = someone;
+      }
       if (hit) allowed = Math.min(allowed, Math.max(0, hit.distance - this.radius));
     }
     return allowed;
