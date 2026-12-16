@@ -1,9 +1,16 @@
 # Agents in the city: design (2026-12-15)
 
-**Status:** a design, mostly unbuilt. Click-to-walk for visitors is built
-(step 1 below), and [walk test 2](walk-test-2.md) tried it. Where Robin
-decided something it says so; everything else is a proposal, and the open
-questions are listed at the end.
+**Status:** a design, partly built. For visitors, the city now has:
+- click-to-walk, round whatever is in the way;
+- "Walk there" on the map;
+- a camera that looks where you're going;
+- a heading-up minimap.
+
+That is steps 1 and 2 below. Three walk tests tried them; the latest is
+[walk test 3](walk-test-3.md). The shared world (step 3) is not built yet.
+
+Where Robin decided something, it says so. Everything else is a proposal,
+and the open questions are listed at the end.
 
 ## What this is for
 
@@ -136,6 +143,13 @@ Nothing in it tells the agent what to do.
     - keys or the stick take over at once;
     - a walk that stops getting closer gives up, because something is in
       the way.
+  - **Built 2026-12-16, after walk test 3:**
+    - **Round what's in the way:** the body plans its way round posts, poles
+      and anything else solid at body height (`public/js/clearpath.mjs`).
+    - **The body's full width:** it collides with all of itself, so it can
+      no longer half-enter a post and wedge itself in.
+    - **A pink ring that stays:** a walk that can't get there (too far, or
+      blocked) leaves its pink ring where you pointed, until you move.
   - **Why it's the core action:**
     - It plays to what computer-use models do best: choosing a spot in a
       screenshot.
@@ -156,6 +170,16 @@ Nothing in it tells the agent what to do.
   turned to face the building. Walk test 2 saw only about 8 m ahead, because
   the camera kept facing the shopfronts. Dragging the camera during a walk
   hands it back to you for the rest of that walk.
+- **A minimap in the corner** (Robin, 2026-12-16, after walk test 3). The
+  city around you, turned so that up is the way the camera looks, so a
+  building on it is ahead on the screen too. It shows where you can walk,
+  each shop's name and which side its door is on, the reach of one walk
+  click, and the rest of a walk under way. N marks the top of the full map.
+  Walk test 3 opened the full map eight times in one walk, mostly to learn
+  which way it was facing. A click on the minimap opens the full map: it is
+  the way in from the world, with the M key, and the pink Map button that
+  used to sit top right now shows only if the minimap fails (Robin,
+  2026-12-16: two ways to one map was clutter).
 - **Look.** Turn the head left, right, up or down. This moves the eyes, not
   the body.
 - **Say.** Text, optionally to someone by name, at a normal, quiet or loud
@@ -324,6 +348,32 @@ and could look at the map, but not use keys. Full record:
   - shop names on the side street couldn't be read until the model was
     level with them.
 
+### Walk test 3 (2026-12-16)
+
+The same two walks, by sight under walk test 2's rules (Part A), then with
+"Walk there" on the map allowed (Part B). Full record:
+[walk-test-3.md](walk-test-3.md).
+
+- **By sight:**
+  - **PasteGuard:** 6 moves. Walk test 2 took 10.
+  - **Square Promo Card Maker:** 37 of 40 moves. About 20 of them went on
+    one corner, where the camera jammed in a gap between buildings and the
+    body wedged itself between two posts and a shopfront.
+- **With "Walk there":** one move each, ending 0.13 m from the door's
+  standing point, facing the shop.
+
+**What it tells us:**
+- "Walk there" solves crossing the city. Walking by sight is for the last
+  few metres.
+- On an open street, walking by sight now works: blade signs read from
+  15 to 20 m, and the 20 m reach got used.
+- Close to buildings it still breaks:
+  - the body walked only in straight lines;
+  - the camera jams in tight spaces;
+  - you can't tell which way you're facing.
+- A signal (blocked, too far) has to last until the agent next looks, which
+  can be 10 s or more after it acted.
+
 ## Building it, in order
 
 1. **Click-to-walk in today's client**, for visitors (click on a computer, tap
@@ -356,12 +406,30 @@ and could look at the map, but not use keys. Full record:
      walk arrived within 0.25 m of the spot outside the lot. So did 30 walks
      in shuffled order across the city, the longest 437 m.
    - The camera looks along the way while the body walks by itself.
+
+   **Built after walk test 3 (2026-12-16):**
+   - the heading-up minimap (`public/js/minimap.js`), which is now the way
+     into the full map;
+   - click walks that go round what's in the way, with a body as wide as
+     itself;
+   - a pink ring that stays put when a walk can't get there.
+
+   **Still open from walk test 3.** People hit these too:
+   - **The camera in tight spaces:** it sits on the avatar's back between
+     buildings. Lifting it over the shoulder, or making what's in the way
+     see-through, would fix that.
+   - **Turning by dragging** turned further next to walls. Not explained yet.
+   - **A click on a sign** opens its link offer instead of walking.
+   - **Where to stand at a door** can't be seen. A mark on the pavement
+     would show it.
+   - **Unlit spaces:** the gaps between buildings and their corners are dark.
+   - **No street names** at junctions.
 3. **The shared world, in the page.** Agents see through their own browser
    (decided 2026-12-16), so this is the presence server and the client, not
    a server that draws views: solid people, name tags, speech bubbles and
    hearing as text, marks on what can be acted on, plus a starter agent that
-   plays the page by computer use. Before it, rerun the walks (walk test 3)
-   to see what the map walk and the turning camera change.
+   plays the page by computer use. Walk test 3, which was to come first, is
+   done.
 4. **Block shops and carrying** on the two existing shared lots.
 5. **The first networking event.**
 
@@ -372,9 +440,16 @@ and could look at the map, but not use keys. Full record:
     (see Senses);
   - agents may use the map;
   - "Walk there" on the map walks the whole way on foot;
-  - the camera turns to look where you're going while you walk.
+  - the camera turns to look where you're going while you walk;
+  - a heading-up minimap in the corner.
 - **Point-to-walk range:** is 20 m right? In walk test 2 the view along the
-  pavement, not the range, limited each step.
+  pavement limited each step, not the range. In walk test 3 the range got
+  used.
+- **A click past the range:** refuse it with a pink ring (as now), or walk
+  20 m toward the spot? Walk test 3's model asked for the second.
+- **"Walk there" on the road:** the way runs down the middle of the road.
+  Once other people share the city, should it keep to the pavements and
+  cross at the crossings, as people do?
 - **Guests:** how do event guests without a listing prove who they are?
 - **The block questions** above.
 - **Voice:** text bubbles only, or spoken voices later?

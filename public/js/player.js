@@ -12,6 +12,7 @@
 // rewriting the distance the visitor chose. See the block above the occlusion
 // probe for why.
 import * as THREE from 'three';
+import { planGrid, blockTriangle, findWay } from './clearpath.mjs';
 
 const UP = new THREE.Vector3(0, 1, 0);
 const DOWN = new THREE.Vector3(0, -1, 0);
@@ -74,6 +75,46 @@ export const CAM = {
 // short of the line a routed walk takes round it, (island + outer) / 2.
 const ISLAND_STEER = 1.2;
 
+// Shut the planning grid's cells round everything solid at body height: the
+// colliders' own triangles, so a door recess or a gap between two posts is
+// as open as it really is (js/clearpath.mjs). A door is left open: it slides
+// back as somebody comes (js/doors.js).
+const _box = new THREE.Box3();
+const _m = new THREE.Matrix4();
+const _mi = new THREE.Matrix4();
+const _ta = new THREE.Vector3();
+const _tb = new THREE.Vector3();
+const _tc = new THREE.Vector3();
+function shutMesh(g, geo, m, lo, hi, r) {
+  if (!geo.boundingBox) geo.computeBoundingBox();
+  _box.copy(geo.boundingBox).applyMatrix4(m);
+  if (_box.max.y < lo || _box.min.y > hi) return;
+  if (_box.max.x < g.minX - r || _box.min.x > g.maxX + r || _box.max.z < g.minZ - r || _box.min.z > g.maxZ + r) return;
+  const pos = geo.attributes.position;
+  const idx = geo.index;
+  const n = idx ? idx.count : pos.count;
+  for (let t = 0; t + 2 < n; t += 3) {
+    _ta.fromBufferAttribute(pos, idx ? idx.getX(t) : t).applyMatrix4(m);
+    _tb.fromBufferAttribute(pos, idx ? idx.getX(t + 1) : t + 1).applyMatrix4(m);
+    _tc.fromBufferAttribute(pos, idx ? idx.getX(t + 2) : t + 2).applyMatrix4(m);
+    if (Math.max(_ta.y, _tb.y, _tc.y) < lo || Math.min(_ta.y, _tb.y, _tc.y) > hi) continue;
+    blockTriangle(g, _ta.x, _ta.z, _tb.x, _tb.z, _tc.x, _tc.z, r);
+  }
+}
+function shutCells(g, objects, lo, hi, r) {
+  for (const o of objects) {
+    if (!o.geometry?.attributes?.position || o.userData.door) continue;
+    if (o.isInstancedMesh) {
+      for (let k = 0; k < o.count; k++) {
+        o.getMatrixAt(k, _mi);
+        shutMesh(g, o.geometry, _m.multiplyMatrices(o.matrixWorld, _mi), lo, hi, r);
+      }
+    } else {
+      shutMesh(g, o.geometry, o.matrixWorld, lo, hi, r);
+    }
+  }
+}
+
 export class PlayerController {
   constructor(avatar, camera, controls) {
     this.avatar = avatar;
@@ -95,11 +136,12 @@ export class PlayerController {
     this.walkSpeed = 3.2;
     this.runSpeed = 5.6;
     // Click (or tap) to walk: a spot on the ground the body walks to by
-    // itself, in a straight line, until it is there or something stops it.
+    // itself, round whatever is in the way (clearWay), until it is there or
+    // something stops it.
     // Keys and the stick always win. `reach` is how far away a spot may be:
     // far enough for a shopfront or two, near enough that crossing the city
     // is still a walk you choose step by step (docs/agent-presence/design.md).
-    this.goal = null;          // { x, z, run, best, stall, look, path, i, face } while walking
+    this.goal = null;          // { x, z, run, best, stall, look, path, i, face, aim, near } while walking
     this.lastWalk = null;      // 'arrived' | 'blocked' | 'cancelled' | 'too far'
     this.reach = 20;
     this.look = null;          // { az, k }: a look turn asked for this frame, applied to the rig
@@ -180,9 +222,40 @@ export class PlayerController {
       this.lastWalk = 'too far';
       return false;
     }
-    this.goal = { x, z, run, best: d, stall: 0, look: true, path: null, i: 0, face: null };
+    this.setWay(x, z, run);
     this.lastWalk = null;
     return true;
+  }
+
+  // The way to (x, z) round whatever is solid at body height, as points to
+  // walk through, the last one the spot (stepped clear of a wall if it was
+  // against one); a single point when the straight line is clear. Null when
+  // there is no way to be found nearby: then the walk goes straight, and
+  // stops where it is stopped, as it always did.
+  clearWay(x, z) {
+    if (!this.enabled) return null;
+    const g = planGrid(this.pos.x, this.pos.z, x, z);
+    const hs = this.rayHeights;
+    const lo = this.pos.y + hs[0] - 0.02, hi = this.pos.y + hs[hs.length - 1] + 0.02;
+    // the body's half-width, and half a cell's diagonal, so a way through
+    // open cells keeps the whole body clear
+    shutCells(g, this.all, lo, hi, this.radius + g.cell * Math.SQRT1_2);
+    return findWay(g, this.pos.x, this.pos.z, x, z, { free: (px, pz) => this.inBounds(px, pz) });
+  }
+
+  // A click walk's goal: the way round, or the straight line if none was
+  // found. It looks toward the spot pointed at, not each corner of the way,
+  // so a step round a post doesn't swing the view about.
+  setWay(x, z, run, replanned = false) {
+    const way = this.clearWay(x, z) || [{ x, z }];
+    const first = way[0];
+    // a new click looks again; a second look for a way keeps a drag's say
+    const look = replanned && this.goal ? this.goal.look : true;
+    this.goal = {
+      x: first.x, z: first.z, run, stall: 0, look, i: 0, face: null,
+      best: Math.hypot(first.x - this.pos.x, first.z - this.pos.z),
+      path: way.length > 1 ? way : null, aim: way[way.length - 1], near: 0.35, replanned,
+    };
   }
 
   // Walk a way through several points, the last one the destination: the
@@ -358,6 +431,9 @@ export class PlayerController {
   // head-on — and at the kerb nothing inward is left. It goes round the side
   // you were already heading for; dead centre it goes left, the way the
   // island's chevrons point. Speed is kept. Returns whether it steered.
+  // For the keys, the stick and a walk going straight: a click walk plans
+  // its own way round what is in the way (clearWay), and update() leaves a
+  // planned way alone.
   steerRound(v) {
     const speed = Math.hypot(v.x, v.z);
     if (!this.islands?.length || speed < 1e-3) return false;
@@ -396,10 +472,21 @@ export class PlayerController {
     return typeof b === 'function' ? b(x, z) : Math.abs(x) <= b.x && Math.abs(z) <= b.z;
   }
 
+  // How far the body may move along an axis. Down the middle at shins, hips
+  // and head; and at the shins down both sides too, because a post or a pole
+  // thinner than the body was missed by the middle rays, and a body could
+  // walk half into one and wedge itself between a post and a shopfront (walk
+  // test 3, docs/agent-presence/walk-test-3.md). A side ray stops the body as
+  // far back as a middle one does: square shoulders, a little more careful
+  // than the round body the grid in clearWay plans round.
   castAxis(dir, dist) {
     let allowed = dist;
-    for (const h of this.rayHeights) {
-      this.ray.set(new THREE.Vector3(this.pos.x, this.pos.y + h, this.pos.z), dir);
+    if (!this.castRays) {
+      const side = this.radius * 0.9;
+      this.castRays = [...this.rayHeights.map((h) => [0, h]), [side, this.rayHeights[0]], [-side, this.rayHeights[0]]];
+    }
+    for (const [s, h] of this.castRays) {
+      this.ray.set(new THREE.Vector3(this.pos.x + dir.z * s, this.pos.y + h, this.pos.z - dir.x * s), dir);
       this.ray.far = dist + this.radius;
       const hit = this.ray.intersectObjects(this.all, false)[0];
       if (hit) allowed = Math.min(allowed, Math.max(0, hit.distance - this.radius));
@@ -547,7 +634,7 @@ export class PlayerController {
       let dist = Math.hypot(dx, dz);
       // a point on the way, not the end of it: walked through, not stopped at
       const last = !g.path || g.i >= g.path.length - 1;
-      if (!last && dist < 0.8) {
+      if (!last && dist < (g.near ?? 0.8)) {
         g.i++;
         g.x = g.path[g.i].x; g.z = g.path[g.i].z;
         dx = g.x - this.pos.x; dz = g.z - this.pos.z;
@@ -573,18 +660,26 @@ export class PlayerController {
         const speed = end ? Math.min(top, 0.6 + dist * 3) : top;
         desired.set(dx / dist, 0, dz / dist).multiplyScalar(speed);
         this.yaw = Math.atan2(dx, dz);
-        // look along the way; the last half metre is too short a line to
-        // take a direction from
-        if (g.look && dist > 0.5) this.lookTurn(Math.atan2(-dx, -dz), dt);
+        // look along the way (a click walk: toward the spot pointed at); the
+        // last half metre is too short a line to take a direction from
+        const lx = g.aim ? g.aim.x - this.pos.x : dx, lz = g.aim ? g.aim.z - this.pos.z : dz;
+        if (g.look && Math.hypot(lx, lz) > 0.5) this.lookTurn(Math.atan2(-lx, -lz), dt);
         // Something in the way (a post, a planter, a person) shows up as a
         // walk that stops getting closer. Give up rather than push forever:
         // seeing that you stopped short is part of the walk.
+        // A click walk looks for a way once more first: what stopped it may
+        // have moved, or be something the plan could not see.
         if (dist < g.best - 0.05) { g.best = dist; g.stall = 0; }
-        else if ((g.stall += dt) > 0.8) this.stopWalk('blocked');
+        else if ((g.stall += dt) > 0.8) {
+          if (g.aim && !g.replanned) this.setWay(g.aim.x, g.aim.z, g.run, true);
+          else this.stopWalk('blocked');
+        }
       }
     }
-    // round an island, not into it; the body faces the way it actually goes
-    if (this.steerRound(desired)) this.yaw = Math.atan2(desired.x, desired.z);
+    // round an island, not into it; the body faces the way it actually goes.
+    // A walk on a planned way (clearWay, or Walk there's roads) goes round
+    // already, and a nudge off its legs would only make it miss a point.
+    if (!this.goal?.path && this.steerRound(desired)) this.yaw = Math.atan2(desired.x, desired.z);
     this.vel.lerp(desired, 1 - Math.exp(-12 * dt));
     if (this.vel.lengthSq() < 1e-4) this.vel.set(0, 0, 0);
 

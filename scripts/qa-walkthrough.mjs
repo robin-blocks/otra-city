@@ -364,6 +364,80 @@ await check('a click on the ground walks there, a drag does not, a far spot is r
   }, { slug: lot.slug });
 });
 
+// A click walk goes round what is in its way (js/clearpath.mjs). Every lot's
+// info-board post stands in the strip along its frontage, narrower than a
+// body from the shopfront, and walk test 3 (docs/agent-presence/walk-test-3.md)
+// lost a dozen moves wedged behind one: the body walked half into thin posts
+// and gave up on straight lines. So: along each frontage, 0.75 m out from the
+// lot line, from one side of the lot to the other and back. Every walk must
+// arrive, must have planned a way round (the straight line is shut), and the
+// body must never come nearer the post than its own half-width and the
+// post's allow. The board and pole stand at the same place in every lot, so
+// one lot for each way a frontage faces covers them all.
+await check('a click walk goes round the info-board post in its way, never into it', async () => {
+  const r = await call(() => {
+    const c = window.__city, p = window.__player, W = c.world;
+    const byYaw = new Map();
+    for (const l of c.lots) {
+      const lot = W.lotById(l.lot);
+      if (!lot) continue;
+      const k = Math.round(lot.yaw / (Math.PI / 2)) & 3;
+      const s = W.standingPoint(lot);
+      const d = Math.hypot(s.x - c.spawn.x, s.z - c.spawn.z);
+      if (!byYaw.has(k) || d < byYaw.get(k).d) byYaw.set(k, { lot, d });
+    }
+    const walks = [];
+    for (const { lot } of byYaw.values()) {
+      const post = W.lotToWorld(lot, 3.4, 5.45);   // BOARD_LOCAL (js/city-map.mjs)
+      for (const [a, b] of [[-3.8, 3.8], [3.8, -3.8]]) {
+        const s = W.lotToWorld(lot, a, 5.75), t = W.lotToWorld(lot, b, 5.75);
+        c.teleport({ x: s.x, z: s.z, yaw: lot.yaw });
+        c.step(2, 0.05, false);
+        p.walkTo(t.x, t.z);
+        const legs = p.goal?.path?.length || 1;
+        let f = 0, nearest = Infinity;
+        while (p.goal && f < 300) {
+          c.step(1, 0.05, false);
+          f++;
+          nearest = Math.min(nearest, Math.hypot(p.pos.x - post.x, p.pos.z - post.z));
+        }
+        walks.push({ lot: lot.id, said: p.lastWalk, legs, off: +Math.hypot(p.pos.x - t.x, p.pos.z - t.z).toFixed(2),
+          nearest: +nearest.toFixed(2), secs: +(f * 0.05).toFixed(2) });
+      }
+    }
+    return { walks, radius: p.radius };
+  });
+  // the post is 0.16 m square: a body centre nearer than its own half-width
+  // plus the post's (less 3 cm of slack) has walked into it
+  const clear = r.radius + 0.08 - 0.03;
+  const bad = r.walks.filter((w) => w.said !== 'arrived' || w.off > 0.5 || w.legs < 2 || w.nearest < clear);
+  return { ok: r.walks.length >= 8 && bad.length === 0, walks: r.walks.length, clear: +clear.toFixed(2), bad, sample: r.walks.slice(0, 2) };
+});
+
+// A walk that did not get there leaves a pink ring where you pointed until
+// you move again: a slow agent looks ten seconds after it clicked, and a ring
+// that had faded by then said nothing (walk test 3). Down the middle of the
+// boulevard, a click 30 m ahead is past the reach.
+await check('a click past the reach leaves its pink ring until you move', async () => {
+  const r = await call(() => {
+    const c = window.__city, p = window.__player, ring = c.walkRing;
+    c.teleport({ x: 0, z: 0, yaw: Math.PI / 2 });
+    c.step(30, 1 / 60);
+    const V = c.camera.position.constructor;
+    const v = new V(p.pos.x + 30 * Math.sin(p.yaw), p.pos.y, p.pos.z + 30 * Math.cos(p.yaw)).project(c.camera);
+    const walked = c.walkToScreen(((v.x + 1) / 2) * innerWidth, ((1 - v.y) / 2) * innerHeight);
+    const said = p.lastWalk;
+    c.step(600, 1 / 60, false);   // ten seconds standing still
+    const held = { visible: ring.visible, opacity: +ring.material.opacity.toFixed(2), pink: ring.material.color.getHex() === 0xff2e88 };
+    p.keys.add('KeyW');
+    c.step(30, 1 / 60, false);    // half a second's walk
+    p.keys.clear();
+    c.step(60, 1 / 60, false);
+    return { walked, said, held, afterMoving: ring.visible };
+  });
+  return { ok: r.walked === false && r.said === 'too far' && r.held.visible && r.held.opacity > 0.8 && r.held.pink && !r.afterMoving, ...r };
+});
+
 // --- every lot on the plat, claimed or vacant ------------------------------
 // Stand where /lot/<id> puts a visitor and step onto the lot: the standing
 // point is clear, the frontage is walkable, and nothing is clamped away.
@@ -526,8 +600,8 @@ if (vacant.length) {
 // so it is measured here for every shop: from its standing point, with the
 // camera the page itself gives an arrival (window.__city.teleport, not this
 // file's teleport), its DRAWN face — the quads in the street's blade atlas,
-// not the numbers in BLADE — must be in the frame and clear of the HUD panel
-// and the Map button. The camera sits 4.0 to 5.2 m back depending on which
+// not the numbers in BLADE — must be in the frame and clear of the HUD panel,
+// the minimap and the Map button (when it shows). The camera sits 4.0 to 5.2 m back depending on which
 // way the lot faces, so every orientation the city has is in the sweep.
 const bladeCentre = (l) => {
   const p = lotToWorld(l, BLADE.lx, (BLADE.z[0] + BLADE.z[1]) / 2);
@@ -581,14 +655,14 @@ await check(`from every shop's door, its blade sign is in the frame (${shops.len
       const off = Math.hypot(centre.x - a.want[0], centre.y - a.want[1], centre.z - a.want[2]);
       return {
         box, behind, off: +off.toFixed(3), view: [innerWidth, innerHeight],
-        underHud: hits(rect('hud')), underMap: hits(rect('mapbtn')),
+        underHud: hits(rect('hud')), underMap: hits(rect('mapbtn')), underMinimap: hits(rect('minimap')),
         camera: +window.__player.camDist.toFixed(2),
       };
     }, { sp, i, want: bladeCentre(l), last: l === shops[shops.length - 1] });
     if (r.missing) { bad.push({ lot: l.slug, missing: true }); continue; }
     const margin = Math.min(r.box[0], r.box[1], r.view[0] - r.box[2], r.view[1] - r.box[3]);
-    const ok = !r.behind && margin >= 0 && !r.underHud && !r.underMap && r.off < 0.05;
-    if (!ok) bad.push({ lot: l.slug, box: r.box, behind: r.behind, underHud: r.underHud, underMap: r.underMap, off: r.off, camera: r.camera });
+    const ok = !r.behind && margin >= 0 && !r.underHud && !r.underMap && !r.underMinimap && r.off < 0.05;
+    if (!ok) bad.push({ lot: l.slug, box: r.box, behind: r.behind, underHud: r.underHud, underMap: r.underMap, underMinimap: r.underMinimap, off: r.off, camera: r.camera });
     if (!worst || margin < worst.margin) worst = { lot: l.slug, margin, box: r.box, camera: r.camera };
   }
   return {
@@ -930,10 +1004,12 @@ await check(`every lot has a way along the roads from the spawn, inside the worl
 });
 
 // ...and walked once, through the map's own card: from the spawn to the
-// nearest lot whose way goes round a roundabout. The map closes, the body
-// walks the whole way at walking pace and ends on the spot, turned to face
-// the lot with the camera behind it.
-await check('Walk there on the map walks the roads, round a roundabout, and ends facing the lot', async () => {
+// nearest lot whose way goes round a roundabout. The map is opened the way a
+// visitor opens it from the world, a click on the minimap (the old Map button
+// hides while the minimap is up: one way in, Robin 2026-12-16). The map
+// closes, the body walks the whole way at walking pace and ends on the spot,
+// turned to face the lot with the camera behind it.
+await check('the minimap opens the map, and Walk there walks the roads, round a roundabout, and ends facing the lot', async () => {
   const r = await evx(`(async () => {
     const c = window.__city, p = window.__player, s = c.spawn, m = c.world.map;
     const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -946,7 +1022,8 @@ await check('Walk there on the map walks the roads, round a roundabout, and ends
       if (w && w.points.some((q) => rings.some(([n, R]) => Math.hypot(q.x - n[0], q.z - n[1]) < R))
         && (!pick || w.length < pick.length)) pick = w;
     }
-    document.getElementById('mapbtn').click();
+    const mapBtnShown = getComputedStyle(document.getElementById('mapbtn')).display !== 'none';
+    document.getElementById('minimap').click();
     const t0 = Date.now();
     while (!window.__overview && Date.now() - t0 < 8000) await new Promise((r) => setTimeout(r, 50));
     window.__overview.openCard(pick.lot);
@@ -960,7 +1037,7 @@ await check('Walk there on the map walks the roads, round a roundabout, and ends
     while (p.goal && secs < pick.length / 3.2 + 20) { c.step(20, 0.05, false); secs += 1; }
     const end = pick.points[pick.points.length - 1];
     const out = {
-      lot: pick.lot, metres: Math.round(pick.length), button, jump, walking, secs, said: p.lastWalk,
+      lot: pick.lot, metres: Math.round(pick.length), mapBtnShown, button, jump, walking, secs, said: p.lastWalk,
       off: +Math.hypot(p.pos.x - end.x, p.pos.z - end.z).toFixed(2),
       facing: +Math.abs(wrap(p.yaw - pick.face)).toFixed(3),
       camera: +Math.abs(wrap(Math.atan2(p.camDir.x, p.camDir.z) - pick.face - Math.PI)).toFixed(3),
@@ -972,7 +1049,7 @@ await check('Walk there on the map walks the roads, round a roundabout, and ends
     return out;
   })()`, 180000);
   return {
-    ok: /^Walk there · \d+ m$/.test(r.button || '') && r.jump === 'Jump there' && r.walking && r.mapGone
+    ok: !r.mapBtnShown && /^Walk there · \d+ m$/.test(r.button || '') && r.jump === 'Jump there' && r.walking && r.mapGone
       && r.said === 'arrived' && r.off < 0.5 && r.facing < 0.05 && r.camera < 0.1
       && r.secs <= Math.ceil(r.metres / 3.2) + 4,
     ...r,
@@ -1050,6 +1127,87 @@ await check('desktop HUD: folds to its title once you have walked, "?" opens it 
   };
 }, { picture: true });
 
+// The minimap (js/minimap.js; walk test 3, 2026-12-16, opened the full map
+// eight times in one walk to learn which way it faced). It is heading-up:
+// what the camera looks at is drawn straight above the visitor, what is to
+// the camera's right is to the right. Both are measured against the camera
+// itself (its own matrix), and the building you were sent to must be drawn
+// ahead of you with its name on it; after a quarter turn of the camera, off
+// to one side. A 2D canvas, so it is in no draw budget: what can go wrong is
+// the picture, and the corner it sits in.
+await check('the minimap: in its corner clear of the HUD, heading-up, the shop in front drawn ahead and named', async () => {
+  const shop = lots[0];
+  const r = await call((slug) => {
+    const c = window.__city, p = window.__player, m = c.minimap, V = c.world.THREE.Vector3;
+    const flat = (v) => { const h = Math.hypot(v.x, v.z) || 1; return { x: v.x / h, z: v.z / h }; };
+    const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+    const read = (lot) => {
+      const f = flat(c.camera.getWorldDirection(new V()));
+      const rt = flat(new V().setFromMatrixColumn(c.camera.matrixWorld, 0));
+      const at = (dx, dz) => m.project(p.pos.x + dx, p.pos.z + dz);
+      const st = m.state();
+      return { ahead: at(f.x * 10, f.z * 10), right: at(rt.x * 10, rt.z * 10), lot: m.project(lot.x, lot.z),
+        heading: st.heading, labels: st.labels.map((l) => l.name), road: st.road, failed: st.failed, scale: st.scale };
+    };
+    c.teleport(slug);
+    c.step(2, 1 / 60);
+    const held = c.lots.find((l) => l.slug === slug);
+    const lot = c.lotById(held.lot);
+    const before = read(lot);
+    c.controls.rotateLeft(Math.PI / 2);
+    c.controls.update();
+    c.step(2, 1 / 60);
+    const after = read(lot);
+    const a = c.audit();
+    return {
+      name: held.name.toUpperCase(), roadName: (c.world.map.roads.find((q) => q.id === lot.road) || {}).name || null,
+      turned: +Math.abs(wrap(after.heading - before.heading)).toFixed(3), before, after,
+      rect: a.minimap, hud: a.hudRect, topbar: a.topbar, mapbtn: a.mapbtn, mute: a.mute, viewport: a.viewport,
+    };
+  }, shop.slug);
+  const overlaps = (p, q) => !!p && !!q && !(p.x + p.w <= q.x || q.x + q.w <= p.x || p.y + p.h <= q.y || q.y + q.h <= p.y);
+  const inView = (q) => !!q && q.x >= 0 && q.y >= 0 && q.x + q.w <= r.viewport[0] + 1 && q.y + q.h <= r.viewport[1] + 1;
+  const px = (q, x, y) => Math.abs(q.x - x) <= 1 && Math.abs(q.y - y) <= 1;
+  const straight = (v) => px(v.ahead, 0, -10 * v.scale) && px(v.right, 10 * v.scale, 0);
+  const named = r.before.labels.some((n) => r.name.startsWith(n.replace(/…$/, '')));
+  return {
+    ok: inView(r.rect) && !overlaps(r.rect, r.hud) && !overlaps(r.rect, r.mapbtn) && !overlaps(r.rect, r.mute)
+      && !r.before.failed && !r.after.failed && straight(r.before) && straight(r.after)
+      && Math.abs(r.before.lot.x) < 2 && r.before.lot.y < -10 && named && r.before.road === r.roadName
+      && Math.abs(r.turned - Math.PI / 2) < 0.05 && Math.abs(r.after.lot.y) < 3 && Math.abs(r.after.lot.x) > 10,
+    named, turned: r.turned, rect: r.rect,
+    before: { ahead: r.before.ahead, right: r.before.right, lot: r.before.lot, road: r.before.road, labels: r.before.labels.slice(0, 4) },
+    after: { ahead: r.after.ahead, right: r.after.right, lot: r.after.lot },
+  };
+}, { picture: true });
+
+// ...and a walk under way: "Walk there" to the farthest lot by road puts the
+// end of the walk on the rim with how far it still is, and stopping takes it
+// away again.
+await check('the minimap: a long walk shows its end on the rim with the metres left, and stopping clears it', async () => {
+  const r = await call(() => {
+    const c = window.__city, p = window.__player, m = c.minimap, s = c.spawn;
+    c.teleport({ x: s.x, z: s.z, yaw: s.yaw });
+    c.step(2, 1 / 60);
+    let far = null;
+    for (const id of Object.keys(c.world.lots)) {
+      const w = c.wayTo(id);
+      if (w && (!far || w.length > far.length)) far = { id, length: w.length };
+    }
+    c.walkToLot(far.id);
+    c.step(2, 1 / 60);
+    const st = m.state();
+    p.stopWalk();
+    c.step(1, 1 / 60);
+    return { lot: far.id, metres: Math.round(far.length), pin: st.pin, R: st.size / 2, after: m.state().pin };
+  });
+  return {
+    ok: !!r.pin && r.pin.rim && Math.abs(Math.hypot(r.pin.x, r.pin.y) - (r.R - 9)) < 1.5
+      && Math.abs(r.pin.metres - r.metres) < 5 && r.after === null,
+    ...r,
+  };
+});
+
 await check('phone HUD: the stick is there, in view, and the hint says so', async () => {
   // Metrics AND touch AND the coarse-pointer media query — the last is what
   // actually gates the stick, so it is asserted rather than assumed.
@@ -1067,12 +1225,26 @@ await check('phone HUD: the stick is there, in view, and the hint says so', asyn
   };
 }, { picture: true });
 
+// A phone's bottom-left is the stick's, so the minimap takes the other
+// corner, over the mute button; it must stay in view and on nothing.
+await check('phone: the minimap is in view, clear of the stick, the mute button and the panel', async () => {
+  const a = await call(() => { window.__city.step(2, 1 / 60); return { ...window.__city.audit(), mm: window.__city.minimap.state() }; });
+  const overlaps = (p, q) => !!p && !!q && !(p.x + p.w <= q.x || q.x + q.w <= p.x || p.y + p.h <= q.y || q.y + q.h <= p.y);
+  const inView = (r) => !!r && r.x >= 0 && r.y >= 0 && r.x + r.w <= a.viewport[0] + 1 && r.y + r.h <= a.viewport[1] + 1;
+  return {
+    ok: !!a.minimap && inView(a.minimap) && !overlaps(a.minimap, a.stickRect) && !overlaps(a.minimap, a.mute)
+      && !overlaps(a.minimap, a.hudRect) && !overlaps(a.minimap, a.mapbtn) && a.mm.size >= 90 && !a.mm.failed,
+    minimap: a.minimap, size: a.mm.size, stick: a.stickRect, mute: a.mute, hud: a.hudRect, viewport: a.viewport,
+  };
+});
+
 // The phone panel used to fill nearly half the screen with render stats and
 // housekeeping prose, and the Map button — an inline anchor, so its height was
 // ignored — wrapped onto a second row and painted over the panel's corner.
 // Both are asserted here because both were visible on a real phone and green
-// in CI: what the check did not measure, it could not see.
-await check('phone HUD: one short panel, the Map button beside it, nothing on top of anything', async () => {
+// in CI: what the check did not measure, it could not see. Since 2026-12-16
+// the way to the map is the minimap, and the button stays hidden under it.
+await check('phone HUD: one short panel, the minimap the way to the map, nothing on top of anything', async () => {
   const a = await call(() => window.__city.audit());
   const overlaps = (p, q) => !!p && !!q && !(p.x + p.w <= q.x || q.x + q.w <= p.x || p.y + p.h <= q.y || q.y + q.h <= p.y);
   const inView = (r) => !!r && r.x >= 0 && r.y >= 0 && r.x + r.w <= a.viewport[0] + 1 && r.y + r.h <= a.viewport[1] + 1;
@@ -1080,11 +1252,12 @@ await check('phone HUD: one short panel, the Map button beside it, nothing on to
   return {
     // collapsed: the city gets the screen, and the panel still says how to move
     ok: share <= 0.2 && !a.stats && !a.meta && a.controls && /walk/i.test(a.controlsText)
-      // the way back is a real touch target, in view, clear of the panel
-      && !!a.mapbtn && a.mapbtn.h >= 44 && inView(a.mapbtn) && !overlaps(a.mapbtn, a.hudRect)
+      // the way to the map is a real touch target, in view, clear of the
+      // panel, and the only one
+      && !!a.minimap && a.minimap.h >= 44 && inView(a.minimap) && !overlaps(a.minimap, a.hudRect) && !a.mapbtn
       // and the rest is one tap away
       && !!a.help && a.help.h >= 34,
-    sharePct: Math.round(share * 100), hud: a.hudRect, map: a.mapbtn, help: a.help,
+    sharePct: Math.round(share * 100), hud: a.hudRect, minimap: a.minimap, mapbtn: a.mapbtn, help: a.help,
     stats: a.stats, meta: a.meta, controls: a.controlsText,
   };
 }, { picture: true });
@@ -1192,15 +1365,15 @@ if (vacant.length) {
   }, { picture: true });
 }
 
-await check('embed keeps the title and the movement hint, drops the housekeeping', async () => {
+await check('embed keeps the title and the movement hint, drops the housekeeping and the minimap', async () => {
   await open(`plot=${perma.slug}&embed=1`);
   const r = await call(() => { window.__city.step(30, 1 / 60); return { a: window.__city.audit(), pos: window.__player.pos.toArray() }; });
   const a = r.a;
   const outside = near([r.pos[0], r.pos[2]], [permaSpot.x, permaSpot.z], 0.6);
   return {
-    ok: a.embed && a.hud && a.controls && /walk/i.test(a.controlsText) && !a.stats && !a.meta && !a.overflowX
+    ok: a.embed && a.hud && a.controls && /walk/i.test(a.controlsText) && !a.stats && !a.meta && !a.overflowX && !a.minimap
       && !!a.outlink && a.outlink.href === `https://otra.city/s/${perma.slug}` && a.tagline.startsWith(perma.name) && outside,
-    badge: a.outlink && a.outlink.href, tagline: a.tagline, stats: a.stats, meta: a.meta,
+    badge: a.outlink && a.outlink.href, tagline: a.tagline, stats: a.stats, meta: a.meta, minimap: a.minimap,
     overflowX: a.overflowX, spawnedOutsideTheLot: outside,
   };
 }, { picture: true });

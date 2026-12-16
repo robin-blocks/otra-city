@@ -60,6 +60,7 @@
     "square-promo-card-maker": "west-4",
     "stand-atlas-jojo": "ne-east-4",
     "subtext-phrasebook": "boulevard-end-south-7",
+    "thread-index": "boulevard-end-west-4",
     "tiny-stream": "east-6",
     "tmps-fyi": "boulevard-end-south-10",
     "travel-itinerary-template": "west-1",
@@ -260,6 +261,11 @@
       "x": -100,
       "z": -11.5,
       "yaw": 0
+    },
+    "boulevard-end-west-4": {
+      "x": -100,
+      "z": 11.5,
+      "yaw": 3.141592653589793
     },
     "east-1": {
       "x": 151.5,
