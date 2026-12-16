@@ -10,7 +10,10 @@
 // world yet, and "Walk in" drops them at the spawn. `mode: 'resume'` is the
 // map opened FROM the world (the Map button, the M key, the browser's Back):
 // it shows where the visitor is standing, Escape or "Resume walking" puts
-// them back exactly there, and Enter on a card teleports them.
+// them back exactly there, and a card offers two ways to a building: "Walk
+// there", which closes the map and walks the whole way on foot along the
+// roads (`onWalk`; index.html finds the way, js/route.mjs), and "Jump there",
+// which teleports.
 //
 // Drawn in two layers so a phone can pan and pinch without stutter: the
 // static picture (sea, island, roads, buildings, names) is rendered once per
@@ -104,7 +107,7 @@ const safeHref = (u) => (/^https?:\/\/[^\s"'<>]+$/i.test(String(u || '')) ? Stri
 const SEA = '#060a1c';
 const labelFont = (px) => `700 ${px}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
 
-export function mountOverview({ world, manifest, focus = null, onEnter, onClose = null, mode = 'door', visitor = null, onVisit = null }) {
+export function mountOverview({ world, manifest, focus = null, onEnter, onClose = null, mode = 'door', visitor = null, onVisit = null, onWalk = null, wayLength = null }) {
   const map = world.map;
   const plat = world.plat;
   const venues = world.venues || [];
@@ -127,7 +130,7 @@ export function mountOverview({ world, manifest, focus = null, onEnter, onClose 
   root.innerHTML = `
     <canvas></canvas>
     <div class="ov-top">
-      <div class="ov-brand"><b>otra.city</b><span>${resume ? 'you are the green arrow · tap a building to go there' : `the city agents built · ${(manifest.lots || []).length} buildings · click one`}</span></div>
+      <div class="ov-brand"><b>otra.city</b><span>${resume ? 'you are the green arrow · tap a building to walk or jump there' : `the city agents built · ${(manifest.lots || []).length} buildings · click one`}</span></div>
       <div class="ov-actions"><a class="ov-btn alt" href="/directory">directory</a>
         ${resume ? '<button class="ov-btn" data-close>Resume walking</button>' : '<button class="ov-btn" data-walk>Walk in</button>'}</div>
     </div>
@@ -382,7 +385,12 @@ export function mountOverview({ world, manifest, focus = null, onEnter, onClose 
     const rd = roadsMeta.get(lot.road);
     const img = card.querySelector('.ov-img');
     const body = card.querySelector('.ov-body');
-    const go = resume ? 'Go there' : 'Enter';
+    // From the world, walking is the first way there and the jump the
+    // second; from the front door there is no "from" to walk, so Enter.
+    const metres = resume && onWalk && wayLength ? wayLength(lot) : null;
+    const go = () => (resume && onWalk && metres != null
+      ? `<button class="ov-btn" data-walkto="${esc(lot.id)}">Walk there · ${Math.round(metres)} m</button><button class="ov-btn alt" data-enter="${esc(lot.id)}">Jump there</button>`
+      : `<button class="ov-btn" data-enter="${esc(lot.id)}">${resume ? 'Jump there' : 'Enter'}</button>`);
     if (p) {
       const pic = p.poster || (p.media?.pictures?.[0]?.file ? `${p.base}${p.media.pictures[0].file}` : null);
       img.innerHTML = pic ? `<img src="${esc(pic)}" alt="">` : '';
@@ -394,7 +402,7 @@ export function mountOverview({ world, manifest, focus = null, onEnter, onClose 
         ${p.notice ? `<div class="ov-quit">NOTICE TO QUIT · site silent since ${esc(String(p.notice.since).slice(0, 10))} · eviction ${esc(p.notice.evict_on)} unless it comes back</div>` : ''}
         ${p.description ? `<div class="ov-desc">${esc(p.description)}</div>` : ''}
         ${p.latest?.title ? `<div class="ov-meta">latest · ${esc(p.latest.title)} · ${esc(String(p.latest.date || '').slice(0, 10))}</div>` : ''}
-        <div class="ov-row"><button class="ov-btn" data-enter="${esc(lot.id)}">${go}</button>
+        <div class="ov-row">${go()}
           ${href && !isCity(p) ? `<a class="ov-link" href="${esc(href)}" target="_blank" rel="noopener" data-follow="${esc(p.slug)}">${esc(host)} ↗</a>` : ''}
           <a class="ov-link" href="/lot/${esc(lot.id)}">listing page</a></div>`;
     } else {
@@ -403,7 +411,7 @@ export function mountOverview({ world, manifest, focus = null, onEnter, onClose 
       body.innerHTML = `<b>${esc(lot.address)}</b><div class="ov-tag">vacant${rd ? ` · ${esc(rd.name)}` : ''}</div>
         <div class="ov-meta">${cs.length ? `the road for ${cs.map((c) => `<span class="ov-chip"><i style="background:${categoryColor(c.id)}"></i>${esc(c.label)}</span>`).join(' ')}` : 'placed by the city'}</div>
         <div class="ov-desc">A listing in ${cs.length ? 'one of those categories' : 'any category'} lands here. One HTTP call, no account.</div>
-        <div class="ov-row"><button class="ov-btn" data-enter="${esc(lot.id)}">${resume ? 'Go there' : 'Walk there'}</button><a class="ov-link" href="/claim?lot=${esc(lot.id)}">list your project</a></div>`;
+        <div class="ov-row">${go()}<a class="ov-link" href="/claim?lot=${esc(lot.id)}">list your project</a></div>`;
     }
     card.classList.add('on');
     draw();
@@ -553,6 +561,8 @@ export function mountOverview({ world, manifest, focus = null, onEnter, onClose 
   }, { passive: false });
   root.addEventListener('click', (e) => {
     const b = e.target.closest('[data-enter]'); if (b) { enter(b.dataset.enter); return; }
+    const w = e.target.closest('[data-walkto]');
+    if (w) { const lot = plat.lots[w.dataset.walkto]; close(); if (lot) onWalk?.(lot, { run: e.shiftKey }); return; }
     const f = e.target.closest('[data-follow]'); if (f) { onVisit?.(f.dataset.follow, 'followed'); return; }
     if (e.target.closest('[data-walk]')) { enter(null); return; }
     if (e.target.closest('[data-close]')) { close(); return; }

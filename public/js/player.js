@@ -58,6 +58,14 @@ export const CAM = {
   // of the pavement; these are +-64 degrees of look, and are swapped in and
   // out with the mode.
   fpPolar: [0.45, 2.7],
+  // While the body walks by itself (a click on the ground, "Walk there" on the
+  // map) the camera eases round to look along the way, at this rate per
+  // second: about 90% of a turn in a second. Walk test 2 saw only ~8 m of
+  // pavement ahead because the camera kept facing the shopfronts
+  // (docs/agent-presence/design.md, Robin 2026-12-16). Keys and the stick
+  // steer relative to the camera, so they never turn it.
+  look: 2.4,
+  faceFor: 2,       // seconds an arrival may spend turning to face a building
 };
 
 export class PlayerController {
@@ -85,9 +93,10 @@ export class PlayerController {
     // Keys and the stick always win. `reach` is how far away a spot may be:
     // far enough for a shopfront or two, near enough that crossing the city
     // is still a walk you choose step by step (docs/agent-presence/design.md).
-    this.goal = null;          // { x, z, run, best, stall } while walking
+    this.goal = null;          // { x, z, run, best, stall, look, path, i, face } while walking
     this.lastWalk = null;      // 'arrived' | 'blocked' | 'cancelled' | 'too far'
     this.reach = 20;
+    this.look = null;          // { az, k }: a look turn asked for this frame, applied to the rig
     this.followPos = new THREE.Vector3();
     // The camera, as three separate facts:
     //   camDir   which way the rig points, unit, target -> camera
@@ -129,6 +138,22 @@ export class PlayerController {
       ? this.orbitRig(orbit, args)
       : orbit(...args));
 
+    // A drag during a walk is the visitor taking the camera back: it stops
+    // turning to look along the way until the next walk. A press that does not
+    // travel is a click, and the click starts a new walk that looks again.
+    // (Not OrbitControls' 'start' event: that fires for the wheel too, and a
+    // zoom is not a choice of where to look.)
+    const el = controls.domElement;
+    let press = null;
+    el.addEventListener('pointerdown', (e) => { press = { id: e.pointerId, x: e.clientX, y: e.clientY }; });
+    el.addEventListener('pointermove', (e) => {
+      if (press && e.pointerId === press.id && this.goal
+        && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 8) this.goal.look = false;
+    });
+    const release = () => { press = null; };
+    el.addEventListener('pointerup', release);
+    el.addEventListener('pointercancel', release);
+
     addEventListener('keydown', (e) => {
       if (KEYS.has(e.code)) {
         this.keys.add(e.code);
@@ -149,7 +174,21 @@ export class PlayerController {
       this.lastWalk = 'too far';
       return false;
     }
-    this.goal = { x, z, run, best: d, stall: 0 };
+    this.goal = { x, z, run, best: d, stall: 0, look: true, path: null, i: 0, face: null };
+    this.lastWalk = null;
+    return true;
+  }
+
+  // Walk a way through several points, the last one the destination: the
+  // body's half of "Walk there" on the map (the page finds the way along the
+  // roads, js/route.mjs). No reach: the way is walked, every metre of it,
+  // and it ends like any walk, arrived, blocked or taken over. `face` is the
+  // yaw to turn to on arrival, the building the walk was to.
+  walkPath(points, { run = false, face = null } = {}) {
+    const pts = (points || []).filter((q) => Number.isFinite(q?.x) && Number.isFinite(q?.z));
+    if (!pts.length) { this.goal = null; this.lastWalk = 'too far'; return false; }
+    const d = Math.hypot(pts[0].x - this.pos.x, pts[0].z - this.pos.z);
+    this.goal = { x: pts[0].x, z: pts[0].z, run, best: d, stall: 0, look: true, path: pts, i: 0, face, turned: 0 };
     this.lastWalk = null;
     return true;
   }
@@ -158,6 +197,31 @@ export class PlayerController {
     if (!this.goal) return;
     this.goal = null;
     this.lastWalk = why;
+  }
+
+  // How far the rig's heading is from `az`, the short way, in radians.
+  // Headings are the rig's direction, target -> camera: the camera BEHIND
+  // someone facing `az - PI`.
+  lookLeft(az) {
+    const cur = Math.atan2(this.camDir.x, this.camDir.z);
+    return Math.atan2(Math.sin(az - cur), Math.cos(az - cur));
+  }
+
+  // Ask the camera to come round, this frame, towards heading `az`. Applied
+  // in update() once the rig has been read back, so a drag between frames is
+  // in it first. Returns how far it still has to go before this frame's share.
+  lookTurn(az, dt) {
+    this.look = { az, k: 1 - Math.exp(-CAM.look * dt) };
+    return this.lookLeft(az);
+  }
+
+  // This frame's share of the look turn, keeping the rig's height: the
+  // visitor's own pitch and zoom are theirs.
+  turnRig({ az, k }) {
+    const a = Math.atan2(this.camDir.x, this.camDir.z) + this.lookLeft(az) * k;
+    const y = this.camDir.y;
+    const h = Math.sqrt(Math.max(0, 1 - y * y));
+    this.camDir.set(Math.sin(a) * h, y, Math.cos(a) * h);
   }
 
   // Touch joystick feed. Push to the rim to run; below the dead zone it's idle.
@@ -424,17 +488,40 @@ export class PlayerController {
       this.stopWalk('cancelled');
     } else if (this.enabled && this.goal) {
       const g = this.goal;
-      const dx = g.x - this.pos.x;
-      const dz = g.z - this.pos.z;
-      const dist = Math.hypot(dx, dz);
-      if (dist < 0.3) {
-        this.stopWalk('arrived');
+      let dx = g.x - this.pos.x;
+      let dz = g.z - this.pos.z;
+      let dist = Math.hypot(dx, dz);
+      // a point on the way, not the end of it: walked through, not stopped at
+      const last = !g.path || g.i >= g.path.length - 1;
+      if (!last && dist < 0.8) {
+        g.i++;
+        g.x = g.path[g.i].x; g.z = g.path[g.i].z;
+        dx = g.x - this.pos.x; dz = g.z - this.pos.z;
+        dist = Math.hypot(dx, dz);
+        g.best = dist; g.stall = 0;
+      }
+      const end = !g.path || g.i >= g.path.length - 1;
+      if (end && (dist < 0.3 || g.turned > 0)) {
+        // There. A walk to a building turns to face it, as a visitor would,
+        // and the camera comes round with it; then the walk is over and the
+        // picture stays still (a picture stays true until the agent acts).
+        if (g.face != null && g.turned < CAM.faceFor) {
+          g.turned += dt;
+          this.yaw = g.face;
+          if (!g.look || Math.abs(this.lookTurn(g.face + Math.PI, dt)) < 0.02) this.stopWalk('arrived');
+        } else {
+          this.stopWalk('arrived');
+        }
       } else {
         // ease in over the last metre or so, so the body stops ON the spot
         // instead of sailing past it
-        const speed = Math.min(g.run ? this.runSpeed : this.walkSpeed, 0.6 + dist * 3);
+        const top = g.run ? this.runSpeed : this.walkSpeed;
+        const speed = end ? Math.min(top, 0.6 + dist * 3) : top;
         desired.set(dx / dist, 0, dz / dist).multiplyScalar(speed);
         this.yaw = Math.atan2(dx, dz);
+        // look along the way; the last half metre is too short a line to
+        // take a direction from
+        if (g.look && dist > 0.5) this.lookTurn(Math.atan2(-dx, -dz), dt);
         // Something in the way (a post, a planter, a person) shows up as a
         // walk that stops getting closer. Give up rather than push forever:
         // seeing that you stopped short is part of the walk.
@@ -488,6 +575,9 @@ export class PlayerController {
     // the rig now. (Behind the visitor a drag or scroll never gets here:
     // orbitRig has already taken it as the rig and written the camera.)
     if (!this.camera.position.equals(this.camWrote)) this.readRig();
+    // the look turn asked for above, applied to the rig now that it has been
+    // read back: the visitor's own drags are in it, and this goes on top
+    if (this.look) { this.turnRig(this.look); this.look = null; }
     this.followPos.lerp(this._v[4].set(this.pos.x, this.pos.y + 1.15, this.pos.z), 1 - Math.exp(-10 * dt));
     if (this.firstPerson) {
       this.eyeRig();

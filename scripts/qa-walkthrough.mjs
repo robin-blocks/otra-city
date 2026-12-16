@@ -848,6 +848,137 @@ await check('a drag settles as fast at 10 fps as at 60 (the camera\'s easing cou
   return { ok: r.stepped > 0.9 && r.looped > 0.9 && Math.abs(r.looped - r.stepped) < 0.05, ...r };
 });
 
+// While the body walks by itself the camera comes round to look along the
+// way (docs/agent-presence/design.md, Robin 2026-12-16): walk test 2 saw only
+// ~8 m ahead because the camera kept facing the shopfronts. Keys steer
+// relative to the camera, so they never turn it; a drag during a walk hands
+// the camera back for the rest of that walk.
+await check('a walk turns the camera to look along the way; a drag hands it back; keys never turn it', async () => {
+  const r = await call(() => {
+    // undrawn throughout: what is read is where the rig points, not a picture
+    const c = window.__city, p = window.__player, s = c.spawn, cv = c.renderer.domElement;
+    const az = () => Math.atan2(p.camDir.x, p.camDir.z);
+    const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+    const aside = () => {
+      c.teleport({ x: s.x, z: s.z, yaw: s.yaw });
+      c.step(10, 1 / 60, false);
+      c.controls.rotateLeft(Math.PI / 2);   // the camera off to one side (damping is off here)
+      c.controls.update();
+      c.step(2, 1 / 60, false);
+      return az();
+    };
+    const fx = Math.sin(s.yaw), fz = Math.cos(s.yaw);
+    const want = Math.atan2(-fx, -fz);      // the rig behind a walk along the spawn's facing
+    c.pause();
+    try {
+      aside();
+      p.walkTo(p.pos.x + fx * 10, p.pos.z + fz * 10);
+      const start = Math.abs(wrap(az() - want));
+      c.step(60, 1 / 60, false);
+      const oneSec = Math.abs(wrap(az() - want));
+      let f = 0;
+      while (p.goal && f < 600) { c.step(10, 1 / 60, false); f += 10; }
+      const end = Math.abs(wrap(az() - want));
+      const arrived = p.lastWalk;
+      // a drag ten frames into a walk: no more turning for the rest of it
+      aside();
+      p.walkTo(p.pos.x + fx * 10, p.pos.z + fz * 10);
+      c.step(10, 1 / 60, false);
+      const ev = (type, x) => cv.dispatchEvent(new PointerEvent(type, { clientX: x, clientY: 300, bubbles: true, button: 0, buttons: 1, pointerId: 11 }));
+      ev('pointerdown', 400); ev('pointermove', 440); ev('pointerup', 440);
+      const handed = !!p.goal && p.goal.look === false;
+      const d0 = az();
+      c.step(60, 1 / 60, false);
+      const drift = Math.abs(wrap(az() - d0));
+      p.stopWalk();
+      // a second of strafing leaves the camera where it was
+      const k0 = aside();
+      p.keys.add('KeyD');
+      c.step(60, 1 / 60, false);
+      p.keys.clear();
+      c.step(5, 1 / 60, false);
+      const keys = Math.abs(wrap(az() - k0));
+      return { start: +start.toFixed(3), oneSec: +oneSec.toFixed(3), end: +end.toFixed(3), arrived, handed, drift: +drift.toFixed(4), keys: +keys.toFixed(4) };
+    } finally {
+      c.resume();
+    }
+  });
+  return { ok: r.start > 1.2 && r.oneSec < 0.3 && r.end < 0.02 && r.arrived === 'arrived' && r.handed && r.drift < 0.01 && r.keys < 0.01, ...r };
+});
+
+// "Walk there" on the map (Robin 2026-12-16): every lot has a way along the
+// roads from the spawn, every point of it inside the walkable world, ending
+// on the spot outside the lot that a jump lands on. Computed, not walked:
+// walking all of them is minutes on a runner.
+await check(`every lot has a way along the roads from the spawn, inside the world (${everyLot.length} lots)`, async () => {
+  const r = await call(() => {
+    const c = window.__city, s = c.spawn, w = c.world;
+    c.teleport({ x: s.x, z: s.z, yaw: s.yaw });
+    const bad = [];
+    let longest = 0;
+    for (const lot of Object.values(w.lots)) {
+      const way = c.wayTo(lot.id);
+      const sp = w.standingPoint(lot);
+      const end = way && way.points[way.points.length - 1];
+      const out = way ? way.points.filter((q) => !w.contains(q.x, q.z)).length : -1;
+      if (!way || !Number.isFinite(way.length) || Math.hypot(end.x - sp.x, end.z - sp.z) > 0.01 || out) bad.push({ lot: lot.id, way: !!way, out });
+      else longest = Math.max(longest, way.length);
+    }
+    return { lots: Object.keys(w.lots).length, bad: bad.slice(0, 8), badCount: bad.length, longest: Math.round(longest) };
+  });
+  return { ok: r.lots === everyLot.length && r.badCount === 0, ...r };
+});
+
+// ...and walked once, through the map's own card: from the spawn to the
+// nearest lot whose way goes round a roundabout. The map closes, the body
+// walks the whole way at walking pace and ends on the spot, turned to face
+// the lot with the camera behind it.
+await check('Walk there on the map walks the roads, round a roundabout, and ends facing the lot', async () => {
+  const r = await evx(`(async () => {
+    const c = window.__city, p = window.__player, s = c.spawn, m = c.world.map;
+    const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+    c.teleport({ x: s.x, z: s.z, yaw: s.yaw });
+    c.step(10, 1 / 60, false);
+    const rings = (m.roundabouts || []).map((r) => [m.nodes[r.at], r.outer_r]);
+    let pick = null;
+    for (const id of Object.keys(c.world.lots)) {
+      const w = c.wayTo(id);
+      if (w && w.points.some((q) => rings.some(([n, R]) => Math.hypot(q.x - n[0], q.z - n[1]) < R))
+        && (!pick || w.length < pick.length)) pick = w;
+    }
+    document.getElementById('mapbtn').click();
+    const t0 = Date.now();
+    while (!window.__overview && Date.now() - t0 < 8000) await new Promise((r) => setTimeout(r, 50));
+    window.__overview.openCard(pick.lot);
+    const btn = document.querySelector('#overview .ov-card [data-walkto]');
+    const button = btn ? btn.textContent : null;
+    const jump = document.querySelector('#overview .ov-card [data-enter]')?.textContent || null;
+    btn?.click();
+    c.pause();                     // closing the map restarted the render loop
+    const walking = !!p.goal;
+    let secs = 0;
+    while (p.goal && secs < pick.length / 3.2 + 20) { c.step(20, 0.05, false); secs += 1; }
+    const end = pick.points[pick.points.length - 1];
+    const out = {
+      lot: pick.lot, metres: Math.round(pick.length), button, jump, walking, secs, said: p.lastWalk,
+      off: +Math.hypot(p.pos.x - end.x, p.pos.z - end.z).toFixed(2),
+      facing: +Math.abs(wrap(p.yaw - pick.face)).toFixed(3),
+      camera: +Math.abs(wrap(Math.atan2(p.camDir.x, p.camDir.z) - pick.face - Math.PI)).toFixed(3),
+    };
+    await new Promise((r) => setTimeout(r, 300));
+    out.mapGone = !document.getElementById('overview');
+    c.step(1, 1 / 60);             // the arrival, drawn for the picture
+    c.resume();
+    return out;
+  })()`, 180000);
+  return {
+    ok: /^Walk there · \d+ m$/.test(r.button || '') && r.jump === 'Jump there' && r.walking && r.mapGone
+      && r.said === 'arrived' && r.off < 0.5 && r.facing < 0.05 && r.camera < 0.1
+      && r.secs <= Math.ceil(r.metres / 3.2) + 4,
+    ...r,
+  };
+}, { picture: true });
+
 // --- the HUD, on the three surfaces it ships to -----------------------------
 // Invariants the HUD has broken before: the movement hint must survive every
 // trim (an embed with no hint is a city nobody can walk), the stick exists
