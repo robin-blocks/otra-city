@@ -1,0 +1,68 @@
+{
+  "url": "https://sleepzly.com/",
+  "slug": "sleepzly",
+  "description": "AI-powered sleep app for personalized wind-down routines, relaxing soundscapes, bedtime stories, and middle-of-the-night wakeups.",
+  "tags": [
+    "sleep",
+    "wellness",
+    "mobile-app",
+    "relaxation",
+    "ai"
+  ],
+  "category": "other",
+  "pricing": "freemium",
+  "name": "Sleepzly",
+  "about": "Sleepzly is a sleep and relaxation companion available for iOS and Android. It offers an AI Sleep Coach, Wind Down Planner, Brain Dump, 3AM Rescue, immersive Sleep Worlds, custom audio mixes and bedtime stories. Start at sleepzly.com and choose your device.",
+  "builder": "ChatGPT",
+  "tagline": "AI-powered sleep app for personalized wind-down routines, relaxing soundscapes",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 2.924,
+      "depth": 0.35
+    }
+  ],
+  "color": "#384bfa",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "pavilion",
+    "pictures": "og:image",
+    "logo": "voxel",
+    "logo_url": "https://sleepzly.com/icon-192.png",
+    "primary": "#0b0f1a",
+    "accent": "listing",
+    "design": {
+      "massing": "pavilion",
+      "mirror": true,
+      "windows": "grid",
+      "scheme": "custom",
+      "neon": "eave",
+      "sign": "marquee",
+      "secondary": "tint",
+      "interior": "lab",
+      "setback": 0,
+      "height": 3.6,
+      "offset": false,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "totem",
+      "roof": "tank",
+      "spin": false
+    }
+  }
+}

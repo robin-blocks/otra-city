@@ -55,6 +55,7 @@
     "shellwire": "boulevard-14",
     "si-inspo": "ne-north-4",
     "signal": "boulevard-3",
+    "sleepzly": "boulevard-end-west-5",
     "soar-agent": "north-1",
     "songluna-ai": "east-3",
     "square-promo-card-maker": "west-4",
@@ -266,6 +267,11 @@
       "x": -100,
       "z": 11.5,
       "yaw": 3.141592653589793
+    },
+    "boulevard-end-west-5": {
+      "x": -112,
+      "z": -11.5,
+      "yaw": 0
     },
     "east-1": {
       "x": 151.5,
