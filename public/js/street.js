@@ -15,8 +15,15 @@
 // with a match budget to keep (scripts/venue-check.mjs, MATCH_CALLS). Now the
 // whole street costs the same dozen or so draw calls at forty lots or four
 // hundred: one more per 64 boards.
+//
+// A claimed lot also gets a BLADE SIGN (city-map.mjs, BLADE): its name on a
+// double-sided panel over the board, facing along the pavement, which is how
+// a shop is named to somebody walking past it. It is built the same way: its
+// pole, bracket and panel are instances of kinds the board already uses, and
+// its faces share an atlas per 64 lots — so a blade costs the street one draw
+// call per 64 lots, and not one per lot.
 import * as THREE from 'three';
-import { lotToWorld, BOARD_LOCAL, LOT_HALF } from '/js/city-map.mjs';
+import { lotToWorld, BOARD_LOCAL, BLADE, LOT_HALF } from '/js/city-map.mjs';
 import { createInstancer, mergedQuads } from '/js/geom.js';
 
 export { LOT_HALF };
@@ -24,6 +31,8 @@ export { LOT_HALF };
 const BOARD_W = 512;
 const BOARD_H = 320;
 const ATLAS_COLS = 8;   // 8 x 8 boards of 512 x 320 = 4096 x 2560, inside every GPU's texture cap
+const BLADE_W = 320;    // a blade's face is 0.8 x 0.52 m: 8 x 8 of them is 2560 x 1664
+const BLADE_H = 208;
 
 const mat = (color, opts = {}) =>
   new THREE.MeshStandardMaterial({ color, roughness: 0.92, ...opts });
@@ -153,6 +162,55 @@ function drawBoard(x, ox, oy, { address, title, subtitle, foot1, foot2, color, f
   x.restore();
 }
 
+// Draw one blade face into a context at (ox, oy), 320 x 208: the name and
+// nothing else, as large as it will go. It is read from across a pavement or
+// down a street, so size beats detail; the address, the tagline and the link
+// are on the board under it. The search is for the largest size at which
+// every WORD fits a line (a name is broken mid-word only if even the smallest
+// size cannot hold it) and the wrapped lines fit the height.
+//
+// The lettering may be condensed to `squeeze` of its width before it is made
+// smaller: most names are one or two words, and a ten-letter word in Menlo at
+// full width would otherwise be set at two-thirds of the size a short one
+// gets. One factor for the whole face, so its lines match.
+const BLADE_TEXT = { pad: 26, px: 64, min: 18, lead: 1.12, squeeze: 0.8 };
+function drawBlade(x, ox, oy, { name, color }) {
+  const W = BLADE_W - 2 * BLADE_TEXT.pad;
+  const H = BLADE_H - 2 * BLADE_TEXT.pad;
+  const room = W / BLADE_TEXT.squeeze;   // the widest a line may be before condensing
+  const words = String(name || '').trim().split(/\s+/).filter(Boolean);
+  let px = BLADE_TEXT.px;
+  let lines = [];
+  let lead = 0;
+  for (;;) {
+    x.font = `700 ${px}px Menlo, monospace`;
+    lead = Math.round(px * BLADE_TEXT.lead);
+    lines = wrapText(x, name, room);
+    const wordsFit = words.every((w) => x.measureText(w).width <= room);
+    // a line's ink is about 0.8 of its size: the first and last lines need
+    // that much, and the gaps between them a full lead each
+    if ((wordsFit && (lines.length - 1) * lead + px * 0.8 <= H) || px <= BLADE_TEXT.min) break;
+    px -= 2;
+  }
+  const widest = Math.max(1, ...lines.map((t) => x.measureText(t).width));
+  const sx = Math.min(1, W / widest);
+  x.save();
+  x.translate(ox, oy);
+  x.fillStyle = '#0d0a14';
+  x.fillRect(0, 0, BLADE_W, BLADE_H);
+  x.strokeStyle = color;
+  x.lineWidth = 8;
+  x.strokeRect(10, 10, BLADE_W - 20, BLADE_H - 20);
+  x.textAlign = 'center';
+  x.textBaseline = 'middle';
+  x.fillStyle = '#f2f0fa';
+  x.translate(BLADE_W / 2, BLADE_H / 2);
+  x.scale(sx, 1);
+  const top = -((lines.length - 1) * lead) / 2;
+  lines.forEach((t, i) => x.fillText(t, 0, top + i * lead));
+  x.restore();
+}
+
 // What a claimed lot's board says. When the project shipped something in
 // the last month (its changelog, api/changelog.mjs), the line under the
 // tagline says what, in the shop's colour, instead of who built the board.
@@ -248,6 +306,53 @@ function boardFrame(lot) {
   return { x: p.x, z: p.z, matrix: o.matrix.clone() };
 }
 
+// The blade's two faces in world space, one looking each way along the
+// pavement. Each is its own quad rather than one quad seen from both sides,
+// so the name reads left to right from either side.
+function bladeFrames(lot) {
+  const p = lotToWorld(lot, BLADE.lx, (BLADE.z[0] + BLADE.z[1]) / 2);
+  const y = (BLADE.y[0] + BLADE.y[1]) / 2;
+  const o = new THREE.Object3D();
+  return [1, -1].map((side) => {
+    o.position.set(p.x, y, p.z);
+    o.rotation.set(0, lot.yaw + side * Math.PI / 2, 0);
+    o.updateMatrix();
+    return o.matrix.clone();
+  });
+}
+
+// Where a blade's hardware goes, in world space: the pole behind the board,
+// the bracket along the top of the panel, the panel's centre.
+//
+// None of it is in the way of a walk. The panel and the bracket are instances
+// of 'backing', which is not a collider: the visitor's rays (shins, hips and
+// head, js/player.js) stop under 2 m and the panel starts at 2.6, and the
+// camera's occlusion probe — which does use the colliders — must not pull the
+// shot in every time a sign passes behind the visitor's head. The pole is a
+// collider up to 1.8 m, like the board's post beside it, so a visitor can't
+// walk through it; above that it is 'backing' too.
+const BLADE_POLE = { w: 0.09, solid: 1.8, top: BLADE.y[1] + 0.08 };
+function bladeParts(lot) {
+  const at = (lz) => lotToWorld(lot, BLADE.lx, lz);
+  const pole = at(BLADE.pole);
+  const zc = (BLADE.z[0] + BLADE.z[1]) / 2;
+  const panel = at(zc);
+  const reach = BLADE.z[1] + 0.05 - BLADE.pole;      // bracket: pole to just past the panel
+  const arm = at(BLADE.pole + reach / 2);
+  const ry = lot.yaw;
+  const w = BLADE_POLE.w;
+  return {
+    poleLow: { x: pole.x, y: BLADE_POLE.solid / 2, z: pole.z, ry, sx: w, sy: BLADE_POLE.solid, sz: w },
+    poleHigh: { x: pole.x, y: (BLADE_POLE.solid + BLADE_POLE.top) / 2, z: pole.z, ry, sx: w, sy: BLADE_POLE.top - BLADE_POLE.solid, sz: w },
+    // the bracket overlaps the panel's top edge by a centimetre: no gap of sky
+    // between them, and no two faces at one depth
+    arm: { x: arm.x, y: BLADE.y[1] + 0.02, z: arm.z, ry, sx: 0.06, sy: 0.06, sz: reach },
+    panel: { x: panel.x, y: (BLADE.y[0] + BLADE.y[1]) / 2, z: panel.z, ry, sx: 0.06, sy: BLADE.y[1] - BLADE.y[0], sz: BLADE.z[1] - BLADE.z[0] },
+    // a finial in the shop's colour, like the cube on the board's post
+    cube: { x: pole.x, y: BLADE_POLE.top + 0.05, z: pole.z, ry, sx: 0.12, sy: 0.12, sz: 0.12 },
+  };
+}
+
 // A claimed board's cube glows in its plot's own colour, so the colour is the
 // instance's and this material puts it on the EMISSIVE: three applies an
 // instance colour to the diffuse, which for a near-black base is invisible.
@@ -277,47 +382,71 @@ function instanceGlowMaterial() {
   return m;
 }
 
-// Every claimed lot's board at once: hardware into the street's instancer,
-// faces returned for the atlas. Sizes and materials are the ones each board
-// used to build for itself, so the street looks as it did.
+// Every claimed lot's board and blade at once: hardware into the street's
+// instancer, faces returned for the atlases. The board's sizes and materials
+// are the ones each board used to build for itself, so the street looks as it
+// did; the blade reuses the board's kinds, so it adds no draw call of its own
+// beyond its atlas.
 function claimedBoards(inst, lots) {
   const unit = new THREE.BoxGeometry(1, 1, 1);
   inst.kind('plot_post', unit, new THREE.MeshStandardMaterial({ color: 0x241f38 }), { collide: true });
   inst.kind('plot_cube', unit, instanceGlowMaterial());
   const faces = [];
+  const blades = [];
   for (const plot of lots) {
     const accent = new THREE.Color(plot.notice ? NOTICE_RED : plot.color || '#47f2ff');
+    const glow = cubeGlow(accent);
     const f = boardFrame(plot);
     inst.add('plot_post', { x: f.x, y: 0.48, z: f.z, sx: 0.16, sy: 0.95, sz: 0.16 });
-    inst.add('plot_cube', { x: f.x, y: 1.0, z: f.z, sx: 0.18, sy: 0.18, sz: 0.18, color: cubeGlow(accent) });
+    inst.add('plot_cube', { x: f.x, y: 1.0, z: f.z, sx: 0.18, sy: 0.18, sz: 0.18, color: glow });
     inst.add('backing', { x: f.x, y: 1.34, z: f.z, ry: plot.yaw, rx: -0.3, sx: 1.78, sy: 1.16, sz: 0.06 });
+    // the slug is what the visit counter files a click under (index.html)
+    const link = { name: plot.name, url: plot.url, slug: plot.slug };
     faces.push({
       matrix: f.matrix,
       fields: plot.notice ? noticeFields(plot) : claimedFields(plot, '#' + accent.getHexString()),
-      // the slug is what the visit counter files a click under (index.html)
-      link: { name: plot.name, url: plot.url, slug: plot.slug },
+      link,
     });
+    const b = bladeParts(plot);
+    inst.add('plot_post', b.poleLow);
+    inst.add('backing', b.poleHigh);
+    inst.add('backing', b.arm);
+    inst.add('backing', b.panel);
+    inst.add('plot_cube', { ...b.cube, color: glow });
+    blades.push({ matrices: bladeFrames(plot), fields: { name: plot.name, color: '#' + accent.getHexString() }, link });
   }
-  return faces;
+  return { faces, blades };
 }
 
-// Board faces, any number: one atlas texture and one merged mesh per 64.
-function boardAtlases(parent, interactables, faces, prefix) {
+// How a sort of face is drawn into an atlas cell and laid into the world:
+// a board is one quad, a blade two (one each way along the pavement).
+const BOARD_CELL = {
+  w: BOARD_W, h: BOARD_H, draw: drawBoard,
+  quads: (b, uv) => [{ matrix: b.matrix, w: 1.7, h: 1.06, dz: 0.036, uv }],
+};
+const BLADE_CELL = {
+  w: BLADE_W, h: BLADE_H, draw: drawBlade,
+  // 6 mm proud of the panel, as a board's face is of its backing
+  quads: (b, uv) => b.matrices.map((matrix) => ({ matrix, w: BLADE.face[0], h: BLADE.face[1], dz: 0.036, uv })),
+};
+
+// Faces of one sort, any number: one atlas texture and one merged mesh per 64.
+function faceAtlases(parent, interactables, faces, prefix, cell) {
   const per = ATLAS_COLS * ATLAS_COLS;
   for (let start = 0; start < faces.length; start += per) {
     const chunk = faces.slice(start, start + per);
     const cols = Math.min(ATLAS_COLS, chunk.length);
     const rows = Math.ceil(chunk.length / cols);
     const c = document.createElement('canvas');
-    c.width = cols * BOARD_W;
-    c.height = rows * BOARD_H;
+    c.width = cols * cell.w;
+    c.height = rows * cell.h;
     const x = c.getContext('2d');
-    const quads = chunk.map((b, i) => {
+    const quads = chunk.flatMap((b, i) => {
       const col = i % cols;
       const row = Math.floor(i / cols);
-      drawBoard(x, col * BOARD_W, row * BOARD_H, b.fields);
+      cell.draw(x, col * cell.w, row * cell.h, b.fields);
       // atlas cell -> uv; v = 1 is the canvas top
-      return { matrix: b.matrix, w: 1.7, h: 1.06, dz: 0.036, uv: [col / cols, 1 - (row + 1) / rows, (col + 1) / cols, 1 - row / rows] };
+      return cell.quads(b, [col / cols, 1 - (row + 1) / rows, (col + 1) / cols, 1 - row / rows]);
     });
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -325,8 +454,10 @@ function boardAtlases(parent, interactables, faces, prefix) {
     const mesh = new THREE.Mesh(mergedQuads(quads), new THREE.MeshBasicMaterial({ map: tex }));
     mesh.name = `${prefix}:${start / per}`;
     const links = chunk.map((b) => b.link);
-    // the link for whichever quad a ray hit: two triangles per quad, in order
-    mesh.userData.linkAt = (faceIndex) => links[Math.floor(faceIndex / 2)] || null;
+    // the link for whichever quad a ray hit: two triangles per quad, and the
+    // same number of quads for every face, in order
+    const tris = 2 * (quads.length / chunk.length);
+    mesh.userData.linkAt = (faceIndex) => links[Math.floor(faceIndex / tris)] || null;
     parent.add(mesh);
     interactables.push(mesh);
   }
@@ -402,11 +533,12 @@ export async function loadStreet(scene, { surface = (m) => m } = {}) {
   // lots use it, and a kind nobody used (no vacant lots, say) draws nothing
   const inst = createInstancer(g, colliders);
   inst.kind('backing', new THREE.BoxGeometry(1, 1, 1), mat(0x241f38, { roughness: 0.8 }));
-  const plotFaces = claimedBoards(inst, manifest.lots);
+  const claimed = claimedBoards(inst, manifest.lots);
   const vac = vacantLots(inst, manifest.vacant || [], surface);
   const meshes = inst.flush();
-  boardAtlases(g, interactables, plotFaces, 'plot_boards');
-  boardAtlases(g, interactables, vac.faces, 'vacant_boards');
+  faceAtlases(g, interactables, claimed.faces, 'plot_boards', BOARD_CELL);
+  faceAtlases(g, interactables, vac.faces, 'vacant_boards', BOARD_CELL);
+  faceAtlases(g, interactables, claimed.blades, 'plot_blades', BLADE_CELL);
   const marker = meshes.marker || null;
   const dummy = new THREE.Object3D();
 

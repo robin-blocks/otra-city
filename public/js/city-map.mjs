@@ -75,6 +75,35 @@ export const LOT_YARD = 2.5;
 export const FENCE_FILL = 8;
 export const FILL_CELL = 0.5;   // the grid the closing is computed on
 export const BOARD_LOCAL = [3.4, 5.45];   // the info board, in lot metres: beside the frontage, on the pavement
+// The blade sign: the lot's name on a double-sided panel at right angles to
+// the frontage, hung from a bracket on a slim pole that rises behind the
+// board. It exists because nothing else names a shop to the pavement: walking
+// along it, a fascia and the board are both edge-on, and standing at the
+// door, the ordinary chase camera's frame tops out about 3.9 m up the façade,
+// under every template fascia (3.65 m and up). The panel faces along the
+// pavement, so a walker reads it face on.
+//
+// Its size and place are what the frame at the door allows. Arriving at a
+// lot, the camera is 4.0 to 5.2 m behind the visitor depending on which way
+// the lot faces (index.html's placeAt offsets it along world x), and from the
+// nearest of those the frame's top edge is about 3.4 m up at the panel's
+// outer edge. So the panel is 0.6 m tall, and sits a little nearer the door
+// than the board's centre: over the board's own place, its corner went under
+// the Map button. scripts/qa-walkthrough.mjs measures all of it from every
+// shop's door.
+//
+// It stands on the pavement rather than on the building because the street
+// knows where a lot's front line is, not where its façade is: a shop may
+// stand back from the line, and a bracket fixed to the line would float in
+// front of it. Lot metres across and out (lx, lz); world metres up (the
+// pavement's top is 0.3).
+export const BLADE = {
+  lx: 3.0,              // beside the door, over the door's side of the board (which spans 2.55..4.25)
+  pole: 5.12,           // behind the board's top edge (lz 5.28), in front of the lot line
+  z: [5.15, 6.05],      // the panel, inner edge to outer: clear of the standing line at 6.7
+  y: [2.6, 3.2],        // over every head and the ordinary camera (2.55), under the frame's top
+  face: [0.8, 0.52],    // the lettered face, inside the panel's rim
+};
 
 const round = (v) => Math.round(v * 1e4) / 1e4;
 // Yaw stays exact: an axis-aligned road gives an exact multiple of PI/2, and a
