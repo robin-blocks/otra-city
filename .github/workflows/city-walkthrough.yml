@@ -51,7 +51,12 @@ jobs:
     # 25 -> 45 on 2026-12-02, by the same rule: at 45 plots and 87 lots the
     # walks that passed took 21-24 min, and three of the six before this were
     # killed at 25 — one of them two seconds after its last check passed.
-    timeout-minutes: 45
+    # 45 -> 60 on 2026-12-16, by the same rule: the walk-test checks (#234-#236)
+    # took the walk from 22-25 min to 31-38 min at 87 lots, then #223 grew the
+    # city to 109. The same checks run 40% slower on some runners than others
+    # (every lot's frontage: 3.4 s a lot on one, 4.8 s on another), so the slow
+    # end is what counts, and it was within a few minutes of 45.
+    timeout-minutes: 60
     permissions:
       contents: read
     steps:

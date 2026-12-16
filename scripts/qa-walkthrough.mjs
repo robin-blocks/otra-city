@@ -135,7 +135,16 @@ const open = async (query = '', path = '/') => {
   return load;
 };
 
-const teleport = (x, z, yaw, dist = 5, height = 2.2) => call((a) => {
+// Drawing, for the long sweeps. On the runners' software renderer a drawn
+// frame costs most of a second, and the sweeps stood at the top of the walk's
+// bill by drawing it: three or four frames a lot, one per half-second walked
+// down every road, and the page's own render loop drawing another between any
+// two calls (see `loop` below). Where a sweep reads only where the visitor got
+// to, it says so: a teleport with draw = false, and a walk that draws only its
+// last stretch ('last', so the picture shows where it arrived) or nothing
+// ('none'). Everything else draws as it always did. The light pool's warm pass
+// depends on that, because it compiles every material by drawing it.
+const teleport = (x, z, yaw, dist = 5, height = 2.2, draw = true) => call((a) => {
   const p = window.__player, c = window.__city;
   p.pos.set(a.x, p.pos.y, a.z);
   p.vel.set(0, 0, 0);
@@ -146,18 +155,19 @@ const teleport = (x, z, yaw, dist = 5, height = 2.2) => call((a) => {
   c.controls.target.set(p.pos.x, ty, p.pos.z);
   c.camera.position.set(p.pos.x - Math.sin(p.yaw) * a.dist, ty + a.height, p.pos.z - Math.cos(p.yaw) * a.dist);
   c.controls.update();
-  c.step(2, 1 / 60);
+  c.step(2, 1 / 60, a.draw);
   return { x: +p.pos.x.toFixed(2), z: +p.pos.z.toFixed(2) };
-}, { x, z, yaw, dist, height });
+}, { x, z, yaw, dist, height, draw });
 
-const walk = (seconds, sx = 0, sy = 1) => call((a) => {
+const walk = (seconds, sx = 0, sy = 1, draw = 'every') => call((a) => {
   const p = window.__player;
   const before = { x: p.pos.x, z: p.pos.z };
   let minY = p.pos.y, bad = 0;
   p.setStick(a.sx, a.sy);
   const frames = Math.round(a.seconds * 60);
   for (let i = 0; i < frames; i += 30) {
-    window.__city.step(Math.min(30, frames - i), 1 / 60);
+    const last = i + 30 >= frames;
+    window.__city.step(Math.min(30, frames - i), 1 / 60, a.draw === 'every' || (a.draw === 'last' && last));
     minY = Math.min(minY, p.pos.y);
     if (!Number.isFinite(p.pos.x) || !Number.isFinite(p.pos.y) || !Number.isFinite(p.pos.z)) bad += 1;
   }
@@ -169,7 +179,14 @@ const walk = (seconds, sx = 0, sy = 1) => call((a) => {
     minY: +minY.toFixed(2),
     nonFinite: bad,
   };
-}, { seconds, sx, sy });
+}, { seconds, sx, sy, draw });
+
+// The page's own render loop is a second clock and, here, a second renderer:
+// between any two of this file's calls it draws a whole frame nobody reads,
+// and a sweep is hundreds of calls. The sweeps stop it and step the world
+// themselves, as measure() does, and start it again after, for the checks
+// that read the page as it runs.
+const loop = (on) => call((a) => { if (a) window.__city.resume(); else window.__city.pause(); }, on);
 
 const measure = () => call(() => {
   const c = window.__city;
@@ -266,6 +283,7 @@ await check(`a street name plate at each end of every named road (${namePlates(m
 // trimmed end to the other. This is what catches an invisible wall (a fence
 // seam) and anything standing on the road, which a flood fill of the fence
 // alone cannot see.
+await loop(false);   // through the shimmer sweep
 for (const road of map.roads) {
   const segs = roadSegments(map, road.id);
   await check(`${road.name || road.id} is walkable end to end (${segs.length} segment${segs.length === 1 ? '' : 's'})`, async () => {
@@ -280,8 +298,8 @@ for (const road of map.roads) {
       const a = [s.a[0] + s.ux * (s.trimA + 1), s.a[1] + s.uz * (s.trimA + 1)];
       const b = [s.a[0] + s.ux * stop, s.a[1] + s.uz * stop];
       const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      await teleport(a[0], a[1], faceYaw(s.ux, s.uz));
-      const r = await walk(L / 5.6 + 1.5);   // run speed, plus a margin to arrive
+      await teleport(a[0], a[1], faceYaw(s.ux, s.uz), 5, 2.2, false);
+      const r = await walk(L / 5.6 + 1.5, 0, 1, 'last');   // run speed, plus a margin to arrive
       // Progress ALONG the road: the avatar keeps running past the end into
       // the roundabout (or up to the dead end's kerb), so "near the end point"
       // would fail on a road that is perfectly walkable.
@@ -314,7 +332,8 @@ await check('a click on the ground walks there, a drag does not, a far spot is r
       cv.dispatchEvent(new PointerEvent('pointerdown', { clientX: x, clientY: y, bubbles: true, button: 0, pointerId: 9 }));
       cv.dispatchEvent(new PointerEvent('pointerup', { clientX: x2, clientY: y2, bubbles: true, button: 0, pointerId: 9 }));
     };
-    const until = (max) => { let f = 0; while (p.goal && f < max) { c.step(1, 1 / 60); f++; } return +(f / 60).toFixed(2); };
+    // a tick at a time until the walk ends, undrawn: where it ended is what is read
+    const until = (max) => { let f = 0; while (p.goal && f < max) { c.step(1, 1 / 60, false); f++; } return +(f / 60).toFixed(2); };
     c.teleport(a.slug);
     c.step(30, 1 / 60);
     const from = p.pos.clone();
@@ -365,8 +384,8 @@ await check(`every lot's standing point is clear and its frontage is walkable ($
     for (const l of everyLot) {
       const t0 = Date.now();
       const sp = standingPoint(l);
-      const at = await teleport(sp.x, sp.z, sp.yaw);
-      const r = await walk(1.2);
+      const at = await teleport(sp.x, sp.z, sp.yaw, 5, 2.2, false);
+      const r = await walk(1.2, 0, 1, 'none');
       const ms = Date.now() - t0;
       if (ms > 10000) slow.push({ lot: l.id, ms });
       const toward = lotToWorld(l, 0, 3);            // 3 m in front of the centre: the frontage
@@ -407,7 +426,7 @@ await check(`nothing shimmers: no two surfaces share a depth (spawn + ${lots.len
   // nothing: the camera does not move after a teleport and no animation moves
   // a surface in depth.
   const at = async (label, x, z, yaw) => {
-    await teleport(x, z, yaw);
+    await teleport(x, z, yaw, 5, 2.2, false);
     const r = await evx(`(() => {
       window.__city.step(4, 1 / 60);
       // A coarser stride than the venue check's: that one sweeps thirteen
@@ -428,6 +447,7 @@ await check(`nothing shimmers: no two surfaces share a depth (spawn + ${lots.len
   seen.sort((a, b) => b.percent - a.percent);
   return { ok: bad.length === 0, worstThree: seen.slice(0, 3), over: bad };
 });
+await loop(true);
 
 const door = shops[0];
 const inFront = (l, d, dist = 5, height = 2.2) => { const p = lotToWorld(l, 0, d); return teleport(p.x, p.z, l.yaw + Math.PI, dist, height); };
@@ -513,6 +533,7 @@ const bladeCentre = (l) => {
   const p = lotToWorld(l, BLADE.lx, (BLADE.z[0] + BLADE.z[1]) / 2);
   return [p.x, (BLADE.y[0] + BLADE.y[1]) / 2, p.z];
 };
+await loop(false);   // through the pavement walk
 await check(`from every shop's door, its blade sign is in the frame (${shops.length} shops, the arrival camera)`, async () => {
   const structure = await call((a) => {
     const c = window.__city;
@@ -535,7 +556,7 @@ await check(`from every shop's door, its blade sign is in the frame (${shops.len
     const r = await call((a) => {
       const c = window.__city;
       c.teleport({ x: a.sp.x, z: a.sp.z, yaw: a.sp.yaw });
-      c.step(30, 1 / 60);
+      c.step(30, 1 / 60, a.last);   // projection only; the last shop is drawn for the picture
       c.camera.updateMatrixWorld();
       const mesh = c.street.group.children.find((o) => o.name === `plot_blades:${Math.floor(a.i / 64)}`);
       if (!mesh) return { missing: true };
@@ -563,7 +584,7 @@ await check(`from every shop's door, its blade sign is in the frame (${shops.len
         underHud: hits(rect('hud')), underMap: hits(rect('mapbtn')),
         camera: +window.__player.camDist.toFixed(2),
       };
-    }, { sp, i, want: bladeCentre(l) });
+    }, { sp, i, want: bladeCentre(l), last: l === shops[shops.length - 1] });
     if (r.missing) { bad.push({ lot: l.slug, missing: true }); continue; }
     const margin = Math.min(r.box[0], r.box[1], r.view[0] - r.box[2], r.view[1] - r.box[3]);
     const ok = !r.behind && margin >= 0 && !r.underHud && !r.underMap && r.off < 0.05;
@@ -588,14 +609,15 @@ await check(`walking the pavement under the blade signs, nothing is in the way (
     const a = lotToWorld(l, BLADE.lx - 4, lz);
     const b = lotToWorld(l, BLADE.lx + 3, lz);
     const ux = (b.x - a.x) / 7, uz = (b.z - a.z) / 7;
-    await teleport(a.x, a.z, faceYaw(ux, uz));
-    const r = await walk(1.6);
+    await teleport(a.x, a.z, faceYaw(ux, uz), 5, 2.2, false);
+    const r = await walk(1.6, 0, 1, 'none');
     const along = (r.to[0] - a.x) * ux + (r.to[1] - a.z) * uz;
     const aside = Math.abs(-(r.to[0] - a.x) * uz + (r.to[1] - a.z) * ux);
     if (!(along >= 7 && aside < 0.2 && r.nonFinite === 0)) bad.push({ lot: l.slug, along: +along.toFixed(2), aside: +aside.toFixed(2) });
   }
   return { ok: blvdLots.length > 0 && bad.length === 0, blocked: bad.slice(0, 6), blockedCount: bad.length };
 });
+await loop(true);
 
 // --- the budget, at two fixed vantage points -------------------------------
 // On a fresh page: the walks above took the visitor round the stadium, which
@@ -696,7 +718,7 @@ const drag = async (dx) => {
   await mouse('mousePressed', x0, { buttons: 1, clickCount: 1 });
   for (let i = 1; i <= 30; i++) {
     await mouse('mouseMoved', x0 + (dx * i) / 30, { buttons: 1 });
-    await call(() => window.__city.step(1, 1 / 60));     // a 60 fps drag
+    await call(() => window.__city.step(1, 1 / 60, false));     // a 60 fps drag: a tick, not a drawn frame
   }
   await mouse('mouseReleased', x0 + dx, { buttons: 0, clickCount: 1 });
 };
@@ -704,6 +726,10 @@ const cam = () => call(() => {
   const p = window.__player;
   return { want: +p.camWant.toFixed(2), dist: +p.camDist.toFixed(2), fp: p.firstPerson };
 });
+// With the loop stopped (see `loop`), each move of the drag is followed by
+// exactly one tick of 1/60 s, which is what the drag above says it is. With
+// the loop running, a frame of real time could land between any two moves.
+await loop(false);
 await check('a drag that swings the camera into a shopfront leaves the zoom alone, and turning back restores the view', async () => {
   // Beside a shop's door, walked up against its frontage, the camera behind
   // in the road; then half a turn (a drag of half the view's height), which
@@ -712,8 +738,8 @@ await check('a drag that swings the camera into a shopfront leaves the zoom alon
   const tried = [];
   for (const shop of shops.slice(0, 4)) {
     const p = lotToWorld(shop, 3, 8);
-    await teleport(p.x, p.z, shop.yaw + Math.PI);
-    await walk(2, 0, 0.6);                                // until the frontage stops you
+    await teleport(p.x, p.z, shop.yaw + Math.PI, 5, 2.2, false);
+    await walk(2, 0, 0.6, 'none');                        // until the frontage stops you
     const start = await cam();
     const half = await call(() => Math.round(innerHeight / 2));
     await drag(half);
@@ -734,6 +760,7 @@ await check('a drag that swings the camera into a shopfront leaves the zoom alon
   }
   return { ok: false, why: 'no shop frontage got into the lens, so nothing was tested', tried };
 }, { picture: true });
+await loop(true);
 
 // Below 20 fps the render loop used to cap each frame at 0.05 s, so the world
 // ran slow and a held key walked 2.3 m/s at 15 fps, 1.5 at 10. Here the loop
