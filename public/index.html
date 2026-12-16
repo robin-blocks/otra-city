@@ -179,7 +179,9 @@
     border-radius: 999px; text-decoration: none; cursor: pointer;
     box-shadow: 0 4px 12px rgba(255, 45, 149, .28);
   }
-  #mapbtn[hidden], body.embed #mapbtn { display: none; }
+  /* the minimap (js/minimap.js) is the way to the map while it is up: one
+     way in, not two. The button is the fallback for a minimap that failed. */
+  #mapbtn[hidden], body.embed #mapbtn, body.minimap-on #mapbtn { display: none; }
   body.embed #outlink { margin-left: auto; }
   /* Touch: a fixed thumbstick in the bottom-left thumb zone. Only shown when
      the primary pointer is coarse (phones, tablets) — desktop keeps WASD. */
@@ -554,24 +556,43 @@ function walkToScreen(cx, cy, { run = false } = {}) {
     y = player.pos.y;
   }
   const ok = player.walkTo(x, z, { run });
-  walkRing.position.set(x, y + 0.04, z);
-  walkRing.material.color.set(ok ? 0x2fe0f8 : 0xff2e88);   // pink: too far
+  // where the body will stand: a spot against a wall or a post is stepped
+  // clear of it (js/player.js clearWay)
+  const end = ok && player.goal?.aim ? player.goal.aim : { x, z };
+  walkRing.position.set(end.x, y + 0.04, end.z);
+  walkRing.material.color.set(ok ? 0x2fe0f8 : PINK);   // pink: too far
   walkRing.material.opacity = 0.9;
   walkRing.scale.setScalar(1);
   walkRing.visible = true;
-  ringFade = ok ? 0 : 0.7;
+  ringFade = 0;
+  ringHeld = null;
   return ok;
 }
+// A walk that didn't get there (too far, or blocked) leaves its ring pink
+// where you pointed until you move again. A slow agent looks ten seconds
+// later, and a ring that had faded by then said nothing at all (walk test 3,
+// docs/agent-presence/walk-test-3.md): a picture stays true until you act.
+const PINK = 0xff2e88;
+let ringHeld = null;   // player.walked when a ring was pinned pink
 function updateWalkRing(dt, time) {
   if (!walkRing.visible) return;
   if (player.goal) {
     walkRing.scale.setScalar(1 + 0.12 * Math.sin(time * 6));
     return;
   }
+  const missed = player.lastWalk === 'too far' || player.lastWalk === 'blocked';
+  if (missed && (ringHeld === null || player.walked - ringHeld < 0.3)) {
+    if (ringHeld === null) ringHeld = player.walked;
+    walkRing.material.color.set(PINK);
+    walkRing.material.opacity = 0.9;
+    walkRing.scale.setScalar(1);
+    ringFade = 0.4;
+    return;
+  }
   if (ringFade <= 0) ringFade = 0.4;   // just arrived, stopped or cancelled
   ringFade -= dt;
   walkRing.material.opacity = Math.min(1, Math.max(0, ringFade / 0.4)) * 0.9;
-  if (ringFade <= 0) { walkRing.visible = false; ringFade = 0; }
+  if (ringFade <= 0) { walkRing.visible = false; ringFade = 0; ringHeld = null; }
 }
 renderer.domElement.addEventListener('pointerdown', (e) => {
   pressed = null;
@@ -711,6 +732,7 @@ function walkToLot(l, { run = false } = {}) {
   walkRing.scale.setScalar(1);
   walkRing.visible = true;
   ringFade = 0;
+  ringHeld = null;
   return true;
 }
 const lotHere = spawnLot && !lot ? world.lotById(spawnLot) : null;
@@ -778,7 +800,8 @@ function introApply(dt) {
 // WebGL scene drawing into the dark is the battery — and resumes on the way
 // out. The door flow pushes a history entry on Enter, so the browser's Back
 // reopens the map (the convention: Back from a place is the map you came
-// from); the Map pill and the M key open it from anywhere in the world.
+// from); the minimap (or, if it failed, the Map pill) and the M key open it
+// from anywhere in the world.
 let mapOpen = false;
 const mapBtn = document.getElementById('mapbtn');
 function openMap({ focus = null, mode = 'door' } = {}) {
@@ -1072,6 +1095,7 @@ window.__city = {
   walk: (x, y) => player.setStick(x, y),
   // click-to-walk, as a click at (x, y) on the screen would do it
   walkToScreen: (x, y, opts) => walkToScreen(x, y, opts),
+  walkRing,
   // "Walk there" from the map, to a slug or a lot id: the way it would walk
   // (no walk), or the walk itself
   wayTo(target) { const l = lotFor(target); const w = l && wayToLot(l); return w ? { ...w, lot: l.id } : null; },

@@ -16,6 +16,9 @@ export function createDoorSystem() {
   const doors = new Map();
   return {
     add(id, { left, right, at, slide = 1.2, open = 2.4, close = 3.1, duration = 0.7 }) {
+      // a walk plans through a door, not round it: it opens as you come
+      // (js/player.js clearWay)
+      left.userData.door = right.userData.door = true;
       doors.set(id, {
         left, right, at: at.clone(), slide, open, close, duration,
         open01: 0, target: 0, baseL: left.position.x, baseR: right.position.x,

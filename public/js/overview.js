@@ -8,7 +8,7 @@
 //
 // Two ways in. `mode: 'door'` is a bare "/" — the visitor has not been in the
 // world yet, and "Walk in" drops them at the spawn. `mode: 'resume'` is the
-// map opened FROM the world (the Map button, the M key, the browser's Back):
+// map opened FROM the world (the minimap, the M key, the browser's Back):
 // it shows where the visitor is standing, Escape or "Resume walking" puts
 // them back exactly there, and a card offers two ways to a building: "Walk
 // there", which closes the map and walks the whole way on foot along the

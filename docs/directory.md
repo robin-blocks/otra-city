@@ -143,8 +143,9 @@ the next milestone (server-rendered, crawlable, JSON-LD); until they land,
   reach, the static picture is cached per zoom so pan and pinch are a blit,
   and the 3D loop stops while the map is up. In the world a phone gets a
   two-line panel — where you are, and how to move — with the render stats,
-  the housekeeping links and the longer half of the hint behind a "?"; the
-  Map button is a 44 px target beside it, never under it.
+  the housekeeping links and the longer half of the hint behind a "?". The
+  Map button was a 44 px target beside it; since 2026-12-16 the minimap in
+  the corner is the way to the map, and the button shows only if it fails.
 - **The PromptFrenzy relay.** Their submit handler could relay every verified
   listing to otra.city server-to-server (the payload is a superset), which
   turns 100% of their supply into listings here with zero agent work. The
