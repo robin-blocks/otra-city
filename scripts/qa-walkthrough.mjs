@@ -302,6 +302,49 @@ await check('the stick dead zone holds, and full deflection walks', async () => 
   return { ok: still.moved < 0.05 && moved.moved > 2, deadZone: still.moved, full: moved.moved };
 });
 
+// Click (or tap) the ground to walk there (docs/agent-presence/design.md).
+// From a lot's standing point, the spot is 2.5 m onto the lot: the frontage
+// the sweep below proves walkable. A still click walks to it and stops on it;
+// a drag is the camera's; a spot past the reach is refused; keys take over.
+await check('a click on the ground walks there, a drag does not, a far spot is refused', async () => {
+  const lot = lots[Math.floor(lots.length / 2)];
+  return call((a) => {
+    const c = window.__city, p = window.__player, cv = c.renderer.domElement;
+    const press = (x, y, x2 = x, y2 = y) => {
+      cv.dispatchEvent(new PointerEvent('pointerdown', { clientX: x, clientY: y, bubbles: true, button: 0, pointerId: 9 }));
+      cv.dispatchEvent(new PointerEvent('pointerup', { clientX: x2, clientY: y2, bubbles: true, button: 0, pointerId: 9 }));
+    };
+    const until = (max) => { let f = 0; while (p.goal && f < max) { c.step(1, 1 / 60); f++; } return +(f / 60).toFixed(2); };
+    c.teleport(a.slug);
+    c.step(30, 1 / 60);
+    const from = p.pos.clone();
+    const tx = from.x + Math.sin(p.yaw) * 2.5, tz = from.z + Math.cos(p.yaw) * 2.5;
+    const v = new c.camera.position.constructor(tx, from.y, tz).project(c.camera);
+    const sx = ((v.x + 1) / 2) * innerWidth, sy = ((1 - v.y) / 2) * innerHeight;
+    // a drag of 40 px from the same spot: the camera's, not a walk
+    press(sx, sy, sx + 40, sy);
+    const dragged = !!p.goal;
+    press(sx, sy);
+    const started = !!p.goal;
+    const secs = until(600);
+    const off = Math.hypot(p.pos.x - tx, p.pos.z - tz);
+    const arrived = p.lastWalk;
+    const far = p.walkTo(p.pos.x + p.reach + 5, p.pos.z);
+    const farSaid = p.lastWalk;
+    p.walkTo(from.x, from.z);
+    c.step(10, 1 / 60);
+    p.keys.add('KeyS');
+    c.step(2, 1 / 60);
+    p.keys.clear();
+    const keysSaid = p.lastWalk;
+    return {
+      ok: !dragged && started && arrived === 'arrived' && off < 0.5 && secs < 3
+        && far === false && farSaid === 'too far' && keysSaid === 'cancelled' && !p.goal,
+      lot: a.slug, dragged, started, arrived, off: +off.toFixed(2), secs, far, farSaid, keysSaid,
+    };
+  }, { slug: lot.slug });
+});
+
 // --- every lot on the plat, claimed or vacant ------------------------------
 // Stand where /lot/<id> puts a visitor and step onto the lot: the standing
 // point is clear, the frontage is walkable, and nothing is clamped away.

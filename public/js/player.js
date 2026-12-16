@@ -80,6 +80,14 @@ export class PlayerController {
     this.walked = 0;       // metres walked since the page loaded
     this.walkSpeed = 3.2;
     this.runSpeed = 5.6;
+    // Click (or tap) to walk: a spot on the ground the body walks to by
+    // itself, in a straight line, until it is there or something stops it.
+    // Keys and the stick always win. `reach` is how far away a spot may be:
+    // far enough for a shopfront or two, near enough that crossing the city
+    // is still a walk you choose step by step (docs/agent-presence/design.md).
+    this.goal = null;          // { x, z, run, best, stall } while walking
+    this.lastWalk = null;      // 'arrived' | 'blocked' | 'cancelled' | 'too far'
+    this.reach = 20;
     this.followPos = new THREE.Vector3();
     // The camera, as three separate facts:
     //   camDir   which way the rig points, unit, target -> camera
@@ -129,6 +137,27 @@ export class PlayerController {
     });
     addEventListener('keyup', (e) => this.keys.delete(e.code));
     addEventListener('blur', () => this.keys.clear());
+  }
+
+  // Walk to a spot on the ground. Refused (false) beyond `reach`, measured
+  // flat, so a spot up a stand counts by how far away it is, not how high.
+  // A refused spot still ends the walk in hand: you pointed somewhere new.
+  walkTo(x, z, { run = false } = {}) {
+    const d = Math.hypot(x - this.pos.x, z - this.pos.z);
+    if (!Number.isFinite(d) || d > this.reach) {
+      this.goal = null;
+      this.lastWalk = 'too far';
+      return false;
+    }
+    this.goal = { x, z, run, best: d, stall: 0 };
+    this.lastWalk = null;
+    return true;
+  }
+
+  stopWalk(why = 'cancelled') {
+    if (!this.goal) return;
+    this.goal = null;
+    this.lastWalk = why;
   }
 
   // Touch joystick feed. Push to the rim to run; below the dead zone it's idle.
@@ -392,6 +421,26 @@ export class PlayerController {
       desired.addScaledVector(fwd, iz).addScaledVector(right, ix).normalize();
       desired.multiplyScalar(maxSpeed);
       this.yaw = Math.atan2(desired.x, desired.z);
+      this.stopWalk('cancelled');
+    } else if (this.enabled && this.goal) {
+      const g = this.goal;
+      const dx = g.x - this.pos.x;
+      const dz = g.z - this.pos.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist < 0.3) {
+        this.stopWalk('arrived');
+      } else {
+        // ease in over the last metre or so, so the body stops ON the spot
+        // instead of sailing past it
+        const speed = Math.min(g.run ? this.runSpeed : this.walkSpeed, 0.6 + dist * 3);
+        desired.set(dx / dist, 0, dz / dist).multiplyScalar(speed);
+        this.yaw = Math.atan2(dx, dz);
+        // Something in the way (a post, a planter, a person) shows up as a
+        // walk that stops getting closer. Give up rather than push forever:
+        // seeing that you stopped short is part of the walk.
+        if (dist < g.best - 0.05) { g.best = dist; g.stall = 0; }
+        else if ((g.stall += dt) > 0.8) this.stopWalk('blocked');
+      }
     }
     this.vel.lerp(desired, 1 - Math.exp(-12 * dt));
     if (this.vel.lengthSq() < 1e-4) this.vel.set(0, 0, 0);
