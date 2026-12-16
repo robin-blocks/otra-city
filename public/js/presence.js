@@ -1,8 +1,15 @@
-// Session-based multiplayer presence — no accounts, no chat, just citizens.
+// Session-based multiplayer presence — no accounts, just citizens.
 // The client sends its quantized position at 10 Hz; the server returns the
 // nearest peers only (interest management server-side); this module renders
 // at most MAX_RENDERED of them, interpolated. If the server is unreachable
 // the city simply runs solo — presence is an enhancement, never a dependency.
+//
+// Citizens can talk (js/talk.js draws it): `say(text, vol)` sends a line, and
+// the server passes it to everyone within earshot, this page included, as a
+// 'heard' message; `on('heard' | 'unheard', fn)` listens. And people are
+// solid: each peer has an invisible body, `bodies`, that the visitor's walking
+// collides with and plans round (js/player.js) and that a click on someone
+// stops at (docs/agent-presence/design.md, "people are solid").
 import * as THREE from 'three';
 import { createAvatar } from './avatar.js';
 
@@ -11,6 +18,15 @@ const MAX_RENDERED = 32;
 const LERP_MS = 130;
 
 const ACCENTS = [0x47f2ff, 0xff2d95, 0xffd23e, 0x7dffa8, 0xa78bff, 0xff8c5a, 0x9fd8ff, 0xff5d8f];
+// what someone in each accent is called in words, for hearing as text
+const ACCENT_NAMES = ['cyan', 'pink', 'yellow', 'green', 'violet', 'orange', 'pale blue', 'rose'];
+const accentIndex = (id) => Math.abs([...id].reduce((a, c) => a * 31 + c.charCodeAt(0), 7)) % ACCENTS.length;
+
+// A peer's body for collision: a box the size of an avatar. Never in the
+// scene, so never drawn, and its matrix is kept by hand.
+const BODY = { w: 0.5, h: 1.7 };
+const bodyGeo = new THREE.BoxGeometry(BODY.w, BODY.h, BODY.w);
+const bodyMat = new THREE.MeshBasicMaterial();
 
 /**
  * `opts.maxRendered` caps how many peers this client draws (default 32 — the
@@ -23,7 +39,11 @@ const ACCENTS = [0x47f2ff, 0xff2d95, 0xffd23e, 0x7dffa8, 0xa78bff, 0xff8c5a, 0x9
 export function createPresence(scene, player, urlOverride, opts = {}) {
   const maxRendered = opts.maxRendered ?? MAX_RENDERED;
   const observe = !!opts.observe;
-  const peers = new Map(); // id -> {avatar, from, to, t0, speed, yaw}
+  const peers = new Map(); // id -> {avatar, body, from, to, t0, speed, yaw}
+  const bodies = [];       // every peer's body, one array kept in place
+  const listeners = { heard: [], unheard: [] };
+  const emit = (type, msg) => { for (const fn of listeners[type]) { try { fn(msg); } catch (e) { console.error(e); } } };
+  let myId = null;
   let ws = null;
   let connected = false;
   let lastSend = 0;
@@ -38,14 +58,26 @@ export function createPresence(scene, player, urlOverride, opts = {}) {
   // broadcast off the air — and it reconnects on the same terms.
   const url = observe ? `${base}${base.includes('?') ? '&' : '?'}observe=1` : base;
 
+  function placeBody(body, at) {
+    body.position.set(at.x, at.y + BODY.h / 2, at.z);
+    body.updateMatrix();
+    body.updateMatrixWorld();
+  }
+
   function addPeer(id, p) {
     if (peers.has(id)) return peers.get(id);
-    const accent = ACCENTS[Math.abs([...id].reduce((a, c) => a * 31 + c.charCodeAt(0), 7)) % ACCENTS.length];
+    const accent = ACCENTS[accentIndex(id)];
     const avatar = createAvatar(accent);
     avatar.group.position.set(p[0], p[1], p[2]);
     avatar.group.rotation.y = p[3];
     scene.add(avatar.group);
-    const peer = { avatar, from: [...p], to: [...p], t0: performance.now(), speed: 0 };
+    const body = new THREE.Mesh(bodyGeo, bodyMat);
+    body.name = `peer:${id}`;
+    body.userData.peer = id;
+    body.matrixAutoUpdate = false;
+    placeBody(body, avatar.group.position);
+    bodies.push(body);
+    const peer = { avatar, body, from: [...p], to: [...p], t0: performance.now(), speed: 0 };
     peers.set(id, peer);
     return peer;
   }
@@ -54,6 +86,7 @@ export function createPresence(scene, player, urlOverride, opts = {}) {
     const peer = peers.get(id);
     if (!peer) return;
     scene.remove(peer.avatar.group);
+    bodies.splice(bodies.indexOf(peer.body), 1);
     peers.delete(id);
   }
 
@@ -86,6 +119,10 @@ export function createPresence(scene, player, urlOverride, opts = {}) {
           peer.speed = Math.hypot(p[0] - peer.from[0], p[2] - peer.from[2]) * SEND_HZ;
         }
         for (const id of [...peers.keys()]) if (!seen.has(id)) dropPeer(id);
+      } else if (msg.t === 'hi') {
+        myId = msg.id;
+      } else if (msg.t === 'heard' || msg.t === 'unheard') {
+        emit(msg.t, msg);
       } else if (msg.t === 'full') {
         ws.close(); // over capacity: run solo, retry later
       }
@@ -119,11 +156,28 @@ export function createPresence(scene, player, urlOverride, opts = {}) {
       dy = Math.atan2(Math.sin(dy), Math.cos(dy));
       g.rotation.y = peer.from[3] + dy * k;
       peer.avatar.update(dt, k < 1 ? peer.speed : 0, time);
+      placeBody(peer.body, g.position);
     }
+  }
+
+  // Say a line; false if there is nobody to say it to (no server, or a
+  // camera). Where it is heard is the server's business: earshot.
+  function say(text, vol = 'normal') {
+    if (observe || !connected || ws?.readyState !== 1) return false;
+    ws.send(JSON.stringify({ t: 'say', text: Array.from(String(text)).slice(0, 160).join(''), vol }));
+    return true;
   }
 
   return {
     update,
+    say,
+    on(type, fn) { listeners[type]?.push(fn); },
+    bodies,
+    get me() { return myId; },
+    // a peer's avatar group, for a bubble over their head; null if not drawn
+    avatarOf: (id) => peers.get(id)?.avatar.group || null,
+    accentName: (id) => ACCENT_NAMES[accentIndex(id)],
+    accentOf: (id) => ACCENTS[accentIndex(id)],
     get count() { return peers.size; },
     get maxRendered() { return maxRendered; },
     get connected() { return connected; },

@@ -28,7 +28,8 @@ public/            the deployed site (buildless three.js client)
                    surfaces at one depth, the defect budgets cannot see)
                    and minimap (the city around you in a corner, turned so
                    up is the way the camera looks; a 2D canvas, so no draw
-                   calls)
+                   calls) and talk (the say box, speech bubbles and what you
+                   heard nearby; DOM, so no draw calls)
   plots/           one folder per accepted plot (plot.json + plot.glb + media/)
     lots.json      the land registry (which plot holds which lot id)
     index.json     street manifest, generated — never hand-edit
@@ -54,10 +55,13 @@ lib/static-server.mjs    the one ephemeral host those tools serve the site from
 lib/qa-budgets.mjs       what the city may cost, as a line per lot
 lib/home-roads.mjs       the road list on index.html's plain page, written by
                          build-map from the plat (map:check fails it if stale)
-server/presence.mjs    session-based multiplayer presence (WebSocket, 1 file)
+server/presence.mjs    session-based multiplayer presence (WebSocket, 1 file):
+                       who is near, and talking within earshot, with its log
 scripts/           build-map (plat the map), map-check (its invariants),
                    build-manifest, validate-all, dev-api harness, serve-public
                    (npm run dev), qa-walkthrough (drives the real client),
+                   talk-check (talking and solid people, page and server),
+                   presence-check (the server: caps, earshot, its log),
                    api-check (drives the real submission endpoint),
                    render-readme-clip (films the README's gif)
 .github/workflows/ PR validation + auto-merge + manifest rebuild,
@@ -107,6 +111,7 @@ npm run map        # plat public/city/map.json into public/city/lots.json
 npm run map:check  # the map's invariants: plat current, fence continuous to every lot, no post in a spawn
 npm run validate   # validate every plot + rebuild the street manifest (+ map:check)
 npm run qa         # walk the real client in headless Chrome, assert, screenshot
+npm run talk:check # talking and solid people: the presence server, the page, a second visitor
 npm run api:check  # drive the real submission endpoint over loopback (no Chrome, no token)
 npm run template:check  # build every shop the city's template can draw; hold each to the validator
 npm run telemetry  # what the drain has kept: attempts, rejections and why
@@ -161,3 +166,8 @@ rewrites (`/s/:slug`, `/embed`, legacy 2D-era paths → sunset notice). Set
 real PR creation from the submit endpoint; without them it validates in dry
 mode. Run the presence server anywhere that keeps a Node process alive (Fly /
 Railway / a VPS) and pass its URL as `?ws=wss://...` or edit `presence.js`.
+Keep it to one instance: two are two rooms, whose visitors can neither see
+nor hear each other. It lives on Fly (`fly.toml`); `fly deploy` from a
+machine signed in to Fly. What is said in the city is kept on its `talk_log`
+volume, which has to exist before the first deploy that mounts it (see
+`fly.toml`).

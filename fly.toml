@@ -3,7 +3,17 @@
 # One-time setup:
 #   fly auth login
 #   fly launch --no-deploy --copy-config --name otra-city-presence --region lhr
+#   fly volumes create talk_log --region lhr --size 1 --yes
 #   fly deploy
+#
+# What is said in the city is kept (server/presence.mjs): one JSON line per
+# line said, a file a day, appended and never rewritten, on the talk_log
+# volume. A volume also holds the app to ONE machine, which talking needs:
+# two machines are two rooms, and two visitors side by side in different
+# rooms cannot hear each other. Read it with
+#   fly ssh console -C "ls /data/talk"
+#   fly ssh console -C "cat /data/talk/2026-12-16.jsonl"
+# and every line is in `fly logs` too, as TALK {...}.
 #
 # The city works fine without this — the client falls back to solo play if the
 # server is unreachable, so deploying (or not) is never load-bearing.
@@ -25,3 +35,10 @@ primary_region = "lhr"
 [[vm]]
   size = "shared-cpu-1x"
   memory = "256mb"
+
+[env]
+  TALK_LOG_DIR = "/data/talk"
+
+[mounts]
+  source = "talk_log"
+  destination = "/data"

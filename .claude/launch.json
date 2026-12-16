@@ -17,6 +17,14 @@
         "scripts/dev-api.mjs"
       ],
       "port": 8788
+    },
+    {
+      "name": "presence",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "server/presence.mjs"
+      ],
+      "port": 8787
     }
   ]
 }

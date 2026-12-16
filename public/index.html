@@ -304,7 +304,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { createAvatar } from '/js/avatar.js';
-import { PlayerController, CAM } from '/js/player.js';
+import { PlayerController, CAM, typing } from '/js/player.js';
 import { createJoystick } from '/js/joystick.js';
 import { loadStreet, noticePlacard } from '/js/street.js';
 import { createSharedLots } from '/js/shared-lot.js';
@@ -329,6 +329,7 @@ import { probeCoplanar, describeCoplanar } from '/js/depth-probe.mjs';
 import { PRESETS } from '/js/quality.js';
 import { mountOverview } from '/js/overview.js';
 import { createMinimap } from '/js/minimap.js';
+import { createTalk } from '/js/talk.js';
 
 const params = new URLSearchParams(location.search);
 // Tooling loads the page with ?headless=1: graphics pinned, the frame-rate
@@ -463,6 +464,11 @@ createJoystick(document.getElementById('stick'), (x, y) => player.setStick(x, y)
 const coarse = matchMedia('(pointer: coarse)').matches;
 const presence = createPresence(scene, player, params.get('ws'));
 window.__presence = presence;
+// other people are solid: walking stops at them and a walk plans round them
+player.people = presence.bodies;
+// talking to the people within earshot (js/talk.js); an embed has none
+const talk = embed ? null : createTalk({ presence, player, camera });
+window.__talk = talk;
 // visits to each shop, counted for its owner (js/footfall.js)
 const footfall = createFootfall({ embed, headless });
 window.__footfall = footfall;
@@ -827,6 +833,7 @@ function openMap({ focus = null, mode = 'door' } = {}) {
 if (wantMap) openMap({ focus: params.get('map') });
 mapBtn.addEventListener('click', (e) => { e.preventDefault(); openMap({ mode: 'resume' }); });
 addEventListener('keydown', (e) => {
+  if (typing(e)) return;   // an M typed into the say box
   if ((e.key === 'm' || e.key === 'M') && !e.metaKey && !e.ctrlKey && !e.altKey && !mapOpen && !embed) openMap({ mode: 'resume' });
 });
 addEventListener('popstate', (e) => {
@@ -998,6 +1005,7 @@ window.__step = (frames = 60, dt = 1 / 60, draw = true) => {
   media.update(player.pos, frames * dt);
   if (draw) {
     minimap?.update();
+    talk?.update();
     renderer.info.reset();
     venues.renderBroadcasts();
     after.render(venues.afterToneMap());
@@ -1055,6 +1063,7 @@ function frame() {
   foldHud();
   minimap?.update();
   presence.update(dt, clock.elapsedTime);
+  talk?.update();
   media.update(player.pos, dt);
   footfall.update(dt, player.pos);
   renderer.info.reset();
