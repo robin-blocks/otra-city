@@ -366,6 +366,14 @@ scene.fog = new THREE.Fog(sky.fog, 32, 95);
 const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 220);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
+// OrbitControls eases a drag out by a fixed share of what is left PER UPDATE.
+// At 60 fps 0.05 settles a turn in about a second; at 2 fps the camera was
+// still turning half a minute later, so a click made from what you saw landed
+// on a view that had moved on (walk test 2, docs/agent-presence). tick() sets
+// the share from each step's length: 0.05 at a sixtieth, the same easing per
+// second at any frame rate.
+const DAMPING = 0.05;
+controls.dampingFactor = DAMPING;
 controls.enablePan = false;
 // The bottom of the zoom range is FIRST PERSON, not a closer chase shot: this
 // is the floor the rig is pinned to while it is on, and the player controller
@@ -906,6 +914,7 @@ function tick(dt, time) {
   lights.update(player.pos, dt);
   // the orbit controls get the rig, then the world gets the last word on
   // where the camera actually sits
+  controls.dampingFactor = 1 - Math.pow(1 - DAMPING, dt * 60);
   controls.update();
   player.updateCamera(dt);
   introApply(dt);
