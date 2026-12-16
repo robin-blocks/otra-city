@@ -1,7 +1,8 @@
 // Third-person controller (WASD or an analog stick) with raycast collision
 // against the loaded shop geometry itself — no separate collider data. The
 // shop is axis-aligned, so per-axis movement + ray clamping gives natural
-// wall sliding.
+// wall sliding. A roundabout island is round, so a walk is bent round it
+// instead (steerRound).
 //
 // The camera is two things that must not be confused: the RIG the visitor
 // orbits and zooms (OrbitControls owns it, and `update` hands it over each
@@ -67,6 +68,11 @@ export const CAM = {
   look: 2.4,
   faceFor: 2,       // seconds an arrival may spend turning to face a building
 };
+
+// Metres out from a roundabout island's kerb at which a walk starts to bend
+// round it (PlayerController.steerRound). Inside the carriageway ring, and
+// short of the line a routed walk takes round it, (island + outer) / 2.
+const ISLAND_STEER = 1.2;
 
 export class PlayerController {
   constructor(avatar, camera, controls) {
@@ -337,6 +343,54 @@ export class PlayerController {
     this.bounds = bounds;
   }
 
+  // Round things in the road ([{ x, z, r }], the roundabout islands) that a
+  // walk flows round rather than stops at. See steerRound.
+  setIslands(list) {
+    this.islands = list || [];
+  }
+
+  // Bend a walk round an island instead of into it. Movement is clamped per
+  // axis, which slides you along a wall but not round a circle: walking a
+  // road's centre line into an island has nothing on either axis to slide
+  // along, so you stopped dead against the kerb and stayed there (Robin,
+  // 2026-12-16). So inside ISLAND_STEER of the kerb, the heading turns
+  // toward the kerb's tangent — more the closer you are and the more
+  // head-on — and at the kerb nothing inward is left. It goes round the side
+  // you were already heading for; dead centre it goes left, the way the
+  // island's chevrons point. Speed is kept. Returns whether it steered.
+  steerRound(v) {
+    const speed = Math.hypot(v.x, v.z);
+    if (!this.islands?.length || speed < 1e-3) return false;
+    let steered = false;
+    for (const o of this.islands) {
+      const ox = this.pos.x - o.x;
+      const oz = this.pos.z - o.z;
+      const d = Math.hypot(ox, oz);
+      const kerb = o.r + this.radius + 0.05;
+      if (d > kerb + ISLAND_STEER || d < 1e-3) continue;
+      const nx = ox / d, nz = oz / d;                   // outward
+      let hx = v.x / speed, hz = v.z / speed;           // heading
+      const inward = -(hx * nx + hz * nz);
+      if (inward <= 0) continue;
+      const tx = -nz, tz = nx;                          // one way round
+      const along = hx * tx + hz * tz;
+      // the side already being walked toward; dead centre, the walker's left
+      const s = Math.abs(along) > 0.05 ? Math.sign(along) : Math.sign(hz * tx - hx * tz) || 1;
+      const k = (1 - THREE.MathUtils.smoothstep(d, kerb, kerb + ISLAND_STEER)) * inward;
+      hx += (s * tx - hx) * k;
+      hz += (s * tz - hz) * k;
+      if (d <= kerb) {
+        const hn = hx * nx + hz * nz;
+        if (hn < 0) { hx -= hn * nx; hz -= hn * nz; }
+      }
+      const h = Math.hypot(hx, hz) || 1;
+      v.x = (hx / h) * speed;
+      v.z = (hz / h) * speed;
+      steered = true;
+    }
+    return steered;
+  }
+
   inBounds(x, z) {
     const b = this.bounds;
     return typeof b === 'function' ? b(x, z) : Math.abs(x) <= b.x && Math.abs(z) <= b.z;
@@ -529,6 +583,8 @@ export class PlayerController {
         else if ((g.stall += dt) > 0.8) this.stopWalk('blocked');
       }
     }
+    // round an island, not into it; the body faces the way it actually goes
+    if (this.steerRound(desired)) this.yaw = Math.atan2(desired.x, desired.z);
     this.vel.lerp(desired, 1 - Math.exp(-12 * dt));
     if (this.vel.lengthSq() < 1e-4) this.vel.set(0, 0, 0);
 

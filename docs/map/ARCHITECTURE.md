@@ -118,6 +118,8 @@ fenceShapes(map, plat, venues) → shapes; fenceContains(shapes, x, z); fenceRea
 fenceInfill(shapes, radius, cell) → { kind: 'mask', ... }   // the closing, as a shape
 lotToWorld(lot, lx, lz); lotFront(lot, d); standingPoint(lot, d = 6.7) → { x, z, yaw }
 roadLamps(map); roundaboutArcs(map, r); roundaboutLamps(map, r); allLamps(map); namePlates(map); deadEnds(map)
+islandChevrons(map, r) → [{ roundabout, road, at, face }]   // a board facing each arm; roundaboutLamps adds an island column (no totem)
+islands(map) → [{ id, x, z, r }]   // every island as a circle: js/player.js walks you round it, not into it
 LOT_SIZE, LOT_HALF, LOT_PITCH, LOT_YARD, FENCE_FILL, BOARD_LOCAL, BLADE
 
 // public/js/world.js

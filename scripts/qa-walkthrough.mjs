@@ -28,7 +28,7 @@ import { join } from 'node:path';
 import { serve } from '../lib/static-server.mjs';
 import { launchChrome } from '../lib/headless-chrome.mjs';
 import { BUDGETS, limit, streetCallLimit } from '../lib/qa-budgets.mjs';
-import { roadSegments, standingPoint, lotToWorld, BOARD_LOCAL, BLADE, namePlates } from '../public/js/city-map.mjs';
+import { roadSegments, standingPoint, lotToWorld, BOARD_LOCAL, BLADE, namePlates, roundaboutArms } from '../public/js/city-map.mjs';
 
 const argv = process.argv.slice(2);
 const arg = (k, d) => (argv.find((a) => a.startsWith(`--${k}=`)) || `--${k}=${d}`).slice(k.length + 3);
@@ -978,6 +978,45 @@ await check('Walk there on the map walks the roads, round a roundabout, and ends
     ...r,
   };
 }, { picture: true });
+
+// Walking a road's centre line into a roundabout goes ROUND the island. The
+// kerb is taller than a step on purpose, and movement is clamped per axis,
+// which slides along a wall but not round a circle: head on, you stopped
+// dead against the kerb and stayed there (Robin, 2026-12-16). From every arm
+// of every roundabout, the stick held forward for six seconds must carry the
+// body past the island's far side and never leave it standing still short
+// of it.
+const arms = (map.roundabouts || []).flatMap((r) => roundaboutArms(map, r)
+  .map((a) => ({ id: `${r.id}/${a.road}`, c: map.nodes[r.at], ang: a.ang, start: r.outer_r + 2, island: r.island_r })));
+await check(`walking into a roundabout goes round the island, from every arm (${arms.length})`, async () => {
+  const rows = await call((arms) => {
+    const c = window.__city, p = window.__player;
+    c.pause();
+    const out = [];
+    for (const a of arms) {
+      const ux = Math.cos(a.ang), uz = Math.sin(a.ang);          // centre -> arm
+      c.teleport({ x: a.c[0] + ux * a.start, z: a.c[1] + uz * a.start, yaw: Math.atan2(-ux, -uz) });
+      c.step(5, 1 / 60, false);
+      c.walk(0, 1);
+      let past = -Infinity, stalls = 0, last = [p.pos.x, p.pos.z];
+      for (let i = 0; i < 120; i++) {
+        c.step(3, 1 / 60, false);
+        const prog = -((p.pos.x - a.c[0]) * ux + (p.pos.z - a.c[1]) * uz);   // metres past the centre
+        past = Math.max(past, prog);
+        if (i % 20 === 19) {
+          if (prog < a.island && Math.hypot(p.pos.x - last[0], p.pos.z - last[1]) < 0.3) stalls += 1;
+          last = [p.pos.x, p.pos.z];
+        }
+      }
+      c.walk(0, 0);
+      out.push({ id: a.id, past: +past.toFixed(1), island: a.island, stalls });
+    }
+    c.resume();
+    return out;
+  }, arms);
+  const bad = rows.filter((r) => r.past < r.island + 0.5 || r.stalls > 0);
+  return { ok: rows.length === arms.length && arms.length > 0 && bad.length === 0, arms: rows.length, bad: bad.slice(0, 4) };
+});
 
 // --- the HUD, on the three surfaces it ships to -----------------------------
 // Invariants the HUD has broken before: the movement hint must survive every

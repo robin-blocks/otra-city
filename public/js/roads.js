@@ -1,7 +1,8 @@
 // Every road in the city, rendered from /city/map.json in one box-and-
 // emissive language: asphalt strips, raised pavements (0.3 m, walkable),
 // centre dashes, warm lamps, roundabouts with pavement bands and an island
-// totem, plazas, bays, zebra crossings, directional signs, bollards, a kerb
+// (lit edge, a lamp column or a totem, a chevron board facing each arm),
+// plazas, bays, zebra crossings, directional signs, bollards, a kerb
 // block across every dead end — and a STREET NAME PLATE at every junction and
 // road end: the British pattern, a white plate with black capitals on two
 // black posts, low enough to read from the pavement.
@@ -19,7 +20,7 @@
 import * as THREE from 'three';
 import {
   roadSegments, roadLamps, roundaboutArcs, roundaboutLamps, bayLamps, baySigns, bayOpensSouth,
-  namePlates, deadEnds, PLATE, SIGN, postsOf, plateYaw,
+  namePlates, deadEnds, islandChevrons, PLATE, SIGN, CHEVRON, postsOf, plateYaw,
 } from '/js/city-map.mjs';
 import { createInstancer, mergedQuads } from '/js/geom.js';
 
@@ -100,9 +101,53 @@ function plateTexture(name, sub) {
   return t;
 }
 
+// The chevron board on a roundabout island: white chevrons on black, pointing
+// left, the British pattern. One texture for every board in the city.
+function chevronTexture() {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 164;   // the board's 1.4 x 0.45 m
+  const x = c.getContext('2d');
+  x.fillStyle = '#0b0b0d';
+  x.fillRect(0, 0, 512, 164);
+  x.strokeStyle = '#f4f4ee';
+  x.lineWidth = 30;
+  x.lineJoin = 'miter';
+  x.lineCap = 'butt';
+  for (let i = 0; i < 4; i++) {
+    const x0 = 62 + i * 112;
+    x.beginPath();
+    x.moveTo(x0 + 58, 18);
+    x.lineTo(x0, 82);
+    x.lineTo(x0 + 58, 146);
+    x.stroke();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
+// Non-indexed geometries with the same attributes, as one: every island's
+// lit edge is one draw call however many roundabouts the city grows.
+function mergeFlat(geoms) {
+  const out = new THREE.BufferGeometry();
+  for (const name of ['position', 'normal']) {
+    const n = geoms.reduce((m, g) => m + g.getAttribute(name).array.length, 0);
+    const a = new Float32Array(n);
+    let o = 0;
+    for (const g of geoms) { a.set(g.getAttribute(name).array, o); o += g.getAttribute(name).array.length; }
+    out.setAttribute(name, new THREE.BufferAttribute(a, 3));
+  }
+  out.computeBoundingSphere();
+  return out;
+}
+
 // A raised arc band (pavement around a roundabout) with a flat top and walls.
-// Non-indexed so normals are flat per face; angles in the xz plane.
-function bandGeometry(r0, r1, a0, a1, h) {
+// Non-indexed so normals are flat per face; angles in the xz plane. A full
+// ring is closed already, so `caps: false` leaves out the two end faces that
+// would otherwise sit back to back inside it.
+function bandGeometry(r0, r1, a0, a1, h, { caps = true } = {}) {
   const N = Math.max(4, Math.ceil(((a1 - a0) / (Math.PI * 2)) * 64));
   const P = [];
   const pt = (r, a, y) => [r * Math.cos(a), y, r * Math.sin(a)];
@@ -121,8 +166,10 @@ function bandGeometry(r0, r1, a0, a1, h) {
     const I0 = pt(r0, a, 0), I1 = pt(r0, a, h), O0 = pt(r1, a, 0), O1 = pt(r1, a, h);
     if (flip) { tri(I0, I1, O0); tri(I1, O1, O0); } else { tri(I0, O0, I1); tri(I1, O0, O1); }
   };
-  cap(a0, true);
-  cap(a1, false);
+  if (caps) {
+    cap(a0, true);
+    cap(a1, false);
+  }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
   g.computeVertexNormals();
@@ -173,6 +220,19 @@ export function buildRoads(scene, world, { surface = (m) => m } = {}) {
   const yawOf = (ux, uz) => Math.atan2(-uz, ux);   // rotation.y that aligns local +x with (ux, uz)
 
   function lamp(l) {
+    if (l.island) {
+      // the column in the middle of a roundabout: a cross-arm on top with a
+      // head at each end, so it shows down whichever arm you come in on
+      const h = l.h;
+      box('lamp_post', l.x, h / 2, l.z, 0, 0.2, h, 0.2);
+      box('lamp_post', l.x, h, l.z, 0, 1.5, 0.1, 0.1);
+      box('lamp_post', l.x, h, l.z, 0, 0.1, 0.1, 1.5);
+      for (const [dx, dz] of [[0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7]]) {
+        box('lamp_head', l.x + dx, h - 0.12, l.z + dz, 0, 0.34, 0.14, 0.34);
+      }
+      if (l.lit) sources.push({ position: new THREE.Vector3(l.x, h - 0.15, l.z), color: 0xffbf80, intensity: 60, distance: 30, decay: 2 });
+      return;
+    }
     box('lamp_post', l.x, 1.65, l.z, 0, 0.14, 3.3, 0.14);
     box('lamp_head', l.x, 3.37, l.z, 0, 0.34, 0.14, 0.34);
     if (l.lit) sources.push({ position: new THREE.Vector3(l.x, 3.4, l.z), color: 0xffbf80, intensity: 40, distance: 26, decay: 2 });
@@ -226,7 +286,16 @@ export function buildRoads(scene, world, { surface = (m) => m } = {}) {
   }
 
   // ---- roundabouts ---------------------------------------------------------
+  // The island kerb is taller than a step (ISLAND_H), so the island is a wall
+  // standing in the road, and at night it was a dark one: walking a road's
+  // centre line you met it before you saw it. It is marked the way the dead
+  // ends are — a lit edge round the top of the kerb, in the same colour —
+  // with a chevron board facing each arm and a lamp column in the middle
+  // (roundaboutLamps). Edges and chevron faces are merged across the city,
+  // one draw call each; the boards' posts and backs are instanced.
   let rbLamps = 0;
+  const edges = [];
+  const chevrons = [];
   for (const r of map.roundabouts || []) {
     const C = nodes[r.at];
     if (!C) continue;
@@ -247,6 +316,20 @@ export function buildRoads(scene, world, { surface = (m) => m } = {}) {
     planter.position.set(cx, ISLAND_H + 0.25, cz);
     g.add(planter);
     colliders.push(planter);
+    // 8 cm of light wrapped over the kerb's top edge, 2 cm proud of its face
+    // (the kerb is a 48-gon, this a 64-gon: its flats clear the kerb's corners)
+    const edge = bandGeometry(ri - 0.1, ri + 0.02, 0, Math.PI * 2, 0.08, { caps: false });
+    edge.translate(cx, ISLAND_H - 0.05, cz);
+    edges.push(edge);
+    for (const c of islandChevrons(map, r)) {
+      const yaw = plateYaw(c);   // the board's face looks down the arm
+      for (const q of postsOf(CHEVRON, c.at, yaw)) {
+        box('plate_post', q.x, CHEVRON.post / 2, q.z, yaw, 2 * CHEVRON.r, CHEVRON.post, 2 * CHEVRON.r);
+      }
+      box('sign_post', c.at[0] - c.face[0] * 0.025, CHEVRON.y, c.at[1] - c.face[1] * 0.025, yaw, CHEVRON.w + 0.06, CHEVRON.h + 0.06, 0.04);
+      const m = new THREE.Matrix4().makeRotationY(yaw).setPosition(c.at[0], CHEVRON.y, c.at[1]);
+      chevrons.push({ matrix: m, w: CHEVRON.w, h: CHEVRON.h });
+    }
     // the arms cut the pavement ring; what is left are arcs between them
     for (const [a0, a1] of roundaboutArcs(map, r)) {
       const band = new THREE.Mesh(bandGeometry(ro, ro + pv, a0, a1, PAVE_H), M.paving);
@@ -272,6 +355,16 @@ export function buildRoads(scene, world, { surface = (m) => m } = {}) {
       face.rotation.y = -Math.PI / 2;
       g.add(face);
     }
+  }
+  if (edges.length) {
+    const mesh = new THREE.Mesh(mergeFlat(edges), M.band);
+    mesh.name = 'island-edges';
+    g.add(mesh);
+  }
+  if (chevrons.length) {
+    const mesh = new THREE.Mesh(mergedQuads(chevrons), new THREE.MeshBasicMaterial({ map: chevronTexture() }));
+    mesh.name = 'island-chevrons';
+    g.add(mesh);
   }
 
   // ---- plazas + bays -------------------------------------------------------
