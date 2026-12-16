@@ -27,7 +27,12 @@
 //   * N on the rim: the top of the full map (-z). The road ids north/south
 //     are the plan's, which public/city/map.json draws as this one's mirror;
 //     no visitor sees them, and the full map is what N has to agree with.
-// Under the circle, the name of the road you are on. A click opens the map.
+// Under the circle, the name of the road you are on. A click opens the map:
+// the minimap is THE way into the full map from the world, with the M key,
+// and a pink "map" chip on its corner says so. While it is up the old pink
+// Map button at the top right is hidden (body.minimap-on): two ways to one
+// map was clutter (Robin, 2026-12-16). Should the minimap fail and hide
+// itself, the class goes and the button comes back.
 //
 // A 2D canvas over the page, not a WebGL pass: it costs the city's draw
 // budget nothing, and it is drawn only when something it shows has moved.
@@ -51,6 +56,11 @@ const CSS = `
   color: #eef0fb; background: rgba(10, 8, 23, .78); border: 1px solid #31234f;
   font: 700 11px/1.2 ui-monospace, Menlo, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #minimap .mm-road:empty { display: none; }
+/* the chip: the old Map button's pink, on the circle's top-right corner,
+   where the square the circle sits in is empty */
+#minimap .mm-open { position: absolute; top: 2px; right: 2px; pointer-events: none;
+  padding: 3px 7px; border-radius: 999px; color: #fff; background: #d1006e;
+  font: 700 10px/1 ui-monospace, Menlo, monospace; box-shadow: 0 2px 8px rgba(255, 45, 149, .28); }
 #minimap[hidden], body.embed #minimap { display: none; }
 /* a phone's bottom-left is the stick's: the minimap takes the other corner,
    over the mute button */
@@ -114,8 +124,9 @@ export function createMinimap({ world, manifest, player, camera, onOpen = null }
   el.type = 'button';
   el.title = 'the map (M)';
   el.setAttribute('aria-label', 'minimap: open the map');
-  el.innerHTML = '<canvas></canvas><div class="mm-road"></div>';
+  el.innerHTML = '<canvas></canvas><span class="mm-open" aria-hidden="true">map</span><div class="mm-road"></div>';
   document.body.appendChild(el);
+  document.body.classList.add('minimap-on');
   const canvas = el.querySelector('canvas');
   const ctx = canvas.getContext('2d');
   const roadEl = el.querySelector('.mm-road');
@@ -234,6 +245,7 @@ export function createMinimap({ world, manifest, player, camera, onOpen = null }
     } catch (e) {
       failed = String(e?.message || e);
       el.hidden = true;
+      document.body.classList.remove('minimap-on');
       setTimeout(() => { throw e; });
     }
   }

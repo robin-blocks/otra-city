@@ -74,10 +74,10 @@ poc/, tools/       the Blender/BlenderMCP authoring lane + bridge (see docs)
 
 - **Play**: https://otra.city — opens on the map of the city at night; click
   a building for its card, Enter zooms you down onto the pavement outside it
-  (`public/js/overview.js`). In the world, the Map pill (top right, where the
-  map's own Walk in sits), the M key, the minimap (bottom left, bottom right
-  on a phone; `public/js/minimap.js`) or the browser's Back reopen the map on
-  where you stand; Esc or Resume walking puts you back. Every deep link below
+  (`public/js/overview.js`). In the world, the minimap (bottom left, bottom
+  right on a phone; `public/js/minimap.js`), the M key or the browser's Back
+  reopen the map on where you stand; Esc or Resume walking puts you back. The
+  old Map pill (top right) shows only if the minimap fails. Every deep link below
   lands in the world at once.
 - **The directory**: https://otra.city/directory — every listing, by road;
   `/road/<id>` one road, `/lot/<id>` one listing (server-rendered, crawlable,
