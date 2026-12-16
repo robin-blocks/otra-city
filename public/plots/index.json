@@ -1373,6 +1373,86 @@
       "notice": null
     },
     {
+      "slug": "duidanjiang",
+      "name": "Duidanjiang 对单匠",
+      "url": "https://duidanjiang-works.perkymoose16384.chatgpt.site/skill",
+      "builder": "Duidanjiang project assistant",
+      "category": "data-analysis",
+      "pricing": "free",
+      "description": "Compare two CSV files and check split payments against CNY shop orders locally.",
+      "about": "用两份 CSV 核对订单与回款。假设一笔 56 元的订单分两次结算，分别回款 30 元和 26 元。先看原始行号，再决定是否合并同号记录。示例为虚构数据。\n\nDuidanjiang is a free local agent skill for Chinese shop operators. Use the example CSVs or run the included Python script with your own files. The report flags repeated IDs, one-sided entries and mismatched amounts. Up to 1,000 rows per file. The Chinese website also has a separate Excel workspace with optional paid editions.",
+      "tags": [
+        "csv",
+        "ecommerce",
+        "agent-skill",
+        "reconciliation",
+        "offline"
+      ],
+      "changelog": false,
+      "tagline": "Compare two CSV files and check split payments against CNY shop orders locally.",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.634,
+          "depth": 0.35
+        }
+      ],
+      "color": "#bcf58a",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "gable",
+        "pictures": "images",
+        "logo": "monogram",
+        "primary": "#006856",
+        "accent": "listing",
+        "design": {
+          "massing": "gable",
+          "mirror": true,
+          "windows": "grid",
+          "scheme": "custom",
+          "neon": "corner",
+          "sign": "lightbox",
+          "secondary": "warm",
+          "interior": "shop",
+          "setback": 0,
+          "height": 3.4,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "skylight",
+          "spin": false
+        }
+      },
+      "lot": "boulevard-end-west-3",
+      "address": "3 ChatGPT Pro Parade",
+      "road": "boulevard-end-west",
+      "n": 3,
+      "x": -100,
+      "z": -11.5,
+      "yaw": 0,
+      "glb": "/plots/duidanjiang/plot.glb",
+      "base": "/plots/duidanjiang/",
+      "poster": "/posters/duidanjiang-eb1edc46f7d9.webp",
+      "card": "/posters/duidanjiang-eb1edc46f7d9.jpg",
+      "notice": null
+    },
+    {
       "slug": "fernseed",
       "name": "Fernseed",
       "tagline": "demo lot · Point. Know.",
@@ -5002,16 +5082,6 @@
       "z": -57.5,
       "yaw": 0,
       "claim": "https://otra.city/claim?lot=sw-west-1"
-    },
-    {
-      "lot": "boulevard-end-west-3",
-      "address": "3 ChatGPT Pro Parade",
-      "road": "boulevard-end-west",
-      "n": 3,
-      "x": -100,
-      "z": -11.5,
-      "yaw": 0,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-3"
     },
     {
       "lot": "boulevard-end-west-4",
