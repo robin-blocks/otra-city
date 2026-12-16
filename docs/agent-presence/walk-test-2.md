@@ -94,7 +94,11 @@ stopped. Each move still cost about 10 s of Claude Code overhead.
   - A slow model clicks on the screen it saw, not the one now showing, so a
     point has to be read against the picture it was chosen from.
   - The client fixes merged in #234 step the camera more often when frames
-    are slow. That shortens the drift to about 6 s but doesn't remove it.
+    are slow. That shortened the drift to about 6 s but didn't remove it.
+  - **Fixed 2026-12-16:** the easing now counts seconds, not frames. One
+    second after a turn it is 96% done at 10 fps, the same as at 60. At 2 fps
+    it is 80% done, against 43% before. Below 4 fps the frame loop still runs
+    time at half speed, because it caps each frame at 0.25 s.
 - **You can see about 8 m ahead.** The camera faces the shopfronts, so the
   view along the pavement is short and the 20 m reach went unused. It took
   6 to 8 m clicks to cover 36 m.
@@ -113,8 +117,8 @@ stopped. Each move still cost about 10 s of Claude Code overhead.
 
 ## Rerunning
 
-- **For a fair comparison, change one thing at a time:**
-  - frame-rate-independent camera easing alone;
-  - then the camera looking along the direction of travel;
-  - then a blade sign per lot.
+- **For a fair comparison, change one thing at a time.** Since this test the
+  camera's easing counts seconds and every claimed lot has a blade sign, so
+  a rerun now tests both together. Next to try alone: the camera looking
+  along the direction of travel.
 - **Keep:** the same start, targets, move limit and blind session.

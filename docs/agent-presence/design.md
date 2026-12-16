@@ -320,9 +320,11 @@ and could look at the map, but not use keys. Full record:
 
    **Mostly done 2026-12-15:**
    - the jam, the panel and the walking speed were fixed in #234;
-   - door signs need a sign that sticks out from the wall (a blade sign),
-     which is being built as its own change;
-   - the camera's easing still counts frames, not seconds.
+   - door signs needed a sign that sticks out from the wall: a blade sign
+     over every claimed lot, merged in #236;
+   - the camera's easing after a drag now counts seconds, not frames: a turn
+     settles in about a second at any frame rate down to 4 fps, and in about
+     2 s at 2 fps (2026-12-16).
 3. **The world server:** bodies, solid people, earshot, the senses update
    (view drawn by the city, marks, hearing) and the actions above, plus the
    starter agent.

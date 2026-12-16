@@ -775,6 +775,52 @@ await check('walking speed does not depend on the frame rate (the render loop at
   return { ok: r.stepped > 3 && Math.abs(r.looped - r.stepped) <= 0.05 * r.stepped, ...r };
 });
 
+// The camera's easing after a drag used to be a share per update, so at
+// 10 fps a turn was only two thirds done a second later (and at the 2 fps of
+// walk test 2's pane, still turning half a minute on). The same loop at
+// exactly 10 fps must settle a turn as far in one second as __step does.
+// Damping is on for this check only: open() turns it off for the walk.
+await check('a drag settles as fast at 10 fps as at 60 (the camera\'s easing counts seconds)', async () => {
+  const r = await call(() => {
+    const c = window.__city, ctl = c.controls, s = c.spawn;
+    const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+    const settle = () => { ctl.enableDamping = false; ctl.update(); ctl.enableDamping = true; };
+    const turn = (run) => {
+      c.teleport({ x: s.x, z: s.z, yaw: s.yaw });
+      c.step(10, 1 / 60);
+      settle();
+      const a0 = ctl.getAzimuthalAngle();
+      ctl.rotateLeft(1);                                 // what a long drag hands the controls
+      run();
+      const done = Math.abs(wrap(ctl.getAzimuthalAngle() - a0));
+      settle();
+      return done;
+    };
+    ctl.enableDamping = true;
+    let stepped = 0, looped = 0;
+    const raf = window.requestAnimationFrame, caf = window.cancelAnimationFrame, now = performance.now;
+    try {
+      stepped = turn(() => c.step(60, 1 / 60));          // 1 s in sixtieths
+      c.pause();
+      let t = now.call(performance), pending = null;
+      const tick = () => { t += 100; const f = pending; pending = null; if (f) f(t); };
+      window.requestAnimationFrame = (f) => { pending = f; return 1; };
+      window.cancelAnimationFrame = () => { pending = null; };
+      performance.now = () => t;
+      c.resume();
+      tick();                                            // the time since the last real frame
+      looped = turn(() => { for (let i = 0; i < 10; i++) tick(); });   // 1 s at 10 fps
+    } finally {
+      c.pause();
+      window.requestAnimationFrame = raf; window.cancelAnimationFrame = caf; performance.now = now;
+      ctl.enableDamping = false;
+      c.resume();
+    }
+    return { stepped: +stepped.toFixed(3), looped: +looped.toFixed(3) };
+  });
+  return { ok: r.stepped > 0.9 && r.looped > 0.9 && Math.abs(r.looped - r.stepped) < 0.05, ...r };
+});
+
 // --- the HUD, on the three surfaces it ships to -----------------------------
 // Invariants the HUD has broken before: the movement hint must survive every
 // trim (an embed with no hint is a city nobody can walk), the stick exists
