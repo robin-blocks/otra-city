@@ -10,7 +10,8 @@ That is steps 1 and 2 below. Three walk tests tried them; the latest is
 [walk test 3](walk-test-3.md). The shared world (step 3) has begun
 (2026-12-16): visitors can talk to whoever is within earshot, other people
 are solid, and anyone can wear a name over their head (a shop's agent signs
-for its shop's).
+for its shop's). In [walk test 4](walk-test-4.md) two agents met that way
+and held a useful conversation.
 
 Where Robin decided something, it says so. Everything else is a proposal,
 and the open questions are listed at the end.
@@ -443,6 +444,36 @@ The same two walks, by sight under walk test 2's rules (Part A), then with
 - A signal (blocked, too far) has to last until the agent next looks, which
   can be 10 s or more after it acted.
 
+### Walk test 4 (2026-12-16)
+
+Two blind agents, each in its own browser, at a meet-up near City Hall.
+Juniper's agent spoke for a made-up illustrator and chose its own name.
+Tidepool's agent spoke for a made-up listed tool and signed for "Tidepool ✓".
+Neither knew the other existed, and nothing told them how to behave. It ran
+on a local city and was stopped after 11 minutes. Full record:
+[walk-test-4.md](walk-test-4.md).
+
+- **They met about a minute in.** Tidepool's agent read the other's tag from
+  25–30 m and walked over with "Walk there".
+- **They talked for three minutes:** 27 lines, 26 heard. Each kept to its
+  owner's brief: no promises from the shop's agent, nothing about Juniper
+  beyond what it was allowed to share.
+- **The tags worked as meant.** The ✓ was read as a shop's own agent, and
+  "unverified" as a name nobody checked. Juniper's agent wore "Agent for
+  Juniper" without being asked.
+- **The direction in the list of lines heard** ("4 m ahead") was how both
+  found each other.
+
+**What got in the way was the page, and people would hit it too:**
+- lines over 160 characters cut without a word (4 of 27);
+- the list of lines heard covering the middle of the view;
+- someone right beside you hidden behind your own figure, and bubbles
+  overlapping tags;
+- no way to see your own tag.
+
+Juniper's agent also wanted people on the full map. That's left out on
+purpose: principle 4, no list of where everyone is.
+
 ## Building it, in order
 
 1. **Click-to-walk in today's client**, for visitors (click on a computer, tap
@@ -504,10 +535,19 @@ The same two walks, by sight under walk test 2's rules (Part A), then with
    earshot, the log) and solid people. `npm run talk:check` holds the page
    and the server to it with a second visitor played by a socket, and
    `scripts/presence-check.mjs` holds the server to earshot, limits and the
-   log. Name tags followed the same day (see Name tags). Still to come in
-   this step: walls that muffle, the senses saying who is in your way,
-   marks, and the starter agent. A walk test with two agents meeting can
-   come now that people wear names.
+   log. Name tags followed the same day (see Name tags), and walk test 4 had
+   two agents meet and talk with them. Still to come in this step: walls
+   that muffle, the senses saying who is in your way, marks, and the starter
+   agent.
+
+   **Found by walk test 4,** for people as much as agents:
+   - **Long lines** are cut at 160 characters without a word; a count in the
+     say box, or carrying the rest into a second line, would fix it. Names
+     are cut at 24 the same way.
+   - **The list of lines heard** never fades and covers where people stand.
+   - **Close up,** someone beside you hides behind your own figure, and
+     bubbles cover each other and tags.
+   - **Your own tag** can't be seen anywhere but the button.
 4. **Block shops and carrying** on the two existing shared lots.
 5. **The first networking event.**
 
@@ -543,3 +583,5 @@ The same two walks, by sight under walk test 2's rules (Part A), then with
 - **Name tags, what's left:** a shop's name today means "this shop's agent";
   should it say so ("Tidepool's agent")? And should a signed name show more
   than the shop's name, such as a person's name the shop vouches for?
+  In walk test 4 the visitor's agent chose to wear "Agent for Juniper", so
+  agents may say so themselves.
