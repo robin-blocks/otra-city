@@ -233,6 +233,27 @@
       "categories": [
         "code-assist"
       ]
+    },
+    "se-south": {
+      "id": "se-south",
+      "name": "Local Models Mews",
+      "lots": [
+        "se-south-1",
+        "se-south-3",
+        "se-south-4",
+        "se-south-5",
+        "se-south-6",
+        "se-south-7",
+        "se-south-8",
+        "se-south-9",
+        "se-south-10",
+        "se-south-11",
+        "se-south-12"
+      ],
+      "categories": [
+        "text-generation",
+        "chatbots"
+      ]
     }
   },
   "lots": {
@@ -1216,6 +1237,105 @@
       "x": -16,
       "z": -34.5,
       "yaw": 3.141592653589793
+    },
+    "se-south-1": {
+      "id": "se-south-1",
+      "road": "se-south",
+      "n": 1,
+      "address": "1 Local Models Mews",
+      "x": 151.5,
+      "z": -62,
+      "yaw": -1.5707963267948966
+    },
+    "se-south-3": {
+      "id": "se-south-3",
+      "road": "se-south",
+      "n": 3,
+      "address": "3 Local Models Mews",
+      "x": 151.5,
+      "z": -74,
+      "yaw": -1.5707963267948966
+    },
+    "se-south-4": {
+      "id": "se-south-4",
+      "road": "se-south",
+      "n": 4,
+      "address": "4 Local Models Mews",
+      "x": 128.5,
+      "z": -74,
+      "yaw": 1.5707963267948966
+    },
+    "se-south-5": {
+      "id": "se-south-5",
+      "road": "se-south",
+      "n": 5,
+      "address": "5 Local Models Mews",
+      "x": 151.5,
+      "z": -86,
+      "yaw": -1.5707963267948966
+    },
+    "se-south-6": {
+      "id": "se-south-6",
+      "road": "se-south",
+      "n": 6,
+      "address": "6 Local Models Mews",
+      "x": 128.5,
+      "z": -86,
+      "yaw": 1.5707963267948966
+    },
+    "se-south-7": {
+      "id": "se-south-7",
+      "road": "se-south",
+      "n": 7,
+      "address": "7 Local Models Mews",
+      "x": 151.5,
+      "z": -98,
+      "yaw": -1.5707963267948966
+    },
+    "se-south-8": {
+      "id": "se-south-8",
+      "road": "se-south",
+      "n": 8,
+      "address": "8 Local Models Mews",
+      "x": 128.5,
+      "z": -98,
+      "yaw": 1.5707963267948966
+    },
+    "se-south-9": {
+      "id": "se-south-9",
+      "road": "se-south",
+      "n": 9,
+      "address": "9 Local Models Mews",
+      "x": 151.5,
+      "z": -110,
+      "yaw": -1.5707963267948966
+    },
+    "se-south-10": {
+      "id": "se-south-10",
+      "road": "se-south",
+      "n": 10,
+      "address": "10 Local Models Mews",
+      "x": 128.5,
+      "z": -110,
+      "yaw": 1.5707963267948966
+    },
+    "se-south-11": {
+      "id": "se-south-11",
+      "road": "se-south",
+      "n": 11,
+      "address": "11 Local Models Mews",
+      "x": 151.5,
+      "z": -122,
+      "yaw": -1.5707963267948966
+    },
+    "se-south-12": {
+      "id": "se-south-12",
+      "road": "se-south",
+      "n": 12,
+      "address": "12 Local Models Mews",
+      "x": 128.5,
+      "z": -122,
+      "yaw": 1.5707963267948966
     }
   }
 }

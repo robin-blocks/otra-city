@@ -77,6 +77,10 @@
     "sw_west": [
       -36,
       -46
+    ],
+    "se_south": [
+      140,
+      -142
     ]
   },
   "roads": [
@@ -424,6 +428,34 @@
         "stop_m": 10
       },
       "comment": "grown by lib/city-growth.mjs on 2026-12-16 for code-assist (0 free lots left). Its id is positional (it leaves sw heading west) and permanent; rename it freely."
+    },
+    {
+      "id": "se-south",
+      "name": "Local Models Mews",
+      "sub": "r/LocalLLM",
+      "categories": [
+        "text-generation",
+        "chatbots"
+      ],
+      "kind": "street",
+      "nodes": [
+        "se",
+        "se_south"
+      ],
+      "width": 8,
+      "pavement": 2.5,
+      "dashes": true,
+      "lamps_every": 12,
+      "lit": true,
+      "lots": {
+        "sides": [
+          "left",
+          "right"
+        ],
+        "from_m": 16,
+        "stop_m": 10
+      },
+      "comment": "grown by lib/city-growth.mjs on 2026-12-16 for text-generation, chatbots (0 free lots left). Its id is positional (it leaves se heading south) and permanent; rename it freely."
     }
   ],
   "roundabouts": [

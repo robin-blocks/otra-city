@@ -227,6 +227,27 @@
       "categories": [
         "code-assist"
       ]
+    },
+    {
+      "id": "se-south",
+      "name": "Local Models Mews",
+      "lots": [
+        "se-south-1",
+        "se-south-3",
+        "se-south-4",
+        "se-south-5",
+        "se-south-6",
+        "se-south-7",
+        "se-south-8",
+        "se-south-9",
+        "se-south-10",
+        "se-south-11",
+        "se-south-12"
+      ],
+      "categories": [
+        "text-generation",
+        "chatbots"
+      ]
     }
   ],
   "lots": [
@@ -5063,6 +5084,16 @@
       "claim": "https://otra.city/claim?lot=boulevard-end-west-10"
     },
     {
+      "lot": "se-south-4",
+      "address": "4 Local Models Mews",
+      "road": "se-south",
+      "n": 4,
+      "x": 128.5,
+      "z": -74,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=se-south-4"
+    },
+    {
       "lot": "boulevard-end-west-11",
       "address": "11 ChatGPT Pro Parade",
       "road": "boulevard-end-west",
@@ -5083,6 +5114,66 @@
       "claim": "https://otra.city/claim?lot=boulevard-end-west-12"
     },
     {
+      "lot": "se-south-6",
+      "address": "6 Local Models Mews",
+      "road": "se-south",
+      "n": 6,
+      "x": 128.5,
+      "z": -86,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=se-south-6"
+    },
+    {
+      "lot": "se-south-8",
+      "address": "8 Local Models Mews",
+      "road": "se-south",
+      "n": 8,
+      "x": 128.5,
+      "z": -98,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=se-south-8"
+    },
+    {
+      "lot": "se-south-1",
+      "address": "1 Local Models Mews",
+      "road": "se-south",
+      "n": 1,
+      "x": 151.5,
+      "z": -62,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=se-south-1"
+    },
+    {
+      "lot": "se-south-3",
+      "address": "3 Local Models Mews",
+      "road": "se-south",
+      "n": 3,
+      "x": 151.5,
+      "z": -74,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=se-south-3"
+    },
+    {
+      "lot": "se-south-10",
+      "address": "10 Local Models Mews",
+      "road": "se-south",
+      "n": 10,
+      "x": 128.5,
+      "z": -110,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=se-south-10"
+    },
+    {
+      "lot": "se-south-5",
+      "address": "5 Local Models Mews",
+      "road": "se-south",
+      "n": 5,
+      "x": 151.5,
+      "z": -86,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=se-south-5"
+    },
+    {
       "lot": "ne-north-11",
       "address": "11 AI Agents Alley",
       "road": "ne-north",
@@ -5091,6 +5182,16 @@
       "z": 118,
       "yaw": 1.5707963267948966,
       "claim": "https://otra.city/claim?lot=ne-north-11"
+    },
+    {
+      "lot": "se-south-12",
+      "address": "12 Local Models Mews",
+      "road": "se-south",
+      "n": 12,
+      "x": 128.5,
+      "z": -122,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=se-south-12"
     },
     {
       "lot": "ne-east-3",
@@ -5111,6 +5212,16 @@
       "z": 94,
       "yaw": -1.5707963267948966,
       "claim": "https://otra.city/claim?lot=ne-north-8"
+    },
+    {
+      "lot": "se-south-7",
+      "address": "7 Local Models Mews",
+      "road": "se-south",
+      "n": 7,
+      "x": 151.5,
+      "z": -98,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=se-south-7"
     },
     {
       "lot": "ne-north-13",
@@ -5143,6 +5254,16 @@
       "claim": "https://otra.city/claim?lot=ne-north-10"
     },
     {
+      "lot": "se-south-9",
+      "address": "9 Local Models Mews",
+      "road": "se-south",
+      "n": 9,
+      "x": 151.5,
+      "z": -110,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=se-south-9"
+    },
+    {
       "lot": "ne-east-5",
       "address": "5 Midjourney Mile",
       "road": "ne-east",
@@ -5161,6 +5282,16 @@
       "z": 118,
       "yaw": -1.5707963267948966,
       "claim": "https://otra.city/claim?lot=ne-north-12"
+    },
+    {
+      "lot": "se-south-11",
+      "address": "11 Local Models Mews",
+      "road": "se-south",
+      "n": 11,
+      "x": 151.5,
+      "z": -122,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=se-south-11"
     },
     {
       "lot": "ne-east-8",
