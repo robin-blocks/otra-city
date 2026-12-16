@@ -26,9 +26,8 @@
 // has seen for twice the clock window, so a request copied off the wire
 // cannot be sent again.
 import { readFileSync } from 'node:fs';
-import { createPublicKey, verify } from 'node:crypto';
 import { cityStore, readJson } from '../lib/city-store.mjs';
-import { sameSite } from '../lib/submitter-host.mjs';
+import { findKeys, signedBy, fetchPage } from '../lib/site-key.mjs';
 import {
   LOTS, THEMES, COLOURS, SITES_PER_LOT, FIRST_DAY, LATER_DAY, STREET_CAP, NOTE_MAX, ACTIONS_MAX,
   apply, clearSite, summary, view, isOpen, loadLot, statePath, sitesOf, lotPlaces,
@@ -64,44 +63,10 @@ export const RULES = {
 };
 
 // --- Signatures -------------------------------------------------------------------
-const SPKI_ED25519 = Buffer.from('302a300506032b6570032100', 'hex');
-
-// Every public key a page publishes: `otra-city-lot-key` with an
-// `ed25519:<64 hex>` near it, in a meta tag (either attribute order) or as
-// plain text.
-export function findKeys(html) {
-  const out = new Set();
-  const text = String(html || '');
-  let i = text.indexOf('otra-city-lot-key');
-  while (i !== -1) {
-    const win = text.slice(Math.max(0, i - 120), i + 160);
-    for (const m of win.matchAll(/ed25519:([0-9a-f]{64})(?![0-9a-f])/gi)) out.add(m[1].toLowerCase());
-    i = text.indexOf('otra-city-lot-key', i + 1);
-  }
-  return [...out];
-}
-
-export function signedBy(payload, sigHex, keyHex) {
-  try {
-    const key = createPublicKey({ key: Buffer.concat([SPKI_ED25519, Buffer.from(keyHex, 'hex')]), format: 'der', type: 'spki' });
-    return verify(null, Buffer.from(payload, 'utf8'), key, Buffer.from(sigHex, 'hex'));
-  } catch { return false; }
-}
-
-async function fetchPage(url) {
-  const ctl = new AbortController();
-  const t = setTimeout(() => ctl.abort(), 8000);
-  try {
-    const r = await fetch(url, { signal: ctl.signal, redirect: 'follow', headers: { 'user-agent': 'otra-city-bot/1.0' } });
-    if (!r.ok) return { ok: false, detail: `GET ${url} answered ${r.status}` };
-    if (r.url && !sameSite(url, r.url)) return { ok: false, detail: `${url} redirects off its own site, to ${r.url}` };
-    return { ok: true, html: (await r.text()).slice(0, 512 * 1024) };
-  } catch (e) {
-    return { ok: false, detail: `could not fetch ${url}: ${e.name || e}` };
-  } finally {
-    clearTimeout(t);
-  }
-}
+// Finding a site's keys, checking a signature and reading the site's page are
+// lib/site-key.mjs, which the presence server shares (a shop's agent proves
+// the shop's name with the same key). Re-exported for the checks.
+export { findKeys, signedBy };
 
 // Was `payload` signed by a key the site publishes? Keys found on the site's
 // page in the last 24 hours are tried first; failing those, the page is read

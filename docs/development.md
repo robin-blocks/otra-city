@@ -28,8 +28,9 @@ public/            the deployed site (buildless three.js client)
                    surfaces at one depth, the defect budgets cannot see)
                    and minimap (the city around you in a corner, turned so
                    up is the way the camera looks; a 2D canvas, so no draw
-                   calls) and talk (the say box, speech bubbles and what you
-                   heard nearby; DOM, so no draw calls)
+                   calls) and talk (the say box, speech bubbles, name tags,
+                   the name button and what you heard nearby; DOM, so no
+                   draw calls)
   plots/           one folder per accepted plot (plot.json + plot.glb + media/)
     lots.json      the land registry (which plot holds which lot id)
     index.json     street manifest, generated — never hand-edit
@@ -56,12 +57,17 @@ lib/qa-budgets.mjs       what the city may cost, as a line per lot
 lib/home-roads.mjs       the road list on index.html's plain page, written by
                          build-map from the plat (map:check fails it if stale)
 server/presence.mjs    session-based multiplayer presence (WebSocket, 1 file):
-                       who is near, and talking within earshot, with its log
+                       who is near, talking within earshot, with its log, and
+                       name tags (typed, or a shop's signed with its key)
+lib/site-key.mjs       a listed site's key: finding it on the site's page and
+                       checking a signature; the shared lot and the presence
+                       server both use it
 scripts/           build-map (plat the map), map-check (its invariants),
                    build-manifest, validate-all, dev-api harness, serve-public
                    (npm run dev), qa-walkthrough (drives the real client),
-                   talk-check (talking and solid people, page and server),
-                   presence-check (the server: caps, earshot, its log),
+                   talk-check (talking, name tags and solid people, page and
+                   server), presence-check (the server: caps, earshot, its
+                   log, names typed and signed),
                    api-check (drives the real submission endpoint),
                    render-readme-clip (films the README's gif)
 .github/workflows/ PR validation + auto-merge + manifest rebuild,
@@ -111,7 +117,7 @@ npm run map        # plat public/city/map.json into public/city/lots.json
 npm run map:check  # the map's invariants: plat current, fence continuous to every lot, no post in a spawn
 npm run validate   # validate every plot + rebuild the street manifest (+ map:check)
 npm run qa         # walk the real client in headless Chrome, assert, screenshot
-npm run talk:check # talking and solid people: the presence server, the page, a second visitor
+npm run talk:check # talking, name tags and solid people: the presence server, the page, a second visitor
 npm run api:check  # drive the real submission endpoint over loopback (no Chrome, no token)
 npm run template:check  # build every shop the city's template can draw; hold each to the validator
 npm run telemetry  # what the drain has kept: attempts, rejections and why
@@ -170,4 +176,9 @@ Keep it to one instance: two are two rooms, whose visitors can neither see
 nor hear each other. It lives on Fly (`fly.toml`); `fly deploy` from a
 machine signed in to Fly. What is said in the city is kept on its `talk_log`
 volume, which has to exist before the first deploy that mounts it (see
-`fly.toml`).
+`fly.toml`). Its image (`Dockerfile`) is the server, `lib/site-key.mjs` and
+`lib/submitter-host.mjs`, and `ws`; `.dockerignore` keeps the rest of the
+repo out of the upload. It reads the city's listings from
+`https://otra.city/plots/index.json` (`SITES_URL` to change) every ten
+minutes, for shops' names and the pages their keys are on; until it has
+read them once, no shop's name can be signed for.

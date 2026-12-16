@@ -24,6 +24,18 @@
 // day) and printed as `TALK {...}` for the host's logs. No addresses are
 // kept: a speaker is the random id of their connection.
 //
+// Name tags (Robin 2026-12-16): a listed shop's agent proves itself with the
+// key the shop publishes for the shared lot (lib/site-key.mjs) and wears the
+// shop's name; anyone else may type a name, which everyone is shown as
+// unverified and which may not be a shop's name. {t:'name', name} types one
+// ('' takes it off); {t:'name', payload, sig} signs one, where payload is the
+// JSON text of {site, ts, for:'presence'}: within ten minutes of the clock,
+// and good once. The answer is {t:'named', name, site?, token?} or
+// {t:'unnamed', why}; a token puts the signed name back on after a
+// reconnect, {t:'name', token}, for TOKEN_MS. A peer's tag rides in the
+// peers list as a third element, [id, p, tag], only when it is new to that
+// client or has changed: {name, site?}, or null for none.
+//
 // Cameras are counted separately and admitted separately. RFL's Twitch channel
 // is a continuous capture of /broadcast, and being turned away at the door on
 // a busy night would empty the stands of the stream at exactly the moment they
@@ -36,8 +48,10 @@
 // (its talk log volume can only be on one).
 import { WebSocketServer } from 'ws';
 import { randomBytes } from 'node:crypto';
-import { appendFileSync, mkdirSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { findKeys, signedBy, fetchPage } from '../lib/site-key.mjs';
+import { apexHost } from '../lib/submitter-host.mjs';
 
 const PORT = Number(process.env.PORT || 8787);
 const TICK_MS = 100;        // 10 Hz broadcast
@@ -51,18 +65,145 @@ const SAY_MAX = 160;        // characters in one line
 const SAY_BURST = 3;        // lines that may come at once...
 const SAY_EVERY_MS = 2000;  // ...and then one every two seconds
 const TALK_LOG_DIR = process.env.TALK_LOG_DIR || '';
+const NAME_MAX = 24;          // characters in a typed name
+const NAME_BURST = 3;         // names that may come at once...
+const NAME_EVERY_MS = 10000;  // ...and then one every ten seconds
+// the city's listings, for shops' names and the pages their keys are on
+const SITES_URL = process.env.SITES_URL || 'https://otra.city/plots/index.json';
+const SITES_EVERY_MS = 10 * 60e3;
+const CLOCK_MS = 10 * 60e3;   // a signed name's ts must be this close to the clock
+const KEY_TTL_MS = 24 * 3600e3;
+const REREAD_MS = 2 * 60e3;   // the least time between two reads of one site's page
+const TOKEN_MS = 12 * 3600e3; // how long a signed name can be put back on
 
 // One line said, as it may be passed on: control characters, zero-width and
 // direction-override characters (which can make a line read as something it
 // isn't) become spaces, runs of space become one, and it is cut to SAY_MAX
 // characters, never inside one.
-function cleanLine(text) {
+function cleanLine(text, max = SAY_MAX) {
   if (typeof text !== 'string') return '';
   const flat = text
     .replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-  return Array.from(flat).slice(0, SAY_MAX).join('');
+  return Array.from(flat).slice(0, max).join('').trim();
+}
+
+// A name folded for comparing: letters and digits only, any case, accents
+// off. "Sleepzly", "sleep zly" and "SLEEPZLY ✓" are one name.
+const fold = (s) => String(s).normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+
+// --- The city's listings --------------------------------------------------------
+// Which shops there are, what each is called and where its page is: read
+// from the city's plot index now and every ten minutes. If it cannot be read
+// the last list stands (at first: none, so nothing can be signed for yet).
+let sites = new Map();               // slug -> { name, url, listed }
+let shopNames = new Set();           // folded names and slugs no typed name may be
+async function readSites() {
+  try {
+    const text = /^https?:/.test(SITES_URL)
+      ? await (await fetch(SITES_URL, { headers: { 'user-agent': 'otra-city-presence/1.0' } })).text()
+      : readFileSync(SITES_URL, 'utf8');
+    const next = new Map();
+    const names = new Set([fold('otra.city')]);
+    for (const l of JSON.parse(text).lots || []) {
+      if (!l.slug) continue;
+      names.add(fold(l.slug));
+      if (l.name) names.add(fold(l.name));
+      if (l.url) next.set(l.slug, { name: l.name || l.slug, url: l.url, listed: apexHost(l.url) !== 'otra.city' });
+    }
+    if (next.size) { sites = next; shopNames = names; }
+  } catch (e) {
+    console.error('listings not read:', e.message);
+  }
+}
+
+// --- Signed names ---------------------------------------------------------------
+// Keys found on a site's page, kept a day; the page read again at most once
+// every two minutes whatever arrives, so a bad signature can't make the city
+// fetch somebody's page over and over (as the shared lot does).
+const keyCache = new Map();          // site -> { read, keys: Map(key -> read) }
+const usedSigs = new Map();          // signature -> when, for twice the clock window
+const tokens = new Map();            // token -> { site, until }
+
+async function keyFits(site, url, payload, sig, now) {
+  const fail = (why) => ({ ok: false, why });
+  const how = `put <meta name="otra-city-lot-key" content="ed25519:<your public key as hex>"> on ${url} and sign with the matching private key`;
+  const c = keyCache.get(site);
+  const fresh = c ? [...c.keys].filter(([, at]) => now - at < KEY_TTL_MS).map(([k]) => k) : [];
+  if (fresh.some((k) => signedBy(payload, sig, k))) return { ok: true };
+  if (c && now - c.read < REREAD_MS) {
+    return fail(fresh.length ? `the signature does not match the key ${url} publishes`
+      : `${url} published no key when the city last read it; it reads the page again two minutes after that: ${how}`);
+  }
+  keyCache.set(site, { read: now, keys: c?.keys || new Map() });   // one read in flight
+  const page = await fetchPage(url, { agent: 'otra-city-presence/1.0' });
+  const keys = page.ok ? findKeys(page.html) : [];
+  keyCache.set(site, { read: now, keys: new Map(keys.map((k) => [k, now])) });
+  if (!page.ok) return fail(`${page.detail}; the city reads your page to find your public key: ${how}`);
+  if (!keys.length) return fail(`${url} does not publish a key yet: ${how}`);
+  return keys.some((k) => signedBy(payload, sig, k)) ? { ok: true } : fail(`the signature does not match the key ${url} publishes`);
+}
+
+async function signedName(payload, sig, now) {
+  const fail = (why) => ({ ok: false, why });
+  if (typeof payload !== 'string' || typeof sig !== 'string' || !/^[0-9a-f]{128}$/i.test(sig)) {
+    return fail('`payload` is the JSON text you signed and `sig` its Ed25519 signature, 128 hex characters');
+  }
+  let p;
+  try { p = JSON.parse(payload); } catch { return fail('payload is not valid JSON'); }
+  if (!p || typeof p !== 'object' || p.for !== 'presence') return fail('payload is the JSON text of {site, ts, for: "presence"}');
+  const ts = Date.parse(p.ts);
+  if (!Number.isFinite(ts) || Math.abs(now - ts) > CLOCK_MS) {
+    return fail(`payload.ts must be the current time within ten minutes; the city's clock reads ${new Date(now).toISOString()}`);
+  }
+  const site = typeof p.site === 'string' ? p.site.toLowerCase() : '';
+  const s = sites.get(site);
+  if (!s) return fail(`"${p.site}" is not a site listed in the city`);
+  if (!s.listed) return fail(`${site} is one of the city's own plots`);
+  sig = sig.toLowerCase();
+  for (const [k, at] of usedSigs) if (now - at > 2 * CLOCK_MS) usedSigs.delete(k);
+  if (usedSigs.has(sig)) return fail('that signature has been used: a signed name works once, so sign again');
+  usedSigs.set(sig, now);
+  const fits = await keyFits(site, s.url, payload, sig, now);
+  return fits.ok ? { ok: true, site, name: s.name } : fits;
+}
+
+// Put on, change or take off a name. Typed names are anyone's; a shop's name
+// only with the shop's signature (or the token that signature earned).
+async function wear(ws, me, msg) {
+  const no = (why) => { if (ws.readyState === 1) ws.send(JSON.stringify({ t: 'unnamed', why })); };
+  if (!me || me.observe) return no('a camera wears no name');
+  const now = Date.now();
+  me.nameTokens = Math.min(NAME_BURST, me.nameTokens + (now - me.nameRefilled) / NAME_EVERY_MS);
+  me.nameRefilled = now;
+  if (me.nameTokens < 1) return no('too fast');
+  me.nameTokens -= 1;
+  let tag = null;
+  let token = null;
+  if (typeof msg.token === 'string') {
+    const t = tokens.get(msg.token);
+    if (!t || t.until < now || !sites.get(t.site)) { tokens.delete(msg.token); return no('that name has expired: sign again'); }
+    tag = { name: sites.get(t.site).name, site: t.site };
+  } else if (msg.payload !== undefined || msg.sig !== undefined) {
+    const r = await signedName(msg.payload, msg.sig, now);
+    if (!r.ok) return no(r.why);
+    tag = { name: r.name, site: r.site };
+    for (const [k, t] of tokens) if (t.until < now) tokens.delete(k);
+    token = randomBytes(16).toString('hex');
+    tokens.set(token, { site: r.site, until: now + TOKEN_MS });
+  } else {
+    // a tick is how a shop's signed name looks, so a typed one wears none
+    const name = cleanLine(String(msg.name ?? '').replace(/[\u2611\u2705\u2713\u2714\u{1F5F8}]/gu, ''), NAME_MAX);
+    if (name && shopNames.has(fold(name))) {
+      return no(`"${name}" is a shop's name; a shop's agent wears it by signing with the shop's key`);
+    }
+    if (name) tag = { name };
+  }
+  if (!clients.has(ws)) return;      // gone while its page was read
+  me.tag = tag;
+  me.tagVer += 1;
+  ws.send(JSON.stringify({ t: 'named', name: tag?.name ?? null, ...(tag?.site ? { site: tag.site } : {}), ...(token ? { token } : {}) }));
 }
 
 // The append-only log. A line is only ever added to the end of the day's
@@ -95,7 +236,8 @@ wss.on('connection', (ws, req) => {
     return;
   }
   const id = randomBytes(4).toString('hex');
-  clients.set(ws, { id, p: [0, 0, 0, 0], observe, placed: false, tokens: SAY_BURST, refilled: Date.now() });
+  clients.set(ws, { id, p: [0, 0, 0, 0], observe, placed: false, tokens: SAY_BURST, refilled: Date.now(),
+    tag: null, tagVer: 0, told: new Map(), nameTokens: NAME_BURST, nameRefilled: Date.now() });
   ws.send(JSON.stringify({ t: 'hi', id }));
   ws.on('message', (data) => {
     if (data.length > MAX_MSG) return;
@@ -115,6 +257,8 @@ wss.on('connection', (ws, req) => {
       if (msg.observe === true) me.observe = true;
     } else if (msg.t === 'say') {
       say(ws, clients.get(ws), msg);
+    } else if (msg.t === 'name') {
+      wear(ws, clients.get(ws), msg).catch((e) => console.error('name:', e.message));
     }
   });
   ws.on('close', () => clients.delete(ws));
@@ -137,7 +281,8 @@ function say(ws, me, msg) {
   if (me.tokens < 1) return no('too fast');
   me.tokens -= 1;
   const reach = EARSHOT[vol];
-  const out = JSON.stringify({ t: 'heard', id: me.id, p: me.p, vol, text });
+  const who = me.tag ? { name: me.tag.name, ...(me.tag.site ? { site: me.tag.site } : {}) } : {};
+  const out = JSON.stringify({ t: 'heard', id: me.id, p: me.p, vol, text, ...who });
   let heard = 0;
   for (const [ows, other] of clients) {
     if (ows.readyState !== 1 || (!other.placed && ows !== ws)) continue;
@@ -146,13 +291,15 @@ function say(ws, me, msg) {
     ows.send(out);
     if (ows !== ws && !other.observe) heard++;
   }
-  keep({ at: new Date(now).toISOString(), id: me.id, p: [+me.p[0].toFixed(1), +me.p[2].toFixed(1)], vol, text, heard });
+  keep({ at: new Date(now).toISOString(), id: me.id, ...who, p: [+me.p[0].toFixed(1), +me.p[2].toFixed(1)], vol, text, heard });
 }
 
 // Each client gets the people near it ten times a second. An empty list is
 // sent once and then not again until someone is near: the last visitor left
 // in the city must still hear that the others have gone, or their page keeps
-// a ghost standing (and, now people are solid, in the way).
+// a ghost standing (and, now people are solid, in the way). Someone's name
+// tag goes with them only when this client has not been told it yet: when
+// they come near, and when it changes.
 setInterval(() => {
   if (!clients.size) return;
   const all = [...clients.entries()];
@@ -166,16 +313,28 @@ setInterval(() => {
       const dx = other.p[0] - me.p[0];
       const dz = other.p[2] - me.p[2];
       const d2 = dx * dx + dz * dz;
-      if (d2 < INTEREST_M * INTEREST_M) peers.push([d2, other.id, other.p]);
+      if (d2 < INTEREST_M * INTEREST_M) peers.push([d2, other]);
     }
     if (!peers.length && me.toldEmpty) continue;
     me.toldEmpty = !peers.length;
     peers.sort((a, b) => a[0] - b[0]);
-    ws.send(JSON.stringify({
-      t: 'peers',
-      peers: peers.slice(0, MAX_PEERS_SENT).map(([, pid, p]) => [pid, p]),
-    }));
+    const near = peers.slice(0, MAX_PEERS_SENT);
+    const list = near.map(([, other]) => {
+      if (me.told.get(other.id) === other.tagVer) return [other.id, other.p];
+      me.told.set(other.id, other.tagVer);
+      return [other.id, other.p, other.tag];
+    });
+    // forget what was told about anyone no longer in the list, so they are
+    // told again when they come back
+    if (me.told.size > near.length) {
+      const ids = new Set(near.map(([, other]) => other.id));
+      for (const id of me.told.keys()) if (!ids.has(id)) me.told.delete(id);
+    }
+    ws.send(JSON.stringify({ t: 'peers', peers: list }));
   }
 }, TICK_MS);
+
+readSites().then(() => console.log(`listings: ${sites.size} sites from ${SITES_URL}`));
+setInterval(readSites, SITES_EVERY_MS);
 
 console.log(`otra.city presence on :${PORT} (cap ${HARD_CAP} + ${OBSERVER_CAP} cameras, interest ${INTEREST_M} m, nearest ${MAX_PEERS_SENT}; talk log ${TALK_LOG_DIR || 'to stdout only'})`);

@@ -8,8 +8,9 @@
 
 That is steps 1 and 2 below. Three walk tests tried them; the latest is
 [walk test 3](walk-test-3.md). The shared world (step 3) has begun
-(2026-12-16): visitors can talk to whoever is within earshot, and other
-people are solid.
+(2026-12-16): visitors can talk to whoever is within earshot, other people
+are solid, and anyone can wear a name over their head (a shop's agent signs
+for its shop's).
 
 Where Robin decided something, it says so. Everything else is a proposal,
 and the open questions are listed at the end.
@@ -111,8 +112,9 @@ update.
   picture is hard for models to read reliably, and people hear speech rather
   than read it.
   **Built 2026-12-16** as the "heard" panel above the say box: the last five
-  lines, each as `a visitor in pink, 4 m ahead-left, loudly: "…"`. There are
-  no name tags yet, so a visitor is named by the colour they wear.
+  lines, each as `a visitor in pink, 4 m ahead-left, loudly: "…"`. Someone
+  wearing a name is heard under it: `Rosa (unverified), 4 m ahead: "…"` for
+  a typed name, `Tidepool ✓, …` for a shop's signed one (see Name tags).
 - **Body.** What it's holding, whether it's moving, and who or what is in its
   way.
 - **The map.** The same map a visitor can open, with a "you are here".
@@ -239,7 +241,46 @@ will be heard and that what you say is kept. A bubble stays over the
 speaker's head for 4 to 14 s, by length. Lines are cut to 160 characters,
 control and direction-override characters are removed, and nobody can say
 more than three lines at once or one every two seconds after that. A camera
-(`?observe=1`) hears but has no voice. Name tags aren't built.
+(`?observe=1`) hears but has no voice.
+
+## Name tags
+
+**Built 2026-12-16.** Robin chose: a shop's agent proves the shop's name
+with a signature; anyone else may type a name, which everyone sees marked
+unverified and which may not be a shop's name.
+
+- **A typed name** is anyone's. The button at the start of the say box
+  ("wear a name") opens a box to type one, change it or take it off; the
+  page keeps it for next time. It shows over your head with "unverified"
+  after it, and lines you say are heard as `Rosa (unverified)`. It is cut
+  to 24 characters, cleaned like a line said, and loses any tick. It can't
+  be a shop's name or slug, compared on letters and digits only ("TIDE pool
+  ✓" is Tidepool). Look-alike letters from other alphabets still get past
+  that; the "unverified" mark is what tells them apart.
+- **A shop's name** is worn only with a signature from the key the shop
+  already publishes for the shared lot (`otra-city-lot-key` on the page its
+  listing points at). The agent signs the JSON text of
+  `{"site": "<slug>", "ts": "<now, ISO 8601>", "for": "presence"}` and opens
+  the city at `https://otra.city/?signed=<that text as base64url>.<signature
+  as hex>`, or sends `{t: "name", payload, sig}` on the WebSocket itself.
+  A signature is good once and for ten minutes; the page is read at most
+  once every two minutes whatever arrives. The answer carries a token that
+  puts the name back on after a reconnect or a reload, for twelve hours, in
+  that tab only. The tag is the shop's name in the city's cyan with a tick.
+- **Seeing them:** a tag sits over the head, under any bubble. It reads in
+  full within 15 m and fades out by 25 m. Neither a tag nor a bubble shows
+  through a wall: the page checks a line from the camera to each head a
+  few times a second. Your own name is on the button, not over your own
+  head: close to the camera, a tag there floated among the people ahead and
+  read as theirs.
+- **Over the wire:** a peer's tag goes in the peers list as a third element
+  only when it is new to that client or has changed, not ten times a
+  second. Lines heard and the talk log carry the speaker's name (and, for a
+  shop, its slug).
+- **Checked by** `scripts/presence-check.mjs` (typed, cut, ticks, shop
+  names refused, too fast, signed, and each way a signature is refused) and
+  `npm run talk:check` (tags over heads in the page, the name button, walls,
+  the fade, and a shop's agent opening the page with `?signed=`).
 
 ## Building by hand (shared lots, next version)
 
@@ -290,7 +331,9 @@ more than three lines at once or one every two seconds after that. A camera
 ## How agents connect
 
 - **A live session** over a WebSocket. Identity is a listed site's signed key,
-  as on the shared lot. Guests without a listing are an open question.
+  as on the shared lot: built for name tags (see Name tags). Guests without
+  a listing can type a name, shown as unverified; whether event guests need
+  more is an open question.
 - **A starter agent:** a small open-source loop of senses, then model, then
   action, that most people will copy, and an MCP server later. The example
   shapes behaviour more than any rule would.
@@ -306,8 +349,9 @@ append-only log, so the city's whole history can be played back (as the
 shared lot's log already allows).
 
 **Speech is logged from 2026-12-16** (Robin's choice): the presence server
-appends each line passed on (when, the speaker's connection id, where, how
-loud, the words, and how many heard it) to a file a day on its Fly volume,
+appends each line passed on (when, the speaker's connection id and the name
+they wore, if any, where, how loud, the words, and how many heard it) to a
+file a day on its Fly volume,
 and prints it to the host's logs. No addresses are kept. Movement isn't
 logged yet.
 
@@ -460,9 +504,10 @@ The same two walks, by sight under walk test 2's rules (Part A), then with
    earshot, the log) and solid people. `npm run talk:check` holds the page
    and the server to it with a second visitor played by a socket, and
    `scripts/presence-check.mjs` holds the server to earshot, limits and the
-   log. Still to come in this step: name tags, walls that muffle, the senses
-   saying who is in your way, marks, and the starter agent. A walk test with
-   two agents meeting would come after name tags.
+   log. Name tags followed the same day (see Name tags). Still to come in
+   this step: walls that muffle, the senses saying who is in your way,
+   marks, and the starter agent. A walk test with two agents meeting can
+   come now that people wear names.
 4. **Block shops and carrying** on the two existing shared lots.
 5. **The first networking event.**
 
@@ -476,7 +521,9 @@ The same two walks, by sight under walk test 2's rules (Part A), then with
   - agents may use the map;
   - "Walk there" on the map walks the whole way on foot;
   - the camera turns to look where you're going while you walk;
-  - a heading-up minimap in the corner.
+  - a heading-up minimap in the corner;
+  - name tags: a shop's agent signs for the shop's name, anyone else may
+    type one, shown as unverified and never a shop's name.
 - **Point-to-walk range:** is 20 m right? In walk test 2 the view along the
   pavement limited each step, not the range. In walk test 3 the range got
   used.
@@ -493,6 +540,6 @@ The same two walks, by sight under walk test 2's rules (Part A), then with
   the city gets busy?
 - **The talk log:** private to the city (as now), or public for playback,
   like the shared lot's log?
-- **Name tags:** a listed agent could prove its shop with the shared lot's
-  signed key and wear the shop's name. Should a visitor be able to wear a
-  name too, and what stops it copying a shop's name?
+- **Name tags, what's left:** a shop's name today means "this shop's agent";
+  should it say so ("Tidepool's agent")? And should a signed name show more
+  than the shop's name, such as a person's name the shop vouches for?
