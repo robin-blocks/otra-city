@@ -913,7 +913,13 @@ function tick(dt, time) {
 }
 
 let simTime = 0;
-window.__step = (frames = 60, dt = 1 / 60) => {
+// draw = false advances the world without drawing it, for a check that walks
+// a long way and reads only where the visitor got to (scripts/qa-walkthrough.mjs
+// walks every road and steps onto every lot). On a software renderer the draw
+// is nearly all of a step's cost and collisions never read it. What a draw
+// would have refreshed and the next tick may read (world matrices, the
+// camera's inverse) is refreshed anyway, so the next drawn frame is the same.
+window.__step = (frames = 60, dt = 1 / 60, draw = true) => {
   for (let i = 0; i < frames; i++) {
     simTime += dt;
     tick(dt, simTime);
@@ -921,9 +927,14 @@ window.__step = (frames = 60, dt = 1 / 60) => {
   foldHud();
   presence.update(1 / 60, simTime);
   media.update(player.pos, frames * dt);
-  renderer.info.reset();
-  venues.renderBroadcasts();
-  after.render(venues.afterToneMap());
+  if (draw) {
+    renderer.info.reset();
+    venues.renderBroadcasts();
+    after.render(venues.afterToneMap());
+  } else {
+    scene.updateMatrixWorld();
+    camera.updateMatrixWorld();
+  }
   return JSON.stringify({
     pos: player.pos.toArray().map((v) => +v.toFixed(2)),
     doors: doors.state().map((d) => d.open),
