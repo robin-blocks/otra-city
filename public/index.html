@@ -270,7 +270,7 @@
     <button id="hud-close" title="hide panel" aria-label="hide panel">×</button>
     <div class="title"><b>otra.city</b> — <span id="tagline">a free directory of AI tools you can walk around</span></div>
     <div id="stats">loading…</div>
-    <div class="controls"><span class="kbd"><span class="keys"><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span></span> or arrows to walk · <span class="key">Shift</span> to run · drag to orbit · scroll to zoom, all the way in for first person · <span class="key">M</span> for the map</span><span class="touch">stick to walk · drag to look<span class="more"> · push the stick to the rim to run · pinch to zoom, all the way in for first person · <b class="map-hint">Map</b> goes back to the map</span></span></div>
+    <div class="controls"><span class="kbd"><span class="keys"><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span></span> or arrows to walk, or click the ground · <span class="key">Shift</span> to run · drag to orbit · scroll to zoom, all the way in for first person · <span class="key">M</span> for the map</span><span class="touch">stick to walk, or tap the ground · drag to look<span class="more"> · push the stick to the rim to run · pinch to zoom, all the way in for first person · <b class="map-hint">Map</b> goes back to the map</span></span></div>
     <div class="dim meta"><span class="kbd">doors are automatic · click an info board, then the pill, to visit a project ·</span><span class="touch">doors are automatic · tap an info board, then the pill, to visit a project ·</span>
       <a href="/map">map</a> ·
       <a href="/stadium">stadium</a> ·
@@ -509,13 +509,68 @@ const clickRay = new THREE.Raycaster();
 // acts on release, and only if the pointer stayed put: pressing on one to drag
 // the camera round must not change what is playing.
 let pressed = null;
+// Click (or tap) the ground to walk there. A press on an info board or a
+// control belongs to them, and a press that turns into a drag belongs to the
+// camera: only a short press that stays put, on the world, walks. Clicking a
+// wall or a shopfront walks you to the pavement in front of it.
+let walkPress = null;
+const walkRay = new THREE.Raycaster();
+const walkRing = new THREE.Mesh(
+  new THREE.RingGeometry(0.22, 0.34, 40),
+  new THREE.MeshBasicMaterial({ color: 0x2fe0f8, transparent: true, depthWrite: false, toneMapped: false }));
+walkRing.rotation.x = -Math.PI / 2;
+walkRing.visible = false;
+scene.add(walkRing);
+let ringFade = 0;   // seconds left on a ring that is going away
+function walkToScreen(cx, cy, { run = false } = {}) {
+  const ndc = new THREE.Vector2((cx / innerWidth) * 2 - 1, -(cy / innerHeight) * 2 + 1);
+  walkRay.setFromCamera(ndc, camera);
+  walkRay.far = 120;
+  const hit = walkRay.intersectObjects(player.all, false)[0];
+  if (!hit) return null;   // sky
+  const n = hit.face ? hit.face.normal.clone().transformDirection(hit.object.matrixWorld) : new THREE.Vector3(0, 1, 0);
+  let { x, y, z } = hit.point;
+  if (Math.abs(n.y) < 0.5) {
+    // a wall: stand a step back from it, on the side it was seen from (the
+    // ray's side, not the face's, which a double-sided panel can get wrong)
+    const d = walkRay.ray.direction;
+    const h = Math.hypot(d.x, d.z) || 1;
+    x -= (d.x / h) * 0.7;
+    z -= (d.z / h) * 0.7;
+    y = player.pos.y;
+  }
+  const ok = player.walkTo(x, z, { run });
+  walkRing.position.set(x, y + 0.04, z);
+  walkRing.material.color.set(ok ? 0x2fe0f8 : 0xff2e88);   // pink: too far
+  walkRing.material.opacity = 0.9;
+  walkRing.scale.setScalar(1);
+  walkRing.visible = true;
+  ringFade = ok ? 0 : 0.7;
+  return ok;
+}
+function updateWalkRing(dt, time) {
+  if (!walkRing.visible) return;
+  if (player.goal) {
+    walkRing.scale.setScalar(1 + 0.12 * Math.sin(time * 6));
+    return;
+  }
+  if (ringFade <= 0) ringFade = 0.4;   // just arrived, stopped or cancelled
+  ringFade -= dt;
+  walkRing.material.opacity = Math.min(1, Math.max(0, ringFade / 0.4)) * 0.9;
+  if (ringFade <= 0) { walkRing.visible = false; ringFade = 0; }
+}
 renderer.domElement.addEventListener('pointerdown', (e) => {
   pressed = null;
+  walkPress = null;
   const ndc = new THREE.Vector2((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   clickRay.setFromCamera(ndc, camera);
   clickRay.far = 30;
   const hit = clickRay.intersectObjects(interactables, true)[0];
-  if (!hit) { dismiss(); return; }   // clicking the world puts the offer away
+  if (!hit) {   // clicking the world puts the offer away, and may be a walk
+    dismiss();
+    if (e.button === 0) walkPress = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() };
+    return;
+  }
   let action = null;
   for (let o = hit.object; !action && o; o = o.parent) action = o.userData.action || null;
   if (action) {
@@ -538,7 +593,14 @@ renderer.domElement.addEventListener('pointerup', (e) => {
   if (said) toast(said);
   if (window.gtag) gtag('event', 'plot_clip_change', { plot_name: p.action.plot, control: p.action.label });
 });
-renderer.domElement.addEventListener('pointercancel', () => { pressed = null; });
+renderer.domElement.addEventListener('pointerup', (e) => {
+  const w = walkPress;
+  walkPress = null;
+  if (!w || w.id !== e.pointerId) return;
+  if (Math.hypot(e.clientX - w.x, e.clientY - w.y) > 8 || performance.now() - w.t > 600) return;
+  walkToScreen(e.clientX, e.clientY, { run: e.shiftKey });
+});
+renderer.domElement.addEventListener('pointercancel', () => { pressed = null; walkPress = null; });
 
 const doors = createDoorSystem();
 window.__doors = doors;
@@ -602,6 +664,7 @@ function placeAt(x, z, yaw, { camDist = 4.6, camHeight = 2.4, camSide = 0.6 } = 
   player.yaw = yaw;
   avatar.group.rotation.y = yaw;
   player.vel.set(0, 0, 0);
+  player.stopWalk('cancelled');       // a walk set up over there means nothing here
   const back = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw)).multiplyScalar(-camDist);
   camera.position.copy(avatar.group.position).add(back).add(new THREE.Vector3(camSide, camHeight, 0));
   player.followPos.set(x, 1.15, z);   // no chase-camera sweep across the city
@@ -832,6 +895,7 @@ addEventListener('resize', () => {
 function tick(dt, time) {
   introRestore();
   const speed = player.update(dt, time);
+  updateWalkRing(dt, time);
   doors.update(dt, [player.pos, ...presence.positions]);
   venues.update(dt, player.pos, time);
   street.update(dt);
@@ -938,6 +1002,8 @@ window.__city = {
   get spawn() { return world.spawn; },
   lotById: (id) => world.lotById(id),
   walk: (x, y) => player.setStick(x, y),
+  // click-to-walk, as a click at (x, y) on the screen would do it
+  walkToScreen: (x, y, opts) => walkToScreen(x, y, opts),
   // a slug or a lot id (the spawn outside that lot) or { x, z, yaw }
   teleport(target) {
     if (typeof target === 'string') {

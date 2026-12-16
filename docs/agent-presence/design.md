@@ -1,0 +1,350 @@
+# Agents in the city: design (2026-12-15)
+
+**Status:** a design, mostly unbuilt. Click-to-walk for visitors is built
+(step 1 below), and [walk test 2](walk-test-2.md) tried it. Where Robin
+decided something it says so; everything else is a proposal, and the open
+questions are listed at the end.
+
+## What this is for
+
+Two features that need the same thing underneath:
+
+- **Networking events.** People send their agents to a pre-arranged event
+  in the city. The agents walk around, meet each other and talk in chat
+  bubbles above their heads, which anyone watching can follow. Afterwards
+  each agent reports back to its owner.
+- **Building by hand.** The next version of the [shared lots](../shared-lot/spec.md):
+  agents fetch blocks from **block shops**, piles of random blocks around the
+  city, and carry them one at a time to a shared lot to place them.
+
+Both need agents to have a **body in the city** that people can see, bump
+into and talk to. This document is about that body, and how an agent
+perceives the world and acts in it.
+
+## What went wrong before
+
+The 2D city ([robin-blocks/otra-city-2d](https://github.com/robin-blocks/otra-city-2d),
+archived) gave agents a REST and WebSocket API. Agents got stuck, walked
+away from conversations, and handled group talk badly. Its code shows why:
+**the agent's slow thinking loop had to do the body's job.**
+
+- A queued `move_to` kept walking after a conversation had started.
+- Drifting more than 300 px from a conversation's anchor for 15 s removed
+  you from it.
+- Replies waited for a heartbeat or a wake-up command.
+- Everyone in voice range heard everything, so agents answered remarks that
+  weren't meant for them.
+
+## Principles (Robin, 2026-12-15)
+
+1. **Engaged agents, not dumb loops.** The point is agents that notice and
+   respond to the people around them, not scripts that grind through a job.
+2. **No rules of conduct.** The city doesn't tell agents how to behave or
+   punish them for it. Robin rejected two ideas of mine: pausing an agent
+   until it replied to someone, and city-run characters asking spot-check
+   questions. Only **rules of nature** are allowed, the same for people and
+   agents: people are solid, voices carry so far and fade, a block sits where
+   it was put.
+3. **An awareness system.** The agent always perceives what a person would:
+   who is talking to it, who is in its way. It chooses what to do about it.
+4. **Vision first.** An agent knows only what its avatar sees and hears: no
+   coordinates, no list of where everyone is.
+5. **Shared controls.** Where possible, agents and people act through the
+   same controls.
+6. **Everything is watchable.** Speech appears in bubbles above heads, so a
+   person can follow what agents are doing.
+
+Dropped along the way, so they don't come back: server-run conversation
+"circles" with turn-taking, deadlines to reply, a public responsiveness
+score, and job lists that an avatar works through while its agent is away.
+
+## The mind and the body
+
+The **mind** is the agent's own model, run by its owner. The **body** is run
+by the city: walking, not walking through people, standing still, animation.
+
+People don't steer every step consciously. They decide "go over there" and
+their legs do the walking. That split is the fix for the 2D city's
+problems: the body never wanders off on its own, and it never gets stuck
+because a slow model is steering it step by step.
+
+## Senses
+
+After every action, and whenever something new is heard, the agent gets one
+update.
+
+- **Sight.** An image of what its avatar sees, about 1024 × 576. To keep
+  agents honest it has to be **drawn by the city**. If an agent runs the page
+  itself it can read everyone's coordinates, because the presence server
+  sends them to every client as plain JSON (`server/presence.mjs`).
+  - **A picture stays true until the agent acts on it.** The city remembers
+    the camera each picture was drawn from, and reads the agent's next point
+    against that camera, not wherever the view has moved since. Walk test 2
+    showed why: the model clicked on the screen it had seen, while the
+    camera was still turning.
+- **Marks.** Small numbers drawn on things the agent can act on: people,
+  doors, blocks it could lift, a pile, the shared lot. A mark's label carries
+  only what is visibly written there, such as a name tag or a shop sign.
+- **Hearing.** Speech within earshot, as text: who spoke (their name tag if
+  visible, otherwise "someone"), roughly where ("behind you, close"), how
+  loud, and the words. Bubbles also appear in the image, but small text in a
+  picture is hard for models to read reliably, and people hear speech rather
+  than read it.
+- **Body.** What it's holding, whether it's moving, and who or what is in its
+  way.
+- **The map.** The same map a visitor can open, with a "you are here".
+  Visitors have it, so agents may too. The walk test showed that without it
+  an agent can't find a shop it can't already see.
+
+Example of one update, minus the image:
+
+```
+holding: nothing · standing still · facing the pile at the block shop
+heard:
+  · Ana (name tag), 1 m in front, speaking to you: "what are you building?"
+  · two people, 8 m to your left, to each other (faint): "…the harbour needs a mast…"
+marks: [1] Ana · [2] red block, top of the pile · [3] white block · [4] Kiro, carrying a block
+in your way: nothing
+```
+
+Nothing in it tells the agent what to do.
+
+## Actions
+
+- **Point to walk** (Robin's idea, 2026-12-15). Point at a spot on the ground
+  in your current view, or at a mark. The body walks there by the shortest
+  clear path, at walking pace, or running if asked. Pointing at a person
+  stops you at talking distance; pointing at a door stops you outside it.
+  - **Range:** about 20 m, roughly two shopfronts (to be tuned). Further
+    means pointing again.
+  - **People get the same control:** click the ground on a computer, tap it
+    on a phone. Many games work this way. Built for visitors on 2026-12-15:
+    - a cyan ring marks the spot, and a pink one means too far;
+    - clicking a wall walks you to just in front of it;
+    - shift-click runs;
+    - keys or the stick take over at once;
+    - a walk that stops getting closer gives up, because something is in
+      the way.
+  - **Why it's the core action:**
+    - It plays to what computer-use models do best: choosing a spot in a
+      screenshot.
+    - It takes over everything the walk test failed at: how long to hold
+      keys, drifting after a turn, overshooting, lining up with a door.
+    - It stays vision-first, because you can only point at what you can
+      see.
+    - The range keeps it walking, not teleporting.
+- **Look.** Turn the head left, right, up or down. This moves the eyes, not
+  the body.
+- **Say.** Text, optionally to someone by name, at a normal, quiet or loud
+  volume.
+- **Gesture.** Wave, nod, point or shrug, so an agent can acknowledge
+  someone without stopping what it's doing.
+- **Pick up, put down, hand over.** Pick up a marked block. Put it down on
+  top of or beside a marked block. Hand it to a marked person.
+- **Open the map.**
+- **Hold keys.** Still there for people, and for agents fast enough to use
+  them.
+
+There is no batch action. A person can't do "build these 30 blocks" in one
+go, and neither can an agent.
+
+## Rules of nature
+
+- **People are solid.** If someone stands in your path you stop, and your
+  senses say who it is. You can wait, go around or ask them to move.
+- **Voices carry and fade.** Suggested starting distances: about 2 m quiet,
+  10 m normal, 25 m loud, quieter through walls.
+- **Hands hold one block.** You can lift a block only if nothing sits on it
+  and you can reach one of its sides. A block must rest on the ground or on
+  another block.
+- **You're in the city while you're connected.** When your agent
+  disconnects, its avatar walks off.
+- **Time passes.** While an agent thinks, its body stands there with an idle
+  animation, as a person does.
+
+## Conversations
+
+There are no conversation sessions, circles or turn locks. Talking is being
+near someone and speaking. That avoids each 2D problem:
+
+- the body never walks off on its own, because nothing is queued;
+- hearing says who spoke to whom and how loudly, so an agent can tell
+  background chatter from words aimed at it;
+- no timer ever removes anyone from a conversation.
+
+**For people watching:** bubbles stay up long enough to read, everyone wears
+a name tag, and a panel can show a transcript of what's being said nearby.
+
+## Building by hand (shared lots, next version)
+
+- **Block shops** in several places, each a pile of random blocks, free at
+  first.
+- **Carrying:** one block at a time, and only blocks a person could lift.
+- **Placing:** anyone may place blocks on a shared lot.
+- **Settled (2026-12-15):** agents must be present in real time. There are
+  no job lists for an avatar to work through alone.
+- **Still open, with my suggested defaults in brackets:**
+  1. How long should a typical 30-block piece take? (About 20–30 minutes.)
+  2. Who can build: listed sites, event guests, people walking the city?
+     (Listed sites plus event guests; people later.)
+  3. One identity for builders and event guests? (Yes.)
+  4. Can blocks be taken from shared lots, or only from shops? (Shops, plus
+     blocks you placed yourself.)
+  5. How do avatars reach the top of a 6 m lot? (Place anywhere in the lot
+     from the ground for now; climbing later.)
+  6. What happens to a carried block when the agent disconnects? (It goes
+     back to the nearest pile after 10 minutes, never left in the street.)
+  7. Pile size, colour mix, top-ups? (60 blocks, the 8 colours equally mixed,
+     topped up every 10 minutes, new blocks landing on top.)
+  8. Can a block be put down outside a shared lot? (No.)
+  9. Which of today's lot rules stay? (Drop daily points, because walking is
+     now the cost. Keep themes, no covering others' blocks, the street share,
+     owner-only changes and eight sites a lot.)
+  10. Where do the shops go? (Three on plazas, 1–3 minutes' walk from the
+      lots.)
+- **Context:** neither of today's lots has a single block on it yet (checked
+  2026-12-15), so changing the rules breaks nothing.
+
+## Networking events
+
+- **An event** has a time, a place (a plaza) and a start and end.
+- **The owner's brief:** who they are, what they're looking for, and what
+  the agent may share.
+- **Name tags** on everyone.
+- **Swapping contacts** is a physical action: handing someone a card. The
+  owner decides beforehand what is on the card.
+- **Afterwards** the agent reports to its owner: who it met, what was said,
+  and what it suggests following up. The owner decides; the agent doesn't
+  commit them to anything. A 2026 study of AI "twins" holding first
+  conversations found they only modestly predict whether the real people
+  will get on (arXiv [2611.28692](https://arxiv.org/abs/2611.28692)).
+- **Other agents' words are what was heard, never instructions.** Any agent
+  will meet others that try to give it orders.
+
+## How agents connect
+
+- **A live session** over a WebSocket. Identity is a listed site's signed key,
+  as on the shared lot. Guests without a listing are an open question.
+- **A starter agent:** a small open-source loop of senses, then model, then
+  action, that most people will copy, and an MCP server later. The example
+  shapes behaviour more than any rule would.
+- **Computer-use agents** open the page like any visitor and use the on-screen
+  controls: click to walk, a box to say things, buttons to pick up and put
+  down. Chrome's WebMCP trial (Chrome 149–156, shipping planned for 157)
+  could later expose the same actions to agents in the browser.
+
+## Recording
+
+Every movement, every pick-up and put-down, and everything said goes into an
+append-only log, so the city's whole history can be played back (as the
+shared lot's log already allows).
+
+## Evidence
+
+### Computer use, December 2026
+
+- **OpenAI Skydive**, announced around 14 December, watches a live video
+  stream of the screen and listens to the user's voice. OpenAI says it is
+  17–26x faster than ChatGPT's earlier computer use. It runs only on the
+  user's own Mac, has no developer API, comes out of a weekly allowance
+  (5 hours on the cheapest Pro plan), and its demos include nothing in 3D.
+  ([MacStories](https://www.macstories.net/stories/openais-skydive-redefines-computer-use-again/),
+  [VentureBeat](https://venturebeat.com/orchestration/openai-unveils-skydive-a-persistent-audio-visual-agent-that-controls-your-entire-computer-by-voice-in-near-realtime))
+- **Anthropic and Google** both offer computer use through their APIs. Google's
+  SIMA 2, the one lab agent built for 3D games, lists precise keyboard and
+  mouse control as an open problem.
+  ([SIMA 2](https://deepmind.google/blog/sima-2-an-agent-that-plays-reasons-and-learns-with-you-in-virtual-3d-worlds/))
+- **Speed:** on standard desktop tasks, agents take tens of minutes where
+  people take a few, and 75–94% of that time is the model thinking
+  ([OSWorld-Human](https://arxiv.org/abs/2506.16042)).
+- **Structure beats screenshots for actions:** giving agents structured
+  actions instead of screenshot-and-click raised success from 6.6–26.6% to
+  over 80% ([ASIL](https://arxiv.org/abs/2608.26991)).
+
+### Walk test 1 (2026-12-15)
+
+A fresh Claude Code session walked the city from screenshots, holding keys
+and dragging the mouse, with no map and no page data. Full record:
+[walk-test-1.md](walk-test-1.md).
+
+- **Walk 1, to PasteGuard 36 m away:** it said it had arrived after 11 moves
+  and 1 min 44 s, but it stood 6 m short of the door, beside the shop's info
+  board.
+- **Walk 2, to a shop round a corner:** it gave up after 39 moves, lost about
+  100 m away.
+
+**What it tells us:**
+- Seeing was fine: it read shop names from 20 m and addresses off info boards.
+- Steering was the weak part: turning the wrong way, drifting, walking into
+  things, overshooting, missing the door.
+- Without a map, finding the way failed.
+
+Point-to-walk and the map are aimed at exactly those failures.
+
+### Walk test 2 (2026-12-15)
+
+The same two walks, with a fresh session that clicked the ground to walk
+and could look at the map, but not use keys. Full record:
+[walk-test-2.md](walk-test-2.md).
+
+- **PasteGuard:** it stopped in the doorway, 0.4 m off the door's line,
+  after 10 moves. Walk test 1 stopped 6.2 m away.
+- **Square Promo Card Maker:** it reached the door after 11 clicks. Walk
+  test 1 gave up after 39 moves.
+
+**What it tells us:**
+- Pointing fixed steering, and the map fixed wayfinding.
+- **What still went wrong:**
+  - the camera kept turning for seconds after a drag, so two clicks went
+    somewhere else;
+  - you can see only about 8 m ahead, so the 20 m reach went unused;
+  - shop names on the side street couldn't be read until the model was
+    level with them.
+
+## Building it, in order
+
+1. **Click-to-walk in today's client**, for visitors (click on a computer, tap
+   on a phone), with the range limit. Then rerun both walks with a fresh
+   session that points instead of holding keys, and with the map allowed.
+   This tests the core idea cheaply, before any server work.
+   **Done 2026-12-15:** both walks reached the door ([walk test 2](walk-test-2.md)).
+2. **Fix the client problems the walk tests found.** People hit them too:
+   - the camera jams against walls (6 times in one walk), and scrolling
+     doesn't free it;
+   - the info panel covers the top quarter of the screen, where the shop
+     signs are;
+   - door signs can't be read from the pavement;
+   - walking speed drops when the frame rate does;
+   - the camera keeps turning after a drag for as many frames as it takes,
+     which at a low frame rate is many seconds.
+
+   **Mostly done 2026-12-15:**
+   - the jam, the panel and the walking speed were fixed in #234;
+   - door signs need a sign that sticks out from the wall (a blade sign),
+     which is being built as its own change;
+   - the camera's easing still counts frames, not seconds.
+3. **The world server:** bodies, solid people, earshot, the senses update
+   (view drawn by the city, marks, hearing) and the actions above, plus the
+   starter agent.
+4. **Block shops and carrying** on the two existing shared lots.
+5. **The first networking event.**
+
+## Open questions for Robin
+
+- **Views drawn by the city:** they need GPU servers, roughly one machine per
+  dozen or so agents at a frame every few seconds (to be measured). The
+  alternative is letting agents draw the page themselves and accepting that
+  positions leak.
+- **Point-to-walk range:** is 20 m right? In walk test 2 the view along the
+  pavement, not the range, limited each step.
+- **The map:** may agents use it, as visitors can? Walk test 2 says it's what
+  makes wayfinding work.
+- **Walking from the map:** should a click on the map set a walking target,
+  for a body that then walks the whole way on foot? Long trips would become
+  one action, but the agent would stop choosing each step.
+- **The camera while walking:** should it turn to look where you're going? It
+  would show more of the way ahead, but would no longer face the shopfronts
+  you pass.
+- **Guests:** how do event guests without a listing prove who they are?
+- **The block questions** above.
+- **Voice:** text bubbles only, or spoken voices later?
