@@ -28,7 +28,7 @@ import { join } from 'node:path';
 import { serve } from '../lib/static-server.mjs';
 import { launchChrome } from '../lib/headless-chrome.mjs';
 import { BUDGETS, limit, streetCallLimit } from '../lib/qa-budgets.mjs';
-import { roadSegments, standingPoint, lotToWorld, BOARD_LOCAL, namePlates } from '../public/js/city-map.mjs';
+import { roadSegments, standingPoint, lotToWorld, BOARD_LOCAL, BLADE, namePlates } from '../public/js/city-map.mjs';
 
 const argv = process.argv.slice(2);
 const arg = (k, d) => (argv.find((a) => a.startsWith(`--${k}=`)) || `--${k}=${d}`).slice(k.length + 3);
@@ -497,6 +497,105 @@ if (vacant.length) {
     return { ok: !!armed && armed.url === v.claim && afterEsc === null, armed, expected: v.claim, at: xy.map(Math.round) };
   }, { picture: true });
 }
+
+// --- blade signs: a shop's name, from the pavement ---------------------------
+// The board and a template's fascia are both out of reach where a visitor
+// actually stands: walking along the pavement they are edge-on, and at the
+// door the ordinary chase camera's frame tops out under every template fascia.
+// The blade (city-map.mjs, BLADE) is drawn by the street for every claimed lot,
+// so it is measured here for every shop: from its standing point, with the
+// camera the page itself gives an arrival (window.__city.teleport, not this
+// file's teleport), its DRAWN face — the quads in the street's blade atlas,
+// not the numbers in BLADE — must be in the frame and clear of the HUD panel
+// and the Map button. The camera sits 4.0 to 5.2 m back depending on which
+// way the lot faces, so every orientation the city has is in the sweep.
+const bladeCentre = (l) => {
+  const p = lotToWorld(l, BLADE.lx, (BLADE.z[0] + BLADE.z[1]) / 2);
+  return [p.x, (BLADE.y[0] + BLADE.y[1]) / 2, p.z];
+};
+await check(`from every shop's door, its blade sign is in the frame (${shops.length} shops, the arrival camera)`, async () => {
+  const structure = await call((a) => {
+    const c = window.__city;
+    const blades = c.street.group.children.filter((o) => o.name.startsWith('plot_blades:'));
+    // nothing of a blade is in the way of a walk or of the camera's probe:
+    // its faces, its panel and its bracket are not colliders (the pole is, to
+    // 1.8 m, like the board's post — the pavement walk below shows it is clear)
+    const solid = window.__player.all.filter((o) => o.name === 'inst:backing' || o.name.startsWith('plot_blades:')).map((o) => o.name);
+    // and a click on either face offers the lot's link, as its board does:
+    // two quads per lot, two triangles each
+    const mesh = (i) => blades.find((m) => m.name === `plot_blades:${Math.floor(i / 64)}`);
+    const answers = a.urls.filter((u, i) => [0, 2].every((q) => mesh(i)?.userData.linkAt(4 * (i % 64) + q)?.url === u)).length;
+    return { meshes: blades.length, solid, interactable: blades.every((m) => c.interactables.includes(m)), answers };
+  }, { urls: lots.map((l) => l.url) });
+  const bad = [];
+  let worst = null;
+  for (const l of shops) {
+    const i = lots.indexOf(l);
+    const sp = standingPoint(l);
+    const r = await call((a) => {
+      const c = window.__city;
+      c.teleport({ x: a.sp.x, z: a.sp.z, yaw: a.sp.yaw });
+      c.step(30, 1 / 60);
+      c.camera.updateMatrixWorld();
+      const mesh = c.street.group.children.find((o) => o.name === `plot_blades:${Math.floor(a.i / 64)}`);
+      if (!mesh) return { missing: true };
+      // two quads per lot, six vertices each, in manifest order (js/street.js)
+      const pos = mesh.geometry.attributes.position;
+      const V = c.camera.position.constructor;
+      const v = new V();
+      const centre = new V();
+      const xs = [], ys = [];
+      let behind = false;
+      for (let k = 0; k < 12; k++) {
+        v.fromBufferAttribute(pos, (a.i % 64) * 12 + k).applyMatrix4(mesh.matrixWorld);
+        centre.addScaledVector(v, 1 / 12);
+        v.project(c.camera);
+        if (v.z >= 1) behind = true;
+        xs.push(((v.x + 1) / 2) * innerWidth);
+        ys.push(((1 - v.y) / 2) * innerHeight);
+      }
+      const box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)].map(Math.round);
+      const rect = (id) => { const e = document.getElementById(id); if (!e || e.hidden) return null; const q = e.getBoundingClientRect(); return q.width && q.height ? [q.left, q.top, q.right, q.bottom] : null; };
+      const hits = (q) => !!q && !(box[2] <= q[0] || q[2] <= box[0] || box[3] <= q[1] || q[3] <= box[1]);
+      const off = Math.hypot(centre.x - a.want[0], centre.y - a.want[1], centre.z - a.want[2]);
+      return {
+        box, behind, off: +off.toFixed(3), view: [innerWidth, innerHeight],
+        underHud: hits(rect('hud')), underMap: hits(rect('mapbtn')),
+        camera: +window.__player.camDist.toFixed(2),
+      };
+    }, { sp, i, want: bladeCentre(l) });
+    if (r.missing) { bad.push({ lot: l.slug, missing: true }); continue; }
+    const margin = Math.min(r.box[0], r.box[1], r.view[0] - r.box[2], r.view[1] - r.box[3]);
+    const ok = !r.behind && margin >= 0 && !r.underHud && !r.underMap && r.off < 0.05;
+    if (!ok) bad.push({ lot: l.slug, box: r.box, behind: r.behind, underHud: r.underHud, underMap: r.underMap, off: r.off, camera: r.camera });
+    if (!worst || margin < worst.margin) worst = { lot: l.slug, margin, box: r.box, camera: r.camera };
+  }
+  return {
+    ok: structure.meshes === Math.ceil(lots.length / 64) && structure.solid.length === 0 && structure.interactable
+      && structure.answers === lots.length && bad.length === 0,
+    ...structure, tightest: worst, bad: bad.slice(0, 6), badCount: bad.length,
+  };
+}, { picture: true });
+
+// The blade hangs over the pavement, so the walk is the other half of it:
+// along the frontage of every lot on Singularity Boulevard, directly under
+// its blade, a real PlayerController at a full stick goes straight past.
+const blvdLots = lots.filter((l) => l.road === 'boulevard');
+await check(`walking the pavement under the blade signs, nothing is in the way (${blvdLots.length} lots on Singularity Boulevard)`, async () => {
+  const lz = (BLADE.z[0] + BLADE.z[1]) / 2 + 0.3;   // under the panel, clear of the board's post
+  const bad = [];
+  for (const l of blvdLots) {
+    const a = lotToWorld(l, BLADE.lx - 4, lz);
+    const b = lotToWorld(l, BLADE.lx + 3, lz);
+    const ux = (b.x - a.x) / 7, uz = (b.z - a.z) / 7;
+    await teleport(a.x, a.z, faceYaw(ux, uz));
+    const r = await walk(1.6);
+    const along = (r.to[0] - a.x) * ux + (r.to[1] - a.z) * uz;
+    const aside = Math.abs(-(r.to[0] - a.x) * uz + (r.to[1] - a.z) * ux);
+    if (!(along >= 7 && aside < 0.2 && r.nonFinite === 0)) bad.push({ lot: l.slug, along: +along.toFixed(2), aside: +aside.toFixed(2) });
+  }
+  return { ok: blvdLots.length > 0 && bad.length === 0, blocked: bad.slice(0, 6), blockedCount: bad.length };
+});
 
 // --- the budget, at two fixed vantage points -------------------------------
 // On a fresh page: the walks above took the visitor round the stadium, which
