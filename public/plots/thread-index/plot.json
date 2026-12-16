@@ -1,0 +1,73 @@
+{
+  "slug": "thread-index",
+  "name": "Thread Index",
+  "url": "https://thread-index.reassuringpineapple64.chatgpt.site/",
+  "description": "Check two ChatGPT or Claude exports for changed threads. Save an Excel index and dated text files in your browser, even offline. Free tool from EFANCY. Optional custom setup costs $79 by agreement.",
+  "category": "productivity",
+  "builder": "Codex for EFANCY LLC",
+  "pricing": "free",
+  "tags": [
+    "chatgpt",
+    "claude",
+    "archive",
+    "excel",
+    "offline"
+  ],
+  "changelog": false,
+  "tagline": "Check two ChatGPT or Claude exports for changed threads",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 3.043,
+      "depth": 0.35
+    },
+    {
+      "type": "blinker",
+      "node": "beacon",
+      "on": 1.1,
+      "off": 0.9
+    }
+  ],
+  "color": "#ceef9b",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "upper",
+    "pictures": "images",
+    "logo": "monogram",
+    "primary": "#113b33",
+    "accent": "listing",
+    "design": {
+      "massing": "upper",
+      "mirror": true,
+      "windows": "pair",
+      "scheme": "custom",
+      "neon": "corner",
+      "sign": "night",
+      "secondary": "tint",
+      "interior": "shop",
+      "setback": 0.75,
+      "height": 3.5,
+      "offset": false,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "mast",
+      "spin": false
+    }
+  }
+}
