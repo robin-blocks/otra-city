@@ -26,6 +26,9 @@ public/            the deployed site (buildless three.js client)
                    hardware, stepped down at runtime if frames drop) and
                    depth-probe (does anything in this frame fizz — two
                    surfaces at one depth, the defect budgets cannot see)
+                   and minimap (the city around you in a corner, turned so
+                   up is the way the camera looks; a 2D canvas, so no draw
+                   calls)
   plots/           one folder per accepted plot (plot.json + plot.glb + media/)
     lots.json      the land registry (which plot holds which lot id)
     index.json     street manifest, generated — never hand-edit
@@ -72,7 +75,8 @@ poc/, tools/       the Blender/BlenderMCP authoring lane + bridge (see docs)
 - **Play**: https://otra.city — opens on the map of the city at night; click
   a building for its card, Enter zooms you down onto the pavement outside it
   (`public/js/overview.js`). In the world, the Map pill (top right, where the
-  map's own Walk in sits), the M key or the browser's Back reopen the map on
+  map's own Walk in sits), the M key, the minimap (bottom left, bottom right
+  on a phone; `public/js/minimap.js`) or the browser's Back reopen the map on
   where you stand; Esc or Resume walking puts you back. Every deep link below
   lands in the world at once.
 - **The directory**: https://otra.city/directory — every listing, by road;

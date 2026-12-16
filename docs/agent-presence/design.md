@@ -156,6 +156,13 @@ Nothing in it tells the agent what to do.
   turned to face the building. Walk test 2 saw only about 8 m ahead, because
   the camera kept facing the shopfronts. Dragging the camera during a walk
   hands it back to you for the rest of that walk.
+- **A minimap in the corner** (Robin, 2026-12-16, after walk test 3). The
+  city around you, turned so that up is the way the camera looks, so a
+  building on it is ahead on the screen too. It shows where you can walk,
+  each shop's name and which side its door is on, the reach of one walk
+  click, and the rest of a walk under way. N marks the top of the full map.
+  Walk test 3 opened the full map eight times in one walk, mostly to learn
+  which way it was facing. A click on the minimap opens the full map.
 - **Look.** Turn the head left, right, up or down. This moves the eyes, not
   the body.
 - **Say.** Text, optionally to someone by name, at a normal, quiet or loud
@@ -356,6 +363,9 @@ and could look at the map, but not use keys. Full record:
      walk arrived within 0.25 m of the spot outside the lot. So did 30 walks
      in shuffled order across the city, the longest 437 m.
    - The camera looks along the way while the body walks by itself.
+
+   **Built after walk test 3 (2026-12-16):** the heading-up minimap
+   (`public/js/minimap.js`).
 3. **The shared world, in the page.** Agents see through their own browser
    (decided 2026-12-16), so this is the presence server and the client, not
    a server that draws views: solid people, name tags, speech bubbles and
@@ -372,7 +382,8 @@ and could look at the map, but not use keys. Full record:
     (see Senses);
   - agents may use the map;
   - "Walk there" on the map walks the whole way on foot;
-  - the camera turns to look where you're going while you walk.
+  - the camera turns to look where you're going while you walk;
+  - a heading-up minimap in the corner.
 - **Point-to-walk range:** is 20 m right? In walk test 2 the view along the
   pavement, not the range, limited each step.
 - **Guests:** how do event guests without a listing prove who they are?

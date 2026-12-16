@@ -581,14 +581,14 @@ await check(`from every shop's door, its blade sign is in the frame (${shops.len
       const off = Math.hypot(centre.x - a.want[0], centre.y - a.want[1], centre.z - a.want[2]);
       return {
         box, behind, off: +off.toFixed(3), view: [innerWidth, innerHeight],
-        underHud: hits(rect('hud')), underMap: hits(rect('mapbtn')),
+        underHud: hits(rect('hud')), underMap: hits(rect('mapbtn')), underMinimap: hits(rect('minimap')),
         camera: +window.__player.camDist.toFixed(2),
       };
     }, { sp, i, want: bladeCentre(l), last: l === shops[shops.length - 1] });
     if (r.missing) { bad.push({ lot: l.slug, missing: true }); continue; }
     const margin = Math.min(r.box[0], r.box[1], r.view[0] - r.box[2], r.view[1] - r.box[3]);
-    const ok = !r.behind && margin >= 0 && !r.underHud && !r.underMap && r.off < 0.05;
-    if (!ok) bad.push({ lot: l.slug, box: r.box, behind: r.behind, underHud: r.underHud, underMap: r.underMap, off: r.off, camera: r.camera });
+    const ok = !r.behind && margin >= 0 && !r.underHud && !r.underMap && !r.underMinimap && r.off < 0.05;
+    if (!ok) bad.push({ lot: l.slug, box: r.box, behind: r.behind, underHud: r.underHud, underMap: r.underMap, underMinimap: r.underMinimap, off: r.off, camera: r.camera });
     if (!worst || margin < worst.margin) worst = { lot: l.slug, margin, box: r.box, camera: r.camera };
   }
   return {
@@ -1011,6 +1011,87 @@ await check('desktop HUD: folds to its title once you have walked, "?" opens it 
   };
 }, { picture: true });
 
+// The minimap (js/minimap.js; walk test 3, 2026-12-16, opened the full map
+// eight times in one walk to learn which way it faced). It is heading-up:
+// what the camera looks at is drawn straight above the visitor, what is to
+// the camera's right is to the right. Both are measured against the camera
+// itself (its own matrix), and the building you were sent to must be drawn
+// ahead of you with its name on it; after a quarter turn of the camera, off
+// to one side. A 2D canvas, so it is in no draw budget: what can go wrong is
+// the picture, and the corner it sits in.
+await check('the minimap: in its corner clear of the HUD, heading-up, the shop in front drawn ahead and named', async () => {
+  const shop = lots[0];
+  const r = await call((slug) => {
+    const c = window.__city, p = window.__player, m = c.minimap, V = c.world.THREE.Vector3;
+    const flat = (v) => { const h = Math.hypot(v.x, v.z) || 1; return { x: v.x / h, z: v.z / h }; };
+    const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+    const read = (lot) => {
+      const f = flat(c.camera.getWorldDirection(new V()));
+      const rt = flat(new V().setFromMatrixColumn(c.camera.matrixWorld, 0));
+      const at = (dx, dz) => m.project(p.pos.x + dx, p.pos.z + dz);
+      const st = m.state();
+      return { ahead: at(f.x * 10, f.z * 10), right: at(rt.x * 10, rt.z * 10), lot: m.project(lot.x, lot.z),
+        heading: st.heading, labels: st.labels.map((l) => l.name), road: st.road, failed: st.failed, scale: st.scale };
+    };
+    c.teleport(slug);
+    c.step(2, 1 / 60);
+    const held = c.lots.find((l) => l.slug === slug);
+    const lot = c.lotById(held.lot);
+    const before = read(lot);
+    c.controls.rotateLeft(Math.PI / 2);
+    c.controls.update();
+    c.step(2, 1 / 60);
+    const after = read(lot);
+    const a = c.audit();
+    return {
+      name: held.name.toUpperCase(), roadName: (c.world.map.roads.find((q) => q.id === lot.road) || {}).name || null,
+      turned: +Math.abs(wrap(after.heading - before.heading)).toFixed(3), before, after,
+      rect: a.minimap, hud: a.hudRect, topbar: a.topbar, mapbtn: a.mapbtn, mute: a.mute, viewport: a.viewport,
+    };
+  }, shop.slug);
+  const overlaps = (p, q) => !!p && !!q && !(p.x + p.w <= q.x || q.x + q.w <= p.x || p.y + p.h <= q.y || q.y + q.h <= p.y);
+  const inView = (q) => !!q && q.x >= 0 && q.y >= 0 && q.x + q.w <= r.viewport[0] + 1 && q.y + q.h <= r.viewport[1] + 1;
+  const px = (q, x, y) => Math.abs(q.x - x) <= 1 && Math.abs(q.y - y) <= 1;
+  const straight = (v) => px(v.ahead, 0, -10 * v.scale) && px(v.right, 10 * v.scale, 0);
+  const named = r.before.labels.some((n) => r.name.startsWith(n.replace(/…$/, '')));
+  return {
+    ok: inView(r.rect) && !overlaps(r.rect, r.hud) && !overlaps(r.rect, r.mapbtn) && !overlaps(r.rect, r.mute)
+      && !r.before.failed && !r.after.failed && straight(r.before) && straight(r.after)
+      && Math.abs(r.before.lot.x) < 2 && r.before.lot.y < -10 && named && r.before.road === r.roadName
+      && Math.abs(r.turned - Math.PI / 2) < 0.05 && Math.abs(r.after.lot.y) < 3 && Math.abs(r.after.lot.x) > 10,
+    named, turned: r.turned, rect: r.rect,
+    before: { ahead: r.before.ahead, right: r.before.right, lot: r.before.lot, road: r.before.road, labels: r.before.labels.slice(0, 4) },
+    after: { ahead: r.after.ahead, right: r.after.right, lot: r.after.lot },
+  };
+}, { picture: true });
+
+// ...and a walk under way: "Walk there" to the farthest lot by road puts the
+// end of the walk on the rim with how far it still is, and stopping takes it
+// away again.
+await check('the minimap: a long walk shows its end on the rim with the metres left, and stopping clears it', async () => {
+  const r = await call(() => {
+    const c = window.__city, p = window.__player, m = c.minimap, s = c.spawn;
+    c.teleport({ x: s.x, z: s.z, yaw: s.yaw });
+    c.step(2, 1 / 60);
+    let far = null;
+    for (const id of Object.keys(c.world.lots)) {
+      const w = c.wayTo(id);
+      if (w && (!far || w.length > far.length)) far = { id, length: w.length };
+    }
+    c.walkToLot(far.id);
+    c.step(2, 1 / 60);
+    const st = m.state();
+    p.stopWalk();
+    c.step(1, 1 / 60);
+    return { lot: far.id, metres: Math.round(far.length), pin: st.pin, R: st.size / 2, after: m.state().pin };
+  });
+  return {
+    ok: !!r.pin && r.pin.rim && Math.abs(Math.hypot(r.pin.x, r.pin.y) - (r.R - 9)) < 1.5
+      && Math.abs(r.pin.metres - r.metres) < 5 && r.after === null,
+    ...r,
+  };
+});
+
 await check('phone HUD: the stick is there, in view, and the hint says so', async () => {
   // Metrics AND touch AND the coarse-pointer media query — the last is what
   // actually gates the stick, so it is asserted rather than assumed.
@@ -1027,6 +1108,19 @@ await check('phone HUD: the stick is there, in view, and the hint says so', asyn
     controls: a.controlsText.slice(0, 60), overflowX: a.overflowX,
   };
 }, { picture: true });
+
+// A phone's bottom-left is the stick's, so the minimap takes the other
+// corner, over the mute button; it must stay in view and on nothing.
+await check('phone: the minimap is in view, clear of the stick, the mute button and the panel', async () => {
+  const a = await call(() => { window.__city.step(2, 1 / 60); return { ...window.__city.audit(), mm: window.__city.minimap.state() }; });
+  const overlaps = (p, q) => !!p && !!q && !(p.x + p.w <= q.x || q.x + q.w <= p.x || p.y + p.h <= q.y || q.y + q.h <= p.y);
+  const inView = (r) => !!r && r.x >= 0 && r.y >= 0 && r.x + r.w <= a.viewport[0] + 1 && r.y + r.h <= a.viewport[1] + 1;
+  return {
+    ok: !!a.minimap && inView(a.minimap) && !overlaps(a.minimap, a.stickRect) && !overlaps(a.minimap, a.mute)
+      && !overlaps(a.minimap, a.hudRect) && !overlaps(a.minimap, a.mapbtn) && a.mm.size >= 90 && !a.mm.failed,
+    minimap: a.minimap, size: a.mm.size, stick: a.stickRect, mute: a.mute, hud: a.hudRect, viewport: a.viewport,
+  };
+});
 
 // The phone panel used to fill nearly half the screen with render stats and
 // housekeeping prose, and the Map button — an inline anchor, so its height was
@@ -1153,15 +1247,15 @@ if (vacant.length) {
   }, { picture: true });
 }
 
-await check('embed keeps the title and the movement hint, drops the housekeeping', async () => {
+await check('embed keeps the title and the movement hint, drops the housekeeping and the minimap', async () => {
   await open(`plot=${perma.slug}&embed=1`);
   const r = await call(() => { window.__city.step(30, 1 / 60); return { a: window.__city.audit(), pos: window.__player.pos.toArray() }; });
   const a = r.a;
   const outside = near([r.pos[0], r.pos[2]], [permaSpot.x, permaSpot.z], 0.6);
   return {
-    ok: a.embed && a.hud && a.controls && /walk/i.test(a.controlsText) && !a.stats && !a.meta && !a.overflowX
+    ok: a.embed && a.hud && a.controls && /walk/i.test(a.controlsText) && !a.stats && !a.meta && !a.overflowX && !a.minimap
       && !!a.outlink && a.outlink.href === `https://otra.city/s/${perma.slug}` && a.tagline.startsWith(perma.name) && outside,
-    badge: a.outlink && a.outlink.href, tagline: a.tagline, stats: a.stats, meta: a.meta,
+    badge: a.outlink && a.outlink.href, tagline: a.tagline, stats: a.stats, meta: a.meta, minimap: a.minimap,
     overflowX: a.overflowX, spawnedOutsideTheLot: outside,
   };
 }, { picture: true });

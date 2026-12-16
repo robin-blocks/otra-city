@@ -146,6 +146,7 @@
     color: #0a0817; background: #2fe0f8; font: 600 14px/1.3 ui-monospace, Menlo, monospace;
     padding: 10px 16px; border-radius: 999px; opacity: 0; transition: opacity .25s;
     pointer-events: none; max-width: 88vw; text-align: center;
+    z-index: 6;   /* over the minimap (js/minimap.js), which a long pill can reach on a narrow screen */
   }
   /* second step: the pill itself is the thing you click to leave the city */
   #toast.armed { pointer-events: auto; cursor: pointer; box-shadow: 0 0 0 3px rgba(47,224,248,.25); }
@@ -325,6 +326,7 @@ import { attachPerfGuard } from '/js/perfguard.js';
 import { probeCoplanar, describeCoplanar } from '/js/depth-probe.mjs';
 import { PRESETS } from '/js/quality.js';
 import { mountOverview } from '/js/overview.js';
+import { createMinimap } from '/js/minimap.js';
 
 const params = new URLSearchParams(location.search);
 // Tooling loads the page with ?headless=1: graphics pinned, the frame-rate
@@ -807,6 +809,11 @@ addEventListener('popstate', (e) => {
   if (e.state && e.state.walk) { if (mapOpen) window.__overview?.close(); }
   else if (!mapOpen && !embed) openMap({ mode: 'resume' });
 });
+// The minimap in the corner (js/minimap.js): the city around the visitor,
+// turned so that up is the way the camera looks. A click on it opens the map.
+// Drawn after the frame's last step, like the HUD; an embed has none.
+const minimap = embed ? null : createMinimap({ world, manifest: street.manifest, player, camera,
+  onOpen: () => { if (!mapOpen) openMap({ mode: 'resume' }); } });
 
 let loaded = 0;
 let cityReady = false;
@@ -966,6 +973,7 @@ window.__step = (frames = 60, dt = 1 / 60, draw = true) => {
   presence.update(1 / 60, simTime);
   media.update(player.pos, frames * dt);
   if (draw) {
+    minimap?.update();
     renderer.info.reset();
     venues.renderBroadcasts();
     after.render(venues.afterToneMap());
@@ -1021,6 +1029,7 @@ function frame() {
   let speed = 0;
   for (let i = 0; i < n; i++) speed = tick(h, clock.elapsedTime - (n - 1 - i) * h);
   foldHud();
+  minimap?.update();
   presence.update(dt, clock.elapsedTime);
   media.update(player.pos, dt);
   footfall.update(dt, player.pos);
@@ -1058,6 +1067,7 @@ window.__city = {
   get lots() { return street.manifest.lots; },
   get vacant() { return street.manifest.vacant || []; },
   get spawn() { return world.spawn; },
+  minimap,
   lotById: (id) => world.lotById(id),
   walk: (x, y) => player.setStick(x, y),
   // click-to-walk, as a click at (x, y) on the screen would do it
@@ -1152,6 +1162,7 @@ window.__city = {
       walked: +player.walked.toFixed(1),
       hudRect: rect(q('#hud')),
       mapbtn: vis(q('#mapbtn')) ? rect(q('#mapbtn')) : null,
+      minimap: vis(q('#minimap canvas')) ? rect(q('#minimap')) : null,
       topbar: rect(q('#topbar')),
       outlink: vis(q('#outlink')) ? { href: q('#outlink').href, text: q('#outlink').textContent } : null,
       tagline: q('#tagline')?.textContent || '',
