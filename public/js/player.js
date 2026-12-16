@@ -77,6 +77,7 @@ export class PlayerController {
     this.ray = new THREE.Raycaster();
     this.radius = 0.28;
     this.rayHeights = [0.35, 0.95, 1.45]; // shins, hips, head — catches plinth/planks/bolt
+    this.walked = 0;       // metres walked since the page loaded
     this.walkSpeed = 3.2;
     this.runSpeed = 5.6;
     this.followPos = new THREE.Vector3();
@@ -92,6 +93,7 @@ export class PlayerController {
     this.camClear = Infinity;  // the closest thing the probe has seen lately
     this.camRigLast = 4.6;     // the rig distance as of the last frame's end
     this.camWrote = new THREE.Vector3(NaN, NaN, NaN);  // where we last put it
+    this.camDrawn = false;     // the camera sits where the world let it, not on the rig
     this.firstPerson = false;
     this.orbitPolar = null;    // the third-person polar limits, while in first
     // scratch, so the per-frame camera work allocates nothing. 0..3 belong to
@@ -103,6 +105,21 @@ export class PlayerController {
     // built from the street's own extent. The default is the street
     // otra.city launched with, so this module stands alone.
     this.bounds = { x: 40, z: 40 };
+
+    // OrbitControls runs its own update() from inside its pointer, wheel and
+    // touch handlers, between our frames. Between frames the camera is where
+    // the WORLD let it be drawn (camDist), not on the rig (camWant), so an
+    // update run there rebuilt the orbit at the wall's distance, readRig took
+    // that as the visitor's own choice, and the camera stayed jammed against
+    // their back after they had turned away and walked off: one drag past a
+    // shopfront and a 10 m rig became 1.9 m for good, or, under 0.72 m, first
+    // person. The walk test of 2026-12-15 hit it six times. So an update the
+    // controls run between frames is run on the rig, and the camera is drawn
+    // back afterwards.
+    const orbit = controls.update.bind(controls);
+    controls.update = (...args) => (this.camDrawn && this.camera.position.equals(this.camWrote)
+      ? this.orbitRig(orbit, args)
+      : orbit(...args));
 
     addEventListener('keydown', (e) => {
       if (KEYS.has(e.code)) {
@@ -158,6 +175,22 @@ export class PlayerController {
     if (d <= 1e-4) return;
     this.camDir.copy(eye).divideScalar(d);
     this.camWant = d;
+  }
+
+  // One of OrbitControls' own between-frame updates, run on the rig: the
+  // camera goes back out to camWant, the drag or scroll is applied there, the
+  // result is read as the rig, and the camera is drawn back on the new line at
+  // no more than the distance the world allowed. The next frame's probe
+  // decides where it really goes, and turning away from the wall lets it ease
+  // back out to the distance the visitor chose.
+  orbitRig(orbit, args) {
+    const t = this.controls.target;
+    this.camera.position.copy(t).addScaledVector(this.camDir, this.camWant);
+    const changed = orbit(...args);
+    this.readRig();
+    this.camera.position.copy(t).addScaledVector(this.camDir, Math.min(this.camDist, this.camWant));
+    this.camWrote.copy(this.camera.position);
+    return changed;
   }
 
   // Take the camera's current position as the rig, and forget everything the
@@ -332,6 +365,9 @@ export class PlayerController {
     }
     this.camRigLast = this.camWant;
     this.camWrote.copy(this.camera.position);
+    // in first person the camera IS the rig; behind the visitor it is only
+    // where the world let it be, until update() puts the rig back
+    this.camDrawn = !this.firstPerson;
   }
 
   update(dt, time) {
@@ -363,6 +399,7 @@ export class PlayerController {
     // per-axis move with ray clamping (axis-aligned world -> free wall sliding)
     const mx = this.vel.x * dt;
     const mz = this.vel.z * dt;
+    const x0 = this.pos.x, z0 = this.pos.z;
     // an axis move that would leave the walkable world is dropped, which
     // slides you along its edge exactly like a wall
     if (mx) {
@@ -373,6 +410,9 @@ export class PlayerController {
       const nz = this.pos.z + Math.sign(mz) * this.castAxis(new THREE.Vector3(0, 0, Math.sign(mz)), Math.abs(mz));
       if (this.inBounds(this.pos.x, nz)) this.pos.z = nz;
     }
+    // metres actually walked, never a teleport: the page folds its help
+    // panel once the visitor has shown they know how to move
+    this.walked += Math.hypot(this.pos.x - x0, this.pos.z - z0);
 
     // ground snap (handles the 0.25 m floor slab + runway lip as walkable steps)
     if (this.enabled) {
@@ -394,8 +434,10 @@ export class PlayerController {
     // the one a wall imposed last frame. The world gets its say in
     // updateCamera(), which the page calls after controls.update().
     //
-    // Anything that moved the camera since we last wrote it — a drag, a
-    // scroll, a spawn, a teleport from the client check — is the rig now.
+    // Anything that moved the camera since we last wrote it — a spawn, a
+    // teleport from the client check, a drag or scroll in first person — is
+    // the rig now. (Behind the visitor a drag or scroll never gets here:
+    // orbitRig has already taken it as the rig and written the camera.)
     if (!this.camera.position.equals(this.camWrote)) this.readRig();
     this.followPos.lerp(this._v[4].set(this.pos.x, this.pos.y + 1.15, this.pos.z), 1 - Math.exp(-10 * dt));
     if (this.firstPerson) {
@@ -404,6 +446,7 @@ export class PlayerController {
       this.controls.target.copy(this.followPos);
       this.camera.position.copy(this.controls.target).addScaledVector(this.camDir, this.camWant);
     }
+    this.camDrawn = false;
 
     const speed = Math.hypot(this.vel.x, this.vel.z);
     this.avatar.update(dt, speed, time);

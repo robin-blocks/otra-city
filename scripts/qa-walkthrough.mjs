@@ -538,6 +538,101 @@ await check('standing on a lot, its own fixtures hold their slots', async () => 
   });
 }, { picture: true });
 
+// --- the camera and the clock ----------------------------------------------
+// Two things the walk test of 2026-12-15 (docs/agent-presence/walk-test-1.md)
+// found by playing, which nothing here measured.
+//
+// The drag is REAL input, DevTools mouse events, not a call into the
+// controls: the bug lived in OrbitControls' own pointer handler, which runs
+// update() between frames, and only a real pointer reaches it.
+await open();
+const drag = async (dx) => {
+  const [, H] = await call(() => [innerWidth, innerHeight]);
+  const y = Math.round(H * 0.62);
+  const x0 = 640;
+  const mouse = (type, x, extra) => page.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', ...extra });
+  await mouse('mousePressed', x0, { buttons: 1, clickCount: 1 });
+  for (let i = 1; i <= 30; i++) {
+    await mouse('mouseMoved', x0 + (dx * i) / 30, { buttons: 1 });
+    await call(() => window.__city.step(1, 1 / 60));     // a 60 fps drag
+  }
+  await mouse('mouseReleased', x0 + dx, { buttons: 0, clickCount: 1 });
+};
+const cam = () => call(() => {
+  const p = window.__player;
+  return { want: +p.camWant.toFixed(2), dist: +p.camDist.toFixed(2), fp: p.firstPerson };
+});
+await check('a drag that swings the camera into a shopfront leaves the zoom alone, and turning back restores the view', async () => {
+  // Beside a shop's door, walked up against its frontage, the camera behind
+  // in the road; then half a turn (a drag of half the view's height), which
+  // puts the camera between the visitor and the wall. The first shop whose
+  // frontage really gets into the lens is the one that tests anything.
+  const tried = [];
+  for (const shop of shops.slice(0, 4)) {
+    const p = lotToWorld(shop, 3, 8);
+    await teleport(p.x, p.z, shop.yaw + Math.PI);
+    await walk(2, 0, 0.6);                                // until the frontage stops you
+    const start = await cam();
+    const half = await call(() => Math.round(innerHeight / 2));
+    await drag(half);
+    await call(() => window.__city.step(60, 1 / 60));
+    const jammed = await cam();
+    await drag(-half);
+    await call(() => window.__city.step(240, 1 / 60));   // the hold, then out at 2 m/s
+    const back = await cam();
+    tried.push({ shop: shop.slug, start, jammed, back });
+    if (jammed.dist > start.want * 0.5) continue;        // no wall in the lens here
+    return {
+      // the wall pulled the camera in, but the zoom is still the visitor's,
+      // they were not dropped into first person, and turning away gave the
+      // shot back
+      ok: Math.abs(jammed.want - start.want) < 0.05 && !jammed.fp && !back.fp && back.dist > start.want * 0.9,
+      shop: shop.slug, start, jammed, back,
+    };
+  }
+  return { ok: false, why: 'no shop frontage got into the lens, so nothing was tested', tried };
+}, { picture: true });
+
+// Below 20 fps the render loop used to cap each frame at 0.05 s, so the world
+// ran slow and a held key walked 2.3 m/s at 15 fps, 1.5 at 10. Here the loop
+// itself runs at exactly 10 fps (requestAnimationFrame and the clock taken
+// over, so frame() sees 0.1 s a frame whatever this renderer manages) and
+// must walk as far as __step does in sixtieths.
+await check('walking speed does not depend on the frame rate (the render loop at 10 fps against __step)', async () => {
+  const r = await call(() => {
+    const c = window.__city, p = window.__player, s = c.spawn;
+    const go = (run) => {
+      c.teleport({ x: s.x, z: s.z, yaw: s.yaw });
+      c.step(5, 1 / 60);
+      const x0 = p.pos.x, z0 = p.pos.z;
+      p.setStick(0, 0.6);
+      run();
+      p.setStick(0, 0);
+      return Math.hypot(p.pos.x - x0, p.pos.z - z0);
+    };
+    const stepped = go(() => c.step(90, 1 / 60));        // 1.5 s
+    c.pause();
+    const raf = window.requestAnimationFrame, caf = window.cancelAnimationFrame, now = performance.now;
+    let t = now.call(performance), pending = null;
+    const tick = () => { t += 100; const f = pending; pending = null; if (f) f(t); };
+    window.requestAnimationFrame = (f) => { pending = f; return 1; };
+    window.cancelAnimationFrame = () => { pending = null; };
+    performance.now = () => t;
+    let looped = 0;
+    try {
+      c.resume();
+      tick();                                            // the time since the last real frame
+      looped = go(() => { for (let i = 0; i < 15; i++) tick(); });   // 1.5 s at 10 fps
+    } finally {
+      c.pause();
+      window.requestAnimationFrame = raf; window.cancelAnimationFrame = caf; performance.now = now;
+      c.resume();
+    }
+    return { stepped: +stepped.toFixed(2), looped: +looped.toFixed(2) };
+  });
+  return { ok: r.stepped > 3 && Math.abs(r.looped - r.stepped) <= 0.05 * r.stepped, ...r };
+});
+
 // --- the HUD, on the three surfaces it ships to -----------------------------
 // Invariants the HUD has broken before: the movement hint must survive every
 // trim (an embed with no hint is a city nobody can walk), the stick exists
@@ -550,6 +645,25 @@ await check('desktop HUD: keys shown, no stick, nothing sideways', async () => {
     viewport: a.viewport, controls: a.controlsText.slice(0, 60), stick: a.stick, overflowX: a.overflowX,
   };
 });
+
+// The full panel sat over the top of the view, where the big shop signs are
+// (the walk test of 2026-12-15). Once the visitor has walked it folds to its
+// title line, and "?" is the way back to everything it said.
+await check('desktop HUD: folds to its title once you have walked, "?" opens it again', async () => {
+  const before = await call(() => window.__city.audit());
+  await walk(3, 0, 0.6);
+  const folded = await call(() => window.__city.audit());
+  const opened = await call(() => { document.getElementById('hud-help').click(); return window.__city.audit(); });
+  const again = await call(() => { document.getElementById('hud-help').click(); return window.__city.audit(); });
+  return {
+    ok: !before.folded && before.controls && !before.help
+      && folded.folded && !folded.controls && !folded.stats && !folded.meta && !!folded.help && folded.hudRect.h <= 48
+      && opened.helpOpen && opened.controls && opened.stats && opened.meta && /walk/i.test(opened.controlsText)
+      && !again.helpOpen && !again.controls,
+    walked: folded.walked, heights: { before: before.hudRect.h, folded: folded.hudRect.h, opened: opened.hudRect.h },
+    help: folded.help,
+  };
+}, { picture: true });
 
 await check('phone HUD: the stick is there, in view, and the hint says so', async () => {
   // Metrics AND touch AND the coarse-pointer media query — the last is what
@@ -608,6 +722,20 @@ await check('phone HUD: "?" opens the rest and closes it again', async () => {
     opened, closed,
   };
 });
+
+await check('phone HUD: after a walk it folds to the title line, and "?" still opens everything', async () => {
+  await walk(3, 0, 0.6);
+  const folded = await call(() => window.__city.audit());
+  const opened = await call(() => { document.getElementById('hud-help').click(); return window.__city.audit(); });
+  await call(() => document.getElementById('hud-help').click());
+  const share = folded.hudRect.h / folded.viewport[1];
+  return {
+    ok: folded.folded && !folded.controls && !!folded.help && folded.help.h >= 34 && share <= 0.07
+      && opened.controls && opened.stats && opened.meta,
+    sharePct: +(share * 100).toFixed(1), hud: folded.hudRect,
+    opened: { controls: opened.controls, stats: opened.stats, meta: opened.meta },
+  };
+}, { picture: true });
 
 // back to the desk before anything else measures
 await page.send('Emulation.setEmulatedMedia', { features: [] }).catch(() => {});
