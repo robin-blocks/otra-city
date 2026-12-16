@@ -10,6 +10,14 @@
 // solid: each peer has an invisible body, `bodies`, that the visitor's walking
 // collides with and plans round (js/player.js) and that a click on someone
 // stops at (docs/agent-presence/design.md, "people are solid").
+//
+// Name tags: `wear(name)` puts on a typed name (anyone's, shown as
+// unverified; '' takes it off), kept in this browser and put back on after a
+// reconnect. A shop's agent opens the page with `?signed=<payload>.<sig>`
+// (opts.signed) and wears the shop's name: the server checks the signature
+// against the key on the shop's page and answers with a token that puts the
+// name back on after a reconnect, kept for this tab only. `tagOf(id)` is
+// anyone's tag, this visitor's included: {name, site?} or null.
 import * as THREE from 'three';
 import { createAvatar } from './avatar.js';
 
@@ -25,6 +33,17 @@ const accentIndex = (id) => Math.abs([...id].reduce((a, c) => a * 31 + c.charCod
 // A peer's body for collision: a box the size of an avatar. Never in the
 // scene, so never drawn, and its matrix is kept by hand.
 const BODY = { w: 0.5, h: 1.7 };
+
+// where a typed name and a signed name's token are kept between visits and
+// reconnects; a name from the address (?name=) is for this tab only
+const NAME_KEY = 'otra_name';
+const TOKEN_KEY = 'otra_name_token';
+const store = (s) => ({
+  get: (k) => { try { return s().getItem(k); } catch { return null; } },
+  set: (k, v) => { try { if (v == null) s().removeItem(k); else s().setItem(k, v); } catch { /* private mode */ } },
+});
+const local = store(() => localStorage);
+const tab = store(() => sessionStorage);
 const bodyGeo = new THREE.BoxGeometry(BODY.w, BODY.h, BODY.w);
 const bodyMat = new THREE.MeshBasicMaterial();
 
@@ -41,7 +60,14 @@ export function createPresence(scene, player, urlOverride, opts = {}) {
   const observe = !!opts.observe;
   const peers = new Map(); // id -> {avatar, body, from, to, t0, speed, yaw}
   const bodies = [];       // every peer's body, one array kept in place
-  const listeners = { heard: [], unheard: [] };
+  const listeners = { heard: [], unheard: [], named: [], unnamed: [] };
+  const tags = new Map();  // id -> {name, site?}, for everyone in the last list
+  let myTag = null;
+  // a signature from the address is good once; after it, the token
+  let signedOnce = opts.signed || null;
+  // a name typed here and sent, until the server answers; kept only if worn
+  let asked;
+  if (opts.name != null) tab.set(NAME_KEY, opts.name);
   const emit = (type, msg) => { for (const fn of listeners[type]) { try { fn(msg); } catch (e) { console.error(e); } } };
   let myId = null;
   let ws = null;
@@ -49,9 +75,9 @@ export function createPresence(scene, player, urlOverride, opts = {}) {
   let lastSend = 0;
   let sendBuf = '';
 
-  const local = ['localhost', '127.0.0.1'].includes(location.hostname);
+  const onDev = ['localhost', '127.0.0.1'].includes(location.hostname);
   const base = urlOverride ||                        // ?ws= override, for testing
-    (local ? `ws://${location.hostname}:8787`        // local dev server
+    (onDev ? `ws://${location.hostname}:8787`        // local dev server
            : 'wss://otra-city-presence.fly.dev');    // production
   // A camera says so at the door. The server counts cameras separately and
   // admits them past the room's cap, so a full house never takes the
@@ -90,6 +116,17 @@ export function createPresence(scene, player, urlOverride, opts = {}) {
     peers.delete(id);
   }
 
+  // What to wear on (re)connecting: a signature from the address once, then
+  // its token; otherwise the name typed for this tab or this browser.
+  function putNameOn() {
+    if (observe || ws?.readyState !== 1) return;
+    const token = tab.get(TOKEN_KEY);
+    const typed = tab.get(NAME_KEY) ?? local.get(NAME_KEY);
+    if (signedOnce) ws.send(JSON.stringify({ t: 'name', payload: signedOnce.payload, sig: signedOnce.sig }));
+    else if (token) ws.send(JSON.stringify({ t: 'name', token }));
+    else if (typed) ws.send(JSON.stringify({ t: 'name', name: typed }));
+  }
+
   function connect() {
     try {
       ws = new WebSocket(url);
@@ -99,6 +136,8 @@ export function createPresence(scene, player, urlOverride, opts = {}) {
     ws.onopen = () => { connected = true; };
     ws.onclose = () => {
       connected = false;
+      myTag = null;
+      tags.clear();
       for (const id of [...peers.keys()]) dropPeer(id);
       setTimeout(connect, 5000 + Math.random() * 5000);
     };
@@ -107,6 +146,14 @@ export function createPresence(scene, player, urlOverride, opts = {}) {
       let msg;
       try { msg = JSON.parse(ev.data); } catch { return; }
       if (msg.t === 'peers') {
+        // a tag comes once, as a third element, when it is new or changed;
+        // kept for everyone listed, drawn or not, as the server keeps track
+        const listed = new Set();
+        for (const [id, , tag] of msg.peers) {
+          listed.add(id);
+          if (tag !== undefined) { if (tag) tags.set(id, tag); else tags.delete(id); }
+        }
+        for (const id of [...tags.keys()]) if (!listed.has(id)) tags.delete(id);
         const seen = new Set();
         for (const [id, p] of msg.peers.slice(0, maxRendered)) {
           seen.add(id);
@@ -121,8 +168,29 @@ export function createPresence(scene, player, urlOverride, opts = {}) {
         for (const id of [...peers.keys()]) if (!seen.has(id)) dropPeer(id);
       } else if (msg.t === 'hi') {
         myId = msg.id;
+        putNameOn();
       } else if (msg.t === 'heard' || msg.t === 'unheard') {
         emit(msg.t, msg);
+      } else if (msg.t === 'named') {
+        myTag = msg.name ? { name: msg.name, ...(msg.site ? { site: msg.site } : {}) } : null;
+        if (msg.token) { tab.set(TOKEN_KEY, msg.token); signedOnce = null; }
+        if (asked !== undefined && !msg.site) {
+          // a name typed here, worn: kept in this browser, and it replaces
+          // whatever this tab wore before (a shop's name included)
+          asked = undefined;
+          local.set(NAME_KEY, msg.name || null);
+          tab.set(NAME_KEY, null);
+          tab.set(TOKEN_KEY, null);
+          signedOnce = null;
+        }
+        emit('named', msg);
+      } else if (msg.t === 'unnamed') {
+        // a name refused changes nothing kept; a signature or token that
+        // failed is not tried again on reconnect
+        if (asked !== undefined) asked = undefined;
+        else if (signedOnce) signedOnce = null;
+        else if (tab.get(TOKEN_KEY) && /expired/.test(msg.why)) { tab.set(TOKEN_KEY, null); putNameOn(); }
+        emit('unnamed', msg);
       } else if (msg.t === 'full') {
         ws.close(); // over capacity: run solo, retry later
       }
@@ -168,9 +236,31 @@ export function createPresence(scene, player, urlOverride, opts = {}) {
     return true;
   }
 
+  // Put on a typed name ('' takes it off), here and in this browser from
+  // now on, once the server has taken it. Offline, it is kept to try on
+  // connecting.
+  function wear(name) {
+    const text = Array.from(String(name ?? '').trim()).slice(0, 24).join('');
+    if (observe) return false;
+    if (!connected || ws?.readyState !== 1) {
+      local.set(NAME_KEY, text || null);
+      tab.set(NAME_KEY, null);
+      return false;
+    }
+    asked = text;
+    ws.send(JSON.stringify({ t: 'name', name: text }));
+    return true;
+  }
+
   return {
     update,
     say,
+    wear,
+    // anyone's name tag, this visitor's included
+    tagOf: (id) => (id && id === myId ? myTag : tags.get(id) || null),
+    get myTag() { return myTag; },
+    // the people drawn here, for what goes over their heads
+    get ids() { return [...peers.keys()]; },
     on(type, fn) { listeners[type]?.push(fn); },
     bodies,
     get me() { return myId; },

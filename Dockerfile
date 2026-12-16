@@ -1,14 +1,17 @@
 # Presence server only — deliberately NOT the whole repo. The city client is
-# static on Vercel; this image carries one file and one dependency so it boots
-# in well under a second when Fly wakes it for the first visitor.
+# static on Vercel; this image carries the server, the two small lib files it
+# shares with the city's API (checking a shop's signed name), and one
+# dependency, so it boots in well under a second when Fly wakes it for the
+# first visitor. .dockerignore keeps everything else out of the build context.
 FROM node:22-alpine
 
 WORKDIR /app
-COPY server/package.json ./package.json
-RUN npm install --omit=dev --no-audit --no-fund
+COPY server/package.json ./server/package.json
+RUN cd server && npm install --omit=dev --no-audit --no-fund
 
-COPY server/presence.mjs ./presence.mjs
+COPY lib/site-key.mjs lib/submitter-host.mjs ./lib/
+COPY server/presence.mjs ./server/presence.mjs
 
 ENV PORT=8787
 EXPOSE 8787
-CMD ["node", "presence.mjs"]
+CMD ["node", "server/presence.mjs"]

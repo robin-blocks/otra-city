@@ -12,11 +12,19 @@
 //   * a line typed in the say box reaches someone in earshot, is logged, and
 //     the letters typed never walk you or open the map;
 //   * a normal voice 18 m away is not heard, a loud one is;
+//   * name tags: a typed name over its wearer's head, marked unverified, a
+//     shop's signed name with a tick, lines heard under the name worn, the
+//     name button that puts yours on (and shows it: no tag over your own
+//     head), and nobody's name or bubble seen
+//     through a wall; a shop's agent opening the page with ?signed= wears
+//     the shop's name, and keeps it through a reload;
 //   * other people are solid: walking into one stops at their body, a click
 //     walk goes round them, and someone who leaves is no longer in the way.
 //
 //   node scripts/talk-check.mjs [--port 8798]
 import { spawn } from 'node:child_process';
+import { createServer } from 'node:http';
+import { generateKeyPairSync, sign } from 'node:crypto';
 import { join } from 'node:path';
 import { WebSocket } from 'ws';
 import { serve } from '../lib/static-server.mjs';
@@ -36,8 +44,26 @@ const check = (name, ok, detail = '') => {
 };
 
 console.log(`talk check — presence on :${PORT}\n`);
+// One shop, Tidepool, whose page publishes the key its agent signs with.
+const SITES_PORT = PORT + 100;
+const { publicKey, privateKey } = generateKeyPairSync('ed25519');
+const keyHex = publicKey.export({ type: 'spki', format: 'der' }).subarray(-32).toString('hex');
+const sitesSrv = createServer((req, res) => {
+  if (req.url === '/plots/index.json') {
+    res.setHeader('content-type', 'application/json');
+    return res.end(JSON.stringify({ lots: [{ slug: 'tidepool', name: 'Tidepool', url: `http://127.0.0.1:${SITES_PORT}/tidepool` }] }));
+  }
+  res.setHeader('content-type', 'text/html');
+  res.end(`<meta name="otra-city-lot-key" content="ed25519:${keyHex}">`);
+});
+await new Promise((r) => sitesSrv.listen(SITES_PORT, '127.0.0.1', r));
+const signed = (site) => {
+  const payload = JSON.stringify({ site, ts: new Date().toISOString(), for: 'presence' });
+  return { payload, sig: sign(null, Buffer.from(payload, 'utf8'), privateKey).toString('hex') };
+};
 const srv = spawn(process.execPath, [join(HERE, 'server', 'presence.mjs')], {
-  env: { ...process.env, PORT: String(PORT), TALK_LOG_DIR: '' }, stdio: ['ignore', 'pipe', 'pipe'] });
+  env: { ...process.env, PORT: String(PORT), TALK_LOG_DIR: '', SITES_URL: `http://127.0.0.1:${SITES_PORT}/plots/index.json` },
+  stdio: ['ignore', 'pipe', 'pipe'] });
 let srvOut = '';
 srv.stdout.on('data', (b) => { srvOut += b; });
 
@@ -54,6 +80,7 @@ function visitor(p) {
   o.ws.on('error', () => {});
   o.timer = setInterval(() => { if (o.ws.readyState === 1) o.ws.send(JSON.stringify({ t: 'pos', p: o.p })); }, 100);
   o.say = (text, vol = 'normal') => o.ws.send(JSON.stringify({ t: 'say', text, vol }));
+  o.wear = (msg) => o.ws.send(JSON.stringify({ t: 'name', ...msg }));
   o.leave = () => { clearInterval(o.timer); o.ws.close(); };
   return o;
 }
@@ -104,11 +131,14 @@ try {
     return [cp.x, cp.y, cp.z].map((v) => +v.toFixed(2));
   }, { x, z, yaw, draw });
 
-  await page.goto(`${origin}/?ws=ws://127.0.0.1:${PORT}&headless=1`);
-  await evx(`(async () => {
-    const t0 = Date.now();
-    while (!document.getElementById('stats')?.dataset.load && Date.now() - t0 < 90000) await new Promise((r) => setTimeout(r, 150));
-  })()`, 120000);
+  const load = async (extra = '') => {
+    await page.goto(`${origin}/?ws=ws://127.0.0.1:${PORT}&headless=1${extra}`);
+    await evx(`(async () => {
+      const t0 = Date.now();
+      while (!document.getElementById('stats')?.dataset.load && Date.now() - t0 < 90000) await new Promise((r) => setTimeout(r, 150));
+    })()`, 120000);
+  };
+  await load();
   // Stand at the origin facing +x, the clock stopped: the page moves only
   // when this script steps it, and each step sends where it stands.
   const stand = await call(async () => {
@@ -124,7 +154,7 @@ try {
     window.__city.step(1);
     const box = document.getElementById('talk');
     return { y: window.__player.pos.y, connected: window.__presence.connected,
-      shown: getComputedStyle(box).display !== 'none', note: box.querySelector('.note')?.textContent || '' };
+      shown: getComputedStyle(box).display !== 'none', note: box.querySelector('.say .note')?.textContent || '' };
   });
   check('the say box is up once the city is connected, and says how far you will be heard and that it is kept',
     stand.connected && stand.shown && /10 m/.test(stand.note) && /log/.test(stand.note), stand.note);
@@ -148,33 +178,31 @@ try {
       await new Promise((r) => setTimeout(r, 50));
     }
   }, { ms });
+  // What is over people's heads, brought up to date without drawing: a
+  // software-rendered frame can take long enough that a bubble's few seconds
+  // run out between a line arriving and the check reading it.
+  const look = () => call(() => { window.__city.step(1, 1 / 60, false); window.__talk.update(); });
   await tick();
   await place(0, 0, Math.PI / 2);
+  await call(() => { window.__presence.on('heard', () => { window.__heardAt = performance.now(); }); });
+  const tSay = Date.now();
   other.say('hello from the boulevard');
   await wait(400);
-  await tick();
+  // a bubble is drawn on the frame after its line arrives: wait for the line
+  await call(async () => {
+    const t0 = Date.now();
+    while (!window.__talk.heard.some((l) => l.includes('hello from the boulevard')) && Date.now() - t0 < 5000) await new Promise((r) => setTimeout(r, 50));
+  });
+  const tWaited = Date.now();
+  await look();
+  const tTicked = Date.now();
   const heard = await call(() => {
     const b = document.querySelector('#bubbles .bubble');
     const r = b?.getBoundingClientRect();
     const c = window.__city.camera.position;
-    {
-      const P = window.__player, T = window.__city.world.THREE;
-      const hits = [];
-      const right = new T.Vector3().crossVectors(P.camDir, new T.Vector3(0, 1, 0)).normalize();
-      const up = new T.Vector3().crossVectors(right, P.camDir).normalize();
-      for (const [ox, oy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const dir = P.camDir.clone().multiplyScalar(4.6).addScaledVector(right, ox * 0.3).addScaledVector(up, oy * 0.3);
-        const reach = dir.length(); dir.divideScalar(reach);
-        const rc = new T.Raycaster(P.controls.target.clone(), dir, 0, reach);
-        const h = rc.intersectObjects(P.all, false)[0];
-        if (h) hits.push(h);
-      }
-      window.__probe = { clear: P.probeCamera(4.6), want: P.camWant, fp: P.firstPerson, target: P.controls.target.toArray().map((v) => +v.toFixed(2)), dir: P.camDir.toArray().map((v) => +v.toFixed(2)) };
-      const path = (o) => { const n = []; while (o && n.length < 5) { n.push(o.name || o.type); o = o.parent; } return n.join(' < '); };
-      window.__hitdbg = hits.map((h) => ({ d: +h.distance.toFixed(2), at: [h.point.x, h.point.y, h.point.z].map((v) => +v.toFixed(2)), what: path(h.object), want: P.camWant }));
-    }
-    return { lines: window.__talk.heard, bubble: b?.textContent || null, cam: [c.x, c.y, c.z].map((v) => +v.toFixed(2)),
-      shown: !!b && getComputedStyle(b).display !== 'none',
+    const why = { bubbles: window.__talk.bubbles, sinceHeardMs: Math.round(performance.now() - window.__heardAt) };
+    return { why, lines: window.__talk.heard, bubble: b?.textContent || null, cam: [c.x, c.y, c.z].map((v) => +v.toFixed(2)),
+      shown: !!r && r.width > 0,
       cx: r ? (r.left + r.right) / 2 / innerWidth : null, top: r ? r.top : null, bottom: r ? r.bottom / innerHeight : null };
   });
   const said = heard.lines.at(-1) || '';
@@ -182,13 +210,90 @@ try {
     /^a visitor in [a-z ]+, 4 m ahead: “hello from the boulevard”$/.test(said), said);
   check('and in a bubble over the speaker\'s head, on screen',
     heard.bubble === 'hello from the boulevard' && heard.shown && Math.abs(heard.cx - 0.5) < 0.2 && heard.top >= 0 && heard.bottom < 0.7,
-    heard.bubble ? `centre ${heard.cx?.toFixed(2)}, bottom ${heard.bottom?.toFixed(2)}, camera at ${heard.cam} ${JSON.stringify(await call(() => [window.__hitdbg, window.__probe]))}` : 'no bubble');
+    heard.bubble ? `centre ${heard.cx?.toFixed(2)}, bottom ${heard.bottom?.toFixed(2)}, camera at ${heard.cam}`
+      : `no bubble: ${JSON.stringify(heard.why)}; waited ${tWaited - tSay} ms, then ${tTicked - tWaited} ms`);
+
+  // --- name tags -----------------------------------------------------------
+  other.wear({ name: 'Rosa' });
+  await wait(400);
+  await tick();
+  other.say('hello again');
+  await wait(400);
+  await look();
+  const tagged = await call(() => {
+    const over = [...document.querySelectorAll('#bubbles .over')].find((o) => o.style.display !== 'none' && o.querySelector('.bubble:not([hidden])'));
+    const t = over?.querySelector('.tag:not([hidden])')?.getBoundingClientRect();
+    const b = over?.querySelector('.bubble:not([hidden])')?.getBoundingClientRect();
+    return { heads: window.__talk.heads, line: window.__talk.heard.at(-1), tag: t && [t.top, t.bottom, t.width], bubble: b && [b.top, b.bottom] };
+  });
+  const rosa = tagged.heads.find((h) => h.id === other.id);
+  check('a name typed by its wearer is over their head, marked unverified', rosa?.tag === 'Rosa unverified' && rosa.alpha === 1, JSON.stringify(rosa));
+  check('their line is heard under it, its bubble over the tag',
+    /^Rosa \(unverified\), 4 m ahead: “hello again”$/.test(tagged.line) && !!tagged.tag && !!tagged.bubble && tagged.bubble[1] <= tagged.tag[0] + 1,
+    `${tagged.line}; bubble ${JSON.stringify(tagged.bubble)}, tag ${JSON.stringify(tagged.tag)}`);
+  const shop = visitor([4, Y, 1.2, -Math.PI / 2]);
+  await wait(300);
+  shop.wear(signed('tidepool'));
+  await wait(500);
+  await tick();
+  const shopHead = (await call(() => window.__talk.heads)).find((h) => h.id === shop.id);
+  check('a shop\'s agent, signed with the key on its page, wears the shop\'s name with a tick', shopHead?.tag === 'Tidepool ✓', JSON.stringify(shopHead));
+  const worn = await call(async () => {
+    const me = document.querySelector('#talk .say .me');
+    const before = me.textContent;
+    me.click();
+    const form = document.querySelector('#talk .wear');
+    const input = form.querySelector('input');
+    const opened = !form.hidden && document.activeElement === input;
+    input.value = 'Robin';
+    form.requestSubmit();
+    await new Promise((r) => setTimeout(r, 400));
+    window.__city.step(1);
+    return { before, opened, closed: form.hidden, button: me.textContent,
+      mine: window.__talk.heads.find((h) => h.id === window.__presence.me)?.tag };
+  });
+  const page_id = await call(() => window.__presence.me);
+  const toldRobin = other.got.some((m) => m.t === 'peers' && m.peers.some((e) => e[0] === page_id && e[2]?.name === 'Robin'));
+  check('the name button puts a typed name on: the button shows it, and people near are told it',
+    worn.before === 'wear a name' && worn.opened && worn.closed && worn.button === 'Robin' && !worn.mine && toldRobin,
+    JSON.stringify({ ...worn, toldRobin }));
+  const refusedName = await call(async () => {
+    document.querySelector('#talk .say .me').click();
+    const form = document.querySelector('#talk .wear');
+    form.querySelector('input').value = 'tide pool';
+    form.requestSubmit();
+    await new Promise((r) => setTimeout(r, 400));
+    window.__city.step(1);
+    return { line: window.__talk.heard.at(-1), button: document.querySelector('#talk .say .me').textContent };
+  });
+  check('a shop\'s name cannot be typed, and the page says why', /^name not worn: "tide pool" is a shop's name/.test(refusedName.line) && refusedName.button === 'Robin',
+    JSON.stringify(refusedName));
+  const walled = await call(async () => {
+    const T = window.__city.world.THREE, p = window.__player;
+    const others = () => window.__talk.heads.filter((h) => h.id !== window.__presence.me).length;
+    const before = others();
+    const wall = new T.Mesh(new T.BoxGeometry(0.3, 5, 8), new T.MeshBasicMaterial());
+    wall.position.set(2, p.pos.y + 2.5, 0);
+    wall.updateMatrixWorld();
+    p.all.push(wall);
+    await new Promise((r) => setTimeout(r, 300));
+    window.__city.step(1);
+    const behind = others();
+    // the world's list may have been rebuilt meanwhile (venues): take out
+    // only the wall, never whatever is last
+    if (p.all.includes(wall)) p.all.splice(p.all.indexOf(wall), 1);
+    await new Promise((r) => setTimeout(r, 300));
+    window.__city.step(1);
+    return { before, behind, after: others() };
+  });
+  check('nobody\'s name or bubble is seen through a wall', walled.before === 2 && walled.behind === 0 && walled.after === 2, JSON.stringify(walled));
+  shop.leave();
 
   // --- saying --------------------------------------------------------------
   const typed = await call(async () => {
     const at = [window.__player.pos.x, window.__player.pos.z];
     dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true }));
-    const input = document.querySelector('#talk input');
+    const input = document.querySelector('#talk .say input');
     const focused = document.activeElement === input;
     const text = 'map was here';
     for (const ch of text) {
@@ -228,6 +333,10 @@ try {
   check('a normal voice 18 m away is not heard, a loud one is',
     !far.some((l) => l.includes('can you hear me')) && /18 m ahead, loudly: “CAN YOU HEAR ME NOW”$/.test(far.at(-1) || ''),
     far.at(-1));
+  await settle(400);
+  await tick();
+  const farTag = (await call(() => window.__talk.heads)).find((h) => h.id === other.id);
+  check('a name tag 18 m away is fading (gone by 25 m)', !!farTag && farTag.alpha > 0.5 && farTag.alpha < 0.9, JSON.stringify(farTag));
 
   // --- solid people --------------------------------------------------------
   other.p = [2, Y, 0, -Math.PI / 2];
@@ -236,7 +345,10 @@ try {
   const bump = await call(() => {
     const p = window.__player;
     window.__city.step(2, 1 / 60, false);
-    const body = p.people[0]?.position;
+    // where their body stands while it is walked into: a stepped page puts
+    // people's bodies in place once per step() call, after its frames, and
+    // they may still be gliding the last centimetres in from 18 m
+    const body = p.people[0] ? [p.people[0].position.x, p.people[0].position.z] : null;
     p.keys.add('KeyW');
     window.__city.step(180, 1 / 60, false);
     p.keys.delete('KeyW');
@@ -248,13 +360,13 @@ try {
       window.__city.step(10, 1 / 60, false);
       nearest = Math.min(nearest, Math.hypot(p.pos.x - 2, p.pos.z));
     }
-    return { body: body && [body.x, body.z], stop, plan, nearest, end: [p.pos.x, p.pos.z], last: p.lastWalk };
+    return { body, stop, plan, nearest, end: [p.pos.x, p.pos.z], last: p.lastWalk };
   });
   // their body is 0.5 m across and the visitor's 0.56 m: 0.53 m centre to centre
   const gap = bump.body ? bump.body[0] - bump.stop : NaN;
   check('walking into someone stops at their body',
-    bump.body && Math.abs(bump.body[0] - 2) < 0.05 && gap > 0.48 && gap < 0.6,
-    `stopped at x ${bump.stop.toFixed(2)}, ${gap.toFixed(2)} m from them`);
+    bump.body && Math.abs(bump.body[0] - 2) < 0.1 && gap > 0.48 && gap < 0.6,
+    `stopped at x ${bump.stop.toFixed(2)}, ${gap.toFixed(2)} m from them (they stood at x ${bump.body?.[0].toFixed(2)})`);
   check('a click walk past them goes round, and gets there',
     bump.last === 'arrived' && bump.plan >= 2 && bump.nearest >= 0.5 && Math.hypot(bump.end[0] - 4, bump.end[1]) < 0.5,
     `${bump.plan} legs, nearest ${bump.nearest.toFixed(2)} m, ${bump.last}`);
@@ -270,11 +382,32 @@ try {
     return { people: p.people.length, x: p.pos.x };
   });
   check('someone who leaves is no longer in the way', gone.people === 0 && gone.x > 2.5, `${gone.people} bodies, walked to x ${gone.x.toFixed(2)}`);
+
+  // --- a shop's agent, opening the page ------------------------------------
+  const s = signed('tidepool');
+  await load(`&signed=${Buffer.from(s.payload).toString('base64url')}.${s.sig}`);
+  const asShop = await call(async () => {
+    const t0 = Date.now();
+    while (!window.__presence.myTag && Date.now() - t0 < 10000) await new Promise((r) => setTimeout(r, 100));
+    window.__city.step(1);
+    return { tag: window.__presence.myTag, search: location.search, token: !!sessionStorage.getItem('otra_name_token'),
+      button: document.querySelector('#talk .say .me').textContent };
+  });
+  check('a shop\'s agent opening the page with ?signed= wears the shop\'s name, and the signature leaves the address bar',
+    asShop.tag?.site === 'tidepool' && asShop.button === 'Tidepool ✓' && !/signed=/.test(asShop.search) && asShop.token, JSON.stringify(asShop));
+  await load();
+  const reloaded = await call(async () => {
+    const t0 = Date.now();
+    while (!window.__presence.myTag && Date.now() - t0 < 10000) await new Promise((r) => setTimeout(r, 100));
+    return window.__presence.myTag;
+  });
+  check('after a reload the shop\'s name goes back on, without signing again', reloaded?.site === 'tidepool', JSON.stringify(reloaded));
 } catch (e) {
   check('the check ran', false, String(e.message || e).slice(0, 300));
 } finally {
   try { await page?.close(); } catch { /* gone */ }
   try { server?.close(); } catch { /* gone */ }
+  sitesSrv.close();
   srv.kill();
 }
 

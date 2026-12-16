@@ -462,7 +462,27 @@ const player = new PlayerController(avatar, camera, controls);
 window.__player = player;
 createJoystick(document.getElementById('stick'), (x, y) => player.setStick(x, y));
 const coarse = matchMedia('(pointer: coarse)').matches;
-const presence = createPresence(scene, player, params.get('ws'));
+// A name to wear from the address: ?name= types one for this tab; a shop's
+// agent signs one, ?signed=<payload as base64url>.<signature as hex>
+// (docs/agent-presence/design.md, "Name tags"). Both are taken off the
+// address bar once read: a signature is good once, and a link passed on
+// should not put someone else's name on whoever opens it.
+const nameOpts = {};
+if (!embed && (params.has('name') || params.has('signed'))) {
+  if (params.has('name')) nameOpts.name = params.get('name');
+  const [b64, sig] = (params.get('signed') || '').split('.');
+  if (b64 && sig) {
+    try {
+      const bin = atob(b64.replace(/-/g, '+').replace(/_/g, '/'));
+      nameOpts.signed = { payload: new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))), sig };
+    } catch { /* not base64: nothing signed */ }
+  }
+  const clean = new URL(location.href);
+  clean.searchParams.delete('name');
+  clean.searchParams.delete('signed');
+  history.replaceState(history.state, '', clean);
+}
+const presence = createPresence(scene, player, params.get('ws'), nameOpts);
 window.__presence = presence;
 // other people are solid: walking stops at them and a walk plans round them
 player.people = presence.bodies;

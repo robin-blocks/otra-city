@@ -1,0 +1,7 @@
+# The presence server's image (Dockerfile) needs server/ and two files in
+# lib/. Without this, every `fly deploy` uploaded the whole repo (137 MB on
+# 2026-12-16: node_modules, public/, qa-out/, docs/).
+*
+!server
+!lib
+server/node_modules

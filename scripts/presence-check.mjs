@@ -17,8 +17,15 @@
 // has no voice, lines are cleaned and rate-limited, and every line passed on
 // is appended to the log.
 //
+// And name tags: a typed name is cleaned, cut, and may not be a shop's name;
+// a shop's name is worn only with a signature from the key on the shop's page
+// (each signature once, the clock checked, the page read at most once per
+// few minutes whatever arrives); a tag is sent to people near once per change.
+//
 //   node scripts/presence-check.mjs [--port 8799]
 import { spawn } from 'node:child_process';
+import { createServer } from 'node:http';
+import { generateKeyPairSync, sign } from 'node:crypto';
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { WebSocket } from 'ws';
@@ -36,6 +43,8 @@ const HARD_CAP = Number(src.match(/const HARD_CAP = (\d+)/)?.[1]);
 const OBSERVER_CAP = Number(src.match(/const OBSERVER_CAP = (\d+)/)?.[1]);
 const EARSHOT = JSON.parse(src.match(/const EARSHOT = (\{[^}]+\})/)?.[1].replace(/(\w+):/g, '"$1":') || '{}');
 const SAY_MAX = Number(src.match(/const SAY_MAX = (\d+)/)?.[1]);
+const NAME_MAX = Number(src.match(/const NAME_MAX = (\d+)/)?.[1]);
+const NAME_BURST = Number(src.match(/const NAME_BURST = (\d+)/)?.[1]);
 
 const checks = [];
 const check = (name, ok, detail = '') => {
@@ -46,8 +55,41 @@ const check = (name, ok, detail = '') => {
 
 console.log(`presence check — cap ${HARD_CAP} citizens + ${OBSERVER_CAP} cameras, on :${PORT}\n`);
 
+// The city's listings and two shops' pages, served here: Tidepool publishes a
+// key, Driftwood doesn't, and Welcome Hall is one of the city's own plots.
+const SITES_PORT = PORT + 100;
+const key = (() => {
+  const { publicKey, privateKey } = generateKeyPairSync('ed25519');
+  return { privateKey, hex: publicKey.export({ type: 'spki', format: 'der' }).subarray(-32).toString('hex') };
+})();
+const stranger = generateKeyPairSync('ed25519').privateKey;
+const pageReads = {};
+const sitesSrv = createServer((req, res) => {
+  const page = req.url.slice(1);
+  pageReads[page] = (pageReads[page] || 0) + 1;
+  const at = (slug) => `http://127.0.0.1:${SITES_PORT}/${slug}`;
+  if (req.url === '/plots/index.json') {
+    res.setHeader('content-type', 'application/json');
+    return res.end(JSON.stringify({ lots: [
+      { slug: 'tidepool', name: 'Tidepool', url: at('tidepool') },
+      { slug: 'driftwood', name: 'Driftwood', url: at('driftwood') },
+      { slug: 'welcome-hall', name: 'Welcome Hall', url: 'https://otra.city/welcome' },
+    ] }));
+  }
+  res.setHeader('content-type', 'text/html');
+  if (page === 'tidepool') return res.end(`<html><head><meta name="otra-city-lot-key" content="ed25519:${key.hex}"></head><body>tidepool</body></html>`);
+  if (page === 'driftwood') return res.end('<html><body>driftwood, no key</body></html>');
+  res.statusCode = 404;
+  res.end();
+});
+await new Promise((r) => sitesSrv.listen(SITES_PORT, '127.0.0.1', r));
+
 const LOG_DIR = mkdtempSync(join(tmpdir(), 'otra-talk-'));
-const srv = spawn(process.execPath, [SERVER], { env: { ...process.env, PORT: String(PORT), TALK_LOG_DIR: LOG_DIR }, stdio: ['ignore', 'pipe', 'pipe'] });
+const srv = spawn(process.execPath, [SERVER], {
+  env: { ...process.env, PORT: String(PORT), TALK_LOG_DIR: LOG_DIR, SITES_URL: `http://127.0.0.1:${SITES_PORT}/plots/index.json` },
+  stdio: ['ignore', 'pipe', 'pipe'] });
+let srvOut = '';
+srv.stdout.on('data', (d) => { srvOut += d; });
 const sockets = [];
 /** Open one client and wait for the server's verdict: 'hi' (admitted) or 'full'. */
 const open = (query = '') => new Promise((res) => {
@@ -126,6 +168,120 @@ try {
   people.a.ws.close();
   await wait(300);
 
+  // --- name tags -----------------------------------------------------------
+  for (let i = 0; i < 50 && !/listings: \d+ sites/.test(srvOut); i++) await wait(100);
+  check('the server reads the city\'s listings', /listings: 3 sites/.test(srvOut), srvOut.match(/listings: .*/)?.[0] || 'no listings line');
+  const person = async (x, q = '') => {
+    const o = await open(q);
+    o.got = [];
+    o.ws.on('message', (d) => { try { o.got.push(JSON.parse(d)); } catch { /* not JSON */ } });
+    o.ws.send(JSON.stringify({ t: 'pos', p: [x, 0, 0, 0] }));
+    return o;
+  };
+  // the answer to the next name sent: {t:'named'} or {t:'unnamed'}
+  const wearAs = async (o, msg) => {
+    const from = o.got.length;
+    o.ws.send(JSON.stringify({ t: 'name', ...msg }));
+    for (let i = 0; i < 60; i++) {
+      const m = o.got.slice(from).find((x) => x.t === 'named' || x.t === 'unnamed');
+      if (m) return m;
+      await wait(50);
+    }
+    return { t: 'nothing' };
+  };
+  const signed = (site, { ts = new Date().toISOString(), by = key.privateKey, use = 'presence' } = {}) => {
+    const payload = JSON.stringify({ site, ts, for: use });
+    return { payload, sig: sign(null, Buffer.from(payload, 'utf8'), by).toString('hex') };
+  };
+  // what `watcher` has been told of `o`'s tag since `from`: the third elements
+  const toldOf = (watcher, o, from = 0) => watcher.got.slice(from).filter((m) => m.t === 'peers')
+    .flatMap((m) => m.peers).filter((e) => e[0] === o.id && e.length === 3).map((e) => e[2]);
+
+  const watcher = await person(3);
+  const robin = await person(0);
+  await wait(300);
+  let from = watcher.got.length;
+  const r1 = await wearAs(robin, { name: '  Robin\u202E  the\n Builder ✓ ' });
+  await wait(400);
+  check('a typed name is cleaned, loses any tick (a shop\'s mark), and is worn', r1.t === 'named' && r1.name === 'Robin the Builder' && !r1.site, JSON.stringify(r1));
+  const told1 = toldOf(watcher, robin, from);
+  check('people near are told it once, not ten times a second',
+    told1.length === 1 && told1[0]?.name === 'Robin the Builder' && !told1[0].site, JSON.stringify(told1));
+  const r2 = await wearAs(robin, { name: 'x'.repeat(80) });
+  check(`a typed name is cut to ${NAME_MAX} characters`, r2.name?.length === NAME_MAX, JSON.stringify(r2));
+  const r3 = await wearAs(robin, { name: 'TIDE pool ✓' });
+  check('a typed name may not be a shop\'s name, however it is spelt', r3.t === 'unnamed' && /shop's name/.test(r3.why), r3.why);
+  const r4 = await wearAs(robin, { name: 'Robin again' });
+  check(`${NAME_BURST} names at once, then too fast`, r4.t === 'unnamed' && r4.why === 'too fast', JSON.stringify(r4));
+  robin.ws.send(JSON.stringify({ t: 'say', text: 'named words', vol: 'normal' }));
+  await wait(300);
+  const heardNamed = watcher.got.find((m) => m.t === 'heard' && m.text === 'named words');
+  check('a line heard says the name its speaker wears', heardNamed?.name === 'x'.repeat(NAME_MAX) && !heardNamed.site, JSON.stringify(heardNamed));
+
+  const ann = await person(2);
+  await wait(300);
+  await wearAs(ann, { name: 'Ann' });
+  await wait(300);
+  from = watcher.got.length;
+  const off = await wearAs(ann, { name: '' });
+  await wait(300);
+  check('an empty name takes it off, and people near are told', off.t === 'named' && off.name === null &&
+    JSON.stringify(toldOf(watcher, ann, from)) === '[null]', JSON.stringify(toldOf(watcher, ann, from)));
+
+  const shop = await person(1);
+  await wait(300);
+  from = watcher.got.length;
+  const firstSig = signed('tidepool');
+  const s1 = await wearAs(shop, firstSig);
+  await wait(300);
+  check('a shop\'s agent wears the shop\'s name with a signature from the key on its page',
+    s1.t === 'named' && s1.name === 'Tidepool' && s1.site === 'tidepool' && /^[0-9a-f]{32}$/.test(s1.token || ''), JSON.stringify(s1));
+  check('people near are told it is the shop', JSON.stringify(toldOf(watcher, shop, from)) === '[{"name":"Tidepool","site":"tidepool"}]',
+    JSON.stringify(toldOf(watcher, shop, from)));
+  shop.ws.send(JSON.stringify({ t: 'say', text: 'from the shop', vol: 'normal' }));
+  await wait(300);
+  const heardShop = watcher.got.find((m) => m.t === 'heard' && m.text === 'from the shop');
+  check('a line heard from a shop\'s agent says which shop', heardShop?.name === 'Tidepool' && heardShop.site === 'tidepool', JSON.stringify(heardShop));
+
+  const refusals = [
+    ['the same signature again (copied off the wire)', firstSig, /has been used/],
+    ['a stale one', signed('tidepool', { ts: new Date(Date.now() - 20 * 60e3).toISOString() }), /current time/],
+    ['one signed for something else', signed('tidepool', { use: 'lot' }), /for: "presence"/],
+    ['one from a key the shop does not publish', signed('tidepool', { by: stranger }), /does not match/],
+    ['a shop that publishes no key', signed('driftwood'), /does not publish a key/],
+    ['one of the city\'s own plots', signed('welcome-hall'), /city's own plots/],
+    ['a site not in the city', signed('nowhere'), /not a site listed/],
+  ];
+  const why = [];
+  const refused = [];
+  let refusedAll = true;
+  for (const [what, msg, want] of refusals) {
+    const o = await person(5);
+    refused.push(o);
+    const r = await wearAs(o, msg);
+    const ok = r.t === 'unnamed' && want.test(r.why);
+    refusedAll &&= ok;
+    if (!ok) why.push(`${what}: ${JSON.stringify(r)}`);
+  }
+  check('refused: ' + refusals.map(([w]) => w).join('; '), refusedAll, why.join(' | '));
+  check('a bad signature does not make the city read the shop\'s page again', pageReads.tidepool === 1, `read ${pageReads.tidepool} time(s)`);
+
+  const back = await person(1.2);
+  const r5 = await wearAs(back, { token: s1.token });
+  check('after a reconnect, the token puts the shop\'s name back on', r5.t === 'named' && r5.site === 'tidepool' && !r5.token, JSON.stringify(r5));
+  const bogus = await person(1.4);
+  const r6 = await wearAs(bogus, { token: 'f'.repeat(32) });
+  check('a made-up token puts nothing on', r6.t === 'unnamed' && /expired/.test(r6.why), JSON.stringify(r6));
+  const cam = await person(1, '?observe=1');
+  const r7 = await wearAs(cam, { name: 'The Camera' });
+  check('a camera wears no name', r7.t === 'unnamed', JSON.stringify(r7));
+  const logged = readdirSync(LOG_DIR).flatMap((f) => readFileSync(join(LOG_DIR, f), 'utf8').trim().split('\n')).map((l) => JSON.parse(l));
+  const shopLine = logged.find((l) => l.text === 'from the shop');
+  check('the log keeps the name a line was said under', shopLine?.name === 'Tidepool' && shopLine.site === 'tidepool' &&
+    logged.find((l) => l.text === 'named words')?.name === 'x'.repeat(NAME_MAX), JSON.stringify(shopLine));
+  for (const o of [watcher, robin, ann, shop, back, bogus, cam, ...refused]) o.ws.close();
+  await wait(300);
+
   const citizens = [];
   for (let i = 0; i < HARD_CAP; i++) citizens.push(await open());
   const admitted = citizens.filter((c) => c.verdict === 'hi').length;
@@ -145,6 +301,7 @@ try {
 } finally {
   for (const ws of sockets) { try { ws.close(); } catch { /* already gone */ } }
   srv.kill();
+  sitesSrv.close();
   rmSync(LOG_DIR, { recursive: true, force: true });
 }
 
