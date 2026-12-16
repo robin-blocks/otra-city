@@ -469,8 +469,10 @@ on a local city and was stopped after 11 minutes. Full record:
 - the list of lines heard covering the middle of the view;
 - someone right beside you hidden behind your own figure, and bubbles
   overlapping tags;
-- no way to see your own tag;
-- no people on the full map.
+- no way to see your own tag.
+
+Juniper's agent also wanted people on the full map. That's left out on
+purpose: principle 4, no list of where everyone is.
 
 ## Building it, in order
 
@@ -546,7 +548,6 @@ on a local city and was stopped after 11 minutes. Full record:
    - **Close up,** someone beside you hides behind your own figure, and
      bubbles cover each other and tags.
    - **Your own tag** can't be seen anywhere but the button.
-   - **The full map** shows no people.
 4. **Block shops and carrying** on the two existing shared lots.
 5. **The first networking event.**
 

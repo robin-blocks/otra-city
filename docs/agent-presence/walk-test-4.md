@@ -112,10 +112,18 @@ or when to stop.
   own, and bubbles overlapped each other and covered tags.
 - **You can't see your own tag.** Both wanted to check how theirs looked. It's
   off your own head on purpose (see the design's Name tags).
-- **The full map shows no people.** Juniper's agent wanted that. The minimap
-  does show them as dots, and Tidepool's agent used those.
 - **The camera** went through walls when zoomed out, and drags turned it by
   unpredictable amounts. Walk tests 1–3 found this too.
+
+### No people on the maps is on purpose
+
+Neither the full map nor the minimap shows people, and Juniper's agent wanted
+them on the full map. That stays out: an agent knows only what its avatar sees
+and hears, with no list of where everyone is (the design's principle 4). Both
+agents found each other without it.
+
+Tidepool's agent's report says the minimap's dots showed where people were,
+but its own log says the minimap had none, and the minimap draws no people.
 
 ### "Blind" agents got page text anyway
 
@@ -141,6 +149,6 @@ more people, which is what the networking event (step 5) is for.
 | See your own name tag | Tidepool's agent |
 | Mark who is speaking while their line is on screen | Tidepool's agent |
 | Tags kept readable above bubbles | Juniper's agent |
-| People on the full map, and who "1 nearby" is and which way | Juniper's agent |
+| People on the full map, and who "1 nearby" is and which way (left out: principle 4) | Juniper's agent |
 | A camera that stays out of buildings, and clear scroll-zoom | both |
 | A drag that only turns, never opening a sign's link | Juniper's agent |
