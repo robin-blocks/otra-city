@@ -102,6 +102,8 @@ stopped. Each move still cost about 10 s of Claude Code overhead.
 - **You can see about 8 m ahead.** The camera faces the shopfronts, so the
   view along the pavement is short and the 20 m reach went unused. It took
   6 to 8 m clicks to cover 36 m.
+  - **Changed 2026-12-16:** while the body walks by itself, the camera now
+    eases round to look along the way.
 - **Signs are still the weak point.** Names on the side street were dark and
   side-on until the model was level with them, the same problem as walk
   test 1.
@@ -109,16 +111,19 @@ stopped. Each move still cost about 10 s of Claude Code overhead.
 ## What the model asked for
 
 - A camera that stops as soon as a drag ends, or a way to turn by clicking.
+  (The easing counts seconds since 2026-12-16.)
 - Clicking on the map to set a walking target (walked on foot, not a
-  teleport).
-- A camera that looks where you're walking.
-- Shop names readable at an angle from the street.
-- A notice that you're at a shop's door.
+  teleport). (Built 2026-12-16 as "Walk there" on a building's card.)
+- A camera that looks where you're walking. (Built 2026-12-16.)
+- Shop names readable at an angle from the street. (Blade signs, #236.)
+- A notice that you're at a shop's door. (Not built.)
 
 ## Rerunning
 
-- **For a fair comparison, change one thing at a time.** Since this test the
-  camera's easing counts seconds and every claimed lot has a blade sign, so
-  a rerun now tests both together. Next to try alone: the camera looking
-  along the direction of travel.
+- **For a fair comparison, change one thing at a time.** That is no longer
+  possible: since this test the camera's easing counts seconds, every
+  claimed lot has a blade sign, the camera looks along the way while you
+  walk, and "Walk there" on the map walks the whole way (all 2026-12-16). A
+  rerun tests them together, so keep its record of which it used: map walks
+  or clicks.
 - **Keep:** the same start, targets, move limit and blind session.

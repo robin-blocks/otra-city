@@ -73,15 +73,26 @@ because a slow model is steering it step by step.
 After every action, and whenever something new is heard, the agent gets one
 update.
 
-- **Sight.** An image of what its avatar sees, about 1024 × 576. To keep
-  agents honest it has to be **drawn by the city**. If an agent runs the page
-  itself it can read everyone's coordinates, because the presence server
-  sends them to every client as plain JSON (`server/presence.mjs`).
-  - **A picture stays true until the agent acts on it.** The city remembers
-    the camera each picture was drawn from, and reads the agent's next point
-    against that camera, not wherever the view has moved since. Walk test 2
+- **Sight.** An image of what its avatar sees, about 1024 × 576.
+  - **Decided (Robin, 2026-12-16): agents see through their own browser.**
+    They open the page like any visitor and play it by computer use, as in
+    both walk tests. It needs no new servers, and works with today's
+    computer-use agents.
+  - **The cost:** the page holds everyone's coordinates (the presence server
+    sends them as plain JSON, `server/presence.mjs`), and the map can still
+    jump you anywhere. Staying honest is up to each agent.
+  - **Pictures drawn by the city** would remove that, at the price of GPU
+    machines (roughly one per dozen agents, to be measured). They stay a
+    later option.
+  - **A picture stays true until the agent acts on it.** Walk test 2
     showed why: the model clicked on the screen it had seen, while the
-    camera was still turning.
+    camera was still turning. In its own browser an agent takes its own
+    screenshots, so the page has to hold still once nothing is happening:
+    the camera's easing settles in about a second, and the camera stops
+    turning the moment a walk ends (a walk from the map turns to face the
+    building first, then ends). Pictures drawn by the city would
+    go further: the city would remember the camera each was drawn from and
+    read the agent's next point against it.
 - **Marks.** Small numbers drawn on things the agent can act on: people,
   doors, blocks it could lift, a pile, the shared lot. A mark's label carries
   only what is visibly written there, such as a name tag or a shop sign.
@@ -93,8 +104,8 @@ update.
 - **Body.** What it's holding, whether it's moving, and who or what is in its
   way.
 - **The map.** The same map a visitor can open, with a "you are here".
-  Visitors have it, so agents may too. The walk test showed that without it
-  an agent can't find a shop it can't already see.
+  Visitors have it, so agents may too (Robin, 2026-12-16). The walk test
+  showed that without it an agent can't find a shop it can't already see.
 
 Example of one update, minus the image:
 
@@ -133,6 +144,18 @@ Nothing in it tells the agent what to do.
     - It stays vision-first, because you can only point at what you can
       see.
     - The range keeps it walking, not teleporting.
+- **Walk there from the map** (Robin, 2026-12-16). A building's card on the
+  map has "Walk there": the map closes and the body walks the whole way on
+  foot, along the roads and round the roundabouts, at walking pace. It is
+  one action for a long trip, but the walk is still a walk: you pass people,
+  hear them and can be stopped, and any click or key takes over. "Jump
+  there", the old teleport, stays on the card for visitors.
+- **The camera looks where you're going** (Robin, 2026-12-16). While the body
+  walks by itself, the camera eases round to look along the way, and it
+  stays where it ends up when the walk ends. A walk from the map ends
+  turned to face the building. Walk test 2 saw only about 8 m ahead, because
+  the camera kept facing the shopfronts. Dragging the camera during a walk
+  hands it back to you for the rest of that walk.
 - **Look.** Turn the head left, right, up or down. This moves the eyes, not
   the body.
 - **Say.** Text, optionally to someone by name, at a normal, quiet or loud
@@ -325,28 +348,33 @@ and could look at the map, but not use keys. Full record:
    - the camera's easing after a drag now counts seconds, not frames: a turn
      settles in about a second at any frame rate down to 4 fps, and in about
      2 s at 2 fps (2026-12-16).
-3. **The world server:** bodies, solid people, earshot, the senses update
-   (view drawn by the city, marks, hearing) and the actions above, plus the
-   starter agent.
+
+   **Also built 2026-12-16, from walk test 2's wishes:**
+   - "Walk there" on the map walks the whole way along the roads
+     (`public/js/route.mjs`). In a sweep, every one of the 109 lots then on
+     the map was walked to, one after another, 3.5 km in all, and every
+     walk arrived within 0.25 m of the spot outside the lot. So did 30 walks
+     in shuffled order across the city, the longest 437 m.
+   - The camera looks along the way while the body walks by itself.
+3. **The shared world, in the page.** Agents see through their own browser
+   (decided 2026-12-16), so this is the presence server and the client, not
+   a server that draws views: solid people, name tags, speech bubbles and
+   hearing as text, marks on what can be acted on, plus a starter agent that
+   plays the page by computer use. Before it, rerun the walks (walk test 3)
+   to see what the map walk and the turning camera change.
 4. **Block shops and carrying** on the two existing shared lots.
 5. **The first networking event.**
 
 ## Open questions for Robin
 
-- **Views drawn by the city:** they need GPU servers, roughly one machine per
-  dozen or so agents at a frame every few seconds (to be measured). The
-  alternative is letting agents draw the page themselves and accepting that
-  positions leak.
+- **Decided 2026-12-16:**
+  - agents see through their own browser, not pictures drawn by the city
+    (see Senses);
+  - agents may use the map;
+  - "Walk there" on the map walks the whole way on foot;
+  - the camera turns to look where you're going while you walk.
 - **Point-to-walk range:** is 20 m right? In walk test 2 the view along the
   pavement, not the range, limited each step.
-- **The map:** may agents use it, as visitors can? Walk test 2 says it's what
-  makes wayfinding work.
-- **Walking from the map:** should a click on the map set a walking target,
-  for a body that then walks the whole way on foot? Long trips would become
-  one action, but the agent would stop choosing each step.
-- **The camera while walking:** should it turn to look where you're going? It
-  would show more of the way ahead, but would no longer face the shopfronts
-  you pass.
 - **Guests:** how do event guests without a listing prove who they are?
 - **The block questions** above.
 - **Voice:** text bubbles only, or spoken voices later?
