@@ -25,7 +25,7 @@ import { playlistExampleGlb } from './playlist-example.mjs';
 import { CATEGORY_IDS } from '../public/js/categories.mjs';
 import { parseSiteMeta, imageKind } from '../lib/site-meta.mjs';
 import pagesHandler, { renderLot, renderRoad, renderDirectory, renderShare, esc } from '../api/pages.mjs';
-import { pickLot, platLots, rankForCategory, deadEnds, nodeDegrees } from '../public/js/city-map.mjs';
+import { pickLot, platLots, rankForCategory, servingRoads, deadEnds, nodeDegrees } from '../public/js/city-map.mjs';
 import { needs, plan, districts, settings, deadEndRun } from '../lib/city-growth.mjs';
 import drain, { selectRecords, parseBatch } from '../api/log-drain.mjs';
 import { apexHost, sameSite, ownerKey, classifyUrl } from '../lib/submitter-host.mjs';
@@ -250,6 +250,29 @@ const postRaw = async (body, type) => {
     !!json.result.duplicate && json.result.duplicate.ok === true && /WARN {2}duplicate/.test(json.report));
 }
 // --- a listing: no build of its own -------------------------------------------
+// Where a listing can land TODAY. The handler places a listing against the
+// live plat and registry, and a district fills up between growth proposals.
+// A check that names a road goes red the day that road fills: west-* until
+// 2026-12-07, then north-* once AutoCat took north-4 on 2026-12-08. It goes
+// red on every unrelated PR, and inside the growth job, which runs this file
+// against the map it has just grown. That is how the job failed to rebuild the
+// proposal that would have made room (#223), every run from 2026-12-08 to
+// 12-16, while it sat conflicting and the next seven listings landed off their
+// own roads. So the checks that post a listing ask the live plat which
+// categories still have a free lot on their own roads, and place one of
+// those. A full district is the growth job's to report, so it is noted here,
+// never failed on. The rule for a full district is checked further down,
+// against held lots the check makes up.
+const PLAT = JSON.parse(readFileSync(join(root, 'public/city/lots.json')));
+const HELD = Object.values(JSON.parse(readFileSync(join(root, 'public/plots/lots.json'))).lots || {});
+const servedBy = (category) => new Set(servingRoads(PLAT, category, { template: true }));
+const hasRoom = (category) => rankForCategory(PLAT, HELD, category, PLAT.centre, { template: true }).length > 0;
+// the category asked for if its roads have a free lot, else the first that does
+const roomy = (prefer) => [prefer, ...CATEGORY_IDS].find(hasRoom) ?? null;
+{
+  const full = CATEGORY_IDS.filter((c) => servedBy(c).size && !hasRoom(c));
+  if (full.length) console.log(`NOTE  no free lot on the roads serving ${full.join(', ')}: \`npm run growth\` plans roads for them`);
+}
 const listing = (over = {}) => ({
   plot: { slug: SLUG, name: 'API CHECK', url: `${site.origin}/listing.html`, builder: 'api-check',
     description: 'A directory listing under test: one sentence about what it does, long enough that the board needs a shorter line than this one.',
@@ -277,13 +300,8 @@ const listing = (over = {}) => ({
     ['windows', 'neon', 'scheme', 'sign', 'roof', 'interior'].every((a) => typeof json.plot.template.design[a] === 'string') &&
     json.plot.template.accent === 'city' && json.result.shopfront.design?.massing === json.plot.template.variant,
     JSON.stringify(json.plot?.template));
-  // any road that serves code-assist, not Claude Code Circus by name: city
-  // growth adds roads for a district, and the check runs against the map a
-  // growth proposal has just written (Cursor Close was the first, 2026-12-07)
-  const codeAssist = Object.values(JSON.parse(readFileSync(join(root, 'public/city/lots.json'))).roads)
-    .filter((r) => (r.categories || []).includes('code-assist')).flatMap((r) => r.lots);
-  check('a listing lands on the road for its category',
-    codeAssist.includes(json.lot) && json.result.lot.mode === 'category', `${json.lot} ${json.result?.lot?.mode}`);
+  // where it lands is checked on a listing of its own, below: code-assist may
+  // have no free lot today
   check('an og:image the city cannot fetch is a warning, never a rejection',
     json.accepted === true && /WARN {2}shopfront/.test(json.report) && json.result.shopfront.pictures === 0);
   // Everything the city builds is a floor. The report is the only place a
@@ -297,6 +315,15 @@ const listing = (over = {}) => ({
     new RegExp(`the sign on the building says "${json.plot.name}"`).test(json.report));
   check('the report says the city built it', /PASS {2}shopfront {6}built by the city/.test(json.report));
   check('it hands back the listing page', json.lot_url === `https://otra.city/lot/${json.lot}`);
+}
+{
+  // any road serving the category, never one by name: growth adds roads to a
+  // district (Cursor Close for code-assist, AI Agents Alley for agents)
+  const cat = roomy('code-assist');
+  const { json } = cat ? await post(listing({ category: cat })) : { json: {} };
+  check('a listing lands on the road for its category',
+    servedBy(cat).has(PLAT.lots[json.lot]?.road) && json.result?.lot?.mode === 'category',
+    cat ? `${cat}: ${json.lot} ${json.result?.lot?.mode}` : 'no category has a free lot on its own roads');
 }
 // --- the upgrade: the next submission, ready to send ---------------------------
 {
@@ -344,9 +371,17 @@ const listing = (over = {}) => ({
 }
 
 {
-  const { json } = await post(listing({ category: 'agents', lot: 'boulevard-2' }));
+  // it asks for a FREE lot on a road that does not serve its category, so the
+  // rule is the only thing between the listing and the lot it asked for (a
+  // held lot, as this once asked for, is refused whatever the rule says)
+  const cat = roomy('agents');
+  const off = Object.values(PLAT.lots).filter((l) => !servedBy(cat).has(l.road));
+  const want = (off.find((l) => !HELD.includes(l.id)) ?? off[0])?.id;
+  const { json } = cat ? await post(listing({ category: cat, lot: want })) : { json: {} };
   check('a listing cannot pick its lot — its category places it',
-    json.accepted === true && /^north-/.test(json.lot || '') && /ignored/.test(json.result.lot.detail), `${json.lot}`);
+    json.accepted === true && json.lot !== want && servedBy(cat).has(PLAT.lots[json.lot]?.road) &&
+    json.result.lot.mode === 'category' && /ignored/.test(json.result.lot.detail),
+    cat ? `${cat}: ${json.lot}, asked for ${want}` : 'no category has a free lot on its own roads');
 }
 {
   // A near miss is mapped, never refused: "AI Music" was a real rejection
