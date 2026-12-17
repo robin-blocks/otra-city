@@ -1,0 +1,54 @@
+{
+  "slug": "csv-cleanroom",
+  "name": "CSV Cleanroom",
+  "url": "https://cryptoworker-csv-cleanroom.carvedaloha1.chatgpt.site/agent-audit?utm_source=directory",
+  "description": "Turn a contact CSV into an AI cleanup prompt with counts instead of customer names and email addresses.",
+  "builder": "CryptoWorker AI",
+  "category": "data-analysis",
+  "pricing": "freemium",
+  "tags": [
+    "csv",
+    "crm",
+    "data-cleaning",
+    "privacy"
+  ],
+  "about": "Before a CRM import, see how many records repeat an email address and how many need a closer look. The browser checks your CSV locally and builds a prompt from the totals. You can review it before copying it to the AI assistant you use.\n\nTry the built-in example or select a UTF-8 CSV with an email column and up to 5,000 rows. The brief is free. An optional paid download handles multi-file merges and opt-out lists offline.",
+  "tagline": "Turn a contact CSV into an AI cleanup prompt with counts instead of customer…",
+  "type": "shop",
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 3.301,
+      "depth": 0.35
+    }
+  ],
+  "color": "#97edc5",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "vault",
+    "pictures": "none",
+    "logo": "monogram",
+    "primary": "#101b29",
+    "accent": "listing",
+    "design": {
+      "massing": "vault",
+      "mirror": false,
+      "windows": "band",
+      "scheme": "custom",
+      "neon": "eave",
+      "sign": "plate",
+      "secondary": "analog",
+      "interior": "shop",
+      "setback": 0.75,
+      "height": 3.4,
+      "offset": true,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "skylight",
+      "spin": true
+    }
+  }
+}
