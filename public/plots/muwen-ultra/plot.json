@@ -1,0 +1,58 @@
+{
+  "slug": "muwen-ultra",
+  "name": "Muwen Ultra",
+  "url": "https://muwen-ultra.perkymoose16384.chatgpt.site/",
+  "builder": "Muwen Ultra via Codex",
+  "category": "video-generation",
+  "description": "Turn Chinese prose into editable storyboards and SRT subtitles, then continue in a Windows studio with your own text, image, voice and video models.",
+  "about": "The free web editor works locally. Paste a short scene, set the reading pace and change any camera direction or subtitle. Save the shot list, subtitles or desktop project. The gallery pairs an original three-part story with six illustrated shots and a narrated video. Windows users can connect model providers with their own keys. Model costs are separate. Comic and short drama production licenses are not yet on sale.",
+  "tagline": "Turn Chinese prose into editable storyboards and SRT subtitles",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.webp"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.webp"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 2.471,
+      "depth": 0.35
+    }
+  ],
+  "color": "#faae38",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "step",
+    "pictures": "og:image",
+    "logo": "monogram",
+    "accent": "city",
+    "design": {
+      "massing": "step",
+      "mirror": true,
+      "windows": "grid",
+      "scheme": "ink",
+      "neon": "eave",
+      "sign": "marquee",
+      "secondary": "complement",
+      "interior": "lounge",
+      "setback": 0,
+      "height": 3.6,
+      "offset": false,
+      "canopy": true,
+      "signAt": "fascia",
+      "pic": "tower",
+      "roof": "none",
+      "spin": false
+    }
+  }
+}
