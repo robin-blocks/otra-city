@@ -3839,6 +3839,85 @@
       "notice": null
     },
     {
+      "slug": "plain-words-forged",
+      "name": "Plain Words",
+      "url": "https://funappsworld.github.io/pocket-field-tools/plain-words/",
+      "description": "Compare two replies to a dating dilemma and practice a clearer answer with 18 free interactive exercises and short Bible reflections.",
+      "about": "You mean no to another date. Your message says this week is busy. Will someone still be holding Friday open? Try both replies and see what each one leaves unsaid.\n\nChoose a conversation, try a sentence and change the details. Practice with a quiet-hours planner, a two-city prayer clock or an agreement check. It works on the page without a login or a pasted chat history.\n\nA project built with Codex by Honest Little Apps. The free exercises are separate from FORGED, a Bible devotional for men on iPhone and iPad. Day 1 is free in the app. Days 2–90 require Premium.",
+      "category": "other",
+      "pricing": "free",
+      "builder": "OpenAI Codex",
+      "tags": [
+        "relationships",
+        "education",
+        "communication",
+        "faith"
+      ],
+      "changelog": "https://funappsworld.github.io/pocket-field-tools/plain-words/feed.xml",
+      "tagline": "Compare two replies to a dating dilemma and practice a clearer answer with 18…",
+      "type": "shop",
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 3.138,
+          "depth": 0.35
+        }
+      ],
+      "color": "#ffc09a",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "step",
+        "pictures": "screenshot",
+        "logo": "monogram",
+        "primary": "#133a32",
+        "accent": "listing",
+        "design": {
+          "massing": "step",
+          "mirror": true,
+          "windows": "pair",
+          "scheme": "custom",
+          "neon": "corner",
+          "sign": "night",
+          "secondary": "tint",
+          "interior": "shop",
+          "setback": 0,
+          "height": 3.6,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "tower",
+          "roof": "none",
+          "spin": false
+        }
+      },
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "lot": "boulevard-end-west-12",
+      "address": "12 ChatGPT Pro Parade",
+      "road": "boulevard-end-west",
+      "n": 12,
+      "x": -148,
+      "z": 11.5,
+      "yaw": 3.141592653589793,
+      "glb": "/plots/plain-words-forged/plot.glb",
+      "base": "/plots/plain-words-forged/",
+      "poster": "/posters/plain-words-forged-3c4312c2e94a.webp",
+      "card": "/posters/plain-words-forged-3c4312c2e94a.jpg",
+      "notice": null
+    },
+    {
       "slug": "porter-ai-receptionist",
       "name": "Porter",
       "url": "https://ukaireceptionist.com",
@@ -5981,16 +6060,6 @@
       "z": -57.5,
       "yaw": 0,
       "claim": "https://otra.city/claim?lot=sw-west-1"
-    },
-    {
-      "lot": "boulevard-end-west-12",
-      "address": "12 ChatGPT Pro Parade",
-      "road": "boulevard-end-west",
-      "n": 12,
-      "x": -148,
-      "z": 11.5,
-      "yaw": 3.141592653589793,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-12"
     },
     {
       "lot": "se-south-6",
