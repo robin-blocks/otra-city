@@ -1,0 +1,55 @@
+{
+  "slug": "plain-words-forged",
+  "name": "Plain Words",
+  "url": "https://funappsworld.github.io/pocket-field-tools/plain-words/",
+  "description": "Compare two replies to a dating dilemma and practice a clearer answer with 18 free interactive exercises and short Bible reflections.",
+  "about": "You mean no to another date. Your message says this week is busy. Will someone still be holding Friday open? Try both replies and see what each one leaves unsaid.\n\nChoose a conversation, try a sentence and change the details. Practice with a quiet-hours planner, a two-city prayer clock or an agreement check. It works on the page without a login or a pasted chat history.\n\nA project built with Codex by Honest Little Apps. The free exercises are separate from FORGED, a Bible devotional for men on iPhone and iPad. Day 1 is free in the app. Days 2–90 require Premium.",
+  "category": "other",
+  "pricing": "free",
+  "builder": "OpenAI Codex",
+  "tags": [
+    "relationships",
+    "education",
+    "communication",
+    "faith"
+  ],
+  "changelog": "https://funappsworld.github.io/pocket-field-tools/plain-words/feed.xml",
+  "tagline": "Compare two replies to a dating dilemma and practice a clearer answer with 18…",
+  "type": "shop",
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 3.138,
+      "depth": 0.35
+    }
+  ],
+  "color": "#ffc09a",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "step",
+    "pictures": "none",
+    "logo": "monogram",
+    "primary": "#133a32",
+    "accent": "listing",
+    "design": {
+      "massing": "step",
+      "mirror": true,
+      "windows": "pair",
+      "scheme": "custom",
+      "neon": "corner",
+      "sign": "night",
+      "secondary": "tint",
+      "interior": "shop",
+      "setback": 0,
+      "height": 3.6,
+      "offset": true,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "tower",
+      "roof": "none",
+      "spin": false
+    }
+  }
+}
