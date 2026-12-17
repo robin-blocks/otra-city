@@ -1,0 +1,66 @@
+{
+  "slug": "aicost",
+  "name": "AICost",
+  "url": "https://aicost.tools",
+  "description": "Independent LLM API price desk: compare model pricing across OpenAI, Anthropic, Google and more.",
+  "about": "AICost is an independent price desk for AI models, built around one question: what will this actually cost me? It tracks input, output and cache rates per million tokens for 300+ models from 30+ providers, including OpenAI, Anthropic, Google, Mistral, DeepSeek, Qwen and Kimi. Every price is traced to the vendor's own pricing page, dated, kept with its history, and made comparable across APIs, subscriptions and AI coding tools; corrections are published in a public log. Free, embeddable tools include an LLM API cost calculator, token counter, subscription-vs-API calculator and text-to-speech cost calculator, turning your usage into a real monthly bill. Side-by-side model comparisons show the true difference between options, and pricing guides cover AI coding agents such as Claude Code, Codex and Cursor.",
+  "category": "productivity",
+  "builder": "Yar Vik (AICost Team)",
+  "pricing": "free",
+  "tags": [
+    "llm-pricing",
+    "ai-api-cost",
+    "token-calculator",
+    "model-comparison"
+  ],
+  "tagline": "Independent LLM API price desk: compare model pricing across OpenAI, Anthropic",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 3.506,
+      "depth": 0.35
+    }
+  ],
+  "color": "#fa6138",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "vault",
+    "pictures": "images",
+    "logo": "voxel",
+    "logo_url": "https://aicost.tools/icon-512.png",
+    "accent": "city",
+    "design": {
+      "massing": "vault",
+      "mirror": false,
+      "windows": "picture",
+      "scheme": "paint",
+      "neon": "frames",
+      "sign": "marquee",
+      "secondary": "warm",
+      "interior": "gallery",
+      "setback": 0,
+      "height": 3.4,
+      "offset": true,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "icon",
+      "spin": false
+    }
+  }
+}
