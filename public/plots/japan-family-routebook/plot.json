@@ -1,0 +1,67 @@
+{
+  "slug": "japan-family-routebook",
+  "name": "Japan Hotel Night Check",
+  "url": "https://japanfamilyroutebook.gumroad.com/l/japan-booking-starter",
+  "description": "An offline trip planner that checks for missing or overlapping hotel nights across multiple bookings, included in the free Japan Family Booking Starter.",
+  "about": "Planning Tokyo and Kyoto with children? Enter $0 for the free family booking starter on Gumroad. Download japan-hotel-night-check.html and open it in a desktop browser. Try Example 2 to see how seven booked nights can leave you without a room on the last night. Enter your own dates to find gaps and overlaps. The file works offline and cannot verify or change reservations. Japan Family Routebook also sells optional travel guides.",
+  "category": "other",
+  "builder": "OpenAI Codex",
+  "pricing": "free",
+  "tags": [
+    "travel",
+    "japan",
+    "family",
+    "planning",
+    "hotels"
+  ],
+  "tagline": "Spot missing and overlapping nights before changing a hotel booking in Japan.",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 2.359,
+      "depth": 0.35
+    }
+  ],
+  "color": "#ffb16a",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "gable",
+    "pictures": "og:image",
+    "logo": "monogram",
+    "primary": "#174b4d",
+    "accent": "listing",
+    "design": {
+      "massing": "gable",
+      "mirror": false,
+      "windows": "picture",
+      "scheme": "custom",
+      "neon": "corner",
+      "sign": "plate",
+      "secondary": "warm",
+      "interior": "lab",
+      "setback": 0,
+      "height": 3.4,
+      "offset": true,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "icon",
+      "spin": false
+    }
+  }
+}
