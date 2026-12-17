@@ -330,6 +330,7 @@ import { PRESETS } from '/js/quality.js';
 import { mountOverview } from '/js/overview.js';
 import { createMinimap } from '/js/minimap.js';
 import { createTalk } from '/js/talk.js';
+import { createMarks } from '/js/marks.js';
 
 const params = new URLSearchParams(location.search);
 // Tooling loads the page with ?headless=1: graphics pinned, the frame-rate
@@ -762,6 +763,26 @@ function walkToLot(l, { run = false } = {}) {
   ringHeld = null;
   return true;
 }
+// A mark pointed at (js/marks.js): a walk to beside a person or to outside a
+// door, ending turned to it, with the ring where it ends, pink if too far.
+function walkToSpot(x, z, { run = false, face = null } = {}) {
+  const ok = player.walkTo(x, z, { run, face });
+  const end = ok && player.goal?.aim ? player.goal.aim : { x, z };
+  groundRay.set(new THREE.Vector3(end.x, 5, end.z), new THREE.Vector3(0, -1, 0));
+  groundRay.far = 8;
+  const hit = groundRay.intersectObjects(player.all, false)[0];
+  walkRing.position.set(end.x, (hit ? hit.point.y : 0) + 0.04, end.z);
+  walkRing.material.color.set(ok ? 0x2fe0f8 : PINK);
+  walkRing.material.opacity = 0.9;
+  walkRing.scale.setScalar(1);
+  walkRing.visible = true;
+  ringFade = 0;
+  ringHeld = null;
+  return ok;
+}
+// marks on the people and doors in view (js/marks.js); an embed has none
+const marks = embed ? null : createMarks({ player, camera, presence, world, manifest: street.manifest, doors, walkTo: walkToSpot });
+window.__marks = marks;
 const lotHere = spawnLot && !lot ? world.lotById(spawnLot) : null;
 if (spawnLot && !lot && !lotHere) setTimeout(() => toast(`no lot called "${spawnLot}" — this is the boulevard; the map is at otra.city/map`), 600);
 if (lot) {
@@ -1026,6 +1047,7 @@ window.__step = (frames = 60, dt = 1 / 60, draw = true) => {
   if (draw) {
     minimap?.update();
     talk?.update();
+    marks?.update();
     renderer.info.reset();
     venues.renderBroadcasts();
     after.render(venues.afterToneMap());
@@ -1084,6 +1106,7 @@ function frame() {
   minimap?.update();
   presence.update(dt, clock.elapsedTime);
   talk?.update();
+  marks?.update();
   media.update(player.pos, dt);
   footfall.update(dt, player.pos);
   renderer.info.reset();
