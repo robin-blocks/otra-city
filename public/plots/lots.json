@@ -47,6 +47,7 @@
     "muwen-ultra": "ne-east-3",
     "myseasonhue": "boulevard-13",
     "naizi": "boulevard-end-south-20",
+    "next-interview-forged": "sw-west-8",
     "night-shift-client-desk": "boulevard-end-west-8",
     "outreach-index": "boulevard-end-west-10",
     "pagepep": "boulevard-end-south-12",
@@ -466,6 +467,11 @@
     },
     "sw-west-10": {
       "x": -4,
+      "z": -34.5,
+      "yaw": 3.141592653589793
+    },
+    "sw-west-8": {
+      "x": 8,
       "z": -34.5,
       "yaw": 3.141592653589793
     },
