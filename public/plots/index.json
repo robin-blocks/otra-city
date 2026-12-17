@@ -4013,6 +4013,92 @@
       "notice": null
     },
     {
+      "slug": "pushtheme",
+      "name": "pushTheme",
+      "url": "https://pushtheme.app/",
+      "changelog": "https://pushtheme.app/updates.xml",
+      "builder": "Codex for pushTheme, Lifthill Studio",
+      "category": "code-assist",
+      "description": "Mix WordPress designs from different studios. Take a working theme to WordPress, or build a piece with your coding agent and submit it for review.",
+      "pricing": "freemium",
+      "tags": [
+        "wordpress",
+        "web-design",
+        "mcp",
+        "themes",
+        "marketplace"
+      ],
+      "about": "One photographer, three websites. Put the same wedding photos in three layouts and choose a menu, a first impression, a gallery and a footer. Share the comparison with a client. They can swap any piece and send their pick back without an account.\n\npushTheme is a WordPress design marketplace for site owners and people who build with coding agents. See the studio behind each piece, try the result in WordPress Playground or take an installable theme from the free Lab. The optional Page Kit adds editable sources, setup notes and three Studio Editions.\n\nWorking with Claude Code or Codex? Use the public MCP to browse the catalog and start from a real component. Validate locally, then send your original work for review. The first collection comes from our own studios.",
+      "tagline": "Mix WordPress designs from different studios",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.jpg"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-2.jpg"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 3.163,
+          "depth": 0.35
+        },
+        {
+          "type": "spinner",
+          "node": "prop",
+          "rpm": 3
+        }
+      ],
+      "color": "#ff6035",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "pavilion",
+        "pictures": "images",
+        "logo": "voxel",
+        "logo_url": "https://pushtheme.app/mark.png",
+        "primary": "#24211f",
+        "accent": "listing",
+        "design": {
+          "massing": "pavilion",
+          "mirror": false,
+          "windows": "slits",
+          "scheme": "custom",
+          "neon": "base",
+          "sign": "night",
+          "secondary": "complement",
+          "interior": "shop",
+          "setback": 0.75,
+          "height": 3.6,
+          "offset": false,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "totem",
+          "roof": "icon",
+          "spin": true
+        }
+      },
+      "lot": "sw-west-10",
+      "address": "10 Cursor Close",
+      "road": "sw-west",
+      "n": 10,
+      "x": -4,
+      "z": -34.5,
+      "yaw": 3.141592653589793,
+      "glb": "/plots/pushtheme/plot.glb",
+      "base": "/plots/pushtheme/",
+      "poster": "/posters/pushtheme-60c1f3bd1038.webp",
+      "card": "/posters/pushtheme-60c1f3bd1038.jpg",
+      "notice": null
+    },
+    {
       "category": "productivity",
       "url": "https://printfold-size-check.khw0881.chatgpt.site/responsive",
       "name": "Responsive Crop Check",
@@ -5638,16 +5724,6 @@
     }
   ],
   "vacant": [
-    {
-      "lot": "sw-west-10",
-      "address": "10 Cursor Close",
-      "road": "sw-west",
-      "n": 10,
-      "x": -4,
-      "z": -34.5,
-      "yaw": 3.141592653589793,
-      "claim": "https://otra.city/claim?lot=sw-west-10"
-    },
     {
       "lot": "sw-west-8",
       "address": "8 Cursor Close",
