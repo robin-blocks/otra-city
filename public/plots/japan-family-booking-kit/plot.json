@@ -1,0 +1,73 @@
+{
+  "slug": "japan-family-booking-kit",
+  "name": "Japan Family Booking Kit",
+  "url": "https://japanfamilyroutebook.gumroad.com/l/japan-family-booking-kit",
+  "description": "A paid illustrated guide and editable worksheet for parents coordinating Tokyo and Kyoto hotel nights, train seats and attraction tickets with children aged 4 to 10.",
+  "about": "What changes if you move your last night from Kyoto to Tokyo? Start with the full-size example on the product page. Follow the hotel change through to your train seats and luggage arrangements.\n\nThe $29 download from Japan Family Routebook includes a 36-page planning guide, a completed family record, departure examples, a Kyoto workshop comparison and an editable worksheet. It does not reserve tickets or check live availability.",
+  "category": "other",
+  "builder": "OpenAI Codex",
+  "pricing": "paid",
+  "tags": [
+    "japan",
+    "travel",
+    "family",
+    "tokyo",
+    "kyoto"
+  ],
+  "tagline": "See which bookings to revisit when one hotel night changes.",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 2.422,
+      "depth": 0.35
+    },
+    {
+      "type": "blinker",
+      "node": "beacon",
+      "on": 1.1,
+      "off": 0.9
+    }
+  ],
+  "color": "#ffb16a",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "block",
+    "pictures": "og:image",
+    "logo": "monogram",
+    "primary": "#174b4d",
+    "accent": "listing",
+    "design": {
+      "massing": "block",
+      "mirror": false,
+      "windows": "grid",
+      "scheme": "custom",
+      "neon": "base",
+      "sign": "marquee",
+      "secondary": "analog",
+      "interior": "shop",
+      "setback": 0,
+      "height": 4.3,
+      "offset": true,
+      "canopy": false,
+      "signAt": "roof",
+      "pic": "case",
+      "roof": "mast",
+      "spin": false
+    }
+  }
+}
