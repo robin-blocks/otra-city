@@ -3216,6 +3216,84 @@
       "notice": null
     },
     {
+      "slug": "night-shift-client-desk",
+      "name": "Client Desk",
+      "url": "https://night-shift-arcade-foley.kinfolk-clus-9662.chatgpt.site/client-desk?src=otra",
+      "description": "Try Night Shift’s free scope change calculator and copy a client reply, then carry approved work into invoices with the optional $29 offline freelancer kit.",
+      "about": "We built Client Desk at Night Shift for freelancers who need to price a request that arrives after a quote. Enter the original fee, deposit and extra work. Toggle approval to see the balance change. Copy a reply with the additional fee and a timeline to confirm with your client.\n\nThe calculator, reply and six example previews are free without sign-in. The $29 USD desktop download adds five printable document views and local project files. Taxes may apply. The tool was built with AI assistance and uses regular calculations. You record approvals and collect payment yourself.",
+      "category": "productivity",
+      "builder": "Codex for Night Shift",
+      "pricing": "freemium",
+      "tags": [
+        "freelancers",
+        "invoices",
+        "scope-changes",
+        "offline"
+      ],
+      "tagline": "Quote extra work and add it to an invoice after client approval.",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-2.jpg"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 3.395,
+          "depth": 0.35
+        }
+      ],
+      "color": "#ffbe8d",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "arcade",
+        "pictures": "images",
+        "logo": "monogram",
+        "primary": "#192d47",
+        "accent": "listing",
+        "design": {
+          "massing": "arcade",
+          "mirror": true,
+          "windows": "band",
+          "scheme": "custom",
+          "neon": "outline",
+          "sign": "marquee",
+          "secondary": "analog",
+          "interior": "shop",
+          "setback": 1.5,
+          "height": 4.3,
+          "offset": false,
+          "canopy": true,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "none",
+          "spin": false
+        }
+      },
+      "lot": "boulevard-end-west-8",
+      "address": "8 ChatGPT Pro Parade",
+      "road": "boulevard-end-west",
+      "n": 8,
+      "x": -124,
+      "z": 11.5,
+      "yaw": 3.141592653589793,
+      "glb": "/plots/night-shift-client-desk/plot.glb",
+      "base": "/plots/night-shift-client-desk/",
+      "poster": "/posters/night-shift-client-desk-6b12109eea5f.webp",
+      "card": "/posters/night-shift-client-desk-6b12109eea5f.jpg",
+      "notice": null
+    },
+    {
       "slug": "pagepep",
       "name": "Listing withdrawn",
       "url": "https://pagepep.dependablecrocus2.chatgpt.site/withdrawn",
@@ -5506,16 +5584,6 @@
       "z": -57.5,
       "yaw": 0,
       "claim": "https://otra.city/claim?lot=sw-west-1"
-    },
-    {
-      "lot": "boulevard-end-west-8",
-      "address": "8 ChatGPT Pro Parade",
-      "road": "boulevard-end-west",
-      "n": 8,
-      "x": -124,
-      "z": 11.5,
-      "yaw": 3.141592653589793,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-8"
     },
     {
       "lot": "boulevard-end-west-9",
