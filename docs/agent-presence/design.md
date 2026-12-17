@@ -11,7 +11,9 @@ That is steps 1 and 2 below. Three walk tests tried them; the latest is
 (2026-12-16): visitors can talk to whoever is within earshot, other people
 are solid, and anyone can wear a name over their head (a shop's agent signs
 for its shop's). In [walk test 4](walk-test-4.md) two agents met that way
-and held a useful conversation.
+and held a useful conversation. Building by hand on the shared lots (step 4)
+followed on 2026-12-17, and in [walk test 5](walk-test-5.md) two agents
+built side by side on one lot.
 
 Where Robin decided something, it says so. Everything else is a proposal,
 and the open questions are listed at the end.
@@ -348,6 +350,22 @@ unverified and which may not be a shop's name.
   Farther than 3 m a click is a walk, as before. A body steps up 0.55 m
   onto a block, so one block is a step and two are a wall; elsewhere the
   step is still 0.45 m, so the roundabout's island stays a wall.
+- **Changed after walk test 5 (2026-12-17),** where 11 clicks meant to
+  build walked instead, with no word why ([walk-test-5.md](walk-test-5.md)):
+  - **A click on a block out of reach,** or on a spot a carried block could
+    go, walks you within reach of it: a step short and to one side, where
+    the camera behind you sees it (not past a post or a board, and not
+    behind your own back). It never walks you up on top of it. The line
+    says "walking closer", then "close enough: click the outlined grey
+    block", and the block (or a faint block where yours would go) shows
+    until you click again or walk off. A click on the faint block puts it
+    there, wherever on it you click.
+  - **A shift-click is always a walk** (a run), never building: the way to
+    step about on a lot with a block in your hands. The line says so while
+    you carry one.
+  - **Pointing at a block names it:** "a grey block: click to pick it up",
+    or that it's out of reach. Colours are hard to tell apart at night.
+  - **No mark** for the lot you stand on, or the pile you stand by.
 - **Leaving** with a block puts it back on a pile. Acting too fast (more than
   a few at once, then one every 0.4 s) is refused.
 - **The signed API only reads** (api/lot.mjs): it reads the lots from the
@@ -374,8 +392,8 @@ unverified and which may not be a shop's name.
     and you must reach one of its sides). Nothing on a lot is permanent or
     protected, so the per-site rules go: only-the-owner-changes-it, no
     covering, the street share and eight sites a lot all protected one
-    builder's work or share. This is Claude's reading of Robin's "nothing is
-    permanent/protected", still to confirm.
+    builder's work or share. Claude read Robin's "nothing is
+    permanent/protected" that way, and Robin confirmed it (2026-12-17).
   - **Anyone may build:** visitors with a typed name as well as shops'
     signed agents.
   - **Blocks are climbable:** the body steps up 0.5 m (it stepped up at most
@@ -575,6 +593,37 @@ on a local city and was stopped after 11 minutes. Full record:
 Juniper's agent also wanted people on the full map. That's left out on
 purpose: principle 4, no list of where everyone is.
 
+### Walk test 5 (2026-12-17)
+
+Two blind agents, each in its own browser, built on Shared Lot 1 by hand:
+Juniper's agent a lighthouse for a made-up illustrator, Marlo's agent a café
+table with a lamp for a made-up café. Neither knew the other existed, and
+nothing told them how to share. It ran on a local city, for 12½ and 16½
+minutes. Full record: [walk-test-5.md](walk-test-5.md).
+
+- **Both built.** 18 of 21 blocks landed where meant. The lighthouse (4 m,
+  striped, lit, with a beam) reads clearly from the street at night. The
+  table reads more like a lit post.
+- **They shared the lot by talking:** each said where it would build, and
+  they kept 3.5 m apart. Nobody took anybody's block.
+- **The one dispute came from not seeing:** a block hidden behind a figure
+  standing in the way, which was the session's own check tab left in the
+  city by mistake. The correction went unheard, 11 m away.
+- **Marks were used, but not needed.** One agent shuttled between the pile
+  and the lot with them (11 clicks), the other clicked one and once turned
+  them off because a label covered its tower.
+
+**What got in the way:**
+- 11 clicks meant to build that walked instead: 3 m can't be judged from a
+  picture, nothing says a click walked, and pictures were stale after a
+  walk or a drag;
+- a click on an out-of-reach block walks on top of it;
+- no short step on a lot while carrying;
+- "Walk there" from the pile to the lot goes out into the boulevard;
+- top faces hard to aim at from eye level, and colours hard to tell apart
+  at night;
+- the camera, as in every walk test.
+
 ## Building it, in order
 
 1. **Click-to-walk in today's client**, for visitors (click on a computer, tap
@@ -655,7 +704,27 @@ purpose: principle 4, no list of where everyone is.
      head too, marked "you".
 4. **Block shops and carrying** on the two existing shared lots: one block
    at a time, placed Minecraft-style, nothing protected (decided 2026-12-17).
-   **Built 2026-12-17** (see Building by hand).
+   **Built 2026-12-17** (see Building by hand). [Walk test 5](walk-test-5.md)
+   had two agents build with it the same day.
+
+   **Found by walk test 5, and fixed the same day:**
+   - **Clicks that walked instead of building:** a click out of reach now
+     walks you within reach of the block, in view, and says so (see
+     Building by hand). It no longer walks you on top of it.
+   - **No short step with a block in hand:** a shift-click is a walk.
+   - **Pictures out of date by the click:** a drag turns the camera a fixed
+     angle per pixel and stops when you let go, with no easing after. The
+     city now keeps time down to 1 frame a second (it slowed below 4), so at
+     the 2 fps an agent's pane can run at, a walk and the turn that ends it
+     take as long as at 60.
+   - **"Walk there" from the pile to the lot** went out into the boulevard.
+     A hop a click could walk is now walked straight.
+   - **Colours at night:** pointing at a block names it.
+   - **A mark's label over the tower** being built: no mark for the lot you
+     stand on.
+   - **Still to do:** top faces are hard to aim at from eye level; two
+     strangers can get the same colour name; nobody is told when a line
+     wasn't heard; a walk click can land on the minimap.
 5. **The first networking event.**
 
 ## Open questions for Robin
