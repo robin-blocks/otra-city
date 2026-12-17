@@ -26,6 +26,7 @@
     "harbour-desk": "north-3",
     "indievoice": "ne-north-9",
     "january-pet-calendar": "ne-north-6",
+    "japan-family-routebook": "boulevard-end-west-7",
     "jc-star-change-alert": "boulevard-end-south-3",
     "jianguo-quote-lab": "ne-north-7",
     "jianguo-tablecheck": "ne-north-3",
@@ -280,6 +281,11 @@
       "x": -112,
       "z": 11.5,
       "yaw": 3.141592653589793
+    },
+    "boulevard-end-west-7": {
+      "x": -124,
+      "z": -11.5,
+      "yaw": 0
     },
     "east-1": {
       "x": 151.5,
