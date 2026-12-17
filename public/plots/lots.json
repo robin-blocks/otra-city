@@ -15,6 +15,7 @@
     "catering-cost-calculator": "south-3",
     "city-hall": "boulevard-8",
     "clipscript": "boulevard-end-south-11",
+    "csv-cleanroom": "boulevard-end-west-11",
     "duidanjiang": "boulevard-end-west-3",
     "fernseed": "boulevard-6",
     "fintant-payout-worksheet": "boulevard-end-south-13",
@@ -266,6 +267,11 @@
       "x": -136,
       "z": 11.5,
       "yaw": 3.141592653589793
+    },
+    "boulevard-end-west-11": {
+      "x": -148,
+      "z": -11.5,
+      "yaw": 0
     },
     "boulevard-end-west-2": {
       "x": -88,
