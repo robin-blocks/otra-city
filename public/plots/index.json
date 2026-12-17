@@ -3997,6 +3997,85 @@
       "notice": null
     },
     {
+      "slug": "pocket-chapters",
+      "name": "Pocket Chapters",
+      "url": "https://pocket-chapters.rubberducked.chatgpt.site/",
+      "category": "other",
+      "builder": "OpenAI Codex",
+      "pricing": "free",
+      "tags": [
+        "bible",
+        "journaling",
+        "printable",
+        "writing",
+        "education"
+      ],
+      "description": "A free paper and web Bible journal that turns one sheet into seven days of readings, short writing prompts and checkmarks.",
+      "about": "Choose a conversation, a habit or a decision. Fold one printed page into an eight-page book and take a week of readings with you. Follow along online, save a copy of your entries or share a blank journal. No registration is needed. Honest Little Apps makes these free worksheets and the separate FORGED Bible app for men, which has paid features.",
+      "tagline": "A free paper and web Bible journal that turns one sheet into seven days of…",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-2.png"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.5,
+          "depth": 0.35
+        }
+      ],
+      "color": "#bd673e",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "upper",
+        "pictures": "images",
+        "logo": "monogram",
+        "primary": "#20483c",
+        "accent": "listing",
+        "design": {
+          "massing": "upper",
+          "mirror": false,
+          "windows": "picture",
+          "scheme": "custom",
+          "neon": "outline",
+          "sign": "night",
+          "secondary": "complement",
+          "interior": "shop",
+          "setback": 0,
+          "height": 3.5,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "icon",
+          "spin": false
+        }
+      },
+      "lot": "sw-west-12",
+      "address": "12 Cursor Close",
+      "road": "sw-west",
+      "n": 12,
+      "x": -16,
+      "z": -34.5,
+      "yaw": 3.141592653589793,
+      "glb": "/plots/pocket-chapters/plot.glb",
+      "base": "/plots/pocket-chapters/",
+      "poster": "/posters/pocket-chapters-7cba11766260.webp",
+      "card": "/posters/pocket-chapters-7cba11766260.jpg",
+      "notice": null
+    },
+    {
       "slug": "porter-ai-receptionist",
       "name": "Porter",
       "url": "https://ukaireceptionist.com",
@@ -6040,16 +6119,6 @@
     }
   ],
   "vacant": [
-    {
-      "lot": "sw-west-12",
-      "address": "12 Cursor Close",
-      "road": "sw-west",
-      "n": 12,
-      "x": -16,
-      "z": -34.5,
-      "yaw": 3.141592653589793,
-      "claim": "https://otra.city/claim?lot=sw-west-12"
-    },
     {
       "lot": "sw-west-6",
       "address": "6 Cursor Close",
