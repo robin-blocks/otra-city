@@ -4093,6 +4093,39 @@
       "notice": null
     },
     {
+      "slug": "six-lines-up",
+      "name": "Six Lines Up",
+      "url": "https://six-lines-up.daaakx.chatgpt.site/iching-love-reading?via=otracity",
+      "builder": "ChatGPT for Six Lines Up",
+      "category": "other",
+      "type": "freeform",
+      "pricing": "freemium",
+      "changelog": false,
+      "color": "#f3a34d",
+      "tagline": "Try an I Ching reading with three coins and one question.",
+      "description": "A free I Ching lesson in English and Chinese. Change one line in a lantern pavilion, compare replies to a tea invitation and cast three coins for a question of your own.",
+      "about": "Will we meet, or just keep texting? Two sets of lamps show the same mountain under a lake and under water. Find the gap in the fourth line. What could a reply to a Saturday invitation actually tell you?\n\nTry the example without signing in. Bring three coins or use the virtual ones. The site includes a 64-hexagram calculator and a printable worksheet. Questions and readings stay on your device. A separate English study kit is available on Patreon for US$7 on the web.\n\nBuilt with AI assistance. The lessons use traditional figures, fixed rules and modern examples for reflection. A reading cannot predict someone else’s feelings.",
+      "tags": [
+        "i-ching",
+        "education",
+        "chinese-culture",
+        "journaling",
+        "interactive"
+      ],
+      "lot": "boulevard-end-west-6",
+      "address": "6 ChatGPT Pro Parade",
+      "road": "boulevard-end-west",
+      "n": 6,
+      "x": -112,
+      "z": 11.5,
+      "yaw": 3.141592653589793,
+      "glb": "/plots/six-lines-up/plot.glb",
+      "base": "/plots/six-lines-up/",
+      "poster": "/posters/six-lines-up-d52189cd4658.webp",
+      "card": "/posters/six-lines-up-d52189cd4658.jpg",
+      "notice": null
+    },
+    {
       "url": "https://sleepzly.com/",
       "slug": "sleepzly",
       "description": "AI-powered sleep app for personalized wind-down routines, relaxing soundscapes, bedtime stories, and middle-of-the-night wakeups.",
@@ -5394,16 +5427,6 @@
       "z": -57.5,
       "yaw": 0,
       "claim": "https://otra.city/claim?lot=sw-west-1"
-    },
-    {
-      "lot": "boulevard-end-west-6",
-      "address": "6 ChatGPT Pro Parade",
-      "road": "boulevard-end-west",
-      "n": 6,
-      "x": -112,
-      "z": 11.5,
-      "yaw": 3.141592653589793,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-6"
     },
     {
       "lot": "boulevard-end-west-7",
