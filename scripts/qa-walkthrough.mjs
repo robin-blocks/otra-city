@@ -735,7 +735,12 @@ const blvd = roadSegments(map, 'boulevard')[0];
 await check('walking the street never changes the light count or recompiles', async () => {
   const west = [blvd.a[0] + blvd.ux * (blvd.L - 2), blvd.a[1] + blvd.uz * (blvd.L - 2)];
   await teleport(west[0], west[1], faceYaw(-blvd.ux, -blvd.uz));
-  await walk(20);                                  // warm pass: everything compiles once
+  // No call in this check draws more than ten frames. On CI's software
+  // renderer at 120 lots a drawn frame of the street takes over a second,
+  // and a call that runs past its 60 s budget comes back from DevTools as
+  // "Internal error (-32603)" (what Runtime.evaluate answers when its
+  // timeout stops a script): the warm pass as one 20 s walk drew 40.
+  for (let i = 0; i < 4; i++) await walk(5);      // warm pass: everything compiles once
   await teleport(blvd.a[0] + blvd.ux * (blvd.trimA + 1), blvd.a[1] + blvd.uz * (blvd.trimA + 1), faceYaw(blvd.ux, blvd.uz));
   await call(() => {
     const c = window.__city;
@@ -744,10 +749,8 @@ await check('walking the street never changes the light count or recompiles', as
     window.__lightWalk = { programs: [c.renderer.info.programs.length], totals: [], points: [] };
     window.__player.setStick(0, 1);
   });
-  // 80 drawn frames, ten to a call: one call of all 80 took about a minute
-  // on CI's software renderer at 120 lots, the whole of a call's budget, and
-  // a call that runs over comes back as DevTools' "Internal error". The
-  // clock stays paused between calls, so it is the same walk.
+  // 80 drawn frames, ten to a call (see above); the clock stays paused
+  // between calls, so it is the same walk.
   for (let k = 0; k < 8; k++) {
     await call(() => {
       const c = window.__city, w = window.__lightWalk;
