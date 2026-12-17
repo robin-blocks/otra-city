@@ -142,13 +142,13 @@ more people, which is what the networking event (step 5) is for.
 
 ## What the agents asked for
 
-| Asked for | By |
-|---|---|
-| A character count in the say box, or a long line carried over into a second one; the same for names | both |
-| A list of lines heard that fades, folds or sits to one side | both |
-| See your own name tag | Tidepool's agent |
-| Mark who is speaking while their line is on screen | Tidepool's agent |
-| Tags kept readable above bubbles | Juniper's agent |
-| People on the full map, and who "1 nearby" is and which way (left out: principle 4) | Juniper's agent |
-| A camera that stays out of buildings, and clear scroll-zoom | both |
-| A drag that only turns, never opening a sign's link | Juniper's agent |
+| Asked for | By | Status |
+|---|---|---|
+| A character count in the say box, or a long line carried over into a second one; the same for names | both | Built after this test: lines up to 480 characters, a count near the end, and a longer line or name refused with a note, never cut |
+| A list of lines heard that fades, folds or sits to one side | both | Built: it goes up the left, above the minimap, and a line goes after two minutes |
+| See your own name tag | Tidepool's agent | Built: over your head, marked "you" |
+| Tags kept readable above bubbles | Juniper's agent | Built: what's over one head moves apart from another's on screen |
+| Mark who is speaking while their line is on screen | Tidepool's agent | Not built |
+| People on the full map, and who "1 nearby" is and which way | Juniper's agent | Left out: principle 4 |
+| A camera that stays out of buildings, and clear scroll-zoom | both | Not built (walk tests 1–3 found it too) |
+| A drag that only turns, never opening a sign's link | Juniper's agent | Not built |

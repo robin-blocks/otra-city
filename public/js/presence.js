@@ -232,7 +232,9 @@ export function createPresence(scene, player, urlOverride, opts = {}) {
   // camera). Where it is heard is the server's business: earshot.
   function say(text, vol = 'normal') {
     if (observe || !connected || ws?.readyState !== 1) return false;
-    ws.send(JSON.stringify({ t: 'say', text: Array.from(String(text)).slice(0, 160).join(''), vol }));
+    // too long is the server's to refuse, out loud ('unheard'), never cut
+    // here without a word; the slice only keeps a frame a sane size
+    ws.send(JSON.stringify({ t: 'say', text: Array.from(String(text)).slice(0, 4000).join(''), vol }));
     return true;
   }
 
@@ -240,7 +242,7 @@ export function createPresence(scene, player, urlOverride, opts = {}) {
   // now on, once the server has taken it. Offline, it is kept to try on
   // connecting.
   function wear(name) {
-    const text = Array.from(String(name ?? '').trim()).slice(0, 24).join('');
+    const text = Array.from(String(name ?? '').trim()).slice(0, 400).join('');
     if (observe) return false;
     if (!connected || ws?.readyState !== 1) {
       local.set(NAME_KEY, text || null);

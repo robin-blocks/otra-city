@@ -17,7 +17,8 @@
 // has no voice, lines are cleaned and rate-limited, and every line passed on
 // is appended to the log.
 //
-// And name tags: a typed name is cleaned, cut, and may not be a shop's name;
+// And name tags: a typed name is cleaned, refused if too long (never cut),
+// and may not be a shop's name;
 // a shop's name is worn only with a signature from the key on the shop's page
 // (each signature once, the clock checked, the page read at most once per
 // few minutes whatever arrives); a tag is sent to people near once per change.
@@ -136,12 +137,21 @@ try {
   await sayAs(people.a, 'one line too many', 'normal');
   const hushed = people.a.got.filter((m) => m.t === 'unheard').map((m) => m.why);
   check('a fourth line at once is not passed on, and the speaker is told why', heardBy('one line too many').length === 0 && hushed.includes('too fast'), hushed.join() || 'no answer');
-  const trick = 'hi\u202Ethere\n\n\tfriend\u200b ' + 'x'.repeat(400);
+  const trick = 'hi\u202Ethere\n\n\tfriend\u200b ' + 'x'.repeat(40);
   await sayAs(people.b, trick, 'shout');
   const got = people.c.got.find((m) => m.t === 'heard' && m.id && m.text.startsWith('hi'));
-  check(`a line is cleaned and cut to ${SAY_MAX} characters, and an unknown volume is normal`,
-    !!got && got.text.startsWith('hi there friend x') && Array.from(got.text).length === SAY_MAX && got.vol === 'normal' && !/[\u0000-\u001f\u200b\u202e]/.test(got.text),
-    got ? `${Array.from(got.text).length} chars, ${got.vol}` : 'not heard');
+  check('a line is cleaned, and an unknown volume is normal',
+    !!got && got.text === 'hi there friend ' + 'x'.repeat(40) && got.vol === 'normal' && !/[\u0000-\u001f\u200b\u202e]/.test(got.text),
+    got ? `${JSON.stringify(got.text.slice(0, 24))}…, ${got.vol}` : 'not heard');
+  // Too long is refused, never cut: a cut line loses its end without a word
+  // (walk test 4), and the speaker is the one who can say it shorter.
+  await sayAs(people.b, 'w'.repeat(SAY_MAX), 'normal');
+  await sayAs(people.b, 'v'.repeat(SAY_MAX + 1), 'normal');
+  const whole = people.c.got.find((m) => m.t === 'heard' && m.text.startsWith('www'));
+  const refusedLong = people.b.got.filter((m) => m.t === 'unheard').map((m) => m.why).find((w) => /too long/.test(w));
+  check(`a line of ${SAY_MAX} characters is heard whole; a longer one is refused, not cut, and its speaker told why`,
+    whole?.text === 'w'.repeat(SAY_MAX) && !people.c.got.some((m) => m.t === 'heard' && m.text.startsWith('vvv')) && !!refusedLong,
+    `${whole ? Array.from(whole.text).length : 'no'} heard whole; ${refusedLong || 'no reason given'}`);
   await sayAs(people.cam, 'a camera speaking', 'normal');
   await sayAs(people.late, 'before standing anywhere', 'normal');
   const seenLate = people.a.got.some((m) => m.t === 'peers' && m.peers.some(([pid]) => pid === people.late.id));
@@ -153,8 +163,8 @@ try {
   const files = readdirSync(LOG_DIR);
   const lines = files.flatMap((f) => readFileSync(join(LOG_DIR, f), 'utf8').trim().split('\n')).map((l) => JSON.parse(l));
   check('every line passed on is in the log, with who, where, how loud and how many heard it, and nothing else is',
-    lines.length === 4 && lines.every((l) => l.at && l.id && Array.isArray(l.p) && l.vol && l.text && Number.isInteger(l.heard))
-      && lines.map((l) => l.heard).join() === '2,3,1,2',
+    lines.length === 5 && lines.every((l) => l.at && l.id && Array.isArray(l.p) && l.vol && l.text && Number.isInteger(l.heard))
+      && lines.map((l) => l.heard).join() === '2,3,1,2,2',
     `${lines.length} lines in ${files.length} file(s), heard by ${lines.map((l) => l.heard).join()}`);
   // the last one left is told the others have gone, once
   for (const [n, o] of Object.entries(people)) if (n !== 'a') o.ws.close();
@@ -207,8 +217,12 @@ try {
   const told1 = toldOf(watcher, robin, from);
   check('people near are told it once, not ten times a second',
     told1.length === 1 && told1[0]?.name === 'Robin the Builder' && !told1[0].site, JSON.stringify(told1));
-  const r2 = await wearAs(robin, { name: 'x'.repeat(80) });
-  check(`a typed name is cut to ${NAME_MAX} characters`, r2.name?.length === NAME_MAX, JSON.stringify(r2));
+  const r2 = await wearAs(robin, { name: 'x'.repeat(NAME_MAX) });
+  check(`a typed name of ${NAME_MAX} characters is worn whole`, r2.name === 'x'.repeat(NAME_MAX), JSON.stringify(r2));
+  const lanky = await person(3);
+  const rLong = await wearAs(lanky, { name: 'y'.repeat(NAME_MAX + 1) });
+  lanky.ws.close();
+  check('a longer one is refused, not cut, and its wearer told why', rLong.t === 'unnamed' && /too long/.test(rLong.why), JSON.stringify(rLong));
   const r3 = await wearAs(robin, { name: 'TIDE pool ✓' });
   check('a typed name may not be a shop\'s name, however it is spelt', r3.t === 'unnamed' && /shop's name/.test(r3.why), r3.why);
   const r4 = await wearAs(robin, { name: 'Robin again' });
