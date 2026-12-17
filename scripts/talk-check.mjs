@@ -8,14 +8,17 @@
 //   * the say box is up once the city is connected, and says how far you will
 //     be heard and that what you say is kept;
 //   * a line said 4 m ahead is in "heard" with who, where and the words, and
-//     in a bubble over the speaker's head, on screen;
+//     in a bubble over the speaker's head, on screen; "heard" goes up the
+//     left, clear of the middle of the view (walk test 4);
 //   * a line typed in the say box reaches someone in earshot, is logged, and
-//     the letters typed never walk you or open the map;
+//     the letters typed never walk you or open the map; a long one is said
+//     whole, and one too long stays in the box with a note, never cut;
 //   * a normal voice 18 m away is not heard, a loud one is;
 //   * name tags: a typed name over its wearer's head, marked unverified, a
 //     shop's signed name with a tick, lines heard under the name worn, the
-//     name button that puts yours on (and shows it: no tag over your own
-//     head), and nobody's name or bubble seen
+//     name button that puts yours on (and shows it, and over your own head
+//     marked "you"), a name too long kept in its box, two people side by side
+//     whose tags don't cover each other, and nobody's name or bubble seen
 //     through a wall; a shop's agent opening the page with ?signed= wears
 //     the shop's name, and keeps it through a reload;
 //   * other people are solid: walking into one stops at their body, a click
@@ -231,13 +234,21 @@ try {
   check('their line is heard under it, its bubble over the tag',
     /^Rosa \(unverified\), 4 m ahead: “hello again”$/.test(tagged.line) && !!tagged.tag && !!tagged.bubble && tagged.bubble[1] <= tagged.tag[0] + 1,
     `${tagged.line}; bubble ${JSON.stringify(tagged.bubble)}, tag ${JSON.stringify(tagged.tag)}`);
-  const shop = visitor([4, Y, 1.2, -Math.PI / 2]);
+  // just behind Rosa and a little to one side: on screen, over their heads,
+  // the two would be in one place
+  const shop = visitor([5, Y, 0.4, -Math.PI / 2]);
   await wait(300);
   shop.wear(signed('tidepool'));
   await wait(500);
   await tick();
   const shopHead = (await call(() => window.__talk.heads)).find((h) => h.id === shop.id);
   check('a shop\'s agent, signed with the key on its page, wears the shop\'s name with a tick', shopHead?.tag === 'Tidepool ✓', JSON.stringify(shopHead));
+  const side = await call(() => [...document.querySelectorAll('#bubbles .over')].filter((o) => o.style.display !== 'none')
+    .map((o) => { const r = o.getBoundingClientRect(); return { id: o.dataset.id, r: [r.left, r.top, r.right, r.bottom].map((v) => +v.toFixed(1)) }; }));
+  const [s1, s2] = side.filter((o) => o.id === other.id || o.id === shop.id).map((o) => o.r);
+  check('two people side by side: what is over one head never covers the other\'s',
+    !!s1 && !!s2 && s1[0] < s2[2] && s2[0] < s1[2] && (s1[3] <= s2[1] + 0.5 || s2[3] <= s1[1] + 0.5),
+    JSON.stringify(side));
   const worn = await call(async () => {
     const me = document.querySelector('#talk .say .me');
     const before = me.textContent;
@@ -254,8 +265,8 @@ try {
   });
   const page_id = await call(() => window.__presence.me);
   const toldRobin = other.got.some((m) => m.t === 'peers' && m.peers.some((e) => e[0] === page_id && e[2]?.name === 'Robin'));
-  check('the name button puts a typed name on: the button shows it, and people near are told it',
-    worn.before === 'wear a name' && worn.opened && worn.closed && worn.button === 'Robin' && !worn.mine && toldRobin,
+  check('the name button puts a typed name on: the button shows it, so does your own head, marked "you", and people near are told it',
+    worn.before === 'wear a name' && worn.opened && worn.closed && worn.button === 'Robin' && worn.mine === 'you Robin unverified' && toldRobin,
     JSON.stringify({ ...worn, toldRobin }));
   const refusedName = await call(async () => {
     document.querySelector('#talk .say .me').click();
@@ -268,6 +279,21 @@ try {
   });
   check('a shop\'s name cannot be typed, and the page says why', /^name not worn: "tide pool" is a shop's name/.test(refusedName.line) && refusedName.button === 'Robin',
     JSON.stringify(refusedName));
+  const longName = await call(async () => {
+    const me = document.querySelector('#talk .say .me');
+    me.click();
+    const form = document.querySelector('#talk .wear');
+    form.querySelector('input').value = 'Robin of the Long Boulevard Walk';
+    form.requestSubmit();
+    await new Promise((r) => setTimeout(r, 300));
+    const note = form.querySelector('.note');
+    const out = { open: !form.hidden, kept: form.querySelector('input').value, note: note.textContent, warn: note.classList.contains('warn'), button: me.textContent };
+    me.click();
+    return out;
+  });
+  check('a name too long stays in its box with a note saying so, never cut and worn',
+    longName.open && longName.warn && /too long: 32 characters/.test(longName.note) && longName.kept === 'Robin of the Long Boulevard Walk' && longName.button === 'Robin',
+    JSON.stringify(longName));
   const walled = await call(async () => {
     const T = window.__city.world.THREE, p = window.__player;
     const others = () => window.__talk.heads.filter((h) => h.id !== window.__presence.me).length;
@@ -320,6 +346,38 @@ try {
     !!got && mine === 'you: “map was here”' && !typed.after && typed.left === '',
     `${got ? 'heard 4 m away' : 'not heard'}; page shows ${mine}`);
   check('and it is in the log', /TALK .*"text":"map was here"/.test(srvOut));
+  const words = (n) => Array.from({ length: n }, (_, i) => `word${i}`).join(' ');
+  const long = await call(async (a) => {
+    const input = document.querySelector('#talk .say input');
+    const note = document.querySelector('#talk .say .note');
+    input.value = a.ok;
+    input.dispatchEvent(new Event('input'));
+    input.form.requestSubmit();
+    const left = input.value;
+    input.value = a.over;
+    input.dispatchEvent(new Event('input'));
+    input.form.requestSubmit();
+    const out = { left, kept: input.value === a.over, note: note.textContent, warn: note.classList.contains('warn') };
+    input.value = '';
+    input.dispatchEvent(new Event('input'));
+    input.blur();
+    return out;
+  }, { ok: words(50), over: words(80) });
+  await wait(400);
+  await tick();
+  const wholeLine = other.got.find((m) => m.t === 'heard' && m.text.startsWith('word0'));
+  check(`a long line (${words(50).length} characters) is said whole; one too long (${words(80).length}) stays in the box, with a note saying so`,
+    wholeLine?.text === words(50) && long.left === '' && long.kept && long.warn && /too long to say/.test(long.note)
+      && !other.got.some((m) => m.t === 'heard' && m.text.endsWith('word79')),
+    `${wholeLine ? `heard ${wholeLine.text.length} characters` : 'not heard'}; ${long.note}`);
+  const layout = await call(() => {
+    const l = document.querySelector('#talk .heard').getBoundingClientRect();
+    const m = document.getElementById('minimap')?.getBoundingClientRect();
+    return { l: [l.left, l.top, l.right, l.bottom].map(Math.round), m: m && [m.left, m.top, m.right, m.bottom].map(Math.round), w: innerWidth };
+  });
+  check('"heard" goes up the left, clear of the middle of the view, above the minimap',
+    layout.l[2] > layout.l[0] && layout.l[2] < layout.w * 0.4 && (!layout.m || layout.l[3] <= layout.m[1] + 1),
+    JSON.stringify(layout));
 
   // --- earshot -------------------------------------------------------------
   other.p = [18, Y, 0, -Math.PI / 2];

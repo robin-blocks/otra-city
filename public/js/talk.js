@@ -6,21 +6,31 @@
 //   * a say box at the bottom: Enter to open it, type, Enter to say; quiet,
 //     normal or loud. It says how far you will be heard and that what is
 //     said is kept in the city's log, because it is (on a phone, while you
-//     type: folded, the box alone);
+//     type: folded, the box alone). A line is up to 480 characters; the box
+//     counts as you near that, and a longer one stays in the box with a
+//     note saying so, never cut: in walk test 4, lines cut at 160 lost their
+//     ends without a word, questions among them. A name is the same at 24;
 //   * a bubble over the speaker's head, for long enough to read;
 //   * "heard", the last few lines as text: who (you, the name they wear, or
 //     a visitor by the colour they wear), roughly where ("4 m ahead-left"),
 //     how loud, and the words. People hear speech rather than read it off a
 //     picture, and an agent that looks ten seconds later still finds the line
-//     there: a picture stays true until you act (walk test 3);
+//     there: a picture stays true until you act (walk test 3). Up the left,
+//     above the minimap, not over the middle of the view, where you and
+//     whoever you are talking to stand (walk test 4); a line dims after half
+//     a minute and goes after two;
 //   * name tags (Robin 2026-12-16): over everyone else's head, the name its
 //     wearer chose, marked unverified, or a shop's name with a tick, which
 //     only the shop's own key can put on (server/presence.mjs). Readable
 //     close up, faded by 25 m, and not seen through walls, nor is a bubble:
 //     you hear someone round a corner, you don't see them. Your own name is
 //     on the button at the start of the say box, which puts one on, changes
-//     it or takes it off (over your own head, close to the camera, a tag
-//     floated among the people ahead and read as theirs).
+//     it or takes it off, and over your own head marked "you": unmarked, it
+//     floated among the people ahead and read as theirs, and with none there
+//     both agents in walk test 4 wanted to see how theirs looked;
+//   * nothing over one head covers another's: where two would overlap on
+//     screen, the one further from the camera goes up above the nearer one
+//     (walk test 4: two people side by side showed one tag, under a bubble).
 //
 // Shown only while the city is connected: alone, there is nobody to hear.
 // DOM over the canvas, like the minimap: no draw calls.
@@ -31,12 +41,17 @@ import { typing } from './player.js';
 // check holds the server to its numbers; these are only the words for them)
 const EARSHOT = { quiet: 2, normal: 10, loud: 25 };
 const KEEP = 5;              // lines in "heard"
-const DIM_AFTER_MS = 60000;  // older lines fade back
+const DIM_AFTER_MS = 30000;  // older lines fade back...
+const GONE_AFTER_MS = 120000; // ...and go
 const OVER_HEAD = 1.65;      // m above the feet: an avatar is 1.46 m tall
 const TAG_CLEAR_M = 15;      // a name tag is read in full this close...
 const TAG_GONE_M = 25;       // ...and fades out by this far
 const SIGHT_EVERY_MS = 200;  // how often each head is checked for a wall in the way
-const NAME_MAX = 24;
+const SPREAD_GAP = 4;        // px between things over heads that would overlap
+const NAME_MAX = 24;         // characters, as server/presence.mjs has them
+const LINE_MAX = 480;
+const NEAR_FULL = 400;       // the say box counts from here
+const LONG_LINE = 160;       // a bubble widens past this
 const WHY = {
   'too fast': 'not said: too fast, wait a moment',
   'not in the city yet': 'not said: not in the city yet',
@@ -48,7 +63,9 @@ const CSS = `
   left: calc(36px + clamp(120px, 30vh, 200px)); right: 72px; bottom: calc(12px + env(safe-area-inset-bottom)); }
 body.talk-on:not(.embed) #talk { display: flex; }
 #talk .box { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 6px; }
-#talk .heard { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+#talk .heard { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 3px;
+  position: fixed; left: calc(12px + env(safe-area-inset-left)); bottom: calc(64px + clamp(120px, 30vh, 200px) + env(safe-area-inset-bottom));
+  width: min(340px, calc(100vw - 24px)); max-height: 36vh; overflow: hidden; }
 #talk .heard:empty { display: none; }
 #talk .heard li { align-self: flex-start; max-width: 100%; box-sizing: border-box; padding: 4px 10px; border-radius: 10px;
   background: rgba(10, 8, 23, .82); color: #eef0fb; font: 13px/1.35 system-ui, sans-serif; overflow-wrap: anywhere; }
@@ -66,6 +83,7 @@ body.talk-on:not(.embed) #talk { display: flex; }
   background: #1d1638; color: #b9addf; font: 700 11px/1 ui-monospace, Menlo, monospace; }
 #talk .vols button[aria-pressed="true"] { background: #2fe0f8; color: #0a0817; }
 #talk .note { flex-basis: 100%; margin: 0 4px; color: #a99ccf; font: 11px/1.3 ui-monospace, Menlo, monospace; }
+#talk .note.warn { color: #ffb3d1; }
 #talk .say .me { height: 32px; max-width: 34%; padding: 0 9px; border: 1px solid var(--who, #3b2d63); border-radius: 9px; cursor: pointer;
   background: #120e24; color: #eef0fb; font: 700 12px/1 system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #talk .say .me.unnamed { color: #b9addf; font-weight: 600; }
@@ -86,11 +104,13 @@ body.talk-on:not(.embed) #talk { display: flex; }
   background: rgba(10, 8, 23, .8); color: #eef0fb; border-bottom: 2px solid var(--who, #2fe0f8);
   font: 600 12px/1.3 system-ui, sans-serif; }
 #bubbles .tag .un { margin-left: 5px; color: #a99ccf; font: 400 10px/1 ui-monospace, Menlo, monospace; }
+#bubbles .tag .you { margin-right: 6px; color: #7dffa8; font: 700 10px/1 ui-monospace, Menlo, monospace; letter-spacing: .06em; }
 #bubbles .tag.shop { color: #2fe0f8; font-weight: 800; letter-spacing: .02em; }
 #bubbles .tag.shop .tick { margin-left: 4px; color: #7dffa8; }
 #bubbles .bubble { max-width: 220px; padding: 6px 10px; border-radius: 12px;
   background: rgba(10, 8, 23, .88); color: #fff; border: 2px solid var(--who, #2fe0f8);
   font: 13px/1.3 system-ui, sans-serif; overflow-wrap: anywhere; white-space: normal; }
+#bubbles .bubble.long { max-width: min(300px, calc(100vw - 32px)); }
 #bubbles .bubble.loud { font-weight: 700; font-size: 15px; }
 #bubbles .bubble.quiet { font-style: italic; opacity: .9; }
 @media (pointer: coarse) {
@@ -98,6 +118,8 @@ body.talk-on:not(.embed) #talk { display: flex; }
     bottom: calc(222px + env(safe-area-inset-bottom)); }
   /* folded to the box alone until you type: the view is small */
   #talk .say { padding: 4px; }
+  /* a phone's minimap is on the right, and its view too small for a column */
+  #talk .heard { position: static; width: auto; max-height: 30vh; }
   #talk .say:not(:focus-within) .vols, #talk .say:not(:focus-within) .note, #talk .say:not(:focus-within) .me { display: none; }
 }
 `;
@@ -114,14 +136,14 @@ export function createTalk({ presence, player, camera }) {
   root.innerHTML = `<div class="box">
     <ol class="heard" aria-live="polite" aria-label="heard nearby"></ol>
     <form class="wear" autocomplete="off" hidden>
-      <input name="name" maxlength="${NAME_MAX}" placeholder="a name to wear" aria-label="a name to wear over your head" enterkeyhint="done">
+      <input name="name" placeholder="a name to wear" aria-label="a name to wear over your head" enterkeyhint="done">
       <button type="submit">wear</button>
       <button type="button" class="off">take off</button>
       <p class="note">anyone can type a name, so others see it marked unverified · a shop's agent proves its shop's name with the shop's key</p>
     </form>
     <form class="say" autocomplete="off">
       <button type="button" class="me"></button>
-      <input name="line" maxlength="160" placeholder="say something" aria-label="say something to people nearby" enterkeyhint="send">
+      <input name="line" placeholder="say something" aria-label="say something to people nearby" enterkeyhint="send">
       <div class="vols" role="group" aria-label="how loud">
         <button type="button" data-vol="quiet" aria-pressed="false">quiet</button>
         <button type="button" data-vol="normal" aria-pressed="true">normal</button>
@@ -137,6 +159,9 @@ export function createTalk({ presence, player, camera }) {
   const meButton = form.querySelector('.me');
   const wearForm = root.querySelector('.wear');
   const wearInput = wearForm.querySelector('input');
+  const wearNote = wearForm.querySelector('.note');
+  const WEAR_NOTE = wearNote.textContent;
+  const count = (s) => Array.from(s.trim()).length;
   // On a touch screen you walk with the stick, so the keyboard stays up
   // between lines; with keys, Enter hands them back to walking.
   const touch = matchMedia('(pointer: coarse)').matches;
@@ -150,12 +175,22 @@ export function createTalk({ presence, player, camera }) {
   document.body.appendChild(bubbleLayer);
 
   let vol = 'normal';
+  // Under the box: how far you carry, and, as a line gets long, how long it
+  // is; past the most a line may be, that it won't be said as it stands.
+  function sayNote() {
+    const n = count(input.value);
+    const reach = `heard by anyone within ${EARSHOT[vol]} m · what you say is kept in the city's log`;
+    note.classList.toggle('warn', n > LINE_MAX);
+    note.textContent = n > LINE_MAX ? `too long to say: ${n} characters, a line is at most ${LINE_MAX} · say it in two`
+      : n > NEAR_FULL ? `${n} of ${LINE_MAX} characters · ${reach}` : reach;
+  }
   const setVol = (v) => {
     vol = v;
     for (const b of form.querySelectorAll('[data-vol]')) b.setAttribute('aria-pressed', String(b.dataset.vol === v));
-    note.textContent = `heard by anyone within ${EARSHOT[v]} m · what you say is kept in the city's log`;
+    sayNote();
   };
   setVol('normal');
+  input.addEventListener('input', sayNote);
   form.addEventListener('click', (e) => {
     const b = e.target.closest('[data-vol]');
     if (b) { setVol(b.dataset.vol); input.focus(); }
@@ -175,8 +210,10 @@ export function createTalk({ presence, player, camera }) {
       : `people near call you "a visitor in ${presence.me ? presence.accentName(presence.me) : '…'}": put a name on`;
     meButton.setAttribute('aria-label', meButton.title);
   }
+  const wearSaid = (text = WEAR_NOTE, warn = false) => { wearNote.textContent = text; wearNote.classList.toggle('warn', warn); };
   const openWear = () => {
     wearForm.hidden = false;
+    wearSaid();
     const tag = presence.myTag;
     wearInput.value = tag && !tag.site ? tag.name : '';
     wearInput.focus();
@@ -186,9 +223,13 @@ export function createTalk({ presence, player, camera }) {
   meButton.addEventListener('click', () => (wearForm.hidden ? openWear() : closeWear()));
   wearForm.addEventListener('submit', (e) => {
     e.preventDefault();
+    const n = count(wearInput.value);
+    // kept in the box to shorten, not cut and worn
+    if (n > NAME_MAX) { wearSaid(`too long: ${n} characters, a name is at most ${NAME_MAX}`, true); wearInput.focus(); return; }
     presence.wear(wearInput.value);
     closeWear();
   });
+  wearInput.addEventListener('input', () => wearSaid());
   wearForm.querySelector('.off').addEventListener('click', () => { presence.wear(''); closeWear(); });
   wearInput.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { closeWear(); wearInput.blur(); e.stopPropagation(); }
@@ -198,7 +239,9 @@ export function createTalk({ presence, player, camera }) {
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const text = input.value.trim();
-    if (text && presence.say(text, vol)) input.value = '';
+    // too long: left in the box, with the note saying so, to say in two
+    if (count(text) > LINE_MAX) { sayNote(); return; }
+    if (text && presence.say(text, vol)) { input.value = ''; sayNote(); }
     // back to walking: Enter opens the box again
     if (!touch) input.blur();
   });
@@ -250,8 +293,9 @@ export function createTalk({ presence, player, camera }) {
   const bubbles = new Map();   // speaker id -> { text, vol, until, p }
   const heads = new Map();     // person id -> { el, bubble, tag, key, seen, checked }
   function bubble(msg) {
-    const ms = Math.min(14000, 4000 + 70 * Array.from(msg.text).length);
-    bubbles.set(msg.id, { text: msg.text, vol: msg.vol, until: performance.now() + ms, p: msg.p });
+    const n = Array.from(msg.text).length;
+    const ms = Math.min(20000, 4000 + 60 * n);
+    bubbles.set(msg.id, { text: msg.text, vol: msg.vol, long: n > LONG_LINE, until: performance.now() + ms, p: msg.p });
   }
   function headFor(id) {
     let h = heads.get(id);
@@ -268,22 +312,30 @@ export function createTalk({ presence, player, camera }) {
     heads.set(id, h);
     return h;
   }
-  // a tag's words, as a tag and as text
-  function paintTag(h, tag) {
-    const key = tag ? `${tag.site || ''}|${tag.name}` : '';
+  // a tag's words, as a tag and as text; your own says "you" first, and
+  // otherwise reads as others see it
+  function paintTag(h, tag, mine) {
+    const key = tag ? `${mine ? 'you' : ''}|${tag.site || ''}|${tag.name}` : '';
     if (key === h.key) return;
     h.key = key;
     h.tag.replaceChildren();
-    h.tag.className = tag ? `tag ${tag.site ? 'shop' : 'typed'}` : '';
+    h.tag.className = tag ? `tag ${tag.site ? 'shop' : 'typed'}${mine ? ' mine' : ''}` : '';
     h.tag.hidden = !tag;
     if (!tag) return;
+    if (mine) {
+      const you = document.createElement('span');
+      you.className = 'you';
+      you.textContent = 'you';
+      h.tag.append(you);
+    }
     const n = document.createElement('span');
     n.textContent = tag.name;
     const mark = document.createElement('span');
     mark.className = tag.site ? 'tick' : 'un';
     mark.textContent = tag.site ? TICK : 'unverified';
     h.tag.append(n, mark);
-    h.tag.title = tag.site ? `${tag.name}: signed with ${tag.site}'s key` : `${tag.name}: a name typed by its wearer, not checked`;
+    h.tag.title = mine ? 'you: what people near see over your head'
+      : tag.site ? `${tag.name}: signed with ${tag.site}'s key` : `${tag.name}: a name typed by its wearer, not checked`;
   }
   // Who said it, as heard: you, the name they wear, or the colour they wear.
   function whoSaid(msg, mine) {
@@ -305,7 +357,8 @@ export function createTalk({ presence, player, camera }) {
     bubble(msg);
   });
   presence.on('unheard', (msg) => {
-    if (WHY[msg.why]) addLine([['span', WHY[msg.why]]], 'note');
+    const why = WHY[msg.why] || (/^too long/.test(msg.why) ? `not said: ${msg.why}` : null);
+    if (why) addLine([['span', why]], 'note');
   });
 
   // --- every frame ----------------------------------------------------------
@@ -324,10 +377,34 @@ export function createTalk({ presence, player, camera }) {
     h.seen = !ray.intersectObjects(player.all, false).length;
     return h.seen;
   }
+  // Where two things over heads would overlap on screen, the one further from
+  // the camera goes up above the nearer, so every tag and bubble can be read;
+  // and none runs off the side of the screen (a long bubble on a phone did).
+  // Their sizes are read once, after the frame's display changes.
+  function spread(placing) {
+    placing.sort((a, b) => a.cd - b.cd);
+    for (const p of placing) {
+      p.w = p.h.el.offsetWidth; p.ht = p.h.el.offsetHeight;
+      const edge = Math.min(p.w / 2 + SPREAD_GAP, innerWidth / 2);
+      p.x = Math.max(edge, Math.min(innerWidth - edge, p.x));
+    }
+    const done = [];
+    for (const p of placing) {
+      for (let tries = 0; tries < 12; tries++) {
+        const hit = done.find((q) => Math.abs(q.x - p.x) * 2 < q.w + p.w
+          && p.y > q.y - q.ht - SPREAD_GAP && p.y - p.ht < q.y + SPREAD_GAP);
+        if (!hit) break;
+        p.y = hit.y - hit.ht - SPREAD_GAP;
+      }
+      done.push(p);
+      p.h.el.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, -100%)`;
+    }
+  }
   let shown = '';
   function update() {
     document.body.classList.toggle('talk-on', presence.connected);
     const now = performance.now();
+    while (lines.length && now - lines[0].at > GONE_AFTER_MS) lines.shift().el.remove();
     for (const l of lines) l.el.classList.toggle('old', now - l.at > DIM_AFTER_MS);
     const mine = presence.me;
     const meKey = `${mine}|${presence.myTag?.site || ''}|${presence.myTag?.name || ''}`;
@@ -336,6 +413,8 @@ export function createTalk({ presence, player, camera }) {
     // everyone with something over their head
     const who = new Set(bubbles.keys());
     for (const id of presence.ids) if (presence.tagOf(id)) who.add(id);
+    if (mine && presence.myTag) who.add(mine);
+    const placing = [];
     for (const [id, h] of heads) if (!who.has(id)) { h.el.remove(); heads.delete(id); }
     for (const id of who) {
       const h = headFor(id);
@@ -349,27 +428,28 @@ export function createTalk({ presence, player, camera }) {
       // your own head is not over the shoulder in first person; anyone
       // else's is seen only if no wall stands between it and the camera
       const visible = me ? player.camDist > 0.8 : inSight(h, now);
-      const tag = me ? null : presence.tagOf(id);
-      paintTag(h, tag);
+      const tag = presence.tagOf(id);
+      paintTag(h, tag, me);
       const tagAlpha = Math.max(0, Math.min(1, (TAG_GONE_M - d) / (TAG_GONE_M - TAG_CLEAR_M)));
       h.tag.style.opacity = String(tagAlpha);
       if (tag) h.tag.hidden = tagAlpha <= 0;
       const bubbleKey = b ? `${b.vol}|${b.text}` : '';
       if (bubbleKey !== h.bubbleKey) {
         h.bubbleKey = bubbleKey;
-        h.bubble.className = b ? `bubble ${b.vol}` : '';
+        h.bubble.className = b ? `bubble ${b.vol}${b.long ? ' long' : ''}` : '';
         h.bubble.textContent = b ? b.text : '';
         h.bubble.hidden = !b;
       }
       if (b) h.bubble.style.opacity = String(Math.min(1, (b.until - now) / 600));
       h.el.style.setProperty('--who', me ? '#7dffa8' : hex(presence.accentOf(id)));
+      const cd = head.distanceTo(camera.position);
       head.project(camera);
       const on = visible && head.z < 1 && Math.abs(head.x) < 1.05 && Math.abs(head.y) < 1.05 && (b || tagAlpha > 0);
       h.el.style.display = on ? '' : 'none';
       if (!on) continue;
-      const x = ((head.x + 1) / 2) * innerWidth, y = ((1 - head.y) / 2) * innerHeight;
-      h.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
+      placing.push({ h, cd, x: ((head.x + 1) / 2) * innerWidth, y: ((1 - head.y) / 2) * innerHeight });
     }
+    spread(placing);
   }
 
   return {

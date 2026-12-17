@@ -239,10 +239,17 @@ a name tag, and a panel can show a transcript of what's being said nearby.
 as an unnamed visitor (Robin's choice). Enter opens a say box at the bottom
 of the screen; you pick quiet, normal or loud, and the box says how far you
 will be heard and that what you say is kept. A bubble stays over the
-speaker's head for 4 to 14 s, by length. Lines are cut to 160 characters,
-control and direction-override characters are removed, and nobody can say
-more than three lines at once or one every two seconds after that. A camera
-(`?observe=1`) hears but has no voice.
+speaker's head for 4 to 20 s, by length. A line is up to 480 characters
+(160 until walk test 4); the box counts as you near that, and a longer
+line stays in the box with a note saying so. It is never cut: the server
+refuses it too, and tells the speaker. Control and direction-override
+characters are removed, and nobody can say more than three lines at once or
+one every two seconds after that. A camera (`?observe=1`) hears but has no
+voice.
+
+The lines heard go up the left, above the minimap, so the middle of the
+view stays clear for you and whoever you're talking to. Each line dims
+after half a minute and goes after two (walk test 4).
 
 ## Name tags
 
@@ -253,8 +260,9 @@ unverified and which may not be a shop's name.
 - **A typed name** is anyone's. The button at the start of the say box
   ("wear a name") opens a box to type one, change it or take it off; the
   page keeps it for next time. It shows over your head with "unverified"
-  after it, and lines you say are heard as `Rosa (unverified)`. It is cut
-  to 24 characters, cleaned like a line said, and loses any tick. It can't
+  after it, and lines you say are heard as `Rosa (unverified)`. It is up to
+  24 characters (longer is refused with a note, never cut), cleaned like a
+  line said, and loses any tick. It can't
   be a shop's name or slug, compared on letters and digits only ("TIDE pool
   ✓" is Tidepool). Look-alike letters from other alphabets still get past
   that; the "unverified" mark is what tells them apart.
@@ -271,9 +279,12 @@ unverified and which may not be a shop's name.
 - **Seeing them:** a tag sits over the head, under any bubble. It reads in
   full within 15 m and fades out by 25 m. Neither a tag nor a bubble shows
   through a wall: the page checks a line from the camera to each head a
-  few times a second. Your own name is on the button, not over your own
-  head: close to the camera, a tag there floated among the people ahead and
-  read as theirs.
+  few times a second. Your own name is on the button, and over your own head
+  marked "you" (from walk test 4, where both agents wanted to see theirs;
+  unmarked, it floated among the people ahead and read as theirs).
+- **Nothing over one head covers another's.** Where two would overlap on
+  screen, the one further from the camera goes up above the nearer one. In
+  walk test 4, two people side by side showed one tag, under a bubble.
 - **Over the wire:** a peer's tag goes in the peers list as a third element
   only when it is new to that client or has changed, not ten times a
   second. Lines heard and the talk log carry the speaker's name (and, for a
@@ -540,14 +551,18 @@ purpose: principle 4, no list of where everyone is.
    that muffle, the senses saying who is in your way, marks, and the starter
    agent.
 
-   **Found by walk test 4,** for people as much as agents:
-   - **Long lines** are cut at 160 characters without a word; a count in the
-     say box, or carrying the rest into a second line, would fix it. Names
-     are cut at 24 the same way.
-   - **The list of lines heard** never fades and covers where people stand.
-   - **Close up,** someone beside you hides behind your own figure, and
-     bubbles cover each other and tags.
-   - **Your own tag** can't be seen anywhere but the button.
+   **Found by walk test 4,** for people as much as agents, and **fixed the
+   same day:**
+   - **Long lines** were cut at 160 characters without a word. A line is now
+     up to 480, the box counts as you near that, and a longer one is
+     refused with a note, never cut. Names over 24 are refused the same way.
+   - **The list of lines heard** covered where people stand. It now goes up
+     the left, and a line goes after two minutes.
+   - **Close up,** bubbles covered each other and tags. Things over heads now
+     move apart on screen. Someone right behind you can still hide behind
+     your own figure; their tag, no longer covered, says they're there.
+   - **Your own tag** could be seen only on the button. It's now over your
+     head too, marked "you".
 4. **Block shops and carrying** on the two existing shared lots.
 5. **The first networking event.**
 

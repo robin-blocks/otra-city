@@ -61,7 +61,9 @@ const HARD_CAP = 150;       // beyond this, joiners run solo
 const OBSERVER_CAP = 8;     // broadcast cameras, admitted past HARD_CAP
 const MAX_MSG = 1024;       // bytes: a position is ~60, a line said up to ~700
 const EARSHOT = { quiet: 2, normal: 10, loud: 25 };   // metres a voice carries
-const SAY_MAX = 160;        // characters in one line
+// characters in one line. Longer is refused, never cut: cut lines lost their
+// ends without a word, questions among them (walk test 4, at 160).
+const SAY_MAX = 480;
 const SAY_BURST = 3;        // lines that may come at once...
 const SAY_EVERY_MS = 2000;  // ...and then one every two seconds
 const TALK_LOG_DIR = process.env.TALK_LOG_DIR || '';
@@ -78,8 +80,9 @@ const TOKEN_MS = 12 * 3600e3; // how long a signed name can be put back on
 
 // One line said, as it may be passed on: control characters, zero-width and
 // direction-override characters (which can make a line read as something it
-// isn't) become spaces, runs of space become one, and it is cut to SAY_MAX
-// characters, never inside one.
+// isn't) become spaces, runs of space become one. Cut to `max` characters,
+// never inside one; a caller that must not cut asks for Infinity and checks
+// the length itself.
 function cleanLine(text, max = SAY_MAX) {
   if (typeof text !== 'string') return '';
   const flat = text
@@ -194,7 +197,8 @@ async function wear(ws, me, msg) {
     tokens.set(token, { site: r.site, until: now + TOKEN_MS });
   } else {
     // a tick is how a shop's signed name looks, so a typed one wears none
-    const name = cleanLine(String(msg.name ?? '').replace(/[\u2611\u2705\u2713\u2714\u{1F5F8}]/gu, ''), NAME_MAX);
+    const name = cleanLine(String(msg.name ?? '').replace(/[\u2611\u2705\u2713\u2714\u{1F5F8}]/gu, ''), Infinity);
+    if (Array.from(name).length > NAME_MAX) return no(`too long: a name is at most ${NAME_MAX} characters`);
     if (name && shopNames.has(fold(name))) {
       return no(`"${name}" is a shop's name; a shop's agent wears it by signing with the shop's key`);
     }
@@ -272,8 +276,9 @@ function say(ws, me, msg) {
   const no = (why) => ws.send(JSON.stringify({ t: 'unheard', why }));
   if (!me || me.observe) return no('a camera has no voice');
   if (!me.placed) return no('not in the city yet');
-  const text = cleanLine(msg.text);
+  const text = cleanLine(msg.text, Infinity);
   if (!text) return no('nothing to say');
+  if (Array.from(text).length > SAY_MAX) return no(`too long: a line is at most ${SAY_MAX} characters`);
   const vol = Object.hasOwn(EARSHOT, msg.vol) ? msg.vol : 'normal';
   const now = Date.now();
   me.tokens = Math.min(SAY_BURST, me.tokens + (now - me.refilled) / SAY_EVERY_MS);
