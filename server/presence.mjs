@@ -36,6 +36,19 @@
 // peers list as a third element, [id, p, tag], only when it is new to that
 // client or has changed: {name, site?}, or null for none.
 //
+// Building by hand (Robin 2026-12-17, server/blocks.mjs): the shared lots'
+// blocks and the block piles beside them live here, because this server
+// knows where everybody stands. A page arriving gets them all,
+// {t:'blocks', reach, lots, piles}; {t:'take', at:{lot:n}|{pile:id}, x, y, z}
+// picks one up and {t:'put', at, x, y, z} puts the one carried down. The
+// answer is {t:'did', act, c, said} or {t:'undone', act, why}, and every page
+// is told what changed, {t:'block', changes:[{at, x, y, z, c}], by}, c null
+// for a block gone. What someone carries rides in the peers list as a fourth
+// element beside their tag, a colour or null, sent when either changes.
+// Everything as it stands is also served read-only over HTTP, GET /lots,
+// for the city's API (api/lot.mjs). LOT_DIR keeps the lots and their
+// append-only history.
+//
 // Cameras are counted separately and admitted separately. RFL's Twitch channel
 // is a continuous capture of /broadcast, and being turned away at the door on
 // a busy night would empty the stands of the stream at exactly the moment they
@@ -48,6 +61,8 @@
 // (its talk log volume can only be on one).
 import { WebSocketServer } from 'ws';
 import { randomBytes } from 'node:crypto';
+import { createServer } from 'node:http';
+import { createBuilding } from './blocks.mjs';
 import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { findKeys, signedBy, fetchPage } from '../lib/site-key.mjs';
@@ -67,6 +82,7 @@ const SAY_MAX = 480;
 const SAY_BURST = 3;        // lines that may come at once...
 const SAY_EVERY_MS = 2000;  // ...and then one every two seconds
 const TALK_LOG_DIR = process.env.TALK_LOG_DIR || '';
+const LOT_DIR = process.env.LOT_DIR || '';
 const NAME_MAX = 24;          // characters in a typed name
 const NAME_BURST = 3;         // names that may come at once...
 const NAME_EVERY_MS = 10000;  // ...and then one every ten seconds
@@ -116,6 +132,7 @@ async function readSites() {
       if (l.url) next.set(l.slug, { name: l.name || l.slug, url: l.url, listed: apexHost(l.url) !== 'otra.city' });
     }
     if (next.size) { sites = next; shopNames = names; }
+    building.setPlaces(JSON.parse(text).lots || []);
   } catch (e) {
     console.error('listings not read:', e.message);
   }
@@ -225,7 +242,36 @@ function keep(line) {
 }
 
 const clients = new Map(); // ws -> {id, p:[x,y,z,yaw], dirty}
-const wss = new WebSocketServer({ port: PORT });
+const building = createBuilding({ dir: LOT_DIR });
+// GET /lots: the lots and piles as they stand, read-only, for the city's API.
+// Anything else over plain HTTP is not for this server.
+const http = createServer((req, res) => {
+  if (req.method === 'GET' && (req.url === '/lots' || req.url.startsWith('/lots?'))) {
+    res.writeHead(200, { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'cache-control': 'no-store' });
+    res.end(JSON.stringify({ at: new Date().toISOString(), ...building.snapshot() }));
+    return;
+  }
+  res.writeHead(404, { 'content-type': 'text/plain' });
+  res.end('otra.city presence: connect over WebSocket; GET /lots for the shared lots\n');
+});
+const wss = new WebSocketServer({ server: http });
+http.listen(PORT);
+
+// Everyone in the city is told what changed on a lot or a pile.
+function tellAll(changes, by) {
+  if (!changes.length) return;
+  const out = JSON.stringify({ t: 'block', changes, ...(by ? { by } : {}) });
+  for (const [ows] of clients) if (ows.readyState === 1) ows.send(out);
+}
+building.onRefill((changes) => tellAll(changes));
+function act(ws, me, msg) {
+  const kind = msg.t;
+  const r = kind === 'take' ? building.take(me, msg) : building.put(me, msg, [...clients.values()]);
+  if (!r.ok) { ws.send(JSON.stringify({ t: 'undone', act: kind, why: r.why })); return; }
+  me.tagVer += 1;          // what they carry changed: tell those near
+  ws.send(JSON.stringify({ t: 'did', act: kind, c: me.hold || null, said: r.said, change: r.change }));
+  tellAll([r.change], me.id);
+}
 
 wss.on('connection', (ws, req) => {
   // A camera declares itself in the URL so the decision can be made here, at
@@ -243,6 +289,7 @@ wss.on('connection', (ws, req) => {
   clients.set(ws, { id, p: [0, 0, 0, 0], observe, placed: false, tokens: SAY_BURST, refilled: Date.now(),
     tag: null, tagVer: 0, told: new Map(), nameTokens: NAME_BURST, nameRefilled: Date.now() });
   ws.send(JSON.stringify({ t: 'hi', id }));
+  ws.send(JSON.stringify({ t: 'blocks', ...building.snapshot() }));
   ws.on('message', (data) => {
     if (data.length > MAX_MSG) return;
     let msg;
@@ -263,10 +310,20 @@ wss.on('connection', (ws, req) => {
       say(ws, clients.get(ws), msg);
     } else if (msg.t === 'name') {
       wear(ws, clients.get(ws), msg).catch((e) => console.error('name:', e.message));
+    } else if (msg.t === 'take' || msg.t === 'put') {
+      act(ws, clients.get(ws), msg);
     }
   });
-  ws.on('close', () => clients.delete(ws));
-  ws.on('error', () => clients.delete(ws));
+  // Someone leaving with a block in their hands: it goes back on a pile.
+  const leave = () => {
+    const me = clients.get(ws);
+    if (!me) return;
+    clients.delete(ws);
+    const back = building.letGo(me);
+    if (back) tellAll([back], me.id);
+  };
+  ws.on('close', leave);
+  ws.on('error', leave);
 });
 
 // A line said: heard by everyone within earshot of the speaker, kept in the
@@ -327,7 +384,7 @@ setInterval(() => {
     const list = near.map(([, other]) => {
       if (me.told.get(other.id) === other.tagVer) return [other.id, other.p];
       me.told.set(other.id, other.tagVer);
-      return [other.id, other.p, other.tag];
+      return [other.id, other.p, other.tag, other.hold || null];
     });
     // forget what was told about anyone no longer in the list, so they are
     // told again when they come back
@@ -342,4 +399,6 @@ setInterval(() => {
 readSites().then(() => console.log(`listings: ${sites.size} sites from ${SITES_URL}`));
 setInterval(readSites, SITES_EVERY_MS);
 
-console.log(`otra.city presence on :${PORT} (cap ${HARD_CAP} + ${OBSERVER_CAP} cameras, interest ${INTEREST_M} m, nearest ${MAX_PEERS_SENT}; talk log ${TALK_LOG_DIR || 'to stdout only'})`);
+console.log(`otra.city presence on :${PORT} (cap ${HARD_CAP} + ${OBSERVER_CAP} cameras, interest ${INTEREST_M} m, nearest ${MAX_PEERS_SENT}; talk log ${TALK_LOG_DIR || 'to stdout only'}; lots ${LOT_DIR || 'in memory only'})`);
+// Fly stops the machine with a signal: the lots as they stand are written first.
+for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { building.flush(); process.exit(0); });

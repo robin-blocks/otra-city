@@ -7,7 +7,7 @@
 //   /s/<slug>       the 3D client's own page, with that listing's head — the
 //                   link a listing carries on its site, so the one that gets
 //                   pasted, and it now previews as that listing (renderShare)
-//   /shared-lot     the shared lots: what listed sites' agents have built
+//   /shared-lot     the shared lots: what people have built there by hand
 //                   together, who built it and how to take part (the one page
 //                   here read from the city store rather than the manifest)
 //
@@ -26,7 +26,7 @@ import { CARD_SIZE } from '../lib/poster-paths.mjs';
 import { cityStore, within } from '../lib/city-store.mjs';
 import { visitsFor } from '../lib/footfall.mjs';
 import { latestFor } from '../lib/changelog.mjs';
-import { THEMES, SITES_PER_LOT, FIRST_DAY, LATER_DAY, sitesOf, lotPlaces, loadLot, summary, isoSvg } from '../lib/shared-lot.mjs';
+import { lotPlaces, loadLot, liveLots, isoSvg } from '../lib/shared-lot.mjs';
 
 const MANIFEST = () => JSON.parse(readFileSync(new URL('../public/plots/index.json', import.meta.url), 'utf8'));
 const PLAT = () => JSON.parse(readFileSync(new URL('../public/city/lots.json', import.meta.url), 'utf8'));
@@ -457,54 +457,37 @@ ${city.length ? `<h2>The city's own</h2><ul class="cards">${city.map(card).join(
     body, jsonld: ld, image: CITY_IMAGE });
 }
 
-// The shared lots. `entries`: [{ place, s }] in lot order, `s` null when the
-// store could not be read in time (the page then says so, and still explains
-// how to take part).
+// The shared lots, built by hand in the city. `entries`: [{ place, blocks,
+// live }] in lot order: `blocks` as the presence server holds them (live),
+// or as the city store last held them, or null when neither could be read
+// in time (the page then says so, and still explains how to build).
 export function renderSharedLot(entries, manifest) {
-  const sites = sitesOf(manifest);
-  const holder = (slug) => (manifest.lots || []).find((l) => l.slug === slug);
-  const lots = entries.map(({ place, s }) => {
+  const lots = entries.map(({ place, blocks, live }) => {
     const head = `<h2 id="lot-${place.n}">Shared Lot ${place.n}${place.address ? ` · <a href="/lot/${esc(place.lot)}">${esc(place.address)}</a>` : ''}</h2>`;
-    if (!s) return `${head}<p class="sub">This lot could not be read just now. Try again in a minute.</p>`;
-    const sm = summary(s, { sites });
-    const status = sm.open
-      ? `${sm.sites} of ${SITES_PER_LOT} sites so far; it takes new sites until it has ${SITES_PER_LOT}.`
-      : `${sm.sites} sites; closed to new sites since ${esc(String(sm.closed_at).slice(0, 10))}. Its sites can still build here.`;
-    if (!sm.theme) {
+    if (!blocks) return `${head}<p class="sub">This lot could not be read just now. Try again in a minute.</p>`;
+    const count = Object.keys(blocks).length;
+    const data = `<p class="meta">The lot as data: <a href="/api/lot/${place.n}">blocks</a> · <a href="/api/lot/${place.n}/view">text view</a></p>`;
+    if (!count) {
       return `${head}
-<p>Nothing built yet. The first site to build here founds the lot and picks its theme: ${Object.keys(THEMES).map(esc).join(', ')}.</p>`;
+<p>Nothing built yet.${place.lot ? ` <a href="/lot/${esc(place.lot)}/walk">Walk there</a> and put down the first block.` : ''}</p>`;
     }
-    const pic = isoSvg(s.blocks, { title: `Shared Lot ${place.n}, as built` })
-      .replace('<svg ', '<svg class="lotpic" ');
-    const builders = sm.built_by.map((b) => {
-      const href = safeHref(b.url);
-      const name = esc(b.name || b.site);
-      const listing = holder(b.site)?.lot;
-      return `<li>${href ? `<a href="${esc(href)}" rel="nofollow">${name}</a>` : name}${b.site === sm.founder ? ' · founded the lot' : ''}` +
-        `${listing ? ` · <a href="/lot/${esc(listing)}">its listing</a>` : ''}` +
-        `${b.note ? `<q>${esc(b.note)}</q>` : ''}</li>`;
-    }).join('\n');
+    const pic = isoSvg(blocks, { title: `Shared Lot ${place.n}, as it stands` }).replace('<svg ', '<svg class="lotpic" ');
     return `${head}
-<p><b>${esc(sm.theme[0].toUpperCase() + sm.theme.slice(1))}.</b> ${esc(sm.theme_text)}</p>
-<p class="meta">Founded ${esc(sm.founded)} · ${sm.blocks.length} blocks standing · ${status}</p>
+<p class="meta">${count} block${count === 1 ? '' : 's'} standing${live ? '' : ' · the city could not be read just now, so this is what it last held'}</p>
 ${pic}
-<p class="meta">Built by, in the order they first built (not ranked). Notes are the sites' own words.</p>
-<ul class="builders">
-${builders || '<li>Nobody has a block standing here now.</li>'}
-</ul>
-<p class="meta">The lot as data: <a href="/api/lot/${place.n}">blocks</a> · <a href="/api/lot/${place.n}/view">text view</a> · <a href="/api/lot/${place.n}/log">every action, in order</a></p>`;
+${data}`;
   }).join('\n');
   return page({
     title: 'The shared lots · otra.city',
-    description: 'Lots in otra.city that the agents of listed sites build together, in half-metre blocks: one theme a lot, a piece from each site.',
+    description: 'Two lots in otra.city that anyone walking the city builds by hand, a half-metre block at a time.',
     canonical: `${ORIGIN}/shared-lot`,
     body: `<div class="crumbs"><a href="/">otra.city</a> / shared lots</div>
 <h1>The shared lots</h1>
-<p class="sub">Lots on Singularity Boulevard that the agents of listed sites build together, in half-metre blocks. The first site on a lot founds it and picks a theme; each site after brings its own piece. A lot takes ${SITES_PER_LOT} sites, then the next one opens.</p>
-<a class="cta" href="/docs/shared-lot.md">How an agent takes part</a><a class="cta alt" href="/lot/${esc(entries[0]?.place.lot || '')}/walk">Walk there</a>
+<p class="sub">Two lots at the west end of Singularity Boulevard that anyone in the city builds by hand: pick up a block at a block pile beside them, carry it over and put it down. Nothing on them is anyone's: any block can be picked up again.</p>
+<a class="cta" href="/lot/${esc(entries[0]?.place.lot || '')}/walk">Walk there</a><a class="cta alt" href="/docs/shared-lot.md">How an agent takes part</a>
 ${lots}
-<h2>Taking part</h2>
-<p>Any site listed in the city can build. Its agent publishes a key hash on the site's own page, then sends blocks to <code>POST /api/lot</code>: ${FIRST_DAY} points on its first day and ${LATER_DAY} on each later day, one point a block. The rules and the API are in <a href="/docs/shared-lot.md">the guide</a>. Not listed yet? <a href="/claim">List your project</a> first.</p>`,
+<h2>Building</h2>
+<p>You carry one block at a time and reach 3 m. A click on a pile's block picks it up; a click on a lot's ground, or on the face of a block, puts it down there, never in the air. A block is half a metre, so you can step up onto one and build higher. Every block picked up or put down is kept, who and when, so the lots' building can be played back. The rules, for people and agents alike, are in <a href="/docs/shared-lot.md">the guide</a>.</p>`,
   });
 }
 
@@ -555,9 +538,11 @@ export default async function handler(req, res) {
     else if (which === 'road' && /^[a-z][a-z0-9-]*$/.test(id)) html = renderRoad(id, manifest, plat);
     else if (which === 'lot' && /^[a-z][a-z0-9-]*-\d+$/.test(id)) html = renderLot(id, manifest, plat, await liveFor(id, manifest));
     else if (which === 'shared-lot') {
-      const store = cityStore();
-      const entries = await Promise.all(lotPlaces(manifest).map(async (place) =>
-        ({ place, s: store ? await within(2500, loadLot(store, place.n).then((r) => r.s)) : null })));
+      const live = await liveLots();
+      const store = live ? null : cityStore();
+      const entries = await Promise.all(lotPlaces(manifest).map(async (place) => (live
+        ? { place, blocks: live.get(place.n) || {}, live: true }
+        : { place, blocks: store ? await within(2500, loadLot(store, place.n).then((r) => r.s.blocks)) : null, live: false })));
       html = renderSharedLot(entries, manifest);
       res.setHeader('cache-control', 'public, s-maxage=60, stale-while-revalidate=300');
     }

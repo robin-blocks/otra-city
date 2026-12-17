@@ -1,0 +1,433 @@
+// The build check: building by hand on the shared lots, end to end
+// (docs/agent-presence/design.md, "Building by hand"; server/blocks.mjs,
+// js/shared-lot.js, js/hands.js).
+//
+// With bare sockets, the server's rules of nature:
+//   * a page arriving gets the lots and the piles as they stand;
+//   * you carry one block: a pile's block within reach picks up, one out of
+//     reach doesn't, nor one another sits on, nor a second while carrying;
+//   * a block goes on a lot's ground or against another block, never in the
+//     air, never where someone stands; everyone is told, and anyone may pick
+//     up anyone's block (nothing is protected), except one that others hang
+//     from;
+//   * what you carry is seen by those near; leaving with a block puts it
+//     back on a pile; acting too fast is refused;
+//   * every pick-up and put-down is kept, who and when, in an append-only
+//     history; the lots survive a restart; GET /lots serves them read-only.
+// And in the page, in headless Chrome:
+//   * the lots and piles are drawn from the server; a click on a pile's
+//     block within reach picks it up (the line says so, the block is in your
+//     hands); a faint block shows where it will go; a click on the lot's
+//     ground puts it down; a click out of reach is a walk;
+//   * a block someone else puts down appears, and someone else carrying a
+//     block is seen carrying it;
+//   * a body steps up onto one block, not onto two, and the roundabout's
+//     island is still a wall;
+//   * marks on the pile and the lot; clicking the pile's walks you to it.
+//
+//   node scripts/build-check.mjs [--port 8797]
+import { spawn } from 'node:child_process';
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { WebSocket } from 'ws';
+import { serve } from '../lib/static-server.mjs';
+import { launchChrome } from '../lib/headless-chrome.mjs';
+import { PILES, cellCentre } from '../server/blocks.mjs';
+
+const argv = process.argv.slice(2);
+const arg = (n, d) => { const i = argv.indexOf(`--${n}`); return i >= 0 && argv[i + 1] ? argv[i + 1] : d; };
+const PORT = Number(arg('port', '8797'));
+const HERE = new URL('..', import.meta.url).pathname;
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const LOT_DIR = mkdtempSync(join(tmpdir(), 'otra-build-'));
+
+const checks = [];
+const check = (name, ok, detail = '') => {
+  checks.push({ name, ok });
+  console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ` — ${detail}` : ''}`);
+  return ok;
+};
+
+console.log(`build check — presence on :${PORT}\n`);
+const manifest = JSON.parse(readFileSync(join(HERE, 'public', 'plots', 'index.json'), 'utf8'));
+const lotPlace = (slug) => { const l = manifest.lots.find((q) => q.slug === slug); return { x: l.x, z: l.z, yaw: l.yaw || 0 }; };
+const LOT1 = lotPlace('shared-lot-1');
+const PILE1 = PILES.find((p) => p.id === 'pile-1');
+const PILE2 = PILES.find((p) => p.id === 'pile-2');
+const lotCell = (x, y, z) => cellCentre('lot', LOT1, x, y, z);
+
+let srv = null;
+let srvOut = '';
+function startServer() {
+  srv = spawn(process.execPath, [join(HERE, 'server', 'presence.mjs')], {
+    env: { ...process.env, PORT: String(PORT), TALK_LOG_DIR: '', LOT_DIR, SITES_URL: join(HERE, 'public', 'plots', 'index.json') },
+    stdio: ['ignore', 'pipe', 'pipe'] });
+  srv.stdout.on('data', (b) => { srvOut += b; });
+  srv.stderr.on('data', (b) => { srvOut += b; });
+}
+async function serverUp() {
+  for (let i = 0; i < 80; i++) {
+    const ok = await new Promise((res) => {
+      const ws = new WebSocket(`ws://127.0.0.1:${PORT}`);
+      ws.on('message', () => { ws.close(); res(true); });
+      ws.on('error', () => res(false));
+    });
+    if (ok) return true;
+    await wait(100);
+  }
+  return false;
+}
+
+// A visitor played by a socket: says where it stands ten times a second,
+// keeps everything it is sent, and can pick up and put down.
+function visitor(p) {
+  const o = { p, got: [], id: null, ws: new WebSocket(`ws://127.0.0.1:${PORT}`) };
+  o.ws.on('message', (d) => {
+    let m;
+    try { m = JSON.parse(d); } catch { return; }
+    if (m.t === 'hi') o.id = m.id;
+    o.got.push(m);
+  });
+  o.ws.on('error', () => {});
+  o.timer = setInterval(() => { if (o.ws.readyState === 1) o.ws.send(JSON.stringify({ t: 'pos', p: o.p })); }, 100);
+  o.ready = async () => { for (let i = 0; i < 50 && !o.id; i++) await wait(50); await wait(250); };
+  // pick up or put down, and wait for the answer (paced: the server allows
+  // a few at once, then one every 400 ms)
+  o.act = async (t, at, x, y, z) => {
+    const before = o.got.length;
+    o.ws.send(JSON.stringify({ t, at, x, y, z }));
+    for (let i = 0; i < 60; i++) {
+      const m = o.got.slice(before).find((q) => q.t === 'did' || q.t === 'undone');
+      if (m) { await wait(420); return m; }
+      await wait(25);
+    }
+    return { t: 'none' };
+  };
+  o.at = (x, z) => { o.p = [x, 0, z, 0]; return wait(250); };
+  o.leave = () => { clearInterval(o.timer); o.ws.close(); };
+  return o;
+}
+const pileTop = (snap, id) => snap.piles.find((p) => p.id === id).blocks;
+
+let page = null;
+let server = null;
+const people = [];
+try {
+  startServer();
+  check('the presence server starts with building', await serverUp(), srvOut.split('\n')[0]);
+
+  // --- the server: rules of nature ------------------------------------------------
+  const a = visitor([PILE1.x, 0, PILE1.z - 2.2, 0]);
+  const b = visitor([PILE2.x, 0, PILE2.z + 2.2, Math.PI]);
+  people.push(a, b);
+  await a.ready();
+  await b.ready();
+  const snap = a.got.find((m) => m.t === 'blocks');
+  check('a page arriving gets the lots, placed, and the piles, full',
+    snap?.lots?.length === 2 && snap.lots.every((l) => l.place && l.blocks.length === 0) &&
+    snap.piles.length === 2 && snap.piles.every((p) => p.blocks.length === 56) && snap.reach === 3,
+    JSON.stringify({ lots: snap?.lots?.map((l) => [l.n, !!l.place, l.blocks.length]), piles: snap?.piles?.map((p) => p.blocks.length) }));
+
+  // a block on the pile's street-side bottom row: nothing sits on it
+  const colourAt = (pile, x, y, z) => pileTop(snap, pile).find(([px, py, pz]) => px === x && py === y && pz === z)?.[3];
+  let r = await a.act('take', { pile: 'pile-1' }, 2, 0, 0);
+  const aHolds = colourAt('pile-1', 2, 0, 0);
+  check('within reach, a block from the pile is picked up and carried',
+    r.t === 'did' && r.act === 'take' && r.c === aHolds && /picked up a .* block from the pile/.test(r.said), JSON.stringify(r));
+  const toldB = b.got.find((m) => m.t === 'block' && m.changes.some((c) => c.at.pile === 'pile-1' && c.x === 2 && c.z === 0 && c.c === null));
+  check('everyone is told a block was picked up', !!toldB);
+  r = await a.act('take', { pile: 'pile-1' }, 3, 0, 0);
+  check('one block at a time: hands full refuse a second', r.t === 'undone' && /hands are full/.test(r.why), r.why);
+  r = await b.act('take', { pile: 'pile-1' }, 2, 1, 2);
+  check('a block out of reach is not picked up', r.t === 'undone' && /out of reach/.test(r.why), r.why);
+  r = await b.act('take', { pile: 'pile-2' }, 2, 0, 2);
+  check('a block another sits on is not picked up', r.t === 'undone' && /sits on it/.test(r.why), r.why);
+
+  // to the lot: the street edge, middle
+  const edge = lotCell(10, 0, 19);
+  await a.at(edge[0], edge[2] - 1.2);
+  r = await a.act('put', { lot: 1 }, 10, 2, 19);
+  check('a block is never put in the air', r.t === 'undone' && /hang in the air/.test(r.why), r.why);
+  r = await a.act('put', { lot: 1 }, 10, 0, 19);
+  check('on the lot\'s ground within reach, the block goes down and the line says where',
+    r.t === 'did' && r.c === null && /put a .* block on the ground, on Shared Lot 1/.test(r.said), r.said);
+  const toldPut = b.got.find((m) => m.t === 'block' && m.changes.some((c) => c.at.lot === 1 && c.x === 10 && c.y === 0 && c.z === 19 && c.c === aHolds));
+  check('everyone is told where it went', !!toldPut);
+
+  // b fetches one and puts it on a's
+  await b.at(PILE2.x, PILE2.z + 2.2);
+  r = await b.act('take', { pile: 'pile-2' }, 2, 0, 5);
+  const bHolds = r.c;
+  await b.at(edge[0] + 0.6, edge[2] - 1.2);
+  await wait(300);
+  const seen = a.got.filter((m) => m.t === 'peers').flatMap((m) => m.peers).filter((q) => q[0] === b.id && q.length >= 4).at(-1);
+  check('what someone carries is seen by those near', r.t === 'did' && seen?.[3] === bHolds, JSON.stringify(seen));
+  r = await b.act('put', { lot: 1 }, 10, 1, 19);
+  check('on another block, the line says on what', r.t === 'did' && /on a .* block, on Shared Lot 1/.test(r.said), r.said);
+  // someone standing in a cell
+  await a.at(PILE1.x, PILE1.z - 2.2);
+  r = await a.act('take', { pile: 'pile-1' }, 2, 0, 0);   // taken already
+  check('a cell with no block has nothing to pick up', r.t === 'undone' && /no block there/.test(r.why), r.why);
+  r = await a.act('take', { pile: 'pile-1' }, 3, 0, 0);
+  await a.at(edge[0], edge[2] - 1.2);
+  const stand = lotCell(12, 0, 18);
+  b.p = [stand[0], 0, stand[2], 0];
+  await wait(300);
+  r = await a.act('put', { lot: 1 }, 12, 0, 18);
+  check('a block does not go where someone is standing', r.t === 'undone' && /someone is standing there/.test(r.why), r.why);
+  await b.at(edge[0] + 0.6, edge[2] - 1.2);
+  // a block hung against the side of the top one: the top one can't go
+  r = await a.act('put', { lot: 1 }, 11, 1, 19);
+  check('a block can go against the side of another, off the ground', r.t === 'did' && /against a .* block/.test(r.said), r.said);
+  r = await b.act('take', { lot: 1 }, 10, 1, 19);
+  check('a block others hang from is not picked up', r.t === 'undone' && /hanging/.test(r.why), r.why);
+  r = await b.act('take', { lot: 1 }, 11, 1, 19);
+  check('nothing is protected: anyone picks up anyone\'s block', r.t === 'did' && /from Shared Lot 1/.test(r.said), r.said);
+  // too fast
+  const burst = [];
+  // within reach, in the air: each refused, the first few for hanging there
+  for (let i = 0; i < 7; i++) b.ws.send(JSON.stringify({ t: 'put', at: { lot: 1 }, x: 10, y: 4, z: 19 }));
+  await wait(400);
+  burst.push(...b.got.filter((m) => m.t === 'undone').slice(-7).map((m) => m.why));
+  check('acting too fast is refused', burst.some((w) => /too fast/.test(w)), burst.join(' | '));
+  await wait(1800);
+  // leaving with a block puts it back on a pile
+  const bId = b.id;
+  b.leave();
+  people.splice(people.indexOf(b), 1);
+  await wait(400);
+  const back = a.got.find((m) => m.t === 'block' && m.by === bId && m.changes.some((c) => c.at.pile && c.c));
+  check('someone who leaves carrying a block puts it back on a pile', !!back, JSON.stringify(back?.changes));
+
+  // the history, the state, the read-only view
+  const days = readdirSync(join(LOT_DIR, 'history'));
+  const lines = days.flatMap((f) => readFileSync(join(LOT_DIR, 'history', f), 'utf8').trim().split('\n')).map((l) => JSON.parse(l));
+  const acts = lines.map((l) => l.act);
+  check('every pick-up and put-down is kept, who and when, in the history',
+    acts.filter((x) => x === 'take').length >= 4 && acts.filter((x) => x === 'put').length >= 3 && acts.includes('return') &&
+    lines.filter((l) => l.act === 'put').every((l) => l.who?.id && l.at && l.where?.lot === 1), acts.join(','));
+  const viaHttp = await (await fetch(`http://127.0.0.1:${PORT}/lots`)).json();
+  const lot1 = viaHttp.lots.find((l) => l.n === 1).blocks.map(([x, y, z]) => `${x},${y},${z}`).sort();
+  check('GET /lots serves the lots as they stand', lot1.join(' ') === '10,0,19 10,1,19', lot1.join(' '));
+
+  // --- the page -----------------------------------------------------------------
+  let origin;
+  ({ server, origin } = await serve(join(HERE, 'public')));
+  page = await launchChrome({
+    width: 1280, height: 720,
+    args: ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost'],
+  });
+  const evx = (expr, ms = 60000) => page.evaluate(expr, { timeoutMs: ms });
+  const call = (fn, x) => evx(`(${String(fn)})(${JSON.stringify(x === undefined ? null : x)})`);
+  await page.goto(`${origin}/?ws=ws://127.0.0.1:${PORT}&headless=1&marks=1`);
+  await evx(`(async () => {
+    const t0 = Date.now();
+    while (!document.getElementById('stats')?.dataset.load && Date.now() - t0 < 90000) await new Promise((r) => setTimeout(r, 150));
+  })()`, 120000);
+  // Put the visitor somewhere and the camera behind them, by hand (as
+  // scripts/talk-check.mjs does): the clock stopped, the page moves only when
+  // this script steps it.
+  const place = (x, z, yaw) => call((q) => {
+    const p = window.__player, c = window.__city;
+    p.pos.set(q.x, p.pos.y, q.z);
+    p.vel.set(0, 0, 0);
+    p.stopWalk('cancelled');
+    p.yaw = q.yaw;
+    p.avatar.group.rotation.y = q.yaw;
+    const ty = p.pos.y + 1.15;
+    p.followPos.set(q.x, ty, q.z);
+    c.controls.target.set(q.x, ty, q.z);
+    c.camera.position.set(q.x - Math.sin(q.yaw) * 4.2, ty + 1.6, q.z - Math.cos(q.yaw) * 4.2);
+    c.controls.update();
+    p.aimCamera();
+    c.step(20, 1 / 60, false);
+    c.step(1, 1 / 60, true);
+    return p.pos.y;
+  }, { x, z, yaw });
+  // a point in the world, on screen
+  const onScreen = (w) => call((q) => {
+    const v = window.__player.pos.clone().set(q[0], q[1], q[2]).project(window.__city.camera);
+    return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight, z: v.z };
+  }, w);
+  // a press and release on the city, as a mouse would: the page's own
+  // click-to-walk handler decides what it is (index.html)
+  const clickAt = (s) => call(async (q) => {
+    const el = window.__city.renderer.domElement;
+    const ev = (type) => new PointerEvent(type, { clientX: q.x, clientY: q.y, button: 0, pointerId: 1, pointerType: 'mouse', bubbles: true });
+    el.dispatchEvent(ev('pointerdown'));
+    el.dispatchEvent(ev('pointerup'));
+    for (let i = 0; i < 10; i++) { window.__city.step(1, 1 / 60, false); await new Promise((r) => setTimeout(r, 60)); }
+    return { holding: window.__presence.holding, line: window.__hands.line, goal: !!window.__player.goal };
+  }, s);
+  const ready = await call(async () => {
+    window.__city.pause();
+    window.__city.controls.enableDamping = false;
+    for (const v of window.__city.venues.state()) window.__city.venues.forceTier(v.id, 0);
+    const t0 = Date.now();
+    while (!window.__presence.connected && Date.now() - t0 < 10000) await new Promise((r) => setTimeout(r, 100));
+    while (window.__lots.things.length < 4 && Date.now() - t0 < 15000) await new Promise((r) => setTimeout(r, 100));
+    return { things: window.__lots.things.map((t) => [t.kind, t.blocks.size]),
+      meshes: window.__lots.group.children.map((m) => m.name) };
+  });
+  check('the page draws the lots and the piles from the server',
+    ready.things.filter(([k]) => k === 'pile').length === 2 && ready.things.some(([k, n]) => k === 'lot' && n === 2) &&
+    ready.meshes.includes('shared_lot_blocks'), JSON.stringify(ready));
+
+  // pick up from pile 1, from in front of it
+  await place(PILE1.x, PILE1.z - 2.4, 0);
+  const face = cellCentre('pile', PILE1, 1, 0, 0);
+  let s = await onScreen([face[0], face[1], face[2] - 0.26]);
+  let got = await clickAt(s);
+  check('a click on a pile\'s block within reach picks it up, and the line says so',
+    !!got.holding && /picked up a .* block from the pile/.test(got.line) && !got.goal, JSON.stringify(got));
+  // what is drawn (the carried block, the faint block) is brought up to date
+  // on drawn frames; these steps don't draw, so the check asks for it
+  const carried = await call(() => { window.__hands.update(); return !!window.__player.avatar.group.getObjectByName('carried_block'); });
+  check('the block you carry is in your hands', carried);
+
+  // to the lot's street edge, aim at the ground, put it down (the third row
+  // in: from the pavement, its raised edge hides the first row's ground)
+  const spot = lotCell(6, 0, 17);
+  await place(spot[0], spot[2] - 2.6, 0);
+  s = await onScreen([spot[0], 0.02, spot[2]]);
+  const aim = await call(async (q) => {
+    window.__hands.hover(q.x, q.y);
+    window.__city.step(8, 1 / 60, false);
+    await new Promise((r) => setTimeout(r, 150));
+    window.__hands.update();
+    return window.__hands.aiming;
+  }, s);
+  check('a faint block shows where the one you carry will go',
+    !!aim && Math.abs(aim.x - spot[0]) < 0.01 && Math.abs(aim.z - spot[2]) < 0.01 && Math.abs(aim.y - 0.25) < 0.01, JSON.stringify(aim));
+  got = await clickAt(s);
+  const placed = await call(() => window.__lots.has({ lot: 1 }, 6, 0, 17));
+  check('a click on the lot\'s ground within reach puts it down there', !got.holding && placed && /put a .* block on the ground/.test(got.line), JSON.stringify(got));
+
+  // out of reach: a walk. The top of the two the sockets built, from 5 m off.
+  await place(spot[0], spot[2] - 5.5, 0);
+  const top = lotCell(10, 1, 19);
+  s = await onScreen([top[0], top[1] + 0.26, top[2]]);
+  got = await clickAt(s);
+  check('a click on a block out of reach is a walk, not a pick-up', !got.holding && got.goal, JSON.stringify(got));
+
+  // someone else builds, and carries
+  const one = spot, two = lotCell(9, 0, 18);
+  const c = visitor([two[0] + 1.0, 0, two[2] - 1.4, 0]);
+  people.push(c);
+  await c.ready();
+  await c.at(PILE2.x, PILE2.z + 2.2);
+  r = await c.act('take', { pile: 'pile-2' }, 1, 0, 5);
+  await c.at(two[0] + 1.0, two[2] - 1.4);
+  const seesCarry = await call(async (q) => {
+    const t0 = performance.now();
+    while (performance.now() - t0 < 2000) {
+      window.__city.step(1, 1 / 60, false);
+      window.__hands.update();
+      const g = window.__presence.avatarOf(q);
+      if (g?.getObjectByName('carried_block')) return true;
+      await new Promise((r) => setTimeout(r, 60));
+    }
+    return false;
+  }, c.id);
+  check('someone else carrying a block is seen carrying it', r.t === 'did' && seesCarry);
+  r = await c.act('put', { lot: 1 }, 9, 0, 18);
+  const appears = await call(async () => {
+    const t0 = performance.now();
+    while (performance.now() - t0 < 2000) {
+      if (window.__lots.has({ lot: 1 }, 9, 0, 18)) return true;
+      await new Promise((r) => setTimeout(r, 60));
+    }
+    return false;
+  });
+  check('a block someone else puts down appears, without a reload', r.t === 'did' && appears, r.said || r.why);
+
+  // climbing: one block up, not two; the island stays a wall
+  await c.at(PILE2.x, PILE2.z + 2.2);
+  await c.act('take', { pile: 'pile-2' }, 0, 0, 3);
+  await c.at(two[0] + 1.0, two[2] - 1.4);
+  r = await c.act('put', { lot: 1 }, 9, 1, 18);
+  check('the stack for the climb is built', r.t === 'did', r.said || r.why);
+  const climb = await call(async (q) => {
+    const p = window.__player;
+    const go = async (x, z) => {
+      p.walkTo(x, z, {});
+      for (let i = 0; i < 12; i++) { window.__city.step(15, 1 / 60, false); await new Promise((r) => setTimeout(r, 20)); }
+      return { y: +p.pos.y.toFixed(2), walk: p.lastWalk };
+    };
+    const up = await go(q.one[0], q.one[2]);
+    const down = await go(q.one[0], q.one[2] - 1.5);
+    const stack = await go(q.two[0], q.two[2]);
+    return { up, down, stack };
+  }, { one, two });
+  check('a body steps up onto one block', Math.abs(climb.up.y - 0.5) < 0.05, JSON.stringify(climb.up));
+  check('and off it again', climb.down.y < 0.4, JSON.stringify(climb.down));
+  check('but not onto two', climb.stack.y < 0.4, JSON.stringify(climb.stack));
+  // a walk at the island's middle goes round it, never up onto it (its kerb,
+  // 0.45 m, is kept taller than a step on purpose; js/roads.js)
+  const island = await call(async () => {
+    const p = window.__player;
+    p.pos.set(-72, 0, -6.2);
+    p.vel.set(0, 0, 0);
+    p.stopWalk('cancelled');
+    window.__city.step(10, 1 / 60, false);
+    p.walkTo(-72, 0, {});
+    let near = Infinity, high = 0;
+    for (let i = 0; i < 40; i++) {
+      window.__city.step(5, 1 / 60, false);
+      near = Math.min(near, Math.hypot(p.pos.x + 72, p.pos.z));
+      high = Math.max(high, p.pos.y);
+      if (i % 8 === 7) await new Promise((r) => setTimeout(r, 20));
+    }
+    return { near: +near.toFixed(2), high: +high.toFixed(2) };
+  });
+  check('the roundabout\'s island is still a wall', island.near > 3.1 && island.high < 0.4, JSON.stringify(island));
+
+  // marks on the pile and the lot
+  await place(-53, 0, 0.1);
+  const marked = await call(async () => {
+    window.__marks.set(true);
+    for (let i = 0; i < 4; i++) { window.__city.step(1, 1 / 60, false); window.__marks.update(); await new Promise((r) => setTimeout(r, 230)); }
+    window.__marks.update();
+    return window.__marks.list;
+  });
+  const pileMark = marked.find((m) => m.kind === 'pile');
+  check('a mark on the block pile, and on the lot', !!pileMark && /block pile by Shared Lot 1/.test(pileMark.said) && marked.some((m) => m.kind === 'lot'),
+    JSON.stringify(marked.map((m) => m.said)));
+  const walked = await call(async (n) => {
+    const el = [...document.querySelectorAll('#marks .mark')].find((e) => e.getAttribute('aria-label')?.startsWith(`${n}:`));
+    el.click();
+    for (let i = 0; i < 20; i++) { window.__city.step(15, 1 / 60, false); await new Promise((r) => setTimeout(r, 20)); }
+    const p = window.__player;
+    return { x: +p.pos.x.toFixed(2), z: +p.pos.z.toFixed(2), walk: p.lastWalk };
+  }, pileMark?.n);
+  check('clicking the pile\'s mark walks you to it', walked.walk === 'arrived' && Math.hypot(walked.x - PILE1.x, walked.z - (PILE1.z - 2.4)) < 0.5,
+    JSON.stringify(walked));
+
+  // --- a restart loses nothing ----------------------------------------------------
+  for (const o of people.splice(0)) o.leave();
+  await page.close();
+  page = null;
+  await wait(300);
+  srv.kill('SIGTERM');
+  await new Promise((r) => srv.once('exit', r));
+  startServer();
+  await serverUp();
+  const d = visitor([0, 0, 0, 0]);
+  people.push(d);
+  await d.ready();
+  const again = d.got.find((m) => m.t === 'blocks')?.lots.find((l) => l.n === 1)?.blocks.map(([x, y, z]) => `${x},${y},${z}`).sort();
+  check('a restart loses nothing: the lots come back as they stood', again?.join(' ') === '10,0,19 10,1,19 6,0,17 9,0,18 9,1,18', again?.join(' '));
+} catch (e) {
+  check('the check ran', false, String(e.stack || e.message || e).slice(0, 400));
+} finally {
+  for (const o of people) o.leave();
+  try { await page?.close(); } catch { /* gone */ }
+  try { server?.close(); } catch { /* gone */ }
+  srv?.kill();
+  rmSync(LOT_DIR, { recursive: true, force: true });
+}
+
+const failed = checks.filter((x) => !x.ok).length;
+console.log(`\n${failed ? 'FAIL' : 'PASS'}  ${checks.length - failed}/${checks.length} checks`);
+process.exit(failed ? 1 : 0);

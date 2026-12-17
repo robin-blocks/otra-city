@@ -18,6 +18,11 @@
 // against the key on the shop's page and answers with a token that puts the
 // name back on after a reconnect, kept for this tab only. `tagOf(id)` is
 // anyone's tag, this visitor's included: {name, site?} or null.
+//
+// Building by hand (server/blocks.mjs): `act('take' | 'put', at, x, y, z)`
+// picks up or puts down a block; the server answers 'did' or 'undone', and
+// tells every page what changed ('blocks' on arriving, 'block' after).
+// `holdOf(id)` is the colour of the block someone carries, or null.
 import * as THREE from 'three';
 import { createAvatar } from './avatar.js';
 
@@ -60,9 +65,16 @@ export function createPresence(scene, player, urlOverride, opts = {}) {
   const observe = !!opts.observe;
   const peers = new Map(); // id -> {avatar, body, from, to, t0, speed, yaw}
   const bodies = [];       // every peer's body, one array kept in place
-  const listeners = { heard: [], unheard: [], named: [], unnamed: [] };
+  const listeners = { heard: [], unheard: [], named: [], unnamed: [], blocks: [], block: [], did: [], undone: [], closed: [] };
   const tags = new Map();  // id -> {name, site?}, for everyone in the last list
+  const holds = new Map(); // id -> colour of the block they carry
   let myTag = null;
+  let myHold = null;
+  // The lots as they stood on arriving, and what changed before anyone was
+  // listening: the city's lots are drawn after the street has loaded, and
+  // the server speaks as soon as the page connects.
+  let lastBlocks = null;
+  const earlyChanges = [];
   // a signature from the address is good once; after it, the token
   let signedOnce = opts.signed || null;
   // a name typed here and sent, until the server answers; kept only if worn
@@ -137,7 +149,10 @@ export function createPresence(scene, player, urlOverride, opts = {}) {
     ws.onclose = () => {
       connected = false;
       myTag = null;
+      myHold = null;   // the server puts a block carried back on a pile
       tags.clear();
+      holds.clear();
+      emit('closed', {});
       for (const id of [...peers.keys()]) dropPeer(id);
       setTimeout(connect, 5000 + Math.random() * 5000);
     };
@@ -149,11 +164,13 @@ export function createPresence(scene, player, urlOverride, opts = {}) {
         // a tag comes once, as a third element, when it is new or changed;
         // kept for everyone listed, drawn or not, as the server keeps track
         const listed = new Set();
-        for (const [id, , tag] of msg.peers) {
+        for (const [id, , tag, hold] of msg.peers) {
           listed.add(id);
           if (tag !== undefined) { if (tag) tags.set(id, tag); else tags.delete(id); }
+          if (hold !== undefined) { if (hold) holds.set(id, hold); else holds.delete(id); }
         }
         for (const id of [...tags.keys()]) if (!listed.has(id)) tags.delete(id);
+        for (const id of [...holds.keys()]) if (!listed.has(id)) holds.delete(id);
         const seen = new Set();
         for (const [id, p] of msg.peers.slice(0, maxRendered)) {
           seen.add(id);
@@ -171,6 +188,18 @@ export function createPresence(scene, player, urlOverride, opts = {}) {
         putNameOn();
       } else if (msg.t === 'heard' || msg.t === 'unheard') {
         emit(msg.t, msg);
+      } else if (msg.t === 'blocks') {
+        lastBlocks = msg;
+        earlyChanges.length = 0;
+        emit('blocks', msg);
+      } else if (msg.t === 'block') {
+        if (!listeners.block.length) earlyChanges.push(msg);
+        emit('block', msg);
+      } else if (msg.t === 'undone') {
+        emit('undone', msg);
+      } else if (msg.t === 'did') {
+        myHold = msg.c || null;
+        emit('did', msg);
       } else if (msg.t === 'named') {
         myTag = msg.name ? { name: msg.name, ...(msg.site ? { site: msg.site } : {}) } : null;
         if (msg.token) { tab.set(TOKEN_KEY, msg.token); signedOnce = null; }
@@ -238,6 +267,14 @@ export function createPresence(scene, player, urlOverride, opts = {}) {
     return true;
   }
 
+  // Pick up ('take') or put down ('put') a block: `at` is {lot: n} or
+  // {pile: id}, x y z its grid cell. False if there is no server to ask.
+  function act(kind, at, x, y, z) {
+    if (observe || !connected || ws?.readyState !== 1) return false;
+    ws.send(JSON.stringify({ t: kind, at, x, y, z }));
+    return true;
+  }
+
   // Put on a typed name ('' takes it off), here and in this browser from
   // now on, once the server has taken it. Offline, it is kept to try on
   // connecting.
@@ -258,12 +295,20 @@ export function createPresence(scene, player, urlOverride, opts = {}) {
     update,
     say,
     wear,
+    act,
+    // the colour of the block someone carries (this visitor included), or null
+    holdOf: (id) => (id && id === myId ? myHold : holds.get(id) || null),
+    get holding() { return myHold; },
     // anyone's name tag, this visitor's included
     tagOf: (id) => (id && id === myId ? myTag : tags.get(id) || null),
     get myTag() { return myTag; },
     // the people drawn here, for what goes over their heads
     get ids() { return [...peers.keys()]; },
-    on(type, fn) { listeners[type]?.push(fn); },
+    on(type, fn) {
+      listeners[type]?.push(fn);
+      if (type === 'blocks' && lastBlocks) fn(lastBlocks);
+      if (type === 'block') for (const m of earlyChanges.splice(0)) fn(m);
+    },
     bodies,
     get me() { return myId; },
     // a peer's avatar group, for a bubble over their head; null if not drawn

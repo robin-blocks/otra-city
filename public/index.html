@@ -308,6 +308,7 @@ import { PlayerController, CAM, typing } from '/js/player.js';
 import { createJoystick } from '/js/joystick.js';
 import { loadStreet, noticePlacard } from '/js/street.js';
 import { createSharedLots } from '/js/shared-lot.js';
+import { createHands } from '/js/hands.js';
 import { standingPoint, islands } from '/js/city-map.mjs';
 import { roadGraph, routeTo } from '/js/route.mjs';
 import { createMediaSystem } from '/js/media.js';
@@ -557,6 +558,7 @@ let pressed = null;
 // camera: only a short press that stays put, on the world, walks. Clicking a
 // wall or a shopfront walks you to the pavement in front of it.
 let walkPress = null;
+let hands = null;   // building by hand (js/hands.js), once the city is up
 const walkRay = new THREE.Raycaster();
 const walkRing = new THREE.Mesh(
   new THREE.RingGeometry(0.22, 0.34, 40),
@@ -660,8 +662,14 @@ renderer.domElement.addEventListener('pointerup', (e) => {
   walkPress = null;
   if (!w || w.id !== e.pointerId) return;
   if (Math.hypot(e.clientX - w.x, e.clientY - w.y) > 8 || performance.now() - w.t > 600) return;
+  // within reach of a block, a click picks it up or puts one down
+  // (js/hands.js); further off it is a walk
+  if (hands?.click(e.clientX, e.clientY)) return;
   walkToScreen(e.clientX, e.clientY, { run: e.shiftKey });
 });
+// where a click would put a block down, shown as you point (js/hands.js)
+renderer.domElement.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') hands?.hover(e.clientX, e.clientY); });
+renderer.domElement.addEventListener('pointerleave', () => hands?.leave());
 renderer.domElement.addEventListener('pointercancel', () => { pressed = null; walkPress = null; });
 
 const doors = createDoorSystem();
@@ -670,8 +678,15 @@ const loader = new GLTFLoader().setDRACOLoader(
   new DRACOLoader().setDecoderPath('/vendor/three/jsm/libs/draco/gltf/'));
 
 const street = await loadStreet(scene, { surface: cityGround.surface });
-// what listed sites' agents have built on the shared lots (js/shared-lot.js)
-const sharedLots = createSharedLots(scene);
+// what people have built by hand on the shared lots, and the block piles
+// beside them (js/shared-lot.js): live from the presence server, which an
+// embed has too, so the lots it shows are the lots as they stand
+const sharedLots = createSharedLots(scene, { live: presence });
+window.__lots = sharedLots;
+// carrying a block, and picking up and putting down by clicking within
+// reach (js/hands.js); an embed watches, it doesn't build
+hands = embed ? null : createHands({ scene, camera, player, presence, blocks: sharedLots });
+window.__hands = hands;
 footfall.watch(street.manifest.lots);
 interactables.push(...street.interactables);
 for (const s of street.sources) lights.add(s);
@@ -780,8 +795,9 @@ function walkToSpot(x, z, { run = false, face = null } = {}) {
   ringHeld = null;
   return ok;
 }
-// marks on the people and doors in view (js/marks.js); an embed has none
-const marks = embed ? null : createMarks({ player, camera, presence, world, manifest: street.manifest, doors, walkTo: walkToSpot });
+// marks on the people, doors, block piles and lots in view (js/marks.js);
+// an embed has none
+const marks = embed ? null : createMarks({ player, camera, presence, world, manifest: street.manifest, doors, walkTo: walkToSpot, blocks: sharedLots });
 window.__marks = marks;
 const lotHere = spawnLot && !lot ? world.lotById(spawnLot) : null;
 if (spawnLot && !lot && !lotHere) setTimeout(() => toast(`no lot called "${spawnLot}" — this is the boulevard; the map is at otra.city/map`), 600);
@@ -1048,6 +1064,7 @@ window.__step = (frames = 60, dt = 1 / 60, draw = true) => {
     minimap?.update();
     talk?.update();
     marks?.update();
+    hands?.update();
     renderer.info.reset();
     venues.renderBroadcasts();
     after.render(venues.afterToneMap());
@@ -1107,6 +1124,7 @@ function frame() {
   presence.update(dt, clock.elapsedTime);
   talk?.update();
   marks?.update();
+  hands?.update();
   media.update(player.pos, dt);
   footfall.update(dt, player.pos);
   renderer.info.reset();

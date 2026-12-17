@@ -205,7 +205,7 @@ try {
   };
   // what `watcher` has been told of `o`'s tag since `from`: the third elements
   const toldOf = (watcher, o, from = 0) => watcher.got.slice(from).filter((m) => m.t === 'peers')
-    .flatMap((m) => m.peers).filter((e) => e[0] === o.id && e.length === 3).map((e) => e[2]);
+    .flatMap((m) => m.peers).filter((e) => e[0] === o.id && e.length >= 3).map((e) => e[2]);
 
   const watcher = await person(3);
   const robin = await person(0);

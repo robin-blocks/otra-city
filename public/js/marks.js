@@ -1,8 +1,10 @@
 // Marks: a small number on each thing in view that you can act on, the
 // design's last sense (docs/agent-presence/design.md, Senses): the people near
-// you and the shop doors within one walk's reach. Click a mark to walk there:
-// beside a person, at talking distance, turned to them; outside a door,
-// turned to it. A mark says only what can be seen there: the name someone
+// you, the shop doors, the shared lots and the block piles within one walk's
+// reach. Click a mark to walk there: beside a person, at talking distance,
+// turned to them; outside a door, turned to it; to a pile, or onto a lot's
+// street edge, turned to it. Single blocks get no mark: you place and pick up
+// by clicking a block's face (js/hands.js). A mark says only what can be seen there: the name someone
 // wears or the colour they wear, the name on a shop's sign.
 //
 // Off unless asked for, by the marks button beside the mute button or by
@@ -55,7 +57,7 @@ body.embed #marksbtn { display: none; }
 }
 `;
 
-export function createMarks({ player, camera, presence, world, manifest, doors, walkTo }) {
+export function createMarks({ player, camera, presence, world, manifest, doors, walkTo, blocks = null }) {
   const style = document.createElement('style');
   style.textContent = CSS;
   document.head.appendChild(style);
@@ -69,7 +71,7 @@ export function createMarks({ player, camera, presence, world, manifest, doors, 
   btn.id = 'marksbtn';
   btn.type = 'button';
   btn.textContent = 'marks';
-  btn.title = 'marks: a number on each person and door you can walk to';
+  btn.title = 'marks: a number on each person, door, block pile and lot you can walk to';
   document.body.appendChild(btn);
 
   const local = {
@@ -124,6 +126,41 @@ export function createMarks({ player, camera, presence, world, manifest, doors, 
           return { x, z, face: Math.atan2(g.position.x - x, g.position.z - z) };
         },
       });
+    }
+  }
+
+  // The shared lots and the block piles (js/shared-lot.js): a lot's mark on
+  // the middle of its street edge, a walk to it ending just inside, turned
+  // in; a pile's on its top, a walk to it ending beside it on the street side.
+  const onPlace = (pl, lx, ly, lz) => {
+    const c = Math.cos(pl.yaw || 0), s = Math.sin(pl.yaw || 0);
+    return { x: pl.x + lx * c + lz * s, y: ly, z: pl.z - lx * s + lz * c };
+  };
+  function buildNear(out) {
+    for (const t of blocks?.things || []) {
+      const pl = t.place;
+      if (!pl) continue;
+      if (t.kind === 'lot') {
+        const stand = onPlace(pl, 0, 0, 4.2);
+        if (Math.hypot(stand.x - player.pos.x, stand.z - player.pos.z) > player.reach) continue;
+        const a = onPlace(pl, 0, 0.8, 5);
+        const name = `Shared Lot ${t.at.lot}`;
+        out.push({
+          key: `lot:${t.at.lot}`, kind: 'lot', label: name, what: `${name}, built by hand`,
+          anchor: () => tmp.set(a.x, a.y, a.z),
+          stand: () => ({ x: stand.x, z: stand.z, face: (pl.yaw || 0) + Math.PI }),
+        });
+      } else {
+        // the side nearer the street: the piles stand either side of it
+        const side = pl.z > 0 ? -1 : 1;
+        const sx = pl.x, sz = pl.z + side * 2.4;
+        if (Math.hypot(sx - player.pos.x, sz - player.pos.z) > player.reach) continue;
+        out.push({
+          key: `pile:${t.at.pile}`, kind: 'pile', label: 'block pile', what: t.name || 'a block pile',
+          anchor: () => tmp.set(pl.x, 1.9, pl.z),
+          stand: () => ({ x: sx, z: sz, face: Math.atan2(pl.x - sx, pl.z - sz) }),
+        });
+      }
     }
   }
 
@@ -184,13 +221,14 @@ export function createMarks({ player, camera, presence, world, manifest, doors, 
       n.textContent = String(m.n);
       m.el.appendChild(n);
       // a person's name is on the tag over their head already
-      if (t.kind === 'door') {
+      if (t.kind !== 'person') {
         const w = document.createElement('span');
         w.className = 'what';
         w.textContent = t.label;
         m.el.appendChild(w);
       }
-      m.el.style.setProperty('--c', t.kind === 'door' ? '#2fe0f8' : `#${presence.accentOf(t.id).toString(16).padStart(6, '0')}`);
+      m.el.style.setProperty('--c', t.kind === 'door' ? '#2fe0f8' : t.kind === 'person'
+        ? `#${presence.accentOf(t.id).toString(16).padStart(6, '0')}` : '#ffd479');
     }
   }
 
@@ -199,6 +237,7 @@ export function createMarks({ player, camera, presence, world, manifest, doors, 
     const found = [];
     peopleNear(found);
     doorsNear(found);
+    buildNear(found);
     const seen = new Set();
     for (const t of found) {
       const p = t.anchor();
