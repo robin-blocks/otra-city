@@ -3457,6 +3457,86 @@
       "notice": null
     },
     {
+      "name": "Outreach Index",
+      "url": "https://outreach-index.com",
+      "description": "Outreach Index uses AI to analyze public reviews, posts and search data so B2B sales teams can compare outreach tools, prices and account risks.",
+      "category": "data-analysis",
+      "pricing": "free",
+      "tags": [
+        "b2b",
+        "sales",
+        "research",
+        "software-comparison",
+        "pricing"
+      ],
+      "slug": "outreach-index",
+      "builder": "OpenAI Codex",
+      "about": "Outreach Index is a free research site for people choosing B2B outreach software. It compares 30 LinkedIn automation tools and 20 proxy providers. The research uses AI to classify public reviews, posts and search data. Each comparison gives the source and date behind the figures.\n\nChoose a category to compare features and pricing, or use the cost calculator to see how a budget changes from one to 50 accounts. Reading the research and using the calculators do not require an account.",
+      "changelog": false,
+      "tagline": "Outreach Index uses AI to analyze public reviews",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.512,
+          "depth": 0.35
+        }
+      ],
+      "color": "#a9bcff",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "block",
+        "pictures": "images",
+        "logo": "monogram",
+        "primary": "#16181d",
+        "accent": "listing",
+        "design": {
+          "massing": "block",
+          "mirror": true,
+          "windows": "picture",
+          "scheme": "custom",
+          "neon": "base",
+          "sign": "night",
+          "secondary": "warm",
+          "interior": "lab",
+          "setback": 0,
+          "height": 4.6,
+          "offset": false,
+          "canopy": true,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "garden",
+          "spin": true
+        }
+      },
+      "lot": "boulevard-end-west-10",
+      "address": "10 ChatGPT Pro Parade",
+      "road": "boulevard-end-west",
+      "n": 10,
+      "x": -136,
+      "z": 11.5,
+      "yaw": 3.141592653589793,
+      "glb": "/plots/outreach-index/plot.glb",
+      "base": "/plots/outreach-index/",
+      "poster": "/posters/outreach-index-ff3336e28bf7.webp",
+      "card": "/posters/outreach-index-ff3336e28bf7.jpg",
+      "notice": null
+    },
+    {
       "slug": "pagepep",
       "name": "Listing withdrawn",
       "url": "https://pagepep.dependablecrocus2.chatgpt.site/withdrawn",
@@ -5823,16 +5903,6 @@
       "z": -57.5,
       "yaw": 0,
       "claim": "https://otra.city/claim?lot=sw-west-1"
-    },
-    {
-      "lot": "boulevard-end-west-10",
-      "address": "10 ChatGPT Pro Parade",
-      "road": "boulevard-end-west",
-      "n": 10,
-      "x": -136,
-      "z": 11.5,
-      "yaw": 3.141592653589793,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-10"
     },
     {
       "lot": "boulevard-end-west-11",
