@@ -22,7 +22,12 @@
 //     through a wall; a shop's agent opening the page with ?signed= wears
 //     the shop's name, and keeps it through a reload;
 //   * other people are solid: walking into one stops at their body, a click
-//     walk goes round them, and someone who leaves is no longer in the way.
+//     walk goes round them, and someone who leaves is no longer in the way;
+//   * walls muffle: through a wall a voice carries half as far, and is heard
+//     as through a wall;
+//   * marks: a number on the person in front of you and on a shop's door,
+//     none behind a wall; clicking one walks you beside them, turned to
+//     them, or outside the door, turned to it.
 //
 //   node scripts/talk-check.mjs [--port 8798]
 import { spawn } from 'node:child_process';
@@ -428,6 +433,109 @@ try {
   check('a click walk past them goes round, and gets there',
     bump.last === 'arrived' && bump.plan >= 2 && bump.nearest >= 0.5 && Math.hypot(bump.end[0] - 4, bump.end[1]) < 0.5,
     `${bump.plan} legs, nearest ${bump.nearest.toFixed(2)} m, ${bump.last}`);
+
+  // --- walls muffle ---------------------------------------------------------
+  // the server sends a line to everyone within earshot; a wall between halves
+  // how far it carries (normal: 10 m, 5 m through a wall)
+  const wall = (on) => call((a) => {
+    const T = window.__city.world.THREE, p = window.__player;
+    if (a.on) {
+      const w = new T.Mesh(new T.BoxGeometry(0.3, 5, 8), new T.MeshBasicMaterial());
+      w.position.set(2, p.pos.y + 2.5, 0);
+      w.updateMatrixWorld();
+      w.name = 'check-wall';
+      p.all.push(w);
+    } else {
+      const i = p.all.findIndex((o) => o.name === 'check-wall');
+      if (i >= 0) p.all.splice(i, 1);
+    }
+  }, { on });
+  const heardNow = () => call(() => window.__talk.heard.slice());
+  await place(0, 0, Math.PI / 2);
+  other.p = [4, Y, 0, -Math.PI / 2];
+  await settle(600);
+  await wall(true);
+  await wait(2100);
+  other.say('through the wall, close');
+  await wait(500);
+  await tick(1, false);
+  other.p = [7, Y, 0, -Math.PI / 2];
+  await settle(600);
+  await wait(1600);
+  other.say('through the wall, too far');
+  await wait(500);
+  await tick(1, false);
+  await wall(false);
+  await wait(1600);
+  other.say('no wall now, same place');
+  await wait(500);
+  await tick(1, false);
+  const muffled = await heardNow();
+  check('through a wall a voice carries half as far, and is heard as through a wall',
+    muffled.some((l) => /4 m ahead, through a wall: “through the wall, close”$/.test(l))
+      && !muffled.some((l) => l.includes('too far'))
+      && muffled.some((l) => /7 m ahead: “no wall now, same place”$/.test(l)),
+    JSON.stringify(muffled.slice(-3)));
+
+  // --- marks -----------------------------------------------------------------
+  other.p = [5, Y, 0.6, -Math.PI / 2];
+  await settle(800);
+  await place(0, 0, Math.PI / 2);
+  const showMarks = () => call(() => {
+    window.__city.step(1, 1 / 60, false);
+    window.__marks.update();
+    return window.__marks.list;
+  });
+  await call(() => window.__marks.set(true));
+  const seenMarks = await showMarks();
+  const rosaMark = seenMarks.find((m) => m.kind === 'person');
+  check('marks: the person in front of you has a number, saying only what can be seen of them',
+    !!rosaMark && rosaMark.label === 'Rosa (unverified)' && /^\d+: Rosa \(unverified\), [4-6] m ahead/.test(rosaMark.said),
+    JSON.stringify(seenMarks));
+  await wall(true);
+  await call(() => new Promise((r) => setTimeout(r, 250)));
+  const behindWall = await showMarks();
+  await wall(false);
+  await call(() => new Promise((r) => setTimeout(r, 250)));
+  const again = await showMarks();
+  check('marks: nobody behind a wall is marked, and when the wall goes they keep their number',
+    !behindWall.some((m) => m.kind === 'person') && again.find((m) => m.kind === 'person')?.n === rosaMark?.n,
+    `behind: ${JSON.stringify(behindWall)}; after: ${JSON.stringify(again)}`);
+  const toRosa = await call(() => {
+    const p = window.__player;
+    document.querySelector('#marks .mark.person:not([hidden])')?.click();
+    for (let i = 0; i < 40 && p.goal; i++) window.__city.step(10, 1 / 60, false);
+    const them = p.people[0]?.position;
+    const yawTo = them ? Math.atan2(them.x - p.pos.x, them.z - p.pos.z) : NaN;
+    return { last: p.lastWalk, gap: them ? Math.hypot(them.x - p.pos.x, them.z - p.pos.z) : null, facing: Math.cos(p.yaw - yawTo) };
+  });
+  check('marks: clicking a person\'s walks you beside them, at talking distance, turned to them',
+    toRosa.last === 'arrived' && toRosa.gap > 1.0 && toRosa.gap < 1.6 && toRosa.facing > 0.95,
+    JSON.stringify(toRosa));
+  const door = await call(async () => {
+    const c = window.__city;
+    const shop = c.lots.find((l) => c.door(l.slug) !== null);
+    if (!shop) return { shop: null };
+    c.teleport(shop.slug);
+    const list = () => { c.step(1, 1 / 60, false); window.__marks.update(); return window.__marks.list; };
+    await new Promise((r) => setTimeout(r, 250));
+    const seen = list();
+    const mark = seen.find((m) => m.kind === 'door');
+    const el = [...document.querySelectorAll('#marks .mark.door:not([hidden])')].find((e) => e.textContent.endsWith(shop.name));
+    const p = window.__player;
+    // step back off the spot first, so the walk to the door is a walk
+    p.pos.set(p.pos.x + Math.sin(p.yaw) * -3, p.pos.y, p.pos.z + Math.cos(p.yaw) * -3);
+    el?.click();
+    for (let i = 0; i < 40 && p.goal; i++) c.step(10, 1 / 60, false);
+    c.step(60, 1 / 60, false);   // a door takes 0.7 s to slide open
+    const lot = c.lotById(shop.lot);
+    const face = lot ? Math.cos(p.yaw - (lot.yaw + Math.PI)) : NaN;
+    return { shop: shop.name, mark, clicked: !!el, last: p.lastWalk, face, open: c.door(shop.slug) };
+  });
+  check('marks: a shop\'s door has a number and the name on its sign; clicking it walks you outside, turned to it, and it opens',
+    door.mark?.label === door.shop && door.clicked && door.last === 'arrived' && door.face > 0.95 && door.open > 0.5,
+    JSON.stringify(door));
+  await call(() => window.__marks.set(false));
 
   other.leave();
   await settle(600);

@@ -224,14 +224,16 @@ export class PlayerController {
   // Walk to a spot on the ground. Refused (false) beyond `reach`, measured
   // flat, so a spot up a stand counts by how far away it is, not how high.
   // A refused spot still ends the walk in hand: you pointed somewhere new.
-  walkTo(x, z, { run = false } = {}) {
+  // `face`, a yaw, turns the body (and the camera) that way on arrival: a
+  // walk to a mark (js/marks.js) ends turned to the person or the door.
+  walkTo(x, z, { run = false, face = null } = {}) {
     const d = Math.hypot(x - this.pos.x, z - this.pos.z);
     if (!Number.isFinite(d) || d > this.reach) {
       this.goal = null;
       this.lastWalk = 'too far';
       return false;
     }
-    this.setWay(x, z, run);
+    this.setWay(x, z, run, false, face);
     this.lastWalk = null;
     return true;
   }
@@ -256,13 +258,15 @@ export class PlayerController {
   // A click walk's goal: the way round, or the straight line if none was
   // found. It looks toward the spot pointed at, not each corner of the way,
   // so a step round a post doesn't swing the view about.
-  setWay(x, z, run, replanned = false) {
+  setWay(x, z, run, replanned = false, face = null) {
     const way = this.clearWay(x, z) || [{ x, z }];
     const first = way[0];
-    // a new click looks again; a second look for a way keeps a drag's say
+    // a new click looks again; a second look for a way keeps a drag's say,
+    // and the way it was to end up facing
     const look = replanned && this.goal ? this.goal.look : true;
+    if (replanned && this.goal) face = this.goal.face;
     this.goal = {
-      x: first.x, z: first.z, run, stall: 0, look, i: 0, face: null,
+      x: first.x, z: first.z, run, stall: 0, look, i: 0, face, turned: 0,
       best: Math.hypot(first.x - this.pos.x, first.z - this.pos.z),
       path: way.length > 1 ? way : null, aim: way[way.length - 1], near: 0.35, replanned,
     };

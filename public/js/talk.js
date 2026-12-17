@@ -40,6 +40,7 @@ import { typing } from './player.js';
 // how far each voice carries, as server/presence.mjs has it (the presence
 // check holds the server to its numbers; these are only the words for them)
 const EARSHOT = { quiet: 2, normal: 10, loud: 25 };
+const MUFFLED = 0.5;         // through a wall, a voice carries this much as far
 const KEEP = 5;              // lines in "heard"
 const DIM_AFTER_MS = 30000;  // older lines fade back...
 const GONE_AFTER_MS = 120000; // ...and go
@@ -125,6 +126,24 @@ body.talk-on:not(.embed) #talk { display: flex; }
 `;
 
 const hex = (n) => `#${n.toString(16).padStart(6, '0')}`;
+
+// Roughly where p ([x, y, z]) is from where you stand, as you'd say it and
+// as the camera faces: "right beside you", "4 m ahead-left", "12 m behind
+// you". For lines heard, and for marks (js/marks.js).
+const fwd = new THREE.Vector3();
+export function whereFrom(player, camera, p) {
+  const dx = p[0] - player.pos.x, dz = p[2] - player.pos.z;
+  const d = Math.hypot(dx, dz);
+  if (d < 1.2) return 'right beside you';
+  camera.getWorldDirection(fwd);
+  const fx = fwd.x, fz = fwd.z;
+  const fl = Math.hypot(fx, fz) || 1;
+  const ahead = (dx * fx + dz * fz) / fl, side = (dx * -fz + dz * fx) / fl;
+  const a = Math.abs(Math.atan2(side, ahead)) * 180 / Math.PI;
+  const lr = side > 0 ? 'right' : 'left';
+  const dir = a < 25 ? 'ahead' : a < 70 ? `ahead-${lr}` : a < 110 ? `to your ${lr}` : a < 155 ? `behind-${lr}` : 'behind you';
+  return `${Math.round(d)} m ${dir}`;
+}
 
 export function createTalk({ presence, player, camera }) {
   const style = document.createElement('style');
@@ -259,19 +278,22 @@ export function createTalk({ presence, player, camera }) {
 
   // --- hearing --------------------------------------------------------------
   const lines = [];   // { el, at }
-  const v = new THREE.Vector3();
-  function where(p) {
-    const dx = p[0] - player.pos.x, dz = p[2] - player.pos.z;
-    const d = Math.hypot(dx, dz);
-    if (d < 1.2) return 'right beside you';
-    camera.getWorldDirection(v);
-    const fx = v.x, fz = v.z;
-    const fl = Math.hypot(fx, fz) || 1;
-    const ahead = (dx * fx + dz * fz) / fl, side = (dx * -fz + dz * fx) / fl;
-    const a = Math.abs(Math.atan2(side, ahead)) * 180 / Math.PI;
-    const lr = side > 0 ? 'right' : 'left';
-    const dir = a < 25 ? 'ahead' : a < 70 ? `ahead-${lr}` : a < 110 ? `to your ${lr}` : a < 155 ? `behind-${lr}` : 'behind you';
-    return `${Math.round(d)} m ${dir}`;
+  const where = (p) => whereFrom(player, camera, p);
+  // Walls muffle (a rule of nature, design: Rules of nature). The server
+  // sends a line to everyone within earshot of where it was said; with a
+  // wall between you and the speaker it carries half as far, and is heard
+  // as through a wall. The wall is looked for here, from your head to theirs,
+  // because the city's walls are in the page, not on the server.
+  const wallRay = new THREE.Raycaster();
+  const ears = new THREE.Vector3(), mouth = new THREE.Vector3();
+  function throughWall(p) {
+    ears.set(player.pos.x, player.pos.y + 1.5, player.pos.z);
+    mouth.set(p[0], p[1] + 1.5, p[2]).sub(ears);
+    const far = mouth.length();
+    if (far < 0.5) return false;
+    wallRay.set(ears, mouth.divideScalar(far));
+    wallRay.far = far - 0.3;
+    return wallRay.intersectObjects(player.all, false).length > 0;
   }
   function addLine(parts, cls = '') {
     const li = document.createElement('li');
@@ -347,11 +369,13 @@ export function createTalk({ presence, player, camera }) {
 
   presence.on('heard', (msg) => {
     const mine = msg.id === presence.me;
+    const wall = !mine && Array.isArray(msg.p) && throughWall(msg.p);
+    if (wall && Math.hypot(msg.p[0] - player.pos.x, msg.p[2] - player.pos.z) > (EARSHOT[msg.vol] ?? EARSHOT.normal) * MUFFLED) return;
     const who = whoSaid(msg, mine);
     const how = msg.vol === 'quiet' ? ', quietly' : msg.vol === 'loud' ? ', loudly' : '';
     addLine([
       ['b', who],
-      ['span', mine ? how : `, ${where(msg.p)}${how}`, 'where'],
+      ['span', mine ? how : `, ${where(msg.p)}${wall ? ', through a wall' : ''}${how}`, 'where'],
       ['span', `: “${msg.text}”`],
     ]);
     bubble(msg);

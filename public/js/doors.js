@@ -45,5 +45,7 @@ export function createDoorSystem() {
     },
     state() { return [...doors].map(([id, d]) => ({ id, open: +d.open01.toFixed(2) })); },
     get count() { return doors.size; },
+    // where a door stands (its marks, js/marks.js), or null if it isn't up
+    at: (id) => doors.get(id)?.at || null,
   };
 }

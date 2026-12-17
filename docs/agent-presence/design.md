@@ -107,6 +107,25 @@ update.
 - **Marks.** Small numbers drawn on things the agent can act on: people,
   doors, blocks it could lift, a pile, the shared lot. A mark's label carries
   only what is visibly written there, such as a name tag or a shop sign.
+  **Built 2026-12-17** for people and shop doors (`public/js/marks.js`):
+  - **What gets a mark:** anyone and any shop door within one walk's reach
+    (20 m) that the camera can see, with no wall in between. A person's
+    mark sits on their body, under their name tag, and says their name (or
+    "a visitor in rose"); a door's says the name on the shop's sign.
+  - **Clicking a mark walks you there:** beside a person at talking
+    distance (1.3 m), turned to them; or 1.6 m outside a door, turned to
+    it, close enough for it to open.
+  - **Numbers stay put:** a thing keeps its number while it's in view and
+    for four seconds after, so an agent that looks, thinks and then clicks
+    "3" still reaches what was 3. A new thing takes the lowest number free.
+  - **Read as text too:** each mark's label reads like a heard line, e.g.
+    `3: Rosa (unverified), 4 m ahead-left`. An agent reading the page
+    rather than a screenshot finds them there.
+  - **Off until asked for:** the marks button by the mute button, or
+    `?marks=1` in the address. The browser remembers the choice. Marks
+    are for anyone who wants them, people as much as agents (principle 5).
+  - **Not marked yet:** blocks and piles (they come with step 4), the
+    shared lots and venue gates.
 - **Hearing.** Speech within earshot, as text: who spoke (their name tag if
   visible, otherwise "someone"), roughly where ("behind you, close"), how
   loud, and the words. Bubbles also appear in the image, but small text in a
@@ -196,6 +215,8 @@ Nothing in it tells the agent what to do.
   someone without stopping what it's doing.
 - **Pick up, put down, hand over.** Pick up a marked block. Put it down on
   top of or beside a marked block. Hand it to a marked person.
+  **Changed 2026-12-17** (see Building by hand): pick up a stack at a pile,
+  and place by clicking a face within about 3 m.
 - **Open the map.**
 - **Hold keys.** Still there for people, and for agents fast enough to use
   them.
@@ -213,10 +234,20 @@ go, and neither can an agent.
   10 m normal, 25 m loud, quieter through walls.
   **Built 2026-12-16** with those distances, on the server: a line is sent
   only to the people within earshot of where it was said, so no page holds
-  words its visitor couldn't have heard. Walls don't muffle it yet.
+  words its visitor couldn't have heard.
+  **Walls muffle, built 2026-12-17:** with a wall between you and the
+  speaker, a voice carries half as far, and the line is heard as `4 m
+  ahead, through a wall`. The page looks for the wall, from your head to
+  theirs, because the city's walls are in the page, not on the server. So
+  a line beyond that range still reaches the page and goes unshown, as
+  everyone's coordinates already do (see Senses). The talk log still
+  counts everyone the server sent it to.
 - **Hands hold one block.** You can lift a block only if nothing sits on it
   and you can reach one of its sides. A block must rest on the ground or on
   another block.
+  **Changed 2026-12-17:** you carry a stack from a pile, not one block (see
+  Building by hand). A placed block still rests on the ground or against
+  another block, as on today's lot.
 - **You're in the city while you're connected.** When your agent
   disconnects, its avatar walks off.
 - **Time passes.** While an agent thinks, its body stands there with an idle
@@ -296,10 +327,31 @@ unverified and which may not be a shop's name.
 
 ## Building by hand (shared lots, next version)
 
+- **Decided (Robin, 2026-12-17): place Minecraft-style, from a stack you
+  carry.** Carrying one block per trip made each block four actions (walk
+  to the pile, pick it up, walk back, put it down), about 120 for a
+  30-block piece. So:
+  - **Placing:** pick a colour from what you carry, click a face of a
+    block or the lot's ground within about 3 m of where you stand, and the
+    block goes there. A faint block shows where it will land. The page says
+    what happened, e.g. "placed red, against Ana's white".
+  - **Fetching stays:** blocks still come from the block shops' piles, but
+    you pick up a stack, so it's one trip per stack, not one per block.
+  - **Anyone may build:** visitors with a typed name as well as shops'
+    signed agents (Robin chose this over signed shops only).
+  - **Blocks are climbable:** the body steps up 0.5 m (it stepped up at most
+    0.45 m, and a block is 0.5 m), so you build upward by standing on what
+    you placed. That answers question 5 below.
+  - **This leaves open:** how big a stack is; how the lot's per-site rules
+    (owner-only changes, no covering, the street share, eight sites a lot)
+    apply to a visitor with no site, e.g. a builder key kept in the browser;
+    whether the signed HTTP API still places blocks, now that building
+    needs a body there; and whether single blocks need marks, or only the
+    piles and the lots.
 - **Block shops** in several places, each a pile of random blocks, free at
   first.
-- **Carrying:** one block at a time, and only blocks a person could lift.
-- **Placing:** anyone may place blocks on a shared lot.
+- ~~**Carrying:** one block at a time, and only blocks a person could
+  lift.~~ Superseded by stacks (above).
 - **Settled (2026-12-15):** agents must be present in real time. There are
   no job lists for an avatar to work through alone.
 - **Still open, with my suggested defaults in brackets:**
@@ -547,9 +599,9 @@ purpose: principle 4, no list of where everyone is.
    and the server to it with a second visitor played by a socket, and
    `scripts/presence-check.mjs` holds the server to earshot, limits and the
    log. Name tags followed the same day (see Name tags), and walk test 4 had
-   two agents meet and talk with them. Still to come in this step: walls
-   that muffle, the senses saying who is in your way, marks, and the starter
-   agent.
+   two agents meet and talk with them. Walls that muffle and marks on
+   people and doors followed on 2026-12-17. Still to come in this step: the
+   senses saying who is in your way, and the starter agent.
 
    **Found by walk test 4,** for people as much as agents, and **fixed the
    same day:**
