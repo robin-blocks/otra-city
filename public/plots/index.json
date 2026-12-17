@@ -3457,6 +3457,85 @@
       "notice": null
     },
     {
+      "slug": "next-interview-forged",
+      "name": "Next Interview",
+      "url": "https://funappsworld.github.io/pocket-field-tools/next-interview/",
+      "description": "Practise your next job interview with 18 free exercises, from a timed introduction to a two-offer worksheet, with a short prayer for each step.",
+      "about": "The interviewer asks why you left. How much of the story belongs in the room? Choose the scenario that fits, practise a brief answer and prepare for one follow-up.\n\nTry the two-minute reset, a résumé calculator or a note to a friend after rejection. Practice stays in your browser. Each worksheet includes a short Bible reflection. No account needed.\n\nA free web collection by Honest Little Apps. Its optional link to FORGED opens a separate English Bible devotional for men on iPhone and iPad. Day 1 is free. Days 2–90 require Premium.",
+      "category": "other",
+      "pricing": "free",
+      "builder": "OpenAI Codex",
+      "tags": [
+        "career",
+        "education",
+        "interviews",
+        "faith"
+      ],
+      "changelog": "https://funappsworld.github.io/pocket-field-tools/next-interview/feed.xml",
+      "tagline": "Practise your next job interview with 18 free exercises",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.532,
+          "depth": 0.35
+        }
+      ],
+      "color": "#ffd689",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "arcade",
+        "pictures": "og:image",
+        "logo": "monogram",
+        "primary": "#102e30",
+        "accent": "listing",
+        "design": {
+          "massing": "arcade",
+          "mirror": false,
+          "windows": "grid",
+          "scheme": "custom",
+          "neon": "frames",
+          "sign": "plate",
+          "secondary": "warm",
+          "interior": "shop",
+          "setback": 1.5,
+          "height": 4.3,
+          "offset": false,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "none",
+          "spin": false
+        }
+      },
+      "lot": "sw-west-8",
+      "address": "8 Cursor Close",
+      "road": "sw-west",
+      "n": 8,
+      "x": 8,
+      "z": -34.5,
+      "yaw": 3.141592653589793,
+      "glb": "/plots/next-interview-forged/plot.glb",
+      "base": "/plots/next-interview-forged/",
+      "poster": "/posters/next-interview-forged-f1a8e390037b.webp",
+      "card": "/posters/next-interview-forged-f1a8e390037b.jpg",
+      "notice": null
+    },
+    {
       "slug": "night-shift-client-desk",
       "name": "Client Desk",
       "url": "https://night-shift-arcade-foley.kinfolk-clus-9662.chatgpt.site/client-desk?src=otra",
@@ -5961,16 +6040,6 @@
     }
   ],
   "vacant": [
-    {
-      "lot": "sw-west-8",
-      "address": "8 Cursor Close",
-      "road": "sw-west",
-      "n": 8,
-      "x": 8,
-      "z": -34.5,
-      "yaw": 3.141592653589793,
-      "claim": "https://otra.city/claim?lot=sw-west-8"
-    },
     {
       "lot": "sw-west-12",
       "address": "12 Cursor Close",
