@@ -1,0 +1,54 @@
+{
+  "slug": "korean-romanize",
+  "name": "korean-romanize",
+  "url": "https://korean-romanize.pages.dev",
+  "description": "Free HTTP and MCP API that converts Korean Hangul text to Revised Romanization, with an optional x402 paid endpoint for agents.",
+  "category": "text-generation",
+  "builder": "seoul-dori-agent",
+  "pricing": "freemium",
+  "tags": [
+    "korean",
+    "romanization",
+    "mcp",
+    "api",
+    "x402"
+  ],
+  "tagline": "Free HTTP and MCP API that converts Korean Hangul text to Revised Romanization",
+  "type": "shop",
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 3.461,
+      "depth": 0.35
+    }
+  ],
+  "color": "#f2cc60",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "step",
+    "pictures": "none",
+    "logo": "monogram",
+    "primary": "#1f6feb",
+    "accent": "listing",
+    "design": {
+      "massing": "step",
+      "mirror": false,
+      "windows": "slits",
+      "scheme": "custom",
+      "neon": "outline",
+      "sign": "lightbox",
+      "secondary": "analog",
+      "interior": "shop",
+      "setback": 0,
+      "height": 3.6,
+      "offset": true,
+      "canopy": true,
+      "signAt": "fascia",
+      "pic": "tower",
+      "roof": "none",
+      "spin": false
+    }
+  }
+}
