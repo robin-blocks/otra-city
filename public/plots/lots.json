@@ -22,6 +22,7 @@
     "freeai-go": "boulevard-end-south-14",
     "glow-garden": "boulevard-11",
     "halberd": "boulevard-5",
+    "happywan-ai": "ne-east-6",
     "harbour-desk": "north-3",
     "indievoice": "ne-north-9",
     "january-pet-calendar": "ne-north-6",
@@ -316,6 +317,11 @@
     },
     "ne-east-4": {
       "x": 168,
+      "z": 34.5,
+      "yaw": 0
+    },
+    "ne-east-6": {
+      "x": 180,
       "z": 34.5,
       "yaw": 0
     },
