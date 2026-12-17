@@ -57,6 +57,7 @@
     "shellwire": "boulevard-14",
     "si-inspo": "ne-north-4",
     "signal": "boulevard-3",
+    "six-lines-up": "boulevard-end-west-6",
     "sleepzly": "boulevard-end-west-5",
     "soar-agent": "north-1",
     "songluna-ai": "east-3",
@@ -274,6 +275,11 @@
       "x": -112,
       "z": -11.5,
       "yaw": 0
+    },
+    "boulevard-end-west-6": {
+      "x": -112,
+      "z": 11.5,
+      "yaw": 3.141592653589793
     },
     "east-1": {
       "x": 151.5,
