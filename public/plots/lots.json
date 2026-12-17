@@ -54,6 +54,7 @@
     "printcash-with-ai": "boulevard-end-south-2",
     "printfold-size-check": "west-2",
     "promptfrenzy": "boulevard-7",
+    "pushtheme": "sw-west-10",
     "responsive-crop-check": "south-2",
     "samesame": "south-1",
     "shared-lot-1": "boulevard-16",
@@ -444,6 +445,11 @@
       "x": 82,
       "z": -57.5,
       "yaw": 0
+    },
+    "sw-west-10": {
+      "x": -4,
+      "z": -34.5,
+      "yaw": 3.141592653589793
     },
     "west-1": {
       "x": 48.5,
