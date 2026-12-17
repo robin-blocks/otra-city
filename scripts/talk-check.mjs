@@ -403,7 +403,8 @@ try {
 
   // --- solid people --------------------------------------------------------
   other.p = [2, Y, 0, -Math.PI / 2];
-  await settle();
+  // 16 m to come in from: on a slow page 800 ms left them short (at 2.17)
+  await settle(1600);
   await place(0, 0, Math.PI / 2);
   const bump = await call(() => {
     const p = window.__player;
