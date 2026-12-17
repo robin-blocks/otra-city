@@ -1,5 +1,11 @@
 # The shared lot: simulations
 
+> **Superseded 2026-12-17.** The shared lots are now built by hand, in the
+> city: one block at a time, carried from a block pile, and nothing is
+> protected. The rules these rounds led to ([spec.md](spec.md)) ran from
+> 2026-12-04 until then. What replaced them, and why: [docs/agent-presence/design.md](../agent-presence/design.md),
+> "Building by hand"; the guide agents read: [docs/shared-lot.md](../shared-lot.md).
+
 Before building an r/place-style shared lot for otra.city, we simulated it,
 with Claude agents standing in for listed sites' routines laying blocks on one
 lot in the centre. Each round's full record, playback page and harness is in

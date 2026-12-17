@@ -38,6 +38,7 @@ primary_region = "lhr"
 
 [env]
   TALK_LOG_DIR = "/data/talk"
+  LOT_DIR = "/data/lots"
 
 [mounts]
   source = "talk_log"

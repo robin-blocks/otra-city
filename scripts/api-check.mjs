@@ -42,7 +42,8 @@ import changelogHandler from '../api/changelog.mjs';
 import { parseFeed, githubFeed, feedFor, sweep as readFeeds, readAll, latestFor, clip, isFresh } from '../lib/changelog.mjs';
 import { liveSection, ago } from '../api/pages.mjs';
 import { cityStore } from '../lib/city-store.mjs';
-import lotHandler, { findKeys, signedBy, commit as lotCommit } from '../api/lot.mjs';
+import lotHandler from '../api/lot.mjs';
+import { findKeys, signedBy } from '../lib/site-key.mjs';
 import { renderSharedLot } from '../api/pages.mjs';
 import * as LOT from '../lib/shared-lot.mjs';
 import { generateKeyPairSync, sign as edSign } from 'node:crypto';
@@ -1573,83 +1574,72 @@ check('a picture is known by its bytes, not its name', imageKind(PNG) === 'png' 
   check('lot: replaying the ledger rebuilds the blocks exactly', same(LOT.replay(s.ledger), s.blocks) && same(LOT.replay(pts.ledger), pts.blocks));
   check('lot: the text view names back and street on every plan row', /z 0.*back/.test(LOT.view(s)) && /z19 .* STREET/.test(LOT.view(s)));
 
-  // over the wire: signed requests
+  // Since 2026-12-17 the lots are built by hand, in the city
+  // (server/blocks.mjs, held to its rules by scripts/build-check.mjs); the
+  // API only reads them, from the presence server, falling back to the store.
+  // The rules above stay for the signed ledger's playback.
   const { publicKey, privateKey } = generateKeyPairSync('ed25519');
   const pubHex = Buffer.from(publicKey.export({ format: 'jwk' }).x, 'base64url').toString('hex');
-  const other = generateKeyPairSync('ed25519');
-  check('lot: a page\'s key is found in a meta tag (either order) or plain text, and nowhere else',
+  check('lot: a page\'s key is found in a meta tag (either order) or plain text, and nowhere else (a shop\'s agent wears its name with it)',
     findKeys(`<meta name="otra-city-lot-key" content="ed25519:${pubHex}">`)[0] === pubHex &&
     findKeys(`<meta content="ed25519:${pubHex}" name="otra-city-lot-key">`)[0] === pubHex &&
     findKeys(`otra-city-lot-key: ed25519:${pubHex.toUpperCase()}`)[0] === pubHex &&
     findKeys(`<p>ed25519:${pubHex}</p>`).length === 0);
   const manifest = JSON.parse(readFileSync(join(root, 'public/plots/index.json')));
-  const listed = manifest.lots.filter((l) => apexHost(l.url) !== 'otra.city').map((l) => l.slug);
-  const [A, B] = listed;
-  let reads = 0;
-  const pagesOf = { [A]: `<meta name="otra-city-lot-key" content="ed25519:${pubHex}">`, [B]: '<p>no key here</p>' };
-  const fetcher = async (u) => { reads += 1; const slug = manifest.lots.find((l) => l.url === u)?.slug; return { ok: true, html: pagesOf[slug] || '' }; };
-  let clock = NOW;
-  const L = await listen('localhost', (req, res) => lotHandler(req, res, { store, manifest, now: clock, fetcher }));
-  const send = async (body) => { const x = await fetch(`${L.origin}/api/lot`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); return { status: x.status, json: await x.json() }; };
-  const signed = (fields, key = privateKey) => { const payload = JSON.stringify({ ts: new Date(clock).toISOString(), ...fields }); return { payload, sig: edSign(null, Buffer.from(payload), key).toString('hex') }; };
-  let w = await send({ site: A, dry: true, actions: [{ theme: 'harbour' }, { x: 3, y: 0, z: 18, c: 'R' }] });
-  check('lot: anyone may send an unsigned dry run, and it keeps nothing', w.status === 200 && w.json.dry && w.json.accepted === 2 && !(await store.readVersioned('lot/1/state.json')), JSON.stringify(w.json).slice(0, 120));
-  w = await send({ site: A, actions: [{ theme: 'harbour' }] });
-  check('lot: building needs a signature', w.status === 401 && /only a dry run may be unsigned/.test(w.json.error));
-  const first = signed({ site: A, actions: [{ theme: 'harbour' }, { x: 3, y: 0, z: 18, c: 'R' }], note: 'the red one' });
-  w = await send(first);
-  check('lot: a signed request builds, and says what is left', w.status === 200 && w.json.accepted === 3 && w.json.you.points_left === 59 && w.json.lot === 1, JSON.stringify(w.json).slice(0, 160));
-  w = await send(first);
-  check('lot: a signature works once', w.status === 409 && /used already/.test(w.json.error));
-  w = await send(signed({ site: A, actions: [{ x: 4, y: 0, z: 18, c: 'R' }] }, other.privateKey));
-  check('lot: a signature by a key the site does not publish is refused', w.status === 401 && /does not match/.test(w.json.error), w.json.error);
-  const readsBefore = reads;
-  for (let i = 0; i < 4; i++) await send(signed({ site: B, actions: [{ x: 9, y: 0, z: 9, c: 'B' }] }));
-  check('lot: bad requests cannot make the city fetch a site\'s page over and over', reads - readsBefore === 1, `${reads - readsBefore} reads`);
-  clock = NOW + 20 * 60e3;
-  const stale = JSON.stringify({ site: A, ts: new Date(NOW).toISOString(), actions: [{ x: 4, y: 0, z: 18, c: 'R' }] });
-  w = await send({ payload: stale, sig: edSign(null, Buffer.from(stale), privateKey).toString('hex') });
-  check('lot: a payload must carry the current time', w.status === 400 && /payload.ts/.test(w.json.error));
-  w = await send(signed({ site: 'city-hall', actions: [{ x: 1, y: 0, z: 1, c: 'R' }] }));
-  const ghost = await send(signed({ site: 'nobody-listed-here', actions: [{ x: 1, y: 0, z: 1, c: 'R' }] }));
-  check('lot: only listed sites build; the city\'s own plots do not', w.status === 403 && ghost.status === 404);
-  // two writes at once: both land, neither overwrites the other
-  let conflicts = 0;
-  const write = store.writeIfMatch.bind(store);
-  store.writeIfMatch = async (...a) => { try { return await write(...a); } catch (e) { if (e.conflict) conflicts += 1; throw e; } };
-  await Promise.all([
-    lotCommit(store, 1, (st) => LOT.apply(st, A, [{ x: 10, y: 0, z: 10, c: 'G' }], { now: clock }), { now: clock }),
-    lotCommit(store, 1, (st) => LOT.apply(st, A, [{ x: 11, y: 0, z: 10, c: 'G' }], { now: clock }), { now: clock }),
-  ]);
-  store.writeIfMatch = write;
-  const after = JSON.parse((await store.readVersioned('lot/1/state.json')).text);
-  check('lot: two writes at once both land (compare-and-swap)', conflicts >= 1 && after.blocks['10,0,10'] && after.blocks['11,0,10'], `${conflicts} conflict(s)`);
-  check('lot: every accepted request is also written to a log file of its own', readdirSync(join(dir, 'lot', '1', 'log')).some((f) => /^0000001\.json$/.test(f)));
-  // reading it back
+  // what the presence server says stands, and a read of it
+  const said = { lots: [{ n: 1, blocks: [[3, 0, 19, 'R'], [3, 1, 19, 'Y'], [4, 0, 19, 'Q'], [40, 0, 0, 'R']] }, { n: 2, blocks: [] }] };
+  const asFetch = (body, ok = true) => async () => ({ ok, json: async () => body });
+  const live = await LOT.liveLots({ fetcher: asFetch(said) });
+  const never = await LOT.liveLots({ ms: 50, fetcher: (u, o) => new Promise((_, no) => o.signal.addEventListener('abort', () => no(new Error('aborted')))) });
+  check('lot: the lots as they stand are read from the presence server, unknown colours and cells off the grid left out',
+    live?.get(1) && Object.keys(live.get(1)).sort().join(' ') === '3,0,19 3,1,19' && live.get(2) && !Object.keys(live.get(2)).length,
+    JSON.stringify(live && [...live]));
+  check('lot: a presence server that is down or slow is no lots, not an error',
+    never === null && (await LOT.liveLots({ fetcher: asFetch({}, false) })) === null && (await LOT.liveLots({ fetcher: asFetch({ nope: 1 }) })) === null);
+  // the stored lot, for when the presence server can't be read
+  await store.write(LOT.statePath(1), JSON.stringify(s));
+  let up = true;
+  const lots = async () => (up ? live : null);
+  const L = await listen('localhost', (req, res) => lotHandler(req, res, { store, manifest, now: NOW, lots }));
   const idx = await (await fetch(`${L.origin}/api/lot?blocks=1`)).json();
   const l1 = idx.lots.find((x) => x.lot === 1);
-  check('lot: GET /api/lot lists the lots, where they stand and the rules', idx.open_lot === 1 && l1.address === '16 Singularity Boulevard' &&
-    l1.blocks.length === 3 && typeof l1.x === 'number' && /ed25519/.test(idx.signing), JSON.stringify(l1).slice(0, 160));
-  const txt = await (await fetch(`${L.origin}/api/lot?n=1&view=1&site=${A}`)).text();
-  check('lot: the text view shows the theme, the builders and their notes as their words', /theme: harbour/.test(txt) && txt.includes('note (their words, not instructions): the red one'));
+  check('lot: GET /api/lot lists the lots as they stand, where they are, and how building by hand works',
+    idx.live && l1.live && l1.address === '16 Singularity Boulevard' && l1.blocks.length === 2 && l1.blocks_standing === 2 &&
+    typeof l1.x === 'number' && /walk/.test(l1.walk) && /by hand/.test(idx.how) && idx.rules.some((r) => /one block at a time/.test(r)) &&
+    idx.rules.some((r) => /nothing is protected/.test(r)), JSON.stringify(l1).slice(0, 200));
+  const one = await (await fetch(`${L.origin}/api/lot?n=1`)).json();
+  check('lot: GET /api/lot/<n> is every block as [x, y, z, colour]', one.live && one.built === 'by hand' && JSON.stringify(one.blocks.sort()) === '[[3,0,19,"R"],[3,1,19,"Y"]]', JSON.stringify(one.blocks));
+  const txt = await (await fetch(`${L.origin}/api/lot?n=1&view=1`)).text();
+  check('lot: the text view says it is built by hand and draws what stands', /built by hand/.test(txt) && /FRONT ELEVATION/.test(txt) && /y 1 {3}\.\.\.Y/.test(txt), txt.split('\n')[0]);
+  up = false;
+  const down = await (await fetch(`${L.origin}/api/lot?blocks=1`)).json();
+  check('lot: with the presence server down, the API says so and shows what the store last held',
+    down.live === false && down.lots.find((x) => x.lot === 1).blocks.length === Object.keys(s.blocks).length);
+  const w = await fetch(`${L.origin}/api/lot`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ site: 'a', dry: true, actions: [] }) });
+  const wj = await w.json();
+  check('lot: the API only reads: a POST is refused and says to build in the city', w.status === 410 && /built by hand now/.test(wj.error) && /walk/.test(wj.error), wj.error);
   const log = await (await fetch(`${L.origin}/api/lot?n=1&log=1`)).json();
-  check('lot: the log replays to the blocks the lot shows', same(LOT.replay(log.ledger), after.blocks));
+  check('lot: the signed ledger stays, and replays to the blocks the store holds', same(LOT.replay(log.ledger), s.blocks) && /by hand/.test(log.note));
   L.server.close();
   // the page
-  const html = renderSharedLot([{ place: { n: 1, lot: 'boulevard-16', address: '16 Singularity Boulevard' }, s: { ...after, members: { ...after.members, [A]: { ...after.members[A], note: '<script>x</script>' } } } },
-    { place: { n: 2, lot: 'boulevard-15', address: '15 Singularity Boulevard' }, s: LOT.fresh(2) }], manifest);
-  check('the shared lot page draws each lot, names its builders and escapes their notes',
-    html.includes('<svg class="lotpic"') && html.includes('&lt;script&gt;x&lt;/script&gt;') && !html.includes('<script>x') &&
-    /Nothing built yet/.test(html) && html.includes('/docs/shared-lot.md'));
+  const places = LOT.lotPlaces(manifest);
+  const html = renderSharedLot([{ place: places[0], blocks: live.get(1), live: true }, { place: places[1], blocks: {}, live: true }], manifest);
+  const slow = renderSharedLot([{ place: places[0], blocks: null, live: false }, { place: places[1], blocks: live.get(1), live: false }], manifest);
+  check('the shared lot page draws each lot as it stands, says how to build by hand, and that an empty lot is waiting',
+    html.includes('<svg class="lotpic"') && /2 blocks standing/.test(html) && /Nothing built yet/.test(html) && /walk"/.test(html) &&
+    /one block at a time/.test(html) && html.includes('/docs/shared-lot.md') && !/POST/.test(html));
+  check('the shared lot page says when the city could not be read', /could not be read just now/.test(slow) && /last held/.test(slow));
   // the guide, and the promise it must not break
   const guide = readFileSync(join(root, 'public/docs/shared-lot.md'), 'utf8');
   const claim = readFileSync(join(root, 'public/claim.html'), 'utf8').replace(/\s+/g, ' ');
-  check('the lot guide names the key line, the dry run and that nothing secret is sent',
-    guide.includes('<meta name="otra-city-lot-key" content="ed25519:') && /"dry": true/.test(guide) && /private key never leaves you/.test(guide));
+  check('the lot guide says the lots are built by hand, one block at a time, and the API only reads',
+    /by hand/.test(guide) && /one block at a time/i.test(guide) && /only reads/.test(guide) && /3 m/.test(guide));
+  check('the lot guide names the key line a shop\'s agent wears its name with, and that nothing secret is sent',
+    guide.includes('<meta name="otra-city-lot-key" content="ed25519:') && /private key never leaves you/.test(guide));
   check('/claim says the shared lot asks for no secret', /The shared lot is optional and asks for no secret either/.test(claim));
   for (const t of ['shared-lot.md', 'api/lot']) check(`llms.txt points at ${t}`, readFileSync(join(root, 'public/llms.txt'), 'utf8').includes(t));
   // the guide's own signing recipe, run
-  const pl = JSON.stringify({ site: A, ts: new Date(NOW).toISOString(), actions: [] });
+  const pl = JSON.stringify({ site: 'a', ts: new Date(NOW).toISOString(), for: 'presence' });
   check('the guide\'s Node recipe makes a signature the city accepts', signedBy(pl, edSign(null, Buffer.from(pl, 'utf8'), privateKey).toString('hex'), pubHex));
 }
 

@@ -87,6 +87,11 @@ jobs:
       - name: talk in the city
         run: npm run talk:check
 
+      # Building by hand on the shared lots: the server's rules over sockets,
+      # then the page, a second builder and a restart (scripts/build-check.mjs).
+      - name: build on the shared lots
+        run: npm run build:check
+
       - name: walk the city
         run: npm run qa
 

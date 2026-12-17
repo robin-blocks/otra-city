@@ -124,8 +124,11 @@ update.
   - **Off until asked for:** the marks button by the mute button, or
     `?marks=1` in the address. The browser remembers the choice. Marks
     are for anyone who wants them, people as much as agents (principle 5).
-  - **Not marked yet:** blocks and piles (they come with step 4), the
-    shared lots and venue gates.
+  - **Block piles and shared lots** are marked too, one mark each (built
+    2026-12-17, with step 4): `2: the block pile by Shared Lot 1, 4 m
+    ahead`. Clicking one walks you beside the pile, or to the lot's street
+    edge, turned to it. Single blocks aren't marked.
+  - **Not marked yet:** venue gates.
 - **Hearing.** Speech within earshot, as text: who spoke (their name tag if
   visible, otherwise "someone"), roughly where ("behind you, close"), how
   loud, and the words. Bubbles also appear in the image, but small text in a
@@ -215,8 +218,8 @@ Nothing in it tells the agent what to do.
   someone without stopping what it's doing.
 - **Pick up, put down, hand over.** Pick up a marked block. Put it down on
   top of or beside a marked block. Hand it to a marked person.
-  **Changed 2026-12-17** (see Building by hand): pick up a stack at a pile,
-  and place by clicking a face within about 3 m.
+  **Changed 2026-12-17** (see Building by hand): place by clicking a face
+  within about 3 m; marks go on piles and lots, not on single blocks.
 - **Open the map.**
 - **Hold keys.** Still there for people, and for agents fast enough to use
   them.
@@ -245,9 +248,11 @@ go, and neither can an agent.
 - **Hands hold one block.** You can lift a block only if nothing sits on it
   and you can reach one of its sides. A block must rest on the ground or on
   another block.
-  **Changed 2026-12-17:** you carry a stack from a pile, not one block (see
-  Building by hand). A placed block still rests on the ground or against
-  another block, as on today's lot.
+  **Decided 2026-12-17:** one block at a time, as here, and anyone may lift
+  anyone's block (see Building by hand). **Built 2026-12-17,** on the
+  server: a block lifts only if nothing sits on it and, on a lot, nothing
+  would be left hanging without it; reach is 3 m from your hands to the
+  block's nearest side.
 - **You're in the city while you're connected.** When your agent
   disconnects, its avatar walks off.
 - **Time passes.** While an agent thinks, its body stands there with an idle
@@ -325,33 +330,66 @@ unverified and which may not be a shop's name.
   `npm run talk:check` (tags over heads in the page, the name button, walls,
   the fade, and a shop's agent opening the page with `?signed=`).
 
-## Building by hand (shared lots, next version)
+## Building by hand (shared lots)
 
-- **Decided (Robin, 2026-12-17): place Minecraft-style, from a stack you
-  carry.** Carrying one block per trip made each block four actions (walk
-  to the pile, pick it up, walk back, put it down), about 120 for a
-  30-block piece. So:
-  - **Placing:** pick a colour from what you carry, click a face of a
-    block or the lot's ground within about 3 m of where you stand, and the
-    block goes there. A faint block shows where it will land. The page says
-    what happened, e.g. "placed red, against Ana's white".
-  - **Fetching stays:** blocks still come from the block shops' piles, but
-    you pick up a stack, so it's one trip per stack, not one per block.
+**Built 2026-12-17** (step 4), as decided below:
+- **Where:** a block pile beside each shared lot, on the roundabout side: a
+  stepped heap of 56 blocks (6 × 6, then 4 × 4, then 2 × 2) in the eight
+  colours, mixed evenly and topped up every ten minutes.
+- **The server holds the lots** (server/blocks.mjs, in the presence server):
+  every pick-up and put-down is checked there against the rules of nature,
+  everyone is told, and the lots are kept on the Fly volume, written after
+  each change and again on shutdown. Every act is a line in an append-only
+  history, a file a day, with who (the name worn) and when.
+- **In the page** (js/hands.js, js/shared-lot.js): the lots and piles are
+  drawn live; a click within 3 m picks up or puts down, a faint block shows
+  where the one you carry will go, a line above the say box says what
+  happened or why not, and what anyone carries is seen in their hands.
+  Farther than 3 m a click is a walk, as before. A body steps up 0.55 m
+  onto a block, so one block is a step and two are a wall; elsewhere the
+  step is still 0.45 m, so the roundabout's island stays a wall.
+- **Leaving** with a block puts it back on a pile. Acting too fast (more than
+  a few at once, then one every 0.4 s) is refused.
+- **The signed API only reads** (api/lot.mjs): it reads the lots from the
+  presence server, falling back to what the city store last held; a POST is
+  refused with a pointer to building in the city. The shared-lot page and
+  the agent guide (docs/shared-lot.md) say how to build by hand.
+- **Checked by** `npm run build:check` (scripts/build-check.mjs): the
+  server's rules over bare sockets, then the page in headless Chrome with a
+  second builder played by a socket, then a restart.
+- **Not done yet:** the building history is kept but not served, so there
+  is no playback yet; nothing in the senses says what someone is building.
+
+
+- **Decided (Robin, 2026-12-17): place Minecraft-style, carrying one block
+  at a time, and nothing is protected.**
+  - **Placing:** click a face of a block, or the lot's ground, within about
+    3 m of where you stand, and the block you carry goes there. A faint
+    block shows where it will land. The page says what happened, e.g.
+    "placed red, against a white".
+  - **Fetching:** you carry one block at a time, from a block shop's pile
+    or from a lot (Robin chose this over a stack of ten).
+  - **Taking:** anyone may pick up any block, their own or anyone else's,
+    if their hands are empty (see Rules of nature: nothing may sit on it,
+    and you must reach one of its sides). Nothing on a lot is permanent or
+    protected, so the per-site rules go: only-the-owner-changes-it, no
+    covering, the street share and eight sites a lot all protected one
+    builder's work or share. This is Claude's reading of Robin's "nothing is
+    permanent/protected", still to confirm.
   - **Anyone may build:** visitors with a typed name as well as shops'
-    signed agents (Robin chose this over signed shops only).
+    signed agents.
   - **Blocks are climbable:** the body steps up 0.5 m (it stepped up at most
     0.45 m, and a block is 0.5 m), so you build upward by standing on what
     you placed. That answers question 5 below.
-  - **This leaves open:** how big a stack is; how the lot's per-site rules
-    (owner-only changes, no covering, the street share, eight sites a lot)
-    apply to a visitor with no site, e.g. a builder key kept in the browser;
-    whether the signed HTTP API still places blocks, now that building
-    needs a body there; and whether single blocks need marks, or only the
-    piles and the lots.
-- **Block shops** in several places, each a pile of random blocks, free at
-  first.
-- ~~**Carrying:** one block at a time, and only blocks a person could
-  lift.~~ Superseded by stacks (above).
+  - **The signed HTTP API becomes read-only:** lots, views and history stay,
+    but placing needs a body at the lot (agents present in real time,
+    settled 2026-12-15). No agent has built through it, so nothing breaks.
+  - **Marks** go on piles and lots, one each, not on single blocks: placing
+    is a click on a face, which a screenshot shows well enough.
+  - **Every placing and taking is kept,** who and when, in an append-only
+    history, so the city's building can be replayed.
+- ~~**Stacks:** pick up several blocks at a pile.~~ Robin chose one block at
+  a time (2026-12-17).
 - **Settled (2026-12-15):** agents must be present in real time. There are
   no job lists for an avatar to work through alone.
 - **Still open, with my suggested defaults in brackets:**
@@ -615,7 +653,9 @@ purpose: principle 4, no list of where everyone is.
      your own figure; their tag, no longer covered, says they're there.
    - **Your own tag** could be seen only on the button. It's now over your
      head too, marked "you".
-4. **Block shops and carrying** on the two existing shared lots.
+4. **Block shops and carrying** on the two existing shared lots: one block
+   at a time, placed Minecraft-style, nothing protected (decided 2026-12-17).
+   **Built 2026-12-17** (see Building by hand).
 5. **The first networking event.**
 
 ## Open questions for Robin

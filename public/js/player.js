@@ -16,6 +16,9 @@ import { planGrid, blockTriangle, findWay } from './clearpath.mjs';
 
 const UP = new THREE.Vector3(0, 1, 0);
 const DOWN = new THREE.Vector3(0, -1, 0);
+// how high a body steps up onto a shared-lot block: one block, 0.5 m, with a
+// little over for a top that sits a hair high
+const BLOCK_STEP = 0.55;
 const KEYS = new Set([
   'KeyW', 'KeyA', 'KeyS', 'KeyD',
   'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
@@ -101,12 +104,16 @@ function shutMesh(g, geo, m, lo, hi, r) {
     blockTriangle(g, _ta.x, _ta.z, _tb.x, _tb.z, _tc.x, _tc.z, r);
   }
 }
-function shutCells(g, objects, lo, hi, r) {
+// `feet`: a shared-lot block whose top is within a step of the feet is
+// ground to walk onto, not a wall to plan round (Building by hand)
+function shutCells(g, objects, lo, hi, r, feet = -Infinity) {
   for (const o of objects) {
     if (!o.geometry?.attributes?.position || o.userData.door) continue;
     if (o.isInstancedMesh) {
+      const step = o.userData.step;
       for (let k = 0; k < o.count; k++) {
         o.getMatrixAt(k, _mi);
+        if (step && _mi.elements[13] + step / 2 - feet <= BLOCK_STEP) continue;
         shutMesh(g, o.geometry, _m.multiplyMatrices(o.matrixWorld, _mi), lo, hi, r);
       }
     } else {
@@ -250,7 +257,7 @@ export class PlayerController {
     const lo = this.pos.y + hs[0] - 0.02, hi = this.pos.y + hs[hs.length - 1] + 0.02;
     // the body's half-width, and half a cell's diagonal, so a way through
     // open cells keeps the whole body clear
-    shutCells(g, this.all, lo, hi, this.radius + g.cell * Math.SQRT1_2);
+    shutCells(g, this.all, lo, hi, this.radius + g.cell * Math.SQRT1_2, this.pos.y);
     shutCells(g, this.people, lo, hi, this.radius + g.cell * Math.SQRT1_2);
     return findWay(g, this.pos.x, this.pos.z, x, z, { free: (px, pz) => this.inBounds(px, pz) });
   }
@@ -493,6 +500,18 @@ export class PlayerController {
   // test 3, docs/agent-presence/walk-test-3.md). A side ray stops the body as
   // far back as a middle one does: square shoulders, a little more careful
   // than the round body the grid in clearWay plans round.
+  // Shared-lot blocks are climbable (docs/agent-presence/design.md, Building
+  // by hand): a body steps up one block, 0.5 m, where elsewhere it steps up
+  // less than 0.45. True for a hit on a block whose top is within that step
+  // of the feet.
+  stepsOnto(hit) {
+    const step = hit.object.userData?.step;
+    if (!step || hit.instanceId == null) return false;
+    hit.object.getMatrixAt(hit.instanceId, this._stepM || (this._stepM = new THREE.Matrix4()));
+    const top = this._stepM.elements[13] + step / 2;
+    return top - this.pos.y <= BLOCK_STEP;
+  }
+
   castAxis(dir, dist) {
     let allowed = dist;
     if (!this.castRays) {
@@ -502,7 +521,10 @@ export class PlayerController {
     for (const [s, h] of this.castRays) {
       this.ray.set(new THREE.Vector3(this.pos.x + dir.z * s, this.pos.y + h, this.pos.z - dir.x * s), dir);
       this.ray.far = dist + this.radius;
-      let hit = this.ray.intersectObjects(this.all, false)[0];
+      // a block whose top is within a step is walked onto, not into: the
+      // ground snap below lifts the body onto it (only blocks: an island's
+      // kerb is kept taller than a step on purpose, js/roads.js)
+      let hit = this.ray.intersectObjects(this.all, false).find((x) => !this.stepsOnto(x));
       if (this.people.length) {
         const someone = this.ray.intersectObjects(this.people, false)[0];
         if (someone && (!hit || someone.distance < hit.distance)) hit = someone;
@@ -725,7 +747,8 @@ export class PlayerController {
       this.ray.far = 4;
       const hit = this.ray.intersectObjects(this.all, false)[0];
       const gy = hit ? hit.point.y : 0;
-      if (gy - this.pos.y < 0.45) this.pos.y += (gy - this.pos.y) * (1 - Math.exp(-25 * dt));
+      const step = hit?.object.userData?.step ? BLOCK_STEP : 0.45;
+      if (gy - this.pos.y < step) this.pos.y += (gy - this.pos.y) * (1 - Math.exp(-25 * dt));
     }
 
     // face movement direction (shortest arc)
