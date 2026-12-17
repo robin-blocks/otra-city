@@ -44,6 +44,7 @@
     "muwen-ultra": "ne-east-3",
     "myseasonhue": "boulevard-13",
     "naizi": "boulevard-end-south-20",
+    "night-shift-client-desk": "boulevard-end-west-8",
     "pagepep": "boulevard-end-south-12",
     "pasteguard": "boulevard-2",
     "photogenerai": "east-4",
@@ -286,6 +287,11 @@
       "x": -124,
       "z": -11.5,
       "yaw": 0
+    },
+    "boulevard-end-west-8": {
+      "x": -124,
+      "z": 11.5,
+      "yaw": 3.141592653589793
     },
     "east-1": {
       "x": 151.5,
