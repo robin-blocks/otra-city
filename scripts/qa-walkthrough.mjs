@@ -737,27 +737,39 @@ await check('walking the street never changes the light count or recompiles', as
   await teleport(west[0], west[1], faceYaw(-blvd.ux, -blvd.uz));
   await walk(20);                                  // warm pass: everything compiles once
   await teleport(blvd.a[0] + blvd.ux * (blvd.trimA + 1), blvd.a[1] + blvd.uz * (blvd.trimA + 1), faceYaw(blvd.ux, blvd.uz));
-  return call(() => {
-    const c = window.__city, p = window.__player;
+  await call(() => {
+    const c = window.__city;
     c.pause();
     c.step(30, 1 / 60);
-    const programs = new Set([c.renderer.info.programs.length]);
-    const totals = new Set();
-    const points = new Set();
-    p.setStick(0, 1);
-    for (let i = 0; i < 80; i++) {
-      c.step(15, 1 / 60);
-      let all = 0, pt = 0;
-      c.scene.traverse((o) => { if (o.isLight && o.visible) { all += 1; if (o.isPointLight) pt += 1; } });
-      totals.add(all); points.add(pt);
-      programs.add(c.renderer.info.programs.length);
-    }
-    p.setStick(0, 0);
+    window.__lightWalk = { programs: [c.renderer.info.programs.length], totals: [], points: [] };
+    window.__player.setStick(0, 1);
+  });
+  // 80 drawn frames, ten to a call: one call of all 80 took about a minute
+  // on CI's software renderer at 120 lots, the whole of a call's budget, and
+  // a call that runs over comes back as DevTools' "Internal error". The
+  // clock stays paused between calls, so it is the same walk.
+  for (let k = 0; k < 8; k++) {
+    await call(() => {
+      const c = window.__city, w = window.__lightWalk;
+      for (let i = 0; i < 10; i++) {
+        c.step(15, 1 / 60);
+        let all = 0, pt = 0;
+        c.scene.traverse((o) => { if (o.isLight && o.visible) { all += 1; if (o.isPointLight) pt += 1; } });
+        w.totals.push(all); w.points.push(pt);
+        w.programs.push(c.renderer.info.programs.length);
+      }
+    });
+  }
+  return call(() => {
+    const c = window.__city, w = window.__lightWalk;
+    delete window.__lightWalk;
+    window.__player.setStick(0, 0);
     c.resume();
+    const totals = new Set(w.totals), points = new Set(w.points), programs = new Set(w.programs);
     return {
       // The scene total also carries the avatar's fill and anything a venue is
       // streaming; what the pool promises is that the number never MOVES.
-      ok: totals.size === 1 && points.size === 1 && programs.size === 1,
+      ok: w.totals.length === 80 && totals.size === 1 && points.size === 1 && programs.size === 1,
       lightCounts: [...totals], pointLights: [...points], pool: c.lights.stats().pool, programs: [...programs],
     };
   });
