@@ -7,7 +7,19 @@
 // - Carrying, click a block's face, or a lot's ground, within reach, and the
 //   block you carry goes there. A faint block shows where it will land while
 //   the pointer is over a spot it can go.
-// - Further than reach, a click is a walk, as anywhere in the city.
+// - Further than reach, a click on a block, or on a spot a carried block
+//   could go, walks you to within reach of it: a step short and to one side,
+//   so your own back doesn't hide it from the camera, turned the way you came.
+//   The line says you're walking closer, then that you're close enough, and
+//   the block (or the spot) is outlined until you click again or walk off.
+//   A click there now picks it up or puts it down. Walk test 5
+//   (docs/agent-presence/walk-test-5.md) found the 3 m couldn't be judged
+//   from a picture: 11 clicks meant to build walked instead, with no word
+//   why, and one walked up on top of the block it meant to build on.
+// - A shift-click is always a walk (a run), never building: the way to step
+//   about on a lot with a block in your hands.
+// - Pointing at a block (a mouse, not a touch) names it in the line, "a grey
+//   block: click to pick it up": colours are hard to tell apart at night.
 //
 // The presence server decides (server/blocks.mjs) and says what happened, in
 // a line above the say box: "put a red block against a white block, on
@@ -33,7 +45,11 @@ const CSS = `
 #hands.no { border-color: #ff2e88; }
 `;
 
-export function createHands({ scene, camera, player, presence, blocks }) {
+// `walk(x, z, {face})` walks the body to a spot as a mark does (index.html),
+// true if it set off. `seeThrough` is what else hides a block from the camera
+// besides what you bump into: the info boards and the like (index.html's
+// interactables).
+export function createHands({ scene, camera, player, presence, blocks, walk = null, seeThrough = () => [] }) {
   const style = document.createElement('style');
   style.textContent = CSS;
   document.head.appendChild(style);
@@ -54,27 +70,31 @@ export function createHands({ scene, camera, player, presence, blocks }) {
   else { line.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:110px;z-index:5'; document.body.appendChild(line); }
 
   let reach = 3;
-  let said = null;   // { text, no, until }
+  let said = null;      // { text, no, until }: what just happened
+  let reaching = null;  // a block (or a spot) clicked from too far: see reachFor
+  let hovered = '';     // what the pointer is on, in words
   presence.on('blocks', (m) => { if (Number.isFinite(m.reach)) reach = m.reach; });
   presence.on('did', (m) => { said = { text: m.said, no: false, until: performance.now() + SAID_MS }; paintLine(); });
   presence.on('undone', (m) => { said = { text: `can't ${m.act === 'take' ? 'pick that up' : 'put it there'}: ${m.why}`, no: true, until: performance.now() + SAID_MS }; paintLine(); });
-  presence.on('closed', () => { said = null; paintLine(); });
+  presence.on('closed', () => { said = null; reaching = null; paintLine(); });
 
   function paintLine() {
     const c = presence.holding;
     const now = performance.now();
     if (said && now > said.until) said = null;
-    let msg = '';
-    if (said) msg = said.text;
-    else if (c) msg = `carrying a ${NAMES[c]} block: click a block's face or a lot's ground within ${reach} m to put it down`;
-    const next = `${c || ''}|${msg}|${said?.no ? 1 : 0}`;
+    let msg = '', no = false;
+    if (said) ({ text: msg, no } = said);
+    else if (reaching?.text) ({ text: msg, no } = reaching);
+    else if (hovered) msg = hovered;
+    else if (c) msg = `carrying a ${NAMES[c]} block: click a block's face or a lot's ground within ${reach} m to put it down, or shift-click to walk`;
+    const next = `${c || ''}|${msg}|${no ? 1 : 0}`;
     if (line.dataset.k === next) return;
     line.dataset.k = next;
     line.hidden = !msg;
     text.textContent = msg;
     swatch.hidden = !c;
     if (c) swatch.style.background = HEX[c];
-    line.classList.toggle('no', !!said?.no);
+    line.classList.toggle('no', !!no);
   }
 
   // --- where a click would act ----------------------------------------------
@@ -117,8 +137,18 @@ export function createHands({ scene, camera, player, presence, blocks }) {
     ray.setFromCamera(ndc, camera);
     ray.far = 40;
     const hit = ray.intersectObjects(player.all, false)[0];
-    if (!hit) return null;
     const holding = presence.holding;
+    // the faint block is where a click puts the block, wherever on it you
+    // click: through its middle the ray can pass over the block it would sit
+    // on and land on the ground beyond
+    if (shown?.act === 'put' && ghost.visible && holding) {
+      const g = ray.intersectObject(ghost, false)[0];
+      if (g && (!hit || g.distance <= hit.distance + 1e-3)) {
+        const t = putAt(shown.thing, shown.x, shown.y, shown.z);
+        if (t) return t;
+      }
+    }
+    if (!hit) return null;
     const cell = blocks.cellAt(hit);
     if (cell) {
       const thing = blocks.thing(cell.at);
@@ -126,7 +156,7 @@ export function createHands({ scene, camera, player, presence, blocks }) {
       if (!holding) {
         const centre = centreOf(thing, cell.x, cell.y, cell.z);
         return { act: 'take', thing, x: cell.x, y: cell.y, z: cell.z, centre, near: reachTo(centre) <= reach,
-          free: !blocks.has(cell.at, cell.x, cell.y + 1, cell.z) };
+          free: !blocks.has(cell.at, cell.x, cell.y + 1, cell.z), c: blocks.colourAt(cell.at, cell.x, cell.y, cell.z) };
       }
       // the face hit, in the lot's (or pile's) own frame: the cell beyond it
       hit.object.getMatrixAt(hit.instanceId, inv);
@@ -168,16 +198,23 @@ export function createHands({ scene, camera, player, presence, blocks }) {
   ghost.renderOrder = 10;
   scene.add(ghost);
   let pointer = null;   // the last place the pointer was over the world
+  let pointerFresh = false;   // moved since the last click: a click's own spot shows nothing new
   let aimed = 0;
+  let shown = null;   // the target the faint block (or the outline) is on
   function showAim(t) {
-    if (!t || !t.near || (t.act === 'take' && !t.free)) { ghost.visible = false; return; }
+    if (!t || !t.near || (t.act === 'take' && !t.free)) { ghost.visible = false; shown = null; return; }
+    shown = t;
     ghost.position.copy(t.centre);
+    ghost.scale.setScalar(t.act === 'take' ? 1.06 : 1);   // over a block, not in its faces
     ghost.rotation.set(0, t.thing.place.yaw || 0, 0);
     if (t.act === 'put') {
       ghostMat.color.set(HEX[presence.holding] || '#ffffff');
       ghostMat.opacity = 0.4;
     } else {
-      ghostMat.opacity = 0;   // the block is there: only its outline
+      // the block is there: its outline, and a faint white over it, which
+      // still shows from the ten metres back an arrival puts the camera
+      ghostMat.color.set('#ffffff');
+      ghostMat.opacity = 0.22;
     }
     ghost.visible = true;
   }
@@ -203,20 +240,190 @@ export function createHands({ scene, camera, player, presence, blocks }) {
 
   // --- acting -----------------------------------------------------------------
   // A click within reach of a block, or of a spot a carried block can go,
-  // picks up or puts down, and is not a walk. True if it acted.
+  // picks up or puts down. Further off, it walks you within reach of it.
+  // True if it did either; false and the page walks to where you clicked.
   function click(cx, cy) {
+    forget();
     if (!presence.connected) return false;
     const t = targetAt(cx, cy);
-    if (!t || !t.near) return false;
+    if (!t) return false;
+    if (!t.near) return reachFor(t);
     if (!presence.act(t.act, t.thing.at, t.x, t.y, t.z)) return false;
     ghost.visible = false;
     return true;
   }
+  // a click that isn't building's (a shift-click is a walk): what you were
+  // reaching for, and the pointer's place, are over
+  function forget() {
+    reaching = null;
+    pointerFresh = false;
+    hovered = '';
+  }
   function hover(cx, cy) {
+    if (!pointer || Math.hypot(cx - pointer.x, cy - pointer.y) > 2) pointerFresh = true;
     pointer = { x: cx, y: cy };
     aimed = 0;
   }
-  function leave() { pointer = null; ghost.visible = false; }
+  function leave() { pointer = null; pointerFresh = false; hovered = ''; ghost.visible = false; }
+
+  // Where to stand to reach `t`: a step short of it, a little to one side,
+  // turned to it, where the camera behind you will see it. Straight in front
+  // of you, your own back hides it; and from the way you came, something else
+  // may (in walk test 5, the lot's own board and posts stood between the
+  // camera and the block pile). So the way you came first, then from further
+  // round, until one is clear of blocks at body height and in full view; else
+  // the one with the most of it in view.
+  const STAND_BACK = 1.0, STAND_ASIDE = 0.85;
+  const TURNS = [0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9, Math.PI];
+  const eye = new THREE.Vector3(), aim = new THREE.Vector3(), dir = new THREE.Vector3(), at = new THREE.Vector3();
+  const across = new THREE.Vector3();
+  function standFor(t) {
+    const T = t.centre;
+    let vx = T.x - player.pos.x, vz = T.z - player.pos.z;
+    let d = Math.hypot(vx, vz);
+    if (d < 1e-3) {
+      camera.getWorldDirection(local);
+      vx = local.x; vz = local.z; d = Math.hypot(vx, vz) || 1;
+    }
+    vx /= d; vz /= d;
+    let best = null;
+    for (const turn of TURNS) {
+      const c = Math.cos(turn), s = Math.sin(turn);
+      const ux = vx * c - vz * s, uz = vx * s + vz * c;   // the way you'd come in
+      for (const side of [1, -1]) {
+        const x = T.x - ux * STAND_BACK + side * uz * STAND_ASIDE;
+        const z = T.z - uz * STAND_BACK - side * ux * STAND_ASIDE;
+        if (blockedAt(x, z) || (player.inBounds && !player.inBounds(x, z))) continue;
+        const spot = { x, z, face: Math.atan2(ux, uz) };
+        const seen = seenFrom(spot, ux, uz, T);
+        if (seen === SIGHTS.length) return spot;
+        if (!best || seen > best.seen) best = { spot, seen };
+      }
+    }
+    return best ? best.spot : { x: T.x - vx * 1.3, z: T.z - vz * 1.3, face: Math.atan2(vx, vz) };
+  }
+  // How much of the block at T the camera would see, behind you at `spot`
+  // facing (ux, uz) at its usual height and distance: of lines to its middle
+  // and to four points near its corners, how many reach it with nothing of
+  // the city in the way (a thin post can hide half a block) and not through
+  // your own figure.
+  const SIGHTS = [[0, 0], [0.18, 0.18], [-0.18, 0.18], [0.18, -0.18], [-0.18, -0.18]];
+  function seenFrom(spot, ux, uz, T) {
+    const y = player.pos.y;
+    const dy = Math.max(-0.95, Math.min(0.95, player.camDir.y));
+    const h = Math.sqrt(1 - dy * dy);
+    const back = Math.min(player.camWant || 4.6, 12);
+    const boards = seeThrough();
+    eye.set(spot.x - ux * h * back, y + 1.15 + dy * back, spot.z - uz * h * back);
+    across.set(uz, 0, -ux);
+    let seen = 0;
+    for (const [a, b] of SIGHTS) {
+      aim.set(T.x, T.y + b, T.z).addScaledVector(across, a);
+      dir.subVectors(aim, eye);
+      const dist = dir.length();
+      dir.divideScalar(dist);
+      ray.set(eye, dir);
+      ray.far = dist;
+      const hit = ray.intersectObjects(player.all, false)[0];
+      const board = ray.intersectObjects(boards, true)[0];
+      ray.far = 40;
+      if ((hit && hit.distance < dist - 0.45) || (board && board.distance < dist - 0.45)) continue;
+      let body = false;
+      for (let k = 1; k < 20 && !body; k++) {
+        at.copy(eye).addScaledVector(dir, (dist * k) / 20);
+        body = at.y < y + 1.85 && Math.hypot(at.x - spot.x, at.z - spot.z) < 0.45;
+      }
+      if (!body) seen++;
+    }
+    return seen;
+  }
+  // a block at body height on a lot or a pile at (x, z); one on the ground
+  // with nothing on it is a step up, not in the way
+  function blockedAt(x, z) {
+    for (const thing of blocks.things) {
+      if (!thing.place) continue;
+      const g = grid(thing);
+      const l = toLocal(thing.place, x, z);
+      if (Math.abs(l.x) >= g.half + 0.3 || Math.abs(l.z) >= g.half + 0.3) continue;
+      for (const [ox, oz] of [[0, 0], [0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]]) {
+        const cx = Math.floor((l.x + ox + g.half) / BLOCK), cz = Math.floor((l.z + oz + g.half) / BLOCK);
+        for (let y = 1; y <= 3; y++) if (blocks.has(thing.at, cx, y, cz)) return true;
+      }
+    }
+    return false;
+  }
+
+  // A click on a block, or on a spot a carried block could go, from further
+  // than reach: walk to within reach of it, and keep it in mind (`reaching`)
+  // to say how that went and outline it, until the next click or you walk off.
+  function reachFor(t) {
+    if (!walk) return false;
+    const c = t.act === 'take' ? t.c : presence.holding;
+    const where = t.act === 'take' ? `the ${NAMES[c] || ''} block`.replace('  ', ' ') : `where the ${NAMES[c] || ''} block would go`;
+    const s = standFor(t);
+    said = null;
+    if (!walk(s.x, s.z, { face: s.face })) {
+      reaching = { text: `${where} is out of reach (${reach} m), and too far to walk to in one go`, no: true, end: { x: player.pos.x, z: player.pos.z } };
+      paintLine();
+      return true;
+    }
+    const goal = player.goal;
+    reaching = {
+      act: t.act, at: t.thing.at, x: t.x, y: t.y, z: t.z, c, where,
+      walking: !!goal, end: goal ? goalEnd(goal) : { x: player.pos.x, z: player.pos.z },
+      text: `out of reach (${reach} m): walking closer to ${where}`, no: false,
+    };
+    if (!goal) judge();
+    paintLine();
+    return true;
+  }
+  const goalEnd = (g) => {
+    const e = g.aim || g.path?.[g.path.length - 1] || g;
+    return { x: e.x, z: e.z };
+  };
+  // What became of the thing reached for, now the walk is over: in reach,
+  // still not, or gone. Its target, for the outline, when it's there.
+  function judge() {
+    const r = reaching;
+    const thing = blocks.thing(r.at);
+    if (r.act === 'put' && presence.holding !== r.c) { reaching = null; return null; }
+    if (!thing) { reaching = null; return null; }
+    let t;
+    if (r.act === 'take') {
+      if (!blocks.has(r.at, r.x, r.y, r.z)) {
+        Object.assign(r, { text: `${r.where} isn't there any more: someone took it`, no: true });
+        return null;
+      }
+      const centre = centreOf(thing, r.x, r.y, r.z);
+      t = { act: 'take', thing, x: r.x, y: r.y, z: r.z, centre, near: reachTo(centre) <= reach,
+        free: !blocks.has(r.at, r.x, r.y + 1, r.z), c: r.c };
+    } else {
+      t = putAt(thing, r.x, r.y, r.z);
+      if (!t) {
+        Object.assign(r, { text: `${r.where} has been filled`, no: true });
+        return null;
+      }
+    }
+    if (!t.near) {
+      Object.assign(r, { text: `couldn't get within ${reach} m of ${r.where} from here`, no: true });
+      return null;
+    }
+    if (t.act === 'take' && !t.free) Object.assign(r, { text: `close enough, but ${r.where} has another on top of it`, no: true });
+    else if (t.act === 'take') Object.assign(r, { text: `close enough: click the outlined ${NAMES[r.c]} block to pick it up`, no: false });
+    else Object.assign(r, { text: `close enough: click the faint block to put the ${NAMES[r.c]} block there`, no: false });
+    return t;
+  }
+  // what the pointer is on, in words: a block's colour can't be read at
+  // night, and whether it's in reach can't be read at all
+  function describe(t) {
+    if (!t) return '';
+    if (t.act === 'take') {
+      const name = `a ${NAMES[t.c] || ''} block`.replace('  ', ' ');
+      if (!t.near) return `${name}, out of reach: a click walks you closer`;
+      return t.free ? `${name}: click to pick it up` : `${name}, with another on top of it`;
+    }
+    return t.near ? '' : `out of reach: a click walks you closer`;
+  }
 
   function update() {
     // what you and everyone near carries, in front of them
@@ -231,20 +438,35 @@ export function createHands({ scene, camera, player, presence, blocks }) {
       groups.add(g);
     }
     for (const g of [...carried.keys()]) if (!groups.has(g)) carry(g, null);
-    // where a click would act, under the pointer, ten times a second (you
-    // move, and blocks come and go, while the pointer stays put)
+    // what you reached for from too far: the walk over, how it went
+    if (reaching && reaching.act) {
+      const g = player.goal;
+      if (reaching.walking) {
+        if (g && Math.hypot(goalEnd(g).x - reaching.end.x, goalEnd(g).z - reaching.end.z) > 0.3) reaching = null;   // walked off elsewhere
+        else if (!g) { reaching.walking = false; reaching.end = { x: player.pos.x, z: player.pos.z }; }
+      } else if (Math.hypot(player.pos.x - reaching.end.x, player.pos.z - reaching.end.z) > 1.2) reaching = null;
+    } else if (reaching && Math.hypot(player.pos.x - reaching.end.x, player.pos.z - reaching.end.z) > 1.2) reaching = null;
+    // where a click would act, ten times a second (you move, and blocks come
+    // and go, while the pointer stays put): under the pointer once it has
+    // moved since the last click, else what you reached for
     const now = performance.now();
-    if (pointer && presence.connected && now - aimed > 100) {
+    if (!presence.connected) { ghost.visible = false; hovered = ''; }
+    else if (now - aimed > 100) {
       aimed = now;
-      showAim(targetAt(pointer.x, pointer.y));
-    } else if (!presence.connected) ghost.visible = false;
+      const t = pointer && pointerFresh ? targetAt(pointer.x, pointer.y) : null;
+      hovered = describe(t);
+      const r = reaching?.act && !reaching.walking ? judge() : null;
+      showAim(t && t.near ? t : r);
+    }
     paintLine();
   }
 
   return {
-    update, click, hover, leave, targetAt,
+    update, click, forget, hover, leave, targetAt,
     get reach() { return reach; },
     get line() { return line.hidden ? '' : text.textContent; },
+    // what a click from too far is walking you to, or did (for checks)
+    get reaching() { return reaching && { ...reaching }; },
     get aiming() { return ghost.visible ? { x: ghost.position.x, y: ghost.position.y, z: ghost.position.z } : null; },
   };
 }

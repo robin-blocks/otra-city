@@ -5,7 +5,9 @@
 // turned to them; outside a door, turned to it; to a pile, or onto a lot's
 // street edge, turned to it. Single blocks get no mark: you place and pick up
 // by clicking a block's face (js/hands.js). A mark says only what can be seen there: the name someone
-// wears or the colour they wear, the name on a shop's sign.
+// wears or the colour they wear, the name on a shop's sign. A lot you stand on
+// and a pile you stand by have none: you're there, and in walk test 5 the
+// lot's label sat over the top of the tower being built on it.
 //
 // Off unless asked for, by the marks button beside the mute button or by
 // ?marks=1 in the address (an agent opening the city), and then kept on in
@@ -132,15 +134,25 @@ export function createMarks({ player, camera, presence, world, manifest, doors, 
   // The shared lots and the block piles (js/shared-lot.js): a lot's mark on
   // the middle of its street edge, a walk to it ending just inside, turned
   // in; a pile's on its top, a walk to it ending beside it on the street side.
+  // None for the lot you're on (or on the pavement in front of), nor the pile
+  // you're beside.
   const onPlace = (pl, lx, ly, lz) => {
     const c = Math.cos(pl.yaw || 0), s = Math.sin(pl.yaw || 0);
     return { x: pl.x + lx * c + lz * s, y: ly, z: pl.z - lx * s + lz * c };
   };
+  const fromPlace = (pl, x, z) => {
+    const c = Math.cos(pl.yaw || 0), s = Math.sin(pl.yaw || 0);
+    const dx = x - pl.x, dz = z - pl.z;
+    return { x: dx * c - dz * s, z: dx * s + dz * c };
+  };
+  const LOT_HALF = 5, PAVEMENT_M = 2.5, BY_PILE_M = 3.5;
   function buildNear(out) {
     for (const t of blocks?.things || []) {
       const pl = t.place;
       if (!pl) continue;
       if (t.kind === 'lot') {
+        const me = fromPlace(pl, player.pos.x, player.pos.z);
+        if (Math.abs(me.x) < LOT_HALF + 0.5 && me.z > -LOT_HALF - 0.5 && me.z < LOT_HALF + PAVEMENT_M) continue;
         const stand = onPlace(pl, 0, 0, 4.2);
         if (Math.hypot(stand.x - player.pos.x, stand.z - player.pos.z) > player.reach) continue;
         const a = onPlace(pl, 0, 0.8, 5);
@@ -154,6 +166,7 @@ export function createMarks({ player, camera, presence, world, manifest, doors, 
         // the side nearer the street: the piles stand either side of it
         const side = pl.z > 0 ? -1 : 1;
         const sx = pl.x, sz = pl.z + side * 2.4;
+        if (Math.hypot(pl.x - player.pos.x, pl.z - player.pos.z) < BY_PILE_M) continue;
         if (Math.hypot(sx - player.pos.x, sz - player.pos.z) > player.reach) continue;
         out.push({
           key: `pile:${t.at.pile}`, kind: 'pile', label: 'block pile', what: t.name || 'a block pile',

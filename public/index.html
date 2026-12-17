@@ -374,13 +374,17 @@ scene.fog = new THREE.Fog(sky.fog, 32, 95);
 
 const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 220);
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true;
-// OrbitControls eases a drag out by a fixed share of what is left PER UPDATE.
-// At 60 fps 0.05 settles a turn in about a second; at 2 fps the camera was
-// still turning half a minute later, so a click made from what you saw landed
-// on a view that had moved on (walk test 2, docs/agent-presence). tick() sets
-// the share from each step's length: 0.05 at a sixtieth, the same easing per
-// second at any frame rate.
+// A drag turns the camera as far as the pointer moved, a fixed angle per
+// pixel (a full turn for a drag the height of the view), and stops when you
+// let go. It used to ease on for a second after: a picture taken just after
+// a drag was out of date by the click, and an agent read the same 130 px
+// drag as 45 degrees once and 180 another time (walk tests 3 and 5,
+// docs/agent-presence).
+controls.enableDamping = false;
+// Were damping turned on again: OrbitControls eases a drag out by a fixed
+// share of what is left PER UPDATE, and at 2 fps the camera was still turning
+// half a minute later (walk test 2). tick() sets the share from each step's
+// length: 0.05 at a sixtieth, the same easing per second at any frame rate.
 const DAMPING = 0.05;
 controls.dampingFactor = DAMPING;
 controls.enablePan = false;
@@ -662,9 +666,12 @@ renderer.domElement.addEventListener('pointerup', (e) => {
   walkPress = null;
   if (!w || w.id !== e.pointerId) return;
   if (Math.hypot(e.clientX - w.x, e.clientY - w.y) > 8 || performance.now() - w.t > 600) return;
-  // within reach of a block, a click picks it up or puts one down
-  // (js/hands.js); further off it is a walk
-  if (hands?.click(e.clientX, e.clientY)) return;
+  // within reach of a block, a click picks it up or puts one down; further
+  // off, a click on one (or where one could go) walks you within reach of it
+  // (js/hands.js). A shift-click is a walk, a run, and never building: the
+  // way to take a step on a lot with a block in your hands.
+  if (e.shiftKey) hands?.forget();
+  else if (hands?.click(e.clientX, e.clientY)) return;
   walkToScreen(e.clientX, e.clientY, { run: e.shiftKey });
 });
 // where a click would put a block down, shown as you point (js/hands.js)
@@ -685,7 +692,8 @@ const sharedLots = createSharedLots(scene, { live: presence });
 window.__lots = sharedLots;
 // carrying a block, and picking up and putting down by clicking within
 // reach (js/hands.js); an embed watches, it doesn't build
-hands = embed ? null : createHands({ scene, camera, player, presence, blocks: sharedLots });
+hands = embed ? null : createHands({ scene, camera, player, presence, blocks: sharedLots,
+  walk: (x, z, o) => walkToSpot(x, z, o), seeThrough: () => interactables });
 window.__hands = hands;
 footfall.watch(street.manifest.lots);
 interactables.push(...street.interactables);
@@ -758,6 +766,19 @@ const outsideLot = (l) => { const s = standingPoint(l); return [s.x, s.z, s.yaw,
 const roadWays = roadGraph(world.map);
 function wayToLot(l) {
   const s = standingPoint(l);
+  // A hop a click could walk is walked as a click would: straight, or round
+  // what's in the way, not out to the middle of the road and back. Walk test
+  // 5 (docs/agent-presence/walk-test-5.md): from the block pile to the shared
+  // lot beside it was "Walk there · 21 m", through the boulevard.
+  if (Math.hypot(s.x - player.pos.x, s.z - player.pos.z) <= player.reach) {
+    const way = player.clearWay(s.x, s.z);
+    const end = way?.[way.length - 1];
+    if (end && Math.hypot(end.x - s.x, end.z - s.z) < 0.01) {
+      let length = 0, from = player.pos;
+      for (const q of way) { length += Math.hypot(q.x - from.x, q.z - from.z); from = q; }
+      return { points: way, length, face: s.yaw };
+    }
+  }
   const w = routeTo(roadWays, player.pos.x, player.pos.z, s.x, s.z, { toRoad: l.road });
   return w && { ...w, face: s.yaw };
 }
@@ -1110,9 +1131,14 @@ renderer.info.autoReset = false;
 // depended on the machine (the walk test of 2026-12-15 measured it). Each
 // step is no longer than the old cap, so collisions see the same distances
 // they always did. LAG still caps the whole frame, for the one after a
-// hidden tab or a long hitch, which should resume, not fast-forward.
+// hidden tab or a long hitch, which should resume, not fast-forward. It was
+// 0.25 s, so below 4 fps the world ran slow: at the 2 fps an agent's browser
+// pane can run at, a walk took twice as long, and the turn that ends one
+// four seconds, so the picture an agent took "after" a walk was mid-walk
+// (walk tests 2 and 5, docs/agent-presence). At 1 s it keeps time down to
+// 1 fps, and a resume runs on by a second at most.
 const STEP = 0.05;
-const LAG = 0.25;
+const LAG = 1;
 function frame() {
   const dt = Math.min(clock.getDelta(), LAG);
   const n = Math.max(1, Math.ceil(dt / STEP - 1e-6));

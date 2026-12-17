@@ -17,13 +17,21 @@
 // And in the page, in headless Chrome:
 //   * the lots and piles are drawn from the server; a click on a pile's
 //     block within reach picks it up (the line says so, the block is in your
-//     hands); a faint block shows where it will go; a click on the lot's
-//     ground puts it down; a click out of reach is a walk;
+//     hands), and pointing at it first names it; a faint block shows where
+//     it will go; a click on the lot's ground puts it down;
+//   * a click on a block out of reach walks you within reach of it, beside
+//     it and in sight, not on top of it; the line says so, the block is
+//     outlined, and a click then picks it up. Carrying, the same for where it
+//     would go, and a click on the faint block puts it there. A shift-click
+//     is a walk, never a put (walk test 5, docs/agent-presence);
+//   * a drag turns the camera a fixed angle per pixel and stops when you let
+//     go; "Walk there" from the pile to the lot beside it walks straight;
 //   * a block someone else puts down appears, and someone else carrying a
 //     block is seen carrying it;
 //   * a body steps up onto one block, not onto two, and the roundabout's
 //     island is still a wall;
-//   * marks on the pile and the lot; clicking the pile's walks you to it.
+//   * marks on the pile and the lot; clicking the pile's walks you to it;
+//     none for the lot you stand on.
 //
 //   node scripts/build-check.mjs [--port 8797]
 import { spawn } from 'node:child_process';
@@ -262,7 +270,7 @@ try {
   }, s);
   const ready = await call(async () => {
     window.__city.pause();
-    window.__city.controls.enableDamping = false;
+    if (window.__city.controls.enableDamping) throw new Error('the camera eases after a drag (enableDamping is on)');
     for (const v of window.__city.venues.state()) window.__city.venues.forceTier(v.id, 0);
     const t0 = Date.now();
     while (!window.__presence.connected && Date.now() - t0 < 10000) await new Promise((r) => setTimeout(r, 100));
@@ -278,6 +286,15 @@ try {
   await place(PILE1.x, PILE1.z - 2.4, 0);
   const face = cellCentre('pile', PILE1, 1, 0, 0);
   let s = await onScreen([face[0], face[1], face[2] - 0.26]);
+  // pointing at it names it: colours are hard to tell apart at night
+  const named = await call(async (q) => {
+    window.__hands.hover(q.x, q.y);
+    window.__city.step(8, 1 / 60, false);
+    await new Promise((r) => setTimeout(r, 150));
+    window.__hands.update();
+    return window.__hands.line;
+  }, s);
+  check('pointing at a block names it, and says a click picks it up', /^a [\w ]+ block: click to pick it up$/.test(named), named);
   let got = await clickAt(s);
   check('a click on a pile\'s block within reach picks it up, and the line says so',
     !!got.holding && /picked up a .* block from the pile/.test(got.line) && !got.goal, JSON.stringify(got));
@@ -304,12 +321,112 @@ try {
   const placed = await call(() => window.__lots.has({ lot: 1 }, 6, 0, 17));
   check('a click on the lot\'s ground within reach puts it down there', !got.holding && placed && /put a .* block on the ground/.test(got.line), JSON.stringify(got));
 
-  // out of reach: a walk. The top of the two the sockets built, from 5 m off.
+  // Out of reach: a click on a block walks you within reach of it, a step short
+  // and to one side, never up on top of it (walk test 5). The top of the two
+  // the sockets built, from 5.5 m off.
   await place(spot[0], spot[2] - 5.5, 0);
-  const top = lotCell(10, 1, 19);
+  const top = lotCell(10, 1, 19), under = lotCell(10, 0, 19);
   s = await onScreen([top[0], top[1] + 0.26, top[2]]);
   got = await clickAt(s);
-  check('a click on a block out of reach is a walk, not a pick-up', !got.holding && got.goal, JSON.stringify(got));
+  let far = await call(() => window.__hands.reaching);
+  check('a click on a block out of reach walks you closer, and the line says so',
+    !got.holding && got.goal && /walking closer to the [\w ]+ block/.test(got.line) && far?.act === 'take', JSON.stringify({ got, far }));
+  // walk until the walk is over; then where you stand, what the line says,
+  // what is outlined, and whether your own figure hides it from the camera
+  const arrive = (q) => call(async (q) => {
+    const p = window.__player, c = window.__city;
+    for (let i = 0; i < 80 && p.goal; i++) { c.step(10, 1 / 60, false); await new Promise((r) => setTimeout(r, 15)); }
+    c.step(10, 1 / 60, false);
+    await new Promise((r) => setTimeout(r, 150));
+    window.__hands.update();
+    c.step(1, 1 / 60, true);
+    const h = [p.pos.x, p.pos.y + 1.2, p.pos.z];
+    let d2 = 0;
+    for (const i of [0, 1, 2]) { const e = Math.max(0, Math.abs(h[i] - q[i]) - 0.25); d2 += e * e; }
+    const cam = c.camera.position;
+    const dir = cam.clone().set(q[0], q[1], q[2]).sub(cam);
+    const dist = dir.length();
+    p.ray.set(cam, dir.normalize());
+    const far0 = p.ray.far;
+    p.ray.far = dist;
+    const hidden = p.ray.intersectObject(p.avatar.group, true).length > 0;
+    p.ray.far = far0;
+    return { walk: p.lastWalk, goal: !!p.goal, y: +p.pos.y.toFixed(2), reach: +Math.sqrt(d2).toFixed(2), hidden,
+      line: window.__hands.line, aim: window.__hands.aiming };
+  }, q);
+  let r5 = await arrive(top);
+  const on = (a, q) => !!a && Math.hypot(a.x - q[0], a.y - q[1], a.z - q[2]) < 0.01;
+  check('it ends within reach of it, beside it and in sight, not on top of it',
+    !r5.goal && r5.y < 0.4 && r5.reach <= 3 && !r5.hidden, JSON.stringify(r5));
+  check('then the line says it is close enough, and the block is outlined',
+    /close enough: click the outlined [\w ]+ block/.test(r5.line) && on(r5.aim, top), JSON.stringify(r5));
+  s = await onScreen([top[0], top[1] + 0.26, top[2]]);
+  got = await clickAt(s);
+  check('and a click on it now picks it up', !!got.holding && /picked up a [\w ]+ block/.test(got.line), JSON.stringify(got));
+
+  // Carrying, a shift-click on the lot's ground within reach is a walk, not a
+  // put: the way to step about on a lot with a block in your hands.
+  const ground = await call(() => {
+    const p = window.__player, c = window.__city, h = window.__hands;
+    for (let x = 0; x < 20; x++) for (let z = 12; z < 20; z++) {
+      const lx = -4.75 + x / 2, lz = -4.75 + z / 2;
+      const w = { x: -48 - lx, z: 11.5 - lz };
+      if (Math.hypot(w.x - p.pos.x, w.z - p.pos.z) < 1.2) continue;
+      const v = p.pos.clone().set(w.x, 0.02, w.z).project(c.camera);
+      const sx = (v.x + 1) / 2 * innerWidth, sy = (1 - v.y) / 2 * innerHeight;
+      const t = h.targetAt(sx, sy);
+      if (t?.act === 'put' && t.near && t.x === x && t.y === 0 && t.z === z) return { x: sx, y: sy, cell: [x, 0, z] };
+    }
+    return null;
+  });
+  const stepped = ground && await call(async (q) => {
+    const el = window.__city.renderer.domElement;
+    const ev = (type) => new PointerEvent(type, { clientX: q.x, clientY: q.y, button: 0, pointerId: 1, pointerType: 'mouse', shiftKey: true, bubbles: true });
+    el.dispatchEvent(ev('pointerdown'));
+    el.dispatchEvent(ev('pointerup'));
+    const p = window.__player;
+    const walking = !!p.goal;
+    for (let i = 0; i < 40 && p.goal; i++) { window.__city.step(10, 1 / 60, false); await new Promise((r) => setTimeout(r, 15)); }
+    return { walking, holding: window.__presence.holding, put: window.__lots.has({ lot: 1 }, ...q.cell) };
+  }, ground);
+  check('carrying, a shift-click on the lot\'s ground within reach is a walk, not a put',
+    !!stepped?.walking && !!stepped.holding && !stepped.put, JSON.stringify({ ground, stepped }));
+
+  // ...and the same reach from too far for where the block would go: back on
+  // top of the one it came off, then a click on the faint block puts it there
+  await place(spot[0], spot[2] - 5.5, 0);
+  s = await onScreen([under[0], under[1] + 0.26, under[2]]);
+  got = await clickAt(s);
+  far = await call(() => window.__hands.reaching);
+  check('carrying, a click from too far where the block would go walks you closer',
+    !!got.holding && got.goal && /walking closer to where the [\w ]+ block would go/.test(got.line) && far?.act === 'put', JSON.stringify({ got, far }));
+  r5 = await arrive(top);
+  check('then the faint block shows there, in sight, and the line says to click it',
+    !r5.goal && on(r5.aim, top) && !r5.hidden && /close enough: click the faint block/.test(r5.line), JSON.stringify(r5));
+  s = await onScreen(top);
+  got = await clickAt(s);
+  const putBack = await call(() => window.__lots.has({ lot: 1 }, 10, 1, 19));
+  check('and a click on the faint block puts it there', !got.holding && putBack && /put a [\w ]+ block on a [\w ]+ block/.test(got.line), JSON.stringify(got));
+
+  // A drag turns the camera as far as the pointer moved and stops when you
+  // let go: no easing on after, so a picture taken just after is the view
+  // (walk test 5 read one 130 px drag as 45 degrees, another as 180).
+  await place(spot[0], spot[2] - 4, 0);
+  const azimuth = () => call(() => { const d = window.__player.camDir; return Math.atan2(d.x, d.z); });
+  const a0 = await azimuth();
+  const mouse = (type, x, y) => page.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1 });
+  await mouse('mousePressed', 500, 360);
+  for (const x of [530, 560, 590, 600, 630]) await mouse('mouseMoved', x, 360);
+  await mouse('mouseReleased', 630, 360);
+  await call(() => window.__city.step(1, 1 / 60, false));
+  const a1 = await azimuth();
+  await call(() => window.__city.step(60, 1 / 60, false));
+  const a2 = await azimuth();
+  const turn = (a, b) => Math.abs(Math.atan2(Math.sin(b - a), Math.cos(b - a)));
+  const want = 2 * Math.PI * 130 / 720;
+  check('a drag turns the camera a fixed angle per pixel, and it stops when you let go',
+    Math.abs(turn(a0, a1) - want) < 0.03 && turn(a1, a2) < 0.002,
+    JSON.stringify({ wantDeg: +(want * 180 / Math.PI).toFixed(1), gotDeg: +(turn(a0, a1) * 180 / Math.PI).toFixed(1), afterDeg: +(turn(a1, a2) * 180 / Math.PI).toFixed(2) }));
 
   // someone else builds, and carries
   const one = spot, two = lotCell(9, 0, 18);
@@ -403,6 +520,17 @@ try {
   }, pileMark?.n);
   check('clicking the pile\'s mark walks you to it', walked.walk === 'arrived' && Math.hypot(walked.x - PILE1.x, walked.z - (PILE1.z - 2.4)) < 0.5,
     JSON.stringify(walked));
+  // "Walk there" from the pile to the lot beside it: straight along the
+  // pavement, not out to the middle of the boulevard and back (walk test 5)
+  const hop = await call(() => { const w = window.__city.wayTo('boulevard-16'); return w && { length: +w.length.toFixed(1), lowestZ: +Math.min(...w.points.map((q) => q.z)).toFixed(2) }; });
+  check('"Walk there" from the pile to the lot beside it walks straight there', !!hop && hop.length < 13 && hop.lowestZ > 3, JSON.stringify(hop));
+  // none for the lot you stand on: its label sat over the tower being built
+  await place(-48, 9, Math.PI);
+  const onLot = await call(async () => {
+    for (let i = 0; i < 4; i++) { window.__city.step(1, 1 / 60, false); window.__marks.update(); await new Promise((r) => setTimeout(r, 230)); }
+    return window.__marks.list.map((m) => m.said);
+  });
+  check('no mark for the lot you stand on', !onLot.some((m) => /Shared Lot 1/.test(m)), JSON.stringify(onLot));
 
   // --- a restart loses nothing ----------------------------------------------------
   for (const o of people.splice(0)) o.leave();
