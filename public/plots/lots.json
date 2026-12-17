@@ -32,6 +32,7 @@
     "jianguo-tablecheck": "ne-north-3",
     "jianguo-url-lab": "ne-north-5",
     "kk-capital": "boulevard-end-west-2",
+    "korean-romanize": "se-south-4",
     "lattice": "boulevard-10",
     "listing-demo": "boulevard-1",
     "lobbyclip": "ne-east-1",
@@ -412,6 +413,11 @@
       "x": 0,
       "z": 34.5,
       "yaw": 0
+    },
+    "se-south-4": {
+      "x": 128.5,
+      "z": -74,
+      "yaw": 1.5707963267948966
     },
     "south-1": {
       "x": 118,
