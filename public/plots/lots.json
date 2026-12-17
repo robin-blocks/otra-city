@@ -39,6 +39,7 @@
     "mews-7": "northwest-7",
     "modumath": "boulevard-end-south-4",
     "museverse": "boulevard-9",
+    "muwen-ultra": "ne-east-3",
     "myseasonhue": "boulevard-13",
     "naizi": "boulevard-end-south-20",
     "pagepep": "boulevard-end-south-12",
@@ -305,6 +306,11 @@
     },
     "ne-east-1": {
       "x": 156,
+      "z": 57.5,
+      "yaw": 3.141592653589793
+    },
+    "ne-east-3": {
+      "x": 168,
       "z": 57.5,
       "yaw": 3.141592653589793
     },
