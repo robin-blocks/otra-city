@@ -47,7 +47,11 @@ const send = (res, status, body, { cache = 'no-store', type = 'application/json'
   res.setHeader('access-control-allow-origin', '*');
   res.end(type === 'application/json' ? JSON.stringify(body, null, status >= 400 ? 2 : 0) : body);
 };
-const SHORT = 'public, max-age=0, s-maxage=20, stale-while-revalidate=60';
+// A few seconds at most: an agent building to a plan reads the lot after a
+// put to see the cell it took, and with 20 s plus a minute's stale answers
+// (the old setting, from when every read was a store read) the Christmas tree
+// run (docs/agent-presence/tree-run-1.md) waited 45-90 s to see each block.
+const SHORT = 'public, max-age=0, s-maxage=2, stale-while-revalidate=3';
 
 // The lots as they stand: from the presence server, or, failing that, what
 // the city store last held. `live` says which.

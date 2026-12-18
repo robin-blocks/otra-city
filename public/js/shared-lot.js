@@ -30,6 +30,7 @@ export const lotCellOk = (x, y, z) => x >= 0 && y >= 0 && z >= 0 && x < 20 && y 
 const HEX = { W: '#e6e3da', R: '#c8323a', K: '#24222c', G: '#8c8994', S: '#7a5233', B: '#2d62b0', N: '#3f8a4a' };
 const REFRESH_MS = 3 * 60e3;
 const SELF_LIT = 0.22;
+const RIM = [0.13, 0.13, 0.15];   // the light at each block's edges, any colour
 
 async function fetchLots(timeoutMs) {
   try {
@@ -51,16 +52,24 @@ export function createSharedLots(scene, { live = null } = {}) {
   // black from the street. Each block glows faintly in its own colour (the
   // instance colour tints the emissive as well as the diffuse, as the
   // street's board cubes do), enough to tell red from blue at night.
+  // A black or brown block glows too little to see at night, though: in the
+  // Christmas tree run (docs/agent-presence/tree-run-1.md) an agent lost its
+  // own black trunk in the dark. So every block's faces also carry a faint
+  // light rim, the same whatever its colour: a stack shows its blocks, and a
+  // dark block its shape.
   const matte = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: SELF_LIT, roughness: 0.86 });
   matte.onBeforeCompile = (shader) => {
-    const f = shader.fragmentShader;
-    if (!f.includes('#include <emissivemap_fragment>')) {
+    const f = shader.fragmentShader, v = shader.vertexShader;
+    if (!f.includes('#include <emissivemap_fragment>') || !v.includes('#include <uv_vertex>')) {
       console.warn('otra.city shared lot: shader chunks moved; blocks glow white');
       matte.emissiveIntensity = 0;
       return;
     }
-    shader.fragmentShader = f.replace('#include <emissivemap_fragment>',
-      '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance *= vColor.rgb;');
+    shader.vertexShader = 'varying vec2 vFaceUv;\n' + v.replace('#include <uv_vertex>', '#include <uv_vertex>\n\tvFaceUv = uv;');
+    shader.fragmentShader = 'varying vec2 vFaceUv;\n' + f.replace('#include <emissivemap_fragment>',
+      '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance *= vColor.rgb;' +
+      `\n\tfloat rimAt = max(abs(vFaceUv.x - 0.5), abs(vFaceUv.y - 0.5)) * 2.0;` +
+      `\n\ttotalEmissiveRadiance += vec3(${RIM.join(', ')}) * smoothstep(0.82, 0.95, rimAt);`);
   };
   matte.customProgramCacheKey = () => 'otra-city-shared-lot-block';
   // a whole face lit, not a neon strip: bright enough to read as a lamp at

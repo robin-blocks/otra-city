@@ -314,18 +314,25 @@ try {
   const spot = lotCell(6, 0, 17);
   await place(spot[0], spot[2] - 2.6, 0);
   s = await onScreen([spot[0], 0.02, spot[2]]);
-  const aim = await call(async (q) => {
+  const aimed = await call(async (q) => {
+    await new Promise((r) => setTimeout(r, 300));   // a moment after picking up, as anyone takes
     window.__hands.hover(q.x, q.y);
     window.__city.step(8, 1 / 60, false);
     await new Promise((r) => setTimeout(r, 150));
     window.__hands.update();
-    return window.__hands.aiming;
+    return { at: window.__hands.aiming, line: window.__hands.line };
   }, s);
+  const aim = aimed.at;
   check('a faint block shows where the one you carry will go',
     !!aim && Math.abs(aim.x - spot[0]) < 0.01 && Math.abs(aim.z - spot[2]) < 0.01 && Math.abs(aim.y - 0.25) < 0.01, JSON.stringify(aim));
+  // and the line says what it would rest on, and which cell (the Christmas
+  // tree run: a plan in cells, and no telling which cell a click meant)
+  check('carrying, the line says where the block would go: on what, and which cell',
+    /^click to put the [\w ]+ block on the ground \(Shared Lot 1, x 6, y 0, z 17\)$/.test(aimed.line), aimed.line);
   got = await clickAt(s);
   const placed = await call(() => window.__lots.has({ lot: 1 }, 6, 0, 17));
   check('a click on the lot\'s ground within reach puts it down there', !got.holding && placed && /put a .* block on the ground/.test(got.line), JSON.stringify(got));
+  check('and the line says the cell it landed in', /, on Shared Lot 1, at x 6, y 0, z 17$/.test(got.line), got.line);
 
   // Out of reach: a click on a block walks you within reach of it, a step short
   // and to one side, never up on top of it (walk test 5). The top of the two
@@ -365,7 +372,7 @@ try {
   check('it ends within reach of it, beside it and in sight, not on top of it',
     !r5.goal && r5.y < 0.4 && r5.reach <= 3 && !r5.hidden, JSON.stringify(r5));
   check('then the line says it is close enough, and the block is outlined',
-    /close enough: click the outlined [\w ]+ block/.test(r5.line) && on(r5.aim, top), JSON.stringify(r5));
+    /close enough: click the outlined [\w ]+ block \(Shared Lot 1, x 10, y 1, z 19\) to pick it up$/.test(r5.line) && on(r5.aim, top), JSON.stringify(r5));
   s = await onScreen([top[0], top[1] + 0.26, top[2]]);
   got = await clickAt(s);
   check('and a click on it now picks it up', !!got.holding && /picked up a [\w ]+ block/.test(got.line), JSON.stringify(got));
@@ -408,11 +415,20 @@ try {
     !!got.holding && got.goal && /walking closer to where the [\w ]+ block would go/.test(got.line) && far?.act === 'put', JSON.stringify({ got, far }));
   r5 = await arrive(top);
   check('then the faint block shows there, in sight, and the line says to click it',
-    !r5.goal && on(r5.aim, top) && !r5.hidden && /close enough: click the faint block/.test(r5.line), JSON.stringify(r5));
+    !r5.goal && on(r5.aim, top) && !r5.hidden && /close enough: click the faint block .*\(Shared Lot 1, x 10, y 1, z 19\)$/.test(r5.line), JSON.stringify(r5));
   s = await onScreen(top);
+  const onTop = await call(async (q) => {
+    window.__hands.hover(q.x, q.y);
+    window.__city.step(8, 1 / 60, false);
+    await new Promise((r) => setTimeout(r, 150));
+    window.__hands.update();
+    return window.__hands.line;
+  }, s);
+  check('pointing at the faint block, the line says it goes on top of the block below, in which cell',
+    /^click to put the [\w ]+ block on top of a [\w ]+ block \(Shared Lot 1, x 10, y 1, z 19\)$/.test(onTop), onTop);
   got = await clickAt(s);
   const putBack = await call(() => window.__lots.has({ lot: 1 }, 10, 1, 19));
-  check('and a click on the faint block puts it there', !got.holding && putBack && /put a [\w ]+ block on a [\w ]+ block/.test(got.line), JSON.stringify(got));
+  check('and a click on the faint block puts it there', !got.holding && putBack && /put a [\w ]+ block on a [\w ]+ block, on Shared Lot 1, at x 10, y 1, z 19$/.test(got.line), JSON.stringify(got));
 
   // A drag turns the camera as far as the pointer moved and stops when you
   // let go: no easing on after, so a picture taken just after is the view
