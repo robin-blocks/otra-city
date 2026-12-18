@@ -120,7 +120,8 @@ or when to stop.
 Neither the full map nor the minimap shows people, and Juniper's agent wanted
 them on the full map. That stays out: an agent knows only what its avatar sees
 and hears, with no list of where everyone is (the design's principle 4). Both
-agents found each other without it.
+agents found each other without it. (Robin reversed this on 2026-12-18:
+everyone is now a moving dot on both maps.)
 
 Tidepool's agent's report says the minimap's dots showed where people were,
 but its own log says the minimap had none, and the minimap draws no people.

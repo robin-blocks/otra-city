@@ -113,10 +113,11 @@ try {
 
   // --- talking -------------------------------------------------------------
   // Five people on a line along x: a speaker at 0, others at 1.5, 6, 18 and
-  // 40 m, and a camera at 1 m. Each keeps every message it is sent.
+  // 40 m, and a camera at 1 m; one more at 100 m, beyond anyone's people
+  // near, for the maps. Each keeps every message it is sent.
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const people = {};
-  for (const [name, x, q] of [['a', 0], ['b', 1.5], ['c', 6], ['d', 18], ['e', 40], ['cam', 1, '?observe=1'], ['late', 3]]) {
+  for (const [name, x, q] of [['a', 0], ['b', 1.5], ['c', 6], ['d', 18], ['e', 40], ['cam', 1, '?observe=1'], ['late', 3], ['far', 100]]) {
     const o = await open(q || '');
     o.got = [];
     o.ws.on('message', (d) => { try { const m = JSON.parse(d); o.got.push(m); if (m.t === 'peers') o.lastPeers = m.peers; } catch { /* not JSON */ } });
@@ -160,6 +161,26 @@ try {
   check('a camera has no voice, nor has someone not yet in the city',
     heardBy('a camera speaking').length === 0 && heardBy('before standing anywhere').length === 0
       && people.cam.got.some((m) => m.t === 'unheard') && people.late.got.some((m) => m.t === 'unheard'));
+  // everyone, for the maps (2026-12-18): every page but a camera's is sent
+  // where each person in the city stands, near or far, its own page among
+  // them; not cameras, not those not yet anywhere
+  for (let i = 0; i < 25 && !people.late.got.some((m) => m.t === 'people' && m.people.length === 6); i++) await wait(100);
+  const lastPeople = (o) => o.got.filter((m) => m.t === 'people').at(-1)?.people || [];
+  const listedFor = (o) => lastPeople(o).map(([pid]) => Object.keys(people).find((n) => people[n].id === pid)).sort().join();
+  const farAt = lastPeople(people.a).find(([pid]) => pid === people.far.id);
+  check('everyone is on the maps: every page is sent where each person in the city stands, near or far, a page not yet in the city too; never a camera, or anyone not yet anywhere',
+    listedFor(people.late) === 'a,b,c,d,e,far' && listedFor(people.a) === 'a,b,c,d,e,far' && JSON.stringify(farAt?.slice(1)) === '[100,0]'
+      && !people.a.got.some((m) => m.t === 'peers' && m.peers.some(([pid]) => pid === people.far.id))
+      && !people.cam.got.some((m) => m.t === 'people'),
+    `late is sent ${listedFor(people.late) || 'nothing'}, a ${listedFor(people.a) || 'nothing'}, far at ${JSON.stringify(farAt)}, the camera ${people.cam.got.filter((m) => m.t === 'people').length} list(s)`);
+  const fresh = new WebSocket(`ws://127.0.0.1:${PORT}`);
+  sockets.push(fresh);
+  const freshGot = [];
+  fresh.on('message', (d) => { try { freshGot.push(JSON.parse(d)); } catch { /* not JSON */ } });
+  await wait(300);
+  check('a page is sent everyone as it connects, not only when someone next moves',
+    freshGot.some((m) => m.t === 'people' && m.people.length === 6), freshGot.map((m) => m.t).join());
+  fresh.close();
   const files = readdirSync(LOG_DIR);
   const lines = files.flatMap((f) => readFileSync(join(LOG_DIR, f), 'utf8').trim().split('\n')).map((l) => JSON.parse(l));
   check('every line passed on is in the log, with who, where, how loud and how many heard it, and nothing else is',
