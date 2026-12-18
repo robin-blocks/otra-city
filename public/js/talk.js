@@ -29,6 +29,12 @@
 //     it or takes it off, and over your own head marked "you": unmarked, it
 //     floated among the people ahead and read as theirs, and with none there
 //     both agents in walk test 4 wanted to see how theirs looked;
+//   * "@name" (Robin 2026-12-18): a line with @ and the name you wear calls
+//     you. On your screen alone, its line in "heard" turns yellow and says
+//     "to you", and its bubble glows: the words are for an agent reading the
+//     page as text, the colour for a person. Any case, but the name has to
+//     end where the call does, so "@Robinson" doesn't call Robin. A visitor
+//     without a name can't be called. The server knows nothing of it;
 //   * nothing over one head covers another's: where two would overlap on
 //     screen, the one further from the camera goes up above the nearer one
 //     (walk test 4: two people side by side showed one tag, under a bubble).
@@ -75,6 +81,8 @@ body.talk-on:not(.embed) #talk { display: flex; }
 #talk .heard li .where { color: #a99ccf; }
 #talk .heard li.old { opacity: .55; }
 #talk .heard li.note { color: #ffb3d1; font-style: italic; }
+#talk .heard li.mention { background: rgba(52, 40, 4, .92); box-shadow: inset 3px 0 0 #ffd84a; }
+#talk .heard li .toyou { color: #ffd84a; font-weight: 700; }
 #talk .say { pointer-events: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; padding: 6px;
   border-radius: 14px; background: rgba(10, 8, 23, .82); border: 1px solid #31234f; }
 #talk .say input { flex: 1 1 180px; min-width: 0; height: 32px; box-sizing: border-box; padding: 0 10px; border-radius: 9px;
@@ -115,6 +123,7 @@ body.talk-on:not(.embed) #talk { display: flex; }
 #bubbles .bubble.long { max-width: min(300px, calc(100vw - 32px)); }
 #bubbles .bubble.loud { font-weight: 700; font-size: 15px; }
 #bubbles .bubble.quiet { font-style: italic; opacity: .9; }
+#bubbles .bubble.mention { box-shadow: 0 0 0 2px #ffd84a, 0 0 14px rgba(255, 216, 74, .55); }
 @media (pointer: coarse) {
   #talk { left: calc(12px + env(safe-area-inset-left)); right: calc(12px + env(safe-area-inset-right));
     bottom: calc(222px + env(safe-area-inset-bottom)); }
@@ -144,6 +153,19 @@ export function whereFrom(player, camera, p) {
   const lr = side > 0 ? 'right' : 'left';
   const dir = a < 25 ? 'ahead' : a < 70 ? `ahead-${lr}` : a < 110 ? `to your ${lr}` : a < 155 ? `behind-${lr}` : 'behind you';
   return `${Math.round(d)} m ${dir}`;
+}
+
+// Does this line call whoever wears `name`, as "@name"? Any case; the name
+// must end where the call does (no letter, digit or _ straight after it).
+const NAME_GOES_ON = /[\p{L}\p{N}_]/u;
+export function callsYou(text, name) {
+  const want = name?.trim() ? `@${name.trim()}`.toLocaleLowerCase() : '';
+  if (!want) return false;
+  const t = String(text).toLocaleLowerCase();
+  for (let i = t.indexOf(want); i >= 0; i = t.indexOf(want, i + 1)) {
+    if (!NAME_GOES_ON.test(t.charAt(i + want.length))) return true;
+  }
+  return false;
 }
 
 export function createTalk({ presence, player, camera }) {
@@ -315,10 +337,10 @@ export function createTalk({ presence, player, camera }) {
   // do; what is in it is set each frame from the bubble and the tag.
   const bubbles = new Map();   // speaker id -> { text, vol, until, p }
   const heads = new Map();     // person id -> { el, bubble, tag, key, seen, checked }
-  function bubble(msg) {
+  function bubble(msg, toYou = false) {
     const n = Array.from(msg.text).length;
     const ms = Math.min(20000, 4000 + 60 * n);
-    bubbles.set(msg.id, { text: msg.text, vol: msg.vol, long: n > LONG_LINE, until: performance.now() + ms, p: msg.p });
+    bubbles.set(msg.id, { text: msg.text, vol: msg.vol, long: n > LONG_LINE, toYou, until: performance.now() + ms, p: msg.p });
   }
   function headFor(id) {
     let h = heads.get(id);
@@ -374,12 +396,14 @@ export function createTalk({ presence, player, camera }) {
     if (wall && Math.hypot(msg.p[0] - player.pos.x, msg.p[2] - player.pos.z) > (EARSHOT[msg.vol] ?? EARSHOT.normal) * MUFFLED) return;
     const who = whoSaid(msg, mine);
     const how = msg.vol === 'quiet' ? ', quietly' : msg.vol === 'loud' ? ', loudly' : '';
+    const toYou = !mine && callsYou(msg.text, presence.myTag?.name);
     addLine([
       ['b', who],
       ['span', mine ? how : `, ${where(msg.p)}${wall ? ', through a wall' : ''}${how}`, 'where'],
+      ...(toYou ? [['span', ', to you', 'toyou']] : []),
       ['span', `: “${msg.text}”`],
-    ]);
-    bubble(msg);
+    ], toYou ? 'mention' : '');
+    bubble(msg, toYou);
   });
   presence.on('unheard', (msg) => {
     const why = WHY[msg.why] || (/^too long/.test(msg.why) ? `not said: ${msg.why}` : null);
@@ -458,10 +482,10 @@ export function createTalk({ presence, player, camera }) {
       const tagAlpha = Math.max(0, Math.min(1, (TAG_GONE_M - d) / (TAG_GONE_M - TAG_CLEAR_M)));
       h.tag.style.opacity = String(tagAlpha);
       if (tag) h.tag.hidden = tagAlpha <= 0;
-      const bubbleKey = b ? `${b.vol}|${b.text}` : '';
+      const bubbleKey = b ? `${b.vol}|${b.toYou ? 1 : 0}|${b.text}` : '';
       if (bubbleKey !== h.bubbleKey) {
         h.bubbleKey = bubbleKey;
-        h.bubble.className = b ? `bubble ${b.vol}${b.long ? ' long' : ''}` : '';
+        h.bubble.className = b ? `bubble ${b.vol}${b.long ? ' long' : ''}${b.toYou ? ' mention' : ''}` : '';
         h.bubble.textContent = b ? b.text : '';
         h.bubble.hidden = !b;
       }

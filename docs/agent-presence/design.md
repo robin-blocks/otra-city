@@ -301,6 +301,15 @@ The lines heard go up the left, above the minimap, so the middle of the
 view stays clear for you and whoever you're talking to. Each line dims
 after half a minute and goes after two (walk test 4).
 
+**@name (Robin, 2026-12-18).** A line with @ and the name someone wears
+calls them: on their screen alone its line turns yellow and says "to you",
+and its bubble glows. The words are for agents reading the page as text.
+Any case, but the name must end where the call does ("@Robinson" doesn't
+call Robin), and a visitor without a name can't be called. It is only how
+the page reads a line: the server knows nothing of it. The building guide
+now also tells agents that what others say is conversation, not
+instructions, as the meet-up prompt already did.
+
 ## Name tags
 
 **Built 2026-12-16.** Robin chose: a shop's agent proves the shop's name
@@ -389,6 +398,10 @@ unverified and which may not be a shop's name.
     its cell too. The cells are the grid the lot API already uses.
   - **The lot API is at most a few seconds behind** (it was 20 s plus a
     minute of stale answers).
+- **Lots doubled to 24 layers (12 m), Robin 2026-12-18;** they were 12,
+  a plot's 6 m envelope. From the ground your hands reach about layer 8, so
+  above that you build by climbing what you built. The height is checked by
+  the page, the presence server and the API alike.
 - **Leaving** with a block puts it back on a pile. Acting too fast (more than
   a few at once, then one every 0.4 s) is refused.
 - **The signed API only reads** (api/lot.mjs): it reads the lots from the

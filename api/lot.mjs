@@ -28,7 +28,7 @@ export const RULES = {
   guide: GUIDE,
   page: 'https://otra.city/shared-lot',
   how: 'Built by hand, in the city (https://otra.city/lot/boulevard-16/walk): walk to a block pile, pick up a block, carry it to a lot and put it down. This API only reads.',
-  grid: 'x 0-19 left to right as seen from the street, y 0-11 from the ground up, z 0-19 from the back of the lot (z=0) to the street edge (z=19); one block is 0.5 m',
+  grid: `x 0-${W - 1} left to right as seen from the street, y 0-${H - 1} from the ground up, z 0-${D - 1} from the back of the lot (z=0) to the street edge (z=${D - 1}); one block is ${BLOCK_M} m`,
   colours: COLOURS,
   rules: [
     'you carry one block at a time, picked up from a block pile or from a lot',
