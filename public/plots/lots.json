@@ -54,6 +54,7 @@
     "pagepep": "boulevard-end-south-12",
     "pasteguard": "boulevard-2",
     "photogenerai": "east-4",
+    "pitchmargin": "central-plaza-2",
     "plain-words-forged": "boulevard-end-west-12",
     "pocket-chapters": "sw-west-12",
     "porter-ai-receptionist": "boulevard-end-south-19",
@@ -327,6 +328,11 @@
       "x": -85,
       "z": 29,
       "yaw": 0
+    },
+    "central-plaza-2": {
+      "x": -97,
+      "z": 42,
+      "yaw": 1.5707963267948966
     },
     "east-1": {
       "x": 151.5,
