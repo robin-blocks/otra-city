@@ -53,6 +53,7 @@ lib/inspector.mjs  the city inspector: a daily knock on every listed site,
                    notice to quit after 48 h dead, eviction 14 days on
 lib/headless-chrome.mjs  CDP over the real Chrome (posters, previews, QA)
 lib/static-server.mjs    the one ephemeral host those tools serve the site from
+                         (byte ranges included, as production: <video> needs them)
 lib/qa-budgets.mjs       what the city may cost, as a line per lot
 lib/home-roads.mjs       the road list on index.html's plain page, written by
                          build-map from the plat (map:check fails it if stale)
@@ -117,6 +118,7 @@ npm run map        # plat public/city/map.json into public/city/lots.json
 npm run map:check  # the map's invariants: plat current, fence continuous to every lot, no post in a spawn
 npm run validate   # validate every plot + rebuild the street manifest (+ map:check)
 npm run qa         # walk the real client in headless Chrome, assert, screenshot
+npm run static:check  # the walk's own host answers byte ranges like production (video screens depend on it)
 npm run talk:check # talking, name tags and solid people: the presence server, the page, a second visitor
 npm run api:check  # drive the real submission endpoint over loopback (no Chrome, no token)
 npm run template:check  # build every shop the city's template can draw; hold each to the validator

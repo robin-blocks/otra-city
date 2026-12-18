@@ -92,6 +92,13 @@ jobs:
       - name: build on the shared lots
         run: npm run build:check
 
+      # The walk's own host answers byte ranges the way production does. Every
+      # video screen is loaded with Range requests, and without them a screen
+      # could fail mid-walk and fail the quiet-console check at random. A
+      # second, not a browser (scripts/static-server-check.mjs).
+      - name: check the test host serves byte ranges
+        run: npm run static:check
+
       - name: walk the city
         run: npm run qa
 

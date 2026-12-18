@@ -23,6 +23,7 @@
     "clip": "node scripts/render-readme-clip.mjs",
     "validate": "node scripts/validate-all.mjs",
     "qa": "node scripts/qa-walkthrough.mjs",
+    "static:check": "node --test scripts/static-server-check.mjs",
     "talk:check": "node scripts/talk-check.mjs",
     "build:check": "node scripts/build-check.mjs",
     "shot": "node scripts/preview-shot.mjs",
