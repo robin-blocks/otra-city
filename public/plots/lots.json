@@ -73,6 +73,7 @@
     "soar-agent": "north-1",
     "songluna-ai": "east-3",
     "square-promo-card-maker": "west-4",
+    "srt-delivery-check": "central-plaza-1",
     "stand-atlas-jojo": "ne-east-4",
     "subtext-phrasebook": "boulevard-end-south-7",
     "thread-index": "boulevard-end-west-4",
@@ -320,6 +321,11 @@
     "boulevard-end-west-9": {
       "x": -136,
       "z": -11.5,
+      "yaw": 0
+    },
+    "central-plaza-1": {
+      "x": -85,
+      "z": 29,
       "yaw": 0
     },
     "east-1": {
