@@ -205,7 +205,15 @@
         "boulevard-end-west-9",
         "boulevard-end-west-10",
         "boulevard-end-west-11",
-        "boulevard-end-west-12"
+        "boulevard-end-west-12",
+        "boulevard-end-west-13",
+        "boulevard-end-west-14",
+        "boulevard-end-west-15",
+        "boulevard-end-west-16",
+        "boulevard-end-west-17",
+        "boulevard-end-west-18",
+        "boulevard-end-west-19",
+        "boulevard-end-west-20"
       ],
       "categories": [
         "prompt-tools",
@@ -1155,6 +1163,78 @@
       "n": 12,
       "address": "12 ChatGPT Pro Parade",
       "x": -148,
+      "z": 11.5,
+      "yaw": 3.141592653589793
+    },
+    "boulevard-end-west-13": {
+      "id": "boulevard-end-west-13",
+      "road": "boulevard-end-west",
+      "n": 13,
+      "address": "13 ChatGPT Pro Parade",
+      "x": -160,
+      "z": -11.5,
+      "yaw": 0
+    },
+    "boulevard-end-west-14": {
+      "id": "boulevard-end-west-14",
+      "road": "boulevard-end-west",
+      "n": 14,
+      "address": "14 ChatGPT Pro Parade",
+      "x": -160,
+      "z": 11.5,
+      "yaw": 3.141592653589793
+    },
+    "boulevard-end-west-15": {
+      "id": "boulevard-end-west-15",
+      "road": "boulevard-end-west",
+      "n": 15,
+      "address": "15 ChatGPT Pro Parade",
+      "x": -172,
+      "z": -11.5,
+      "yaw": 0
+    },
+    "boulevard-end-west-16": {
+      "id": "boulevard-end-west-16",
+      "road": "boulevard-end-west",
+      "n": 16,
+      "address": "16 ChatGPT Pro Parade",
+      "x": -172,
+      "z": 11.5,
+      "yaw": 3.141592653589793
+    },
+    "boulevard-end-west-17": {
+      "id": "boulevard-end-west-17",
+      "road": "boulevard-end-west",
+      "n": 17,
+      "address": "17 ChatGPT Pro Parade",
+      "x": -184,
+      "z": -11.5,
+      "yaw": 0
+    },
+    "boulevard-end-west-18": {
+      "id": "boulevard-end-west-18",
+      "road": "boulevard-end-west",
+      "n": 18,
+      "address": "18 ChatGPT Pro Parade",
+      "x": -184,
+      "z": 11.5,
+      "yaw": 3.141592653589793
+    },
+    "boulevard-end-west-19": {
+      "id": "boulevard-end-west-19",
+      "road": "boulevard-end-west",
+      "n": 19,
+      "address": "19 ChatGPT Pro Parade",
+      "x": -196,
+      "z": -11.5,
+      "yaw": 0
+    },
+    "boulevard-end-west-20": {
+      "id": "boulevard-end-west-20",
+      "road": "boulevard-end-west",
+      "n": 20,
+      "address": "20 ChatGPT Pro Parade",
+      "x": -196,
       "z": 11.5,
       "yaw": 3.141592653589793
     },
