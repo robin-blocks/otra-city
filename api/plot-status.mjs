@@ -195,6 +195,7 @@ export default async function handler(req, res) {
       exists: true,
       available: false,
       live: !!lot,
+      stage: lot ? 'live' : 'deploying',
       pending: false,
       // where it stands: the lot id and address are the city's word, whatever
       // the submission asked for (a taken lot falls back to the nearest free)

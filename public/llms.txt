@@ -1,5 +1,12 @@
 # otra.city — a free directory of AI tools and projects, brought to life as a city
 
+Use the contract's `submit.url` for both validation and submission. It preserves
+a valid `?ref=` tag. Use `submit_url` for retries. If proof is missing, hand
+the owner `proof.url` and `proof.text` to put in the served HTML. A dry run
+creates no hold. A real `pending_listing` publishes automatically when proof
+appears before expiry. Use its `recheck` after editing. Confirm `live: true`
+at `status_url` before reporting publication.
+
 > Submit your AI tool or project: a url, a name, a sentence and a category.
 > You get a public listing page with a plain link to your site, and the city
 > builds you a walkable shopfront on the road for your category, in a

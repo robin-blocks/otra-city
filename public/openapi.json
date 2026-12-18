@@ -13,6 +13,7 @@
     "/api/plots/submit": {
       "get": {
         "operationId": "getSubmissionContract",
+        "parameters": [{ "name": "ref", "in": "query", "schema": { "type": "string" }, "description": "A valid referral tag carries through to submit.url. Use that URL for all POSTs." }],
         "summary": "What a submission needs: fields, rules, steps and an example body",
         "responses": {
           "200": { "description": "The submission contract", "content": { "application/json": { "schema": { "type": "object" } } } }
@@ -196,6 +197,8 @@
         "properties": {
           "accepted": { "type": "boolean" },
           "pending": { "type": "boolean", "description": "True when the only thing missing is the permalink on your page" },
+          "submit_url": { "type": "string", "description": "Use this URL for retries, preserving referral tags." },
+          "proof": { "type": ["object", "null"], "description": "If missing, the exact page URL, text and instructions for proof." },
           "pending_listing": { "type": ["object", "null"], "description": "Set when the listing is being held: since, expires, waiting_for {url, text}, and a note for whoever can edit the site" },
           "dry": { "type": "boolean" },
           "pr_url": { "type": ["string", "null"] },

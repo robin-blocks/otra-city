@@ -884,6 +884,13 @@ check('a picture is known by its bytes, not its name', imageKind(PNG) === 'png' 
     try { return { r: await fn(), line }; } finally { console.log = orig; }
   };
 
+  for (const ref of ['tracert.site', 'promptfrenzy.com']) {
+    const c = await (await fetch(api.origin + '/api/plots/submit?ref=' + ref)).json();
+    const trial = await post(held({}, { dry: true }), new URL(c.submit.url).search);
+    check('GET → dry → retry retains ' + ref + ' and exposes proof without a hold',
+      c.submit.url.endsWith('?ref=' + ref) && trial.json.submit_url === c.submit.url &&
+      trial.json.proof.text === 'otra.city/s/' + PSLUG && !trial.json.pending_listing && !files().length);
+  }
   const dry = await post(held({}, { dry: true }));
   check('a dry run says it would be held, and holds nothing',
     dry.status === 202 && dry.json.pending === true && dry.json.pending_listing === null && files().length === 0 &&
@@ -893,7 +900,7 @@ check('a picture is known by its bytes, not its name', imageKind(PNG) === 'png' 
   check('a listing that sends `audio` is held like any other', sung.status === 202 && sung.json.pending === true,
     `${sung.status} ${(sung.json.report || '').split('\n').filter((l) => l.startsWith('FAIL')).join(' | ')}`);
 
-  const { r: first, line } = await logged(() => post(held()));
+  const { r: first, line } = await logged(() => post(held(), '?ref=tracert.site'));
   const pl = first.json.pending_listing;
   check('a listing that fails only the backlink is held, not rejected',
     first.status === 202 && first.json.accepted === false && first.json.pending === true && files().length === 1,
@@ -908,9 +915,10 @@ check('a picture is known by its bytes, not its name', imageKind(PNG) === 'png' 
   const claim = await readClaim(store, PSLUG);
   check('what is held is the listing as it was sent — nothing the city derived',
     claim?.body?.plot?.slug === PSLUG && !('template' in claim.body.plot) && !('tagline' in claim.body.plot) &&
-    claim.body.discovery_source === 'api-check' && !('dry' in claim.body));
+    line.ref === 'tracert.site' && pl.recheck.url.endsWith('?slug=' + PSLUG) &&
+    claim.body.discovery_source === 'ref:tracert.site | api-check' && !('dry' in claim.body));
 
-  const again = await post(held({ name: 'API CHECK 2' }));
+  const again = await post(held({ name: 'API CHECK 2' }, { discovery_source: undefined }));
   check('a resubmission replaces what is held and never extends it',
     again.json.pending_listing?.since === pl.since && again.json.pending_listing.expires === pl.expires &&
     files().length === 1 && (await readClaim(store, PSLUG)).body.plot.name === 'API CHECK 2');
@@ -954,7 +962,7 @@ check('a picture is known by its bytes, not its name', imageKind(PNG) === 'png' 
   // which is the proof it went through the real handler and passed every check
   check('once the permalink is on the page the held listing passes the real endpoint',
     ready.checked === 1 && ready.unpublishable.join() === PSLUG && pub?.outcome === 'accepted-dry' &&
-    pub.caller['user-agent'] === 'otra-city-pending/1.0' && pub.discovery_source === 'api-check',
+    pub.caller['user-agent'] === 'otra-city-pending/1.0' && pub.discovery_source === 'ref:tracert.site | api-check',
     JSON.stringify(ready).slice(0, 160));
   p.server.close();
 
