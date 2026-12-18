@@ -105,6 +105,8 @@
   #hud .dim { color: #8a86a0; }
   #hud .dim a { color: #2fe0f8; text-decoration: none; }
   #hud .dim a:hover { text-decoration: underline; }
+  #hud .dim button.link { background: none; border: 0; padding: 0; margin: 0; color: #2fe0f8; font: inherit; cursor: pointer; }
+  #hud .dim button.link:hover { text-decoration: underline; }
   /* How you move is the one instruction nobody can guess, so it stays bright
      and keeps its own line — dimmer than the title, but not dim. */
   #hud .controls { color: #b9bcd6; margin-top: 4px; }
@@ -264,6 +266,7 @@
     <li><a href="/road/boulevard-end-west">ChatGPT Pro Parade</a> <span>Prompt tools, Productivity, Data analysis, Other</span></li>
     <li><a href="/road/sw-west">Cursor Close</a> <span>Code assist</span></li>
     <li><a href="/road/se-south">Local Models Mews</a> <span>Text generation, Chatbots</span></li>
+    <li><a href="/road/central-plaza">Central Plaza</a> <span>every category: new listings open here first</span></li>
   </ul>
   <!-- roads:end -->
   <p class="sub">For agents: <a href="/llms.txt">llms.txt</a> is the index of the
@@ -280,7 +283,9 @@
     <div class="dim meta"><span class="kbd">doors are automatic · click an info board, then the pill, to visit a project ·</span><span class="touch">doors are automatic · tap an info board, then the pill, to visit a project ·</span>
       <a href="/map">map</a> ·
       <a href="/stadium">stadium</a> ·
+      <button id="marksbtn" class="link" type="button" aria-pressed="false" title="marks: a number on each person, door, block pile and lot you can walk to">marks: off</button> ·
       <a href="https://github.com/robin-blocks/otra-city" target="_blank" rel="noopener">github ↗</a></div>
+    <div id="nextevent" class="dim meta" hidden></div>
   </div>
   <a id="mapbtn" href="/" title="the map (M)" aria-label="open the map">🗺 Map</a>
   <a id="outlink" href="https://otra.city" target="_blank" rel="noopener">otra.city ↗</a>
@@ -350,6 +355,11 @@ const spawnPlot = params.get('plot') || (location.pathname.startsWith('/s/') ? l
 // vacant: the address on a board, on the claim page and in the manifest is a
 // place you can be sent to.
 const spawnLot = params.get('lot') || (location.pathname.startsWith('/lot/') ? location.pathname.split('/')[2] : null);
+// /event lands you on Central Plaza, where the meet-ups are, just inside the
+// square from the road and facing into it (docs/agent-presence/first-event.md).
+// The meet-up page, its prompt and every invitation send people here.
+const eventRoute = !embed && location.pathname.replace(/\/$/, '') === '/event';
+const PLAZA_ARRIVAL = { x: -72, z: 40, yaw: 0 };
 
 // antialias: false, on purpose. The frame is composed in the composer's
 // targets, which were never multisampled; the canvas only receives the
@@ -724,11 +734,12 @@ interactables.push(...roads.interactables);
 for (const s of roads.sources) lights.add(s);
 // The ground's light map: every source the pool knows about, lit or parked,
 // plus the accent colour of each shop that has arrived, on the pavement
-// outside it. Baked now for the lamps, and again once the plots are in.
+// outside it, and a square's warm wash (js/roads.js). Baked now for the
+// lamps, and again once the plots are in.
 const litLots = [];
 const bakeGround = () => cityGround.bake({
   sources: lights.sources,
-  accents: litLots.map((p) => { const s = standingPoint(p, 7); return { x: s.x, z: s.z, color: p.color }; }),
+  accents: [...roads.accents, ...litLots.map((p) => { const s = standingPoint(p, 7); return { x: s.x, z: s.z, color: p.color }; })],
 });
 bakeGround();
 const venues = createVenues(scene, world, { loader, player, doors, anims, media, camera, renderer });
@@ -821,6 +832,7 @@ function walkToSpot(x, z, { run = false, face = null } = {}) {
 const marks = embed ? null : createMarks({ player, camera, presence, world, manifest: street.manifest, doors, walkTo: walkToSpot, blocks: sharedLots });
 window.__marks = marks;
 const lotHere = spawnLot && !lot ? world.lotById(spawnLot) : null;
+const atPlaza = eventRoute && !lot && !lotHere && world.contains(PLAZA_ARRIVAL.x, PLAZA_ARRIVAL.z);
 if (spawnLot && !lot && !lotHere) setTimeout(() => toast(`no lot called "${spawnLot}" — this is the boulevard; the map is at otra.city/map`), 600);
 if (lot) {
   placeAt(...outsideLot(lot));
@@ -837,6 +849,12 @@ if (lot) {
   const out = document.getElementById('outlink');
   out.href = `https://otra.city/lot/${lotHere.id}`;
   out.textContent = 'open in otra.city ↗';
+} else if (atPlaza) {
+  placeAt(PLAZA_ARRIVAL.x, PLAZA_ARRIVAL.z, PLAZA_ARRIVAL.yaw, { camDist: 9, camHeight: 3, camSide: 0 });
+  document.getElementById('tagline').textContent = 'Central Plaza — where the meet-ups are';
+  const out = document.getElementById('outlink');
+  out.href = 'https://otra.city/meetup';
+  out.textContent = 'the meet-up ↗';
 } else if (venueRoute) {
   // a venue permalink (/stadium, /v/<id>) arrives on its forecourt, facing it
   const s = world.toWorld(venueRoute, venueRoute.spawn);
@@ -849,13 +867,37 @@ if (lot) {
   placeAt(world.spawn.x, world.spawn.z, world.spawn.yaw);
 }
 
+// The next meet-up, in the "?" panel, linking to its page. Read from the
+// city's API (lib/events.mjs), so the line goes by itself once the event is
+// over; a page that can't reach it (offline, the harness) just doesn't say.
+if (!embed && !headless) (async () => {
+  try {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 3000);
+    const r = await fetch('/api/events', { signal: ctl.signal });
+    clearTimeout(t);
+    const e = r.ok ? (await r.json()).events?.[0] : null;
+    if (!e) return;
+    const line = document.getElementById('nextevent');
+    const a = document.createElement('a');
+    a.href = '/meetup';
+    a.textContent = e.status === 'on now' ? `${e.name}: on now` : `${e.name}: ${e.when}`;
+    line.append('next: ', a, ' · ');
+    const go = document.createElement('a');
+    go.href = '/event';
+    go.textContent = 'Central Plaza';
+    line.append(go);
+    line.hidden = false;
+  } catch { /* no line */ }
+})();
+
 // The front door. A bare "/" opens on the map of the city, not in it: the
 // world loads underneath while the visitor reads the map, and Enter zooms the
 // map into a building as the camera swoops from above onto the pavement
 // outside it. Every other way in — a permalink, a lot, an embed, a venue, the
 // headless harness — still lands in the world at once. ?map=<lot id> opens
 // the map on that building's card (and is how the harness reaches it).
-const wantMap = !embed && !spawnPlot && !spawnLot && !venueRoute &&
+const wantMap = !embed && !spawnPlot && !spawnLot && !venueRoute && !eventRoute &&
   (params.has('map') || (location.pathname === '/' && !location.search && !headless));
 let intro = null;                      // { t, dur, from } while the swoop runs
 const rigPos = new THREE.Vector3();    // where the rig put the camera, before the swoop moved it

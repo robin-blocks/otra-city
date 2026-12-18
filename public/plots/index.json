@@ -248,6 +248,25 @@
         "text-generation",
         "chatbots"
       ]
+    },
+    {
+      "id": "central-plaza",
+      "name": "Central Plaza",
+      "lots": [
+        "central-plaza-1",
+        "central-plaza-2",
+        "central-plaza-3",
+        "central-plaza-4",
+        "central-plaza-5",
+        "central-plaza-6",
+        "central-plaza-7",
+        "central-plaza-8",
+        "central-plaza-9",
+        "central-plaza-10",
+        "central-plaza-11"
+      ],
+      "first": true,
+      "square": "central_plaza"
     }
   ],
   "lots": [
@@ -6119,6 +6138,116 @@
     }
   ],
   "vacant": [
+    {
+      "lot": "central-plaza-1",
+      "address": "1 Central Plaza",
+      "road": "central-plaza",
+      "n": 1,
+      "x": -85,
+      "z": 29,
+      "yaw": 0,
+      "claim": "https://otra.city/claim?lot=central-plaza-1"
+    },
+    {
+      "lot": "central-plaza-2",
+      "address": "2 Central Plaza",
+      "road": "central-plaza",
+      "n": 2,
+      "x": -97,
+      "z": 42,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=central-plaza-2"
+    },
+    {
+      "lot": "central-plaza-3",
+      "address": "3 Central Plaza",
+      "road": "central-plaza",
+      "n": 3,
+      "x": -97,
+      "z": 54,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=central-plaza-3"
+    },
+    {
+      "lot": "central-plaza-4",
+      "address": "4 Central Plaza",
+      "road": "central-plaza",
+      "n": 4,
+      "x": -97,
+      "z": 66,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=central-plaza-4"
+    },
+    {
+      "lot": "central-plaza-5",
+      "address": "5 Central Plaza",
+      "road": "central-plaza",
+      "n": 5,
+      "x": -84,
+      "z": 79,
+      "yaw": 3.141592653589793,
+      "claim": "https://otra.city/claim?lot=central-plaza-5"
+    },
+    {
+      "lot": "central-plaza-6",
+      "address": "6 Central Plaza",
+      "road": "central-plaza",
+      "n": 6,
+      "x": -72,
+      "z": 79,
+      "yaw": 3.141592653589793,
+      "claim": "https://otra.city/claim?lot=central-plaza-6"
+    },
+    {
+      "lot": "central-plaza-7",
+      "address": "7 Central Plaza",
+      "road": "central-plaza",
+      "n": 7,
+      "x": -60,
+      "z": 79,
+      "yaw": 3.141592653589793,
+      "claim": "https://otra.city/claim?lot=central-plaza-7"
+    },
+    {
+      "lot": "central-plaza-8",
+      "address": "8 Central Plaza",
+      "road": "central-plaza",
+      "n": 8,
+      "x": -47,
+      "z": 66,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=central-plaza-8"
+    },
+    {
+      "lot": "central-plaza-9",
+      "address": "9 Central Plaza",
+      "road": "central-plaza",
+      "n": 9,
+      "x": -47,
+      "z": 54,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=central-plaza-9"
+    },
+    {
+      "lot": "central-plaza-10",
+      "address": "10 Central Plaza",
+      "road": "central-plaza",
+      "n": 10,
+      "x": -47,
+      "z": 42,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=central-plaza-10"
+    },
+    {
+      "lot": "central-plaza-11",
+      "address": "11 Central Plaza",
+      "road": "central-plaza",
+      "n": 11,
+      "x": -59,
+      "z": 29,
+      "yaw": 0,
+      "claim": "https://otra.city/claim?lot=central-plaza-11"
+    },
     {
       "lot": "sw-west-6",
       "address": "6 Cursor Close",

@@ -38,7 +38,7 @@
 // budget nothing, and it is drawn only when something it shows has moved.
 // The scale is fixed (SCALE px a metre), so a smaller screen shows less of
 // the city rather than smaller buildings.
-import { roadSegments, lotToWorld, shapeBounds, BOARD_LOCAL, LOT_HALF } from '/js/city-map.mjs';
+import { roadSegments, lotToWorld, shapeBounds, squares, squareAt, squareTotems, BOARD_LOCAL, LOT_HALF, TOTEM } from '/js/city-map.mjs';
 import { categoryColor, DEFAULT_CATEGORY } from '/js/categories.mjs';
 
 const SCALE = 2.4;   // CSS px per metre: a 10 m lot is 24 px, a shop name fits beside it
@@ -86,6 +86,7 @@ export function createMinimap({ world, manifest, player, camera, onOpen = null }
 
   // --- what never moves, worked out once ------------------------------------
   const segs = roadSegments(map);
+  const totems = squareTotems(map);
   const lots = Object.values(plat.lots).map((lot) => {
     const p = held.get(lot.id) || null;
     const corner = (lx, lz) => { const w = lotToWorld(lot, lx, lz); return [w.x, w.z]; };
@@ -198,8 +199,11 @@ export function createMinimap({ world, manifest, player, camera, onOpen = null }
     return { x: rot.c * dx - rot.s * dz, y: rot.s * dx + rot.c * dz };
   };
 
-  // The road under the visitor: the nearest segment's, measured to its axis.
+  // The road under the visitor: the nearest segment's, measured to its axis;
+  // in a square (Central Plaza), the square's own name.
   function roadName(x, z) {
+    const sq = squareAt(map, x, z);
+    if (sq) return sq.name || '';
     let best = null; let bd = Infinity;
     for (const sg of segs) {
       const t = Math.max(0, Math.min(sg.L, (x - sg.a[0]) * sg.ux + (z - sg.a[1]) * sg.uz));
@@ -333,6 +337,11 @@ export function createMinimap({ world, manifest, player, camera, onOpen = null }
       }
       seg(L.board, 'rgba(255, 214, 150, .95)', Math.max(2 * px, 0.4));
     }
+    // a square's totem: a lit post by its way in
+    for (const t of totems) {
+      if (!near([t.x - 1, t.z - 1, t.x + 1, t.z + 1])) continue;
+      ctx.fillStyle = t.color; ctx.fillRect(t.x - TOTEM.w / 2, t.z - TOTEM.w / 2, TOTEM.w, TOTEM.w);
+    }
     // a walk under way: the rest of its way
     if (way) {
       ctx.strokeStyle = 'rgba(47, 224, 248, .9)'; ctx.lineWidth = 2.5 * px; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
@@ -386,6 +395,9 @@ export function createMinimap({ world, manifest, player, camera, onOpen = null }
     const named = [
       ...shown.filter((L) => L.name).map((L) => ({ name: L.name, x: L.lot.x, z: L.lot.z })),
       ...venues.filter((v) => v.bounds && v.name).map((v) => ({ name: v.name.toUpperCase(), x: (v.bounds.min[0] + v.bounds.max[0]) / 2, z: (v.bounds.min[1] + v.bounds.max[1]) / 2 })),
+      // a square you are not standing in (the HUD names the one you are)
+      ...squares(map).filter((sq) => sq.name && !squareAt(map, me.x, me.z))
+        .map((sq) => ({ name: sq.name.toUpperCase(), x: (sq.min[0] + sq.max[0]) / 2, z: (sq.min[1] + sq.max[1]) / 2 })),
     ].map((n) => ({ ...n, q: project(n.x, n.z) })).sort((a, b) => Math.hypot(a.q.x, a.q.y) - Math.hypot(b.q.x, b.q.y));
     // A name is wider than its building (a lot is 24 px), so a building off
     // to one side has its name start on it and run outward, away from the

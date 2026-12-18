@@ -7,7 +7,10 @@
 // Allocation rules:
 //   * an assignment in the registry is never moved — a plot keeps its address
 //     forever, whatever a later plot.json asks for
-//   * a new plot lands on a road that serves its `category` (map.json gives
+//   * while a `first` road (Central Plaza, `lots.first` in map.json) has a
+//     free lot, a new plot of any category lands there, in address order;
+//     and anyone may ask for one of its lots by id with `lot` in plot.json
+//   * otherwise a new plot lands on a road that serves its `category` (map.json gives
 //     every listing road its categories), nearest the centre first — so the
 //     streets read as the directory's categories and a visitor walking one
 //     sees one kind of thing. A category with no road, or a full one, falls
@@ -26,7 +29,7 @@
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { POSTER_DIR, posterUrl, findPoster, cardName } from '../lib/poster-paths.mjs';
-import { rankFree, pickLot } from '../public/js/city-map.mjs';
+import { rankFree, pickLot, openToAsk } from '../public/js/city-map.mjs';
 import { apexHost } from '../lib/submitter-host.mjs';
 import { DEFAULT_CATEGORY } from '../public/js/categories.mjs';
 
@@ -82,14 +85,15 @@ for (const slug of slugs.filter((s) => !assigned[s])) {
   const id = pick.id;
   const why = {
     requested: 'as requested',
+    first: `on ${plat.roads[plat.lots[pick.id].road]?.name}, where every new listing opens while it has a free lot`,
     category: `${category}: the first free lot on a road serving it`,
     'category-full': `every lot on the roads serving ${category} is held; nearest free lot instead — time to add a road for it`,
     'category-unrouted': `no road serves ${category}; nearest free lot instead — give it a road in map.json`,
     nearest: 'nearest free lot to the centre',
   }[pick.why];
   const ignored = want && pick.why !== 'requested'
-    ? (mayRequest ? ` (requested ${want}: ${!plat.lots[want] ? 'not a lot this map affords' : `held by ${holder.get(want)}`})`
-      : ` (requested ${want} ignored: a listing is placed by its category)`)
+    ? (mayRequest || openToAsk(plat, want) ? ` (requested ${want}: ${!plat.lots[want] ? 'not a lot this map affords' : `held by ${holder.get(want)}`})`
+      : ` (requested ${want} ignored: a listing is placed by the city's rule)`)
     : '';
   notes.push(`${slug}: ${id} (${plat.lots[id].address}) — ${why}${ignored}`);
   assigned[slug] = id;
@@ -154,7 +158,10 @@ writeFileSync(join(root, 'index.json'), JSON.stringify({
   spawn: plat.spawn,
   roads: Object.values(plat.roads).map((r) => ({ id: r.id, name: r.name, lots: r.lots,
     ...(r.categories ? { categories: r.categories } : {}),
-    ...(r.customOnly ? { custom_only: true } : {}) })),
+    ...(r.customOnly ? { custom_only: true } : {}),
+    // new listings of any category open here first; its lots stand round a square
+    ...(r.first ? { first: true } : {}),
+    ...(r.square ? { square: r.square } : {}) })),
   lots,
   vacant,
 }, null, 2) + '\n');

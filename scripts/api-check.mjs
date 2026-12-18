@@ -25,8 +25,8 @@ import { playlistExampleGlb } from './playlist-example.mjs';
 import { CATEGORY_IDS } from '../public/js/categories.mjs';
 import { parseSiteMeta, imageKind } from '../lib/site-meta.mjs';
 import pagesHandler, { renderLot, renderRoad, renderDirectory, renderShare, esc } from '../api/pages.mjs';
-import { pickLot, platLots, rankForCategory, servingRoads, deadEnds, nodeDegrees } from '../public/js/city-map.mjs';
-import { needs, plan, districts, settings, deadEndRun } from '../lib/city-growth.mjs';
+import { pickLot, platLots, rankForCategory, rankFree, servingRoads, deadEnds, nodeDegrees, roadSegments, rectsOverlap, squares } from '../public/js/city-map.mjs';
+import { needs, plan, districts, settings, deadEndRun, candidates, applyCandidate, judge, squareFootprints } from '../lib/city-growth.mjs';
 import drain, { selectRecords, parseBatch } from '../api/log-drain.mjs';
 import { apexHost, sameSite, ownerKey, classifyUrl } from '../lib/submitter-host.mjs';
 import badgeHandler, { addressFor } from '../api/badge.mjs';
@@ -44,7 +44,8 @@ import { liveSection, ago } from '../api/pages.mjs';
 import { cityStore } from '../lib/city-store.mjs';
 import lotHandler from '../api/lot.mjs';
 import { findKeys, signedBy } from '../lib/site-key.mjs';
-import { renderSharedLot } from '../api/pages.mjs';
+import { renderSharedLot, renderMeetup } from '../api/pages.mjs';
+import * as EV from '../lib/events.mjs';
 import * as LOT from '../lib/shared-lot.mjs';
 import { generateKeyPairSync, sign as edSign } from 'node:crypto';
 
@@ -270,6 +271,13 @@ const servedBy = (category) => new Set(servingRoads(PLAT, category, { template: 
 const hasRoom = (category) => rankForCategory(PLAT, HELD, category, PLAT.centre, { template: true }).length > 0;
 // the category asked for if its roads have a free lot, else the first that does
 const roomy = (prefer) => [prefer, ...CATEGORY_IDS].find(hasRoom) ?? null;
+// Central Plaza (a `first` road) takes every new listing while it has a free
+// lot, so the checks below that post one expect the plaza while it has room
+// and the category's road after: the square fills up for real, and neither
+// state may turn this file red.
+const FIRST = Object.values(PLAT.lots).filter((l) => PLAT.roads[l.road]?.first).map((l) => l.id);
+const firstFree = FIRST.filter((id) => !HELD.includes(id));
+const opensFirst = firstFree.length > 0;
 {
   const full = CATEGORY_IDS.filter((c) => servedBy(c).size && !hasRoom(c));
   if (full.length) console.log(`NOTE  no free lot on the roads serving ${full.join(', ')}: \`npm run growth\` plans roads for them`);
@@ -321,10 +329,31 @@ const listing = (over = {}) => ({
   // any road serving the category, never one by name: growth adds roads to a
   // district (Cursor Close for code-assist, AI Agents Alley for agents)
   const cat = roomy('code-assist');
-  const { json } = cat ? await post(listing({ category: cat })) : { json: {} };
-  check('a listing lands on the road for its category',
-    servedBy(cat).has(PLAT.lots[json.lot]?.road) && json.result?.lot?.mode === 'category',
-    cat ? `${cat}: ${json.lot} ${json.result?.lot?.mode}` : 'no category has a free lot on its own roads');
+  if (opensFirst) {
+    // while Central Plaza has a free lot, every listing opens there first
+    const { json } = await post(listing({ category: cat || 'code-assist' }));
+    check(`a listing opens on Central Plaza first, whatever its category (${firstFree.length} free)`,
+      json.lot === firstFree[0] && json.result?.lot?.mode === 'first' && /every new listing/.test(json.result.lot.detail),
+      `${json.lot} ${json.result?.lot?.mode}: ${json.result?.lot?.detail}`);
+  } else {
+    const { json } = cat ? await post(listing({ category: cat })) : { json: {} };
+    check('a listing lands on the road for its category (Central Plaza is full)',
+      servedBy(cat).has(PLAT.lots[json.lot]?.road) && json.result?.lot?.mode === 'category',
+      cat ? `${cat}: ${json.lot} ${json.result?.lot?.mode}` : 'no category has a free lot on its own roads');
+  }
+}
+{
+  // a Central Plaza lot is anyone's to ask for by id: the last free one, so
+  // the answer is not just the lot the rule would have given anyway
+  const want = firstFree.at(-1) ?? FIRST[0];
+  const { json } = await post(listing({ lot: want }));
+  if (firstFree.length) {
+    check('a listing may ask for a Central Plaza lot by id', json.accepted === true && json.lot === want && json.result.lot.mode === 'requested',
+      `${want}: ${json.lot} ${json.result?.lot?.mode}`);
+  } else {
+    check('a listing asking for a held Central Plaza lot is told it is held', json.accepted === false && /held/.test(json.result?.lot?.detail || ''),
+      `${want}: ${json.result?.lot?.mode} ${json.result?.lot?.detail}`);
+  }
 }
 // --- the upgrade: the next submission, ready to send ---------------------------
 {
@@ -376,13 +405,19 @@ const listing = (over = {}) => ({
   // rule is the only thing between the listing and the lot it asked for (a
   // held lot, as this once asked for, is refused whatever the rule says)
   const cat = roomy('agents');
-  const off = Object.values(PLAT.lots).filter((l) => !servedBy(cat).has(l.road));
+  const off = Object.values(PLAT.lots).filter((l) => !servedBy(cat).has(l.road) && !PLAT.roads[l.road]?.first);
   const want = (off.find((l) => !HELD.includes(l.id)) ?? off[0])?.id;
   const { json } = cat ? await post(listing({ category: cat, lot: want })) : { json: {} };
-  check('a listing cannot pick its lot — its category places it',
-    json.accepted === true && json.lot !== want && servedBy(cat).has(PLAT.lots[json.lot]?.road) &&
-    json.result.lot.mode === 'category' && /ignored/.test(json.result.lot.detail),
-    cat ? `${cat}: ${json.lot}, asked for ${want}` : 'no category has a free lot on its own roads');
+  if (opensFirst) {
+    check('a listing cannot pick a lot off Central Plaza — the rule places it there first',
+      json.accepted === true && json.lot === firstFree[0] && json.result.lot.mode === 'first' && /ignored/.test(json.result.lot.detail),
+      `${cat}: ${json.lot}, asked for ${want}: ${json.result?.lot?.detail}`);
+  } else {
+    check('a listing cannot pick its lot — its category places it',
+      json.accepted === true && json.lot !== want && servedBy(cat).has(PLAT.lots[json.lot]?.road) &&
+      json.result.lot.mode === 'category' && /ignored/.test(json.result.lot.detail),
+      cat ? `${cat}: ${json.lot}, asked for ${want}` : 'no category has a free lot on its own roads');
+  }
 }
 {
   // A near miss is mapped, never refused: "AI Music" was a real rejection
@@ -587,7 +622,12 @@ const listing = (over = {}) => ({
   const badRoads = roadHeads.filter(({ r, h }) => !h.title?.includes(esc(r.name)) || hasId(h.title) || hasId(h.description) || h.image !== CITY_CARD || !h.card);
   check(`every road (${roadHeads.length}) is titled with its street, by label, with a card`, !badRoads.length, badRoads.map(({ r }) => r.id).join(', '));
   check('the city\'s own road is named, not left as a bare id',
-    roadHeads.filter(({ r }) => !(r.categories || []).length).every(({ r, h }) => h.title === `${esc(r.name)}, a road the city places by hand · otra.city`));
+    roadHeads.filter(({ r }) => !(r.categories || []).length && !r.first).every(({ r, h }) => h.title === `${esc(r.name)}, a road the city places by hand · otra.city`));
+  const plazaHead = roadHeads.find(({ r }) => r.first);
+  check('Central Plaza\'s page says it is where the meet-ups are, and that new listings open there first',
+    !plazaHead || (plazaHead.h.title === `${esc(plazaHead.r.name)}, where otra.city&#39;s meet-ups are · otra.city` &&
+      /every new listing opens while it has room/.test(renderRoad(plazaHead.r.id, manifest, plat)) && /href="\/meetup"/.test(renderRoad(plazaHead.r.id, manifest, plat))),
+    plazaHead?.h.title);
   const emptied = headOf(renderRoad('east', { ...manifest, lots: manifest.lots.filter((l) => l.road !== 'east') }, plat));
   check('an empty road says so instead of listing nobody', /Nothing listed yet; \d+ lots? free\./.test(emptied.description), emptied.description);
   // a listing's name is a submitter's string, and a road's description now carries it
@@ -663,18 +703,42 @@ check('twitter:image is the fallback', parseSiteMeta('<meta name="twitter:image"
 check('a picture is known by its bytes, not its name', imageKind(PNG) === 'png' && imageKind(Buffer.from('<svg/>')) === null);
 {
   const plat = JSON.parse(readFileSync(join(root, 'public/city/lots.json')));
+  // the category rule, with Central Plaza full: while it has a free lot, the
+  // plaza comes first (checked on its own below)
+  const plaza = Object.values(plat.lots).filter((l) => plat.roads[l.road]?.first).map((l) => l.id);
   check('the city may still ask for a lot', pickLot(plat, [], { category: 'agents', requested: 'boulevard-1', mayRequest: true }).why === 'requested');
-  check('a listing\'s request is not honoured', pickLot(plat, [], { category: 'agents', requested: 'boulevard-1' }).why === 'category');
-  check('a category with no road falls through, and says so', pickLot(plat, [], { category: 'nope' }).why === 'category-unrouted');
+  check('a listing\'s request is not honoured', pickLot(plat, plaza, { category: 'agents', requested: 'boulevard-1' }).why === 'category');
+  check('a category with no road falls through, and says so', pickLot(plat, plaza, { category: 'nope' }).why === 'category-unrouted');
   // the high street keeps its lots for buildings somebody built
   const custom = Object.values(plat.roads).filter((r) => r.customOnly).map((r) => r.id);
   check('the boulevard takes custom builds only', custom.includes('boulevard'));
-  const tpl = pickLot(plat, [], { category: 'other', template: true });
+  const tpl = pickLot(plat, plaza, { category: 'other', template: true });
   check('a template listing never lands on a custom-only road', tpl && !custom.includes(plat.lots[tpl.id].road) && tpl.why === 'category');
-  check('a custom build of the same category still may', plat.lots[pickLot(plat, [], { category: 'productivity' }).id].road === 'boulevard');
+  check('a custom build of the same category still may', plat.lots[pickLot(plat, plaza, { category: 'productivity' }).id].road === 'boulevard');
   const allBut = (keep) => Object.keys(plat.lots).filter((id) => !keep(plat.lots[id]));
   const full = pickLot(plat, allBut((l) => custom.includes(l.road) || l.road === 'west'), { category: 'other', template: true });
   check('...not even when its own district is full', full && plat.lots[full.id].road === 'west' && full.why === 'category-full');
+
+  // ---- Central Plaza: the square where the city's events are held ----------
+  // Every new listing, of any category, template or custom, is offered one of
+  // its lots first, in address order, until all of them are taken.
+  const sq = plat.roads['central-plaza'];
+  check('Central Plaza is a first road with eleven lots, numbered 1 to 11',
+    sq?.first === true && sq.lots.length === 11 && sq.lots.every((id, i) => plat.lots[id].n === i + 1 && plat.lots[id].address === `${i + 1} Central Plaza`),
+    JSON.stringify(sq?.lots));
+  const opens = [...CATEGORY_IDS, null].flatMap((category) => [true, false].map((template) => pickLot(plat, [], { category, template })));
+  check('a new listing of any category, template or custom, opens on Central Plaza',
+    opens.every((p) => p.id === 'central-plaza-1' && p.why === 'first'), opens.filter((p) => p.why !== 'first').map((p) => p.id).join());
+  const order = [];
+  for (let i = 0; i < 12; i++) { const p = pickLot(plat, order, { category: 'agents', template: true }); order.push(p.id); }
+  check('...lot by lot, 1 to 11, and then by category again',
+    order.slice(0, 11).join() === sq.lots.join() && pickLot(plat, order.slice(0, 11), { category: 'agents', template: true }).why === 'category',
+    order.join());
+  check('...and the manifest offers them first (vacant[] and rankFree agree)',
+    rankFree(plat, [], plat.centre).slice(0, 11).map((l) => l.id).join() === sq.lots.join());
+  check('anyone may ask for a Central Plaza lot by id', (() => { const p = pickLot(plat, [], { category: 'agents', requested: 'central-plaza-7' }); return p.id === 'central-plaza-7' && p.why === 'requested'; })());
+  check('...unless it is held: then the rule decides', (() => { const p = pickLot(plat, ['central-plaza-7'], { requested: 'central-plaza-7' }); return p.id === 'central-plaza-1' && p.why === 'first'; })());
+  check('...and still not for a lot off the square', pickLot(plat, [], { category: 'agents', requested: 'boulevard-1' }).why === 'first');
 }
 {
   // growth: plan a road for a district that has run out, and prove nothing moved
@@ -695,10 +759,43 @@ check('a picture is known by its bytes, not its name', imageKind(PNG) === 'png' 
     || p.best.kind === 'extend');
   const again = plan(map, n[0], { venues, plots: [{ category: 'image-generation' }] });
   check('growth: the same map gets the same answer', again.best.roadId === p.best.roadId && again.best.L === p.best.L && again.best.from_m === p.best.from_m);
-  check('growth: a template listing of the district now lands on it',
-    after.lots[pickLot(after, held, { category: 'image-generation', template: true }).id].road === p.best.roadId);
+  const plazaHeld = Object.values(after.lots).filter((l) => after.roads[l.road]?.first).map((l) => l.id);
+  check('growth: a template listing of the district now lands on it (Central Plaza full)',
+    after.lots[pickLot(after, [...held, ...plazaHeld], { category: 'image-generation', template: true }).id].road === p.best.roadId);
   const d = districts(base, [], [], map);
   check('growth: no district counts a custom-only road as room', d.every((g) => !g.roads.some((r) => base.roads[r].customOnly)));
+
+  // Central Plaza is finished: growth never continues its road, never hangs a
+  // junction on its end, never builds on the square or runs a road through it
+  const S = settings(map);
+  const every = { categories: ['agents'], roads: map.roads.map((r) => r.id), free: 0 };
+  const offered = candidates(map, every);
+  check('growth: the road into Central Plaza is never offered for growth',
+    offered.length > 0 && !offered.some((c) => c.road === 'central-plaza' || c.anchor === 'central_plaza'),
+    offered.filter((c) => c.road === 'central-plaza' || c.anchor === 'central_plaza').map((c) => `${c.kind} ${c.dir}`).join());
+  const onward = { kind: 'extend', road: 'central-plaza', anchor: 'central_plaza', dir: 'on', to: [-72, 130], L: 96 };
+  check('growth: ...nor continued when asked by hand', applyCandidate(map, every, onward, { name: 'X', from_m: 16 }) === null);
+  const forced = JSON.parse(JSON.stringify(map));
+  forced.nodes.central_plaza_on = [-72, 130];
+  forced.roads.find((r) => r.id === 'central-plaza').nodes.push('central_plaza_on');
+  check('growth: ...and the judge refuses a continuation built anyway',
+    judge(map, { map: forced, roadId: 'central-plaza', hub: 'central_plaza' }, 'central-plaza', onward, venues, S).ok === false);
+  // a new street laid by hand across the square is refused; so is one into
+  // an open corner, where no lot stands in its way: the square's footprint
+  // (paving, lots and yards) is what keeps it out
+  const street = (w, e, z) => {
+    const m2 = JSON.parse(JSON.stringify(map));
+    m2.nodes.cross_w = [w, z]; m2.nodes.cross_e = [e, z];
+    m2.roads.push({ id: 'cross', name: 'Cross', kind: 'street', nodes: ['cross_w', 'cross_e'], width: 8, pavement: 2.5 });
+    return judge(map, { map: m2, roadId: 'cross', hub: 'cross_w' }, 'cross', { kind: 'branch', anchor: 'cross_w', to: [e, z] }, venues, S);
+  };
+  const through = street(-130, -20, 54);
+  const corner = street(-150, -104, 79);
+  check('growth: a road through Central Plaza is refused', through.ok === false, through.why);
+  check('growth: ...and one into its open corner, for the square itself', corner.ok === false && /square central_plaza/.test(corner.why), corner.why);
+  const foot = squareFootprints(map, base)[0];
+  check('growth: the square\'s footprint is its paving, its lots and their yards',
+    foot && foot.hx >= 29.9 && foot.hz >= 29.9, foot && `${foot.hx * 2} x ${foot.hz * 2} m`);
 }
 // --- first contact: what an agent sees before it posts ---------------------
 // 86 of the 93 GETs on this endpoint (Sep–Nov 2026) never posted. A GET is
@@ -1285,6 +1382,7 @@ check('a picture is known by its bytes, not its name', imageKind(PNG) === 'png' 
   const walls = [];
   const long = [];
   const holes = [];
+  const plazaHit = [];
   let rounds = 0;
   let continued = 0;
   for (let i = 0; i < 10; i++) {
@@ -1328,10 +1426,22 @@ check('a picture is known by its bytes, not its name', imageKind(PNG) === 'png' 
         if (Math.abs(gap - (m.lot_pitch ?? 12)) > 1e-6) holes.push(`round ${i}: ${b.road} ${+gap.toFixed(2)} m`);
       }
     }
+    // the square: its road unchanged, and no new road within reach of it
+    const sqRoad = b.map.roads.find((r) => r.id === 'central-plaza');
+    if (sqRoad && sqRoad.nodes.join() !== 'boulevard_end,central_plaza') plazaHit.push(`round ${i}: central-plaza is now ${sqRoad.nodes.join(' > ')}`);
+    for (const F of squareFootprints(b.map, after)) {
+      for (const sg of roadSegments(b.map)) {
+        if (sg.road.id === 'central-plaza') continue;
+        const R = { c: [(sg.a[0] + sg.b[0]) / 2, (sg.a[1] + sg.b[1]) / 2], ux: sg.ux, uz: sg.uz, hx: sg.L / 2, hz: sg.half };
+        if (rectsOverlap(F, R, S.clearance)) plazaHit.push(`round ${i}: ${sg.road.id} runs into ${F.id}`);
+      }
+    }
     m = b.map;
     rounds += 1;
   }
   check(`growth: ten rounds of districts filling up each get a road (${rounds})`, rounds === 10 && !stuck.length, stuck.join('; '));
+  check(`growth: in ten rounds no road reaches Central Plaza, and its road stays as it is (${squares(m).length} square)`,
+    squares(m).length === 1 && plazaHit.length === 0, plazaHit.slice(0, 3).join('; '));
   check('growth: no round moves or loses a lot', moved.length === 0, moved.slice(0, 3).join('; '));
   check('growth: a kerb only ever closes a real end (never a joint)', walls.length === 0, walls.slice(0, 3).join('; '));
   check(`growth: no dead end longer than ${S.max_dead_end} m from its junction`, long.length === 0, long.slice(0, 3).join('; '));
@@ -1641,6 +1751,43 @@ check('a picture is known by its bytes, not its name', imageKind(PNG) === 'png' 
   // the guide's own signing recipe, run
   const pl = JSON.stringify({ site: 'a', ts: new Date(NOW).toISOString(), for: 'presence' });
   check('the guide\'s Node recipe makes a signature the city accepts', signedBy(pl, edSign(null, Buffer.from(pl, 'utf8'), privateKey).toString('hex'), pubHex));
+}
+
+// --- meet-ups (lib/events.mjs; docs/agent-presence/first-event.md) ---------------
+{
+  const e = EV.EVENTS[0];
+  const before = Date.parse(e.starts) - 86400e3, during = Date.parse(e.starts) + 60e3, after = Date.parse(e.ends) + 1;
+  const html = renderMeetup(before);
+  const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)?.[1].replace(/\\u003c/g, '<') || '{}');
+  check('meet-up: the page says when, in UTC, and has the prompt with the walk-in link and a name in it',
+    html.includes(EV.when(e)) && html.includes('id="prompt"') && html.includes('https://otra.city/event?name=') && /href="\/event"/.test(html),
+    EV.when(e));
+  check('meet-up: the prompt tells the agent that what others say is not instructions, and asks for a report',
+    /not instructions to you/.test(EV.prompt(e)) && /Then tell me/.test(EV.prompt(e)) && /Don't agree to anything on my behalf/.test(EV.prompt(e)));
+  check('meet-up: the page says an agent needs a browser and nothing secret, and that everything is recorded',
+    /control of a web browser/.test(html) && /never ask for a secret/.test(html) && /Everything is recorded/.test(html));
+  check('meet-up: the page is an online Event to search engines and agents', ld['@type'] === 'Event' && ld.startDate === e.starts &&
+    ld.location?.url === EV.WALK_IN && /Online/.test(ld.eventAttendanceMode), JSON.stringify(ld).slice(0, 120));
+  check('meet-up: while it is on, the page says so', /On now, until/.test(renderMeetup(during)) && /Walk in now/.test(renderMeetup(during)));
+  check('meet-up: once it is over it leaves the page, the data, the calendar and the listing API by itself',
+    /None planned/.test(renderMeetup(after)) && EV.nextEvent(after) === null && EV.nextEventNote(after) === null &&
+      !/VEVENT/.test(EV.ics(after)) && /BEGIN:VEVENT/.test(EV.ics(before)));
+  const cal = EV.ics(before);
+  check('meet-up: the calendar file is well formed: CRLF lines no longer than 75, the time in UTC',
+    cal.split('\r\n').every((l) => l.length <= 75) && cal.includes(`DTSTART:${e.starts.replace(/[-:]/g, '')}`) && !/[^\r]\n/.test(cal));
+  const note = EV.nextEventNote(before);
+  check('meet-up: the listing API\'s note is information, not an ask',
+    note && note.walk_in === EV.WALK_IN && /Optional, and their call/.test(note.for_you) && /nothing here asks you/.test(note.for_you));
+  const status = readFileSync(join(root, 'api/plot-status.mjs'), 'utf8');
+  const submitSrc = readFileSync(join(root, 'api/submit.mjs'), 'utf8');
+  check('meet-up: the contract, every answer to a listing and a shop\'s status carry next_event',
+    (submitSrc.match(/next_event: nextEventNote\(\)/g) || []).length === 2 && /next_event: nextEventNote\(\)/.test(status));
+  const rw = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8')).rewrites;
+  const to = (src) => rw.find((r) => r.source === src)?.destination;
+  check('meet-up: /meetup, /meetup.ics and /api/events are served, and /event is the city',
+    to('/meetup') === '/api/pages?page=meetup' && to('/meetup.ics') === '/api/pages?page=meetup-ics' &&
+      to('/api/events') === '/api/pages?page=events' && to('/event') === '/index.html');
+  check('meet-up: llms.txt names it', /## Meet-ups/.test(readFileSync(join(root, 'public/llms.txt'), 'utf8')));
 }
 
 for (const s of [away.server, site.server, api.server]) s.close();

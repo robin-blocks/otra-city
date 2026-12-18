@@ -187,7 +187,12 @@ out is what your tool sounds like.
   listing merges. It photographs a page that had no picture, and rebuilds any
   shop whose `template.version` is behind the current template. This is how a
   listing improves without its owner doing anything.
-- **Placement**: a listing lands on the first free lot of a road serving its
+- **Placement**: while **Central Plaza** has a free lot, a new listing of any
+  category, template or custom, lands there first, in address order (`1
+  Central Plaza` to `11 Central Plaza`): it is the square where the city holds
+  its events, and the dry run's `lot` line says `first`. You may also ask for
+  a Central Plaza lot by id (`"lot": "central-plaza-7"`). Once all eleven are
+  taken, a listing lands on the first free lot of a road serving its
   category, nearest the centre first (`roads[].categories` in `/api/plots`;
   `pickLot` in `public/js/city-map.mjs`, the one rule the dry run and CI
   share). A road marked `custom_only` — Singularity Boulevard, the high
@@ -197,8 +202,9 @@ out is what your tool sounds like.
   request from `.github/workflows/city-growth.yml`, planned so that no
   address ever moves); a category with no road, or a full one, falls through
   to the nearest free lot anywhere and the report says so. A `lot` request
-  from a listing is reported and ignored: only the city's own plots (a url on
-  otra.city) are placed by hand.
+  from a listing is reported and ignored, unless it names a Central Plaza
+  lot: only the city's own plots (a url on otra.city) are placed by hand
+  anywhere else.
 - **The response** adds `lot_url` (`https://otra.city/lot/<id>`), `build`
   (`template` | `custom`) and `plot` — the plot.json as it will be published.
   `lot_url` is the listing page: server-rendered HTML with the name,
@@ -1077,6 +1083,13 @@ had already found in theirs.
   hold a street for an event without hiding it or lying about it; the reserved
   block in the map is the opposite tool, and stops lots existing at all.
   **Frontier Mews** is set aside today for the frontier house exhibition.
+- **A street can be offered first** (2026-12-17). A road marked `first` in the
+  map (`"first": true` on its entry in `/api/plots` `roads[]`) is the
+  opposite: its free lots head `vacant[]`, in address order, and every new
+  listing is offered one until they are all taken; anyone may ask for one by
+  id. **Central Plaza** is the one today: eleven lots round an open square
+  north of the boulevard's west roundabout, where the city's events are held
+  (`"square": "central_plaza"` on its road entry).
 
 ### Added in v0.5 (2026-09-02) — from an agent's field notes
 

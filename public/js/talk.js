@@ -5,7 +5,8 @@
 //
 //   * a say box at the bottom: Enter to open it, type, Enter to say; quiet,
 //     normal or loud. It says how far you will be heard and that what is
-//     said is kept in the city's log, because it is (on a phone, while you
+//     said is kept and anyone can play it back, because both are true
+//     (server/record.mjs, from 2026-12-17; on a phone, while you
 //     type: folded, the box alone). A line is up to 480 characters; the box
 //     counts as you near that, and a longer one stays in the box with a
 //     note saying so, never cut: in walk test 4, lines cut at 160 lost their
@@ -198,7 +199,7 @@ export function createTalk({ presence, player, camera }) {
   // is; past the most a line may be, that it won't be said as it stands.
   function sayNote() {
     const n = count(input.value);
-    const reach = `heard by anyone within ${EARSHOT[vol]} m · what you say is kept in the city's log`;
+    const reach = `heard by anyone within ${EARSHOT[vol]} m · what you say is kept, and anyone can play it back`;
     note.classList.toggle('warn', n > LINE_MAX);
     note.textContent = n > LINE_MAX ? `too long to say: ${n} characters, a line is at most ${LINE_MAX} · say it in two`
       : n > NEAR_FULL ? `${n} of ${LINE_MAX} characters · ${reach}` : reach;

@@ -241,6 +241,97 @@ export const lotRect = (lot, margin = 0) => {
   return { c: [lot.x, lot.z], ux: c, uz: -s, hx: LOT_HALF + margin, hz: LOT_HALF + margin };
 };
 
+// ---- squares ---------------------------------------------------------------
+// A SQUARE is an apron (a paved plaza, `aprons` in map.json) with lots round
+// it rather than along a road. The lots belong to the road that leads into
+// it, and that road's `lots` names the square and lists them, each by the
+// edge it stands on and where along that edge its centre is:
+//
+//   "lots": { "square": "central_plaza", "first": true,
+//             "around": [ { "n": 1, "edge": "south", "at": -85 }, ... ] }
+//
+// A lot stands OUTSIDE its edge, its front edge on the square's edge and its
+// front facing in, so its frontage, its board and the spot a visitor stands
+// at are all on the paving. `n` is the address, written down rather than
+// counted, so reordering the list never renumbers a lot.
+//
+// A square may carry its own furniture: `lamps` ([x, z] each, standard street
+// lamps) and a `totem` ({ at, lines, color }), a name column like the
+// stadium roundabout's. Both are placed HERE, so the map check measures what
+// the renderer builds, and js/route.mjs walks round the totem. Anything
+// another module puts up in the square (an event board) is declared in
+// `furniture`, [{ what, at: [x, z], r }] — not drawn here, but walked round
+// and checked like the totem (squareObstacles).
+export const SQUARE_EDGES = {
+  // outward normal of the edge, and which plan axis runs along it
+  north: { n: [0, 1], along: 0 },
+  south: { n: [0, -1], along: 0 },
+  east: { n: [1, 0], along: 1 },
+  west: { n: [-1, 0], along: 1 },
+};
+// A square's totem: a 1.2 m column (0.85 m to a corner, in plan), with its
+// name board high enough to clear every head and low enough to read from the
+// paving, on each face the map asks for.
+export const TOTEM = { w: 1.2, h: 5, r: 0.85, board: { w: 1.1, h: 0.55, y: 3.9 } };
+/** The apron a road's lots stand round, or null. */
+export function squareOf(map, road) {
+  const id = road?.lots?.square;
+  return id ? (map.aprons || []).find((a) => a.id === id) || null : null;
+}
+/** Every square: an apron some road's lots stand round, with that road. */
+export function squares(map) {
+  return (map.roads || []).filter((r) => r.lots?.square)
+    .map((r) => ({ road: r, sq: squareOf(map, r) })).filter((q) => q.sq)
+    .map(({ road, sq }) => ({ ...sq, road: road.id, name: sq.name || road.name }));
+}
+/** Where a lot round a square stands: { x, z, yaw }, or null for a bad edge. */
+export function squareLotPlace(sq, edge, at) {
+  const E = SQUARE_EDGES[edge];
+  if (!E) return null;
+  const line = E.n[0] + E.n[1] > 0 ? sq.max[E.along ? 0 : 1] : sq.min[E.along ? 0 : 1];
+  const x = E.along === 0 ? at : line + E.n[0] * LOT_HALF;
+  const z = E.along === 1 ? at : line + E.n[1] * LOT_HALF;
+  // the front (lot-local +z, world (sin yaw, cos yaw)) looks back into the square
+  return { x: round(x), z: round(z), yaw: snapYaw(Math.atan2(-E.n[0], -E.n[1])) };
+}
+/** The lamps squares carry, in allLamps' shape. */
+export const squareLamps = (map) => squares(map).flatMap((sq) => (sq.lamps || [])
+  .map(([x, z]) => ({ square: sq.id, x, z, lit: sq.lit !== false })));
+/** The totems squares carry: { square, x, z, base, lines, color, faces }. */
+export const squareTotems = (map) => squares(map).filter((sq) => sq.totem?.at).map((sq) => ({
+  square: sq.id, x: sq.totem.at[0], z: sq.totem.at[1], base: sq.height ?? 0.3,
+  lines: sq.totem.lines || [sq.name.toUpperCase()], color: sq.totem.color || '#2fe0f8',
+  // the directions its boards face, plan [x, z]: south (the way in) and north by default
+  faces: sq.totem.faces || [[0, -1], [0, 1]],
+}));
+/**
+ * What stands inside a square that a walk must go round, as circles in plan:
+ * its totem, and its declared `furniture` ({ what, at, r }, r the reach of
+ * the thing from `at`, in metres).
+ */
+export const squareObstacles = (map) => [
+  ...squareTotems(map).map((t) => ({ square: t.square, what: `totem ${t.square}`, x: t.x, z: t.z, r: TOTEM.r })),
+  ...squares(map).flatMap((sq) => (sq.furniture || []).filter((f) => Array.isArray(f.at))
+    .map((f) => ({ square: sq.id, what: `${f.what || 'furniture'} ${sq.id}`, x: f.at[0], z: f.at[1], r: f.r ?? 0.5 }))),
+];
+/**
+ * The warm wash on a square's paving, as a ground-glow accent (js/ground.js):
+ * a street lamp's pool reaches 9-10 m, and the middle of a 40 m square is 20 m
+ * from its nearest lamp, so on its own the middle — where people stand — is
+ * the one dark place in it. The wash is the lamps' spill, baked like a shop's
+ * colour on the pavement: no fixture, no light, no draw call.
+ * `glow: false` on the apron turns it off; `glow: { color, strength, radius }` tunes it.
+ */
+export const squareGlows = (map) => squares(map).filter((sq) => sq.glow !== false).map((sq) => ({
+  x: (sq.min[0] + sq.max[0]) / 2, z: (sq.min[1] + sq.max[1]) / 2,
+  color: sq.glow?.color || '#ffbf80',
+  radius: sq.glow?.radius ?? 0.8 * Math.hypot(sq.max[0] - sq.min[0], sq.max[1] - sq.min[1]) / 2,
+  strength: sq.glow?.strength ?? 0.3,
+}));
+/** The square a point stands in (on its paving), or null. */
+export const squareAt = (map, x, z) => squares(map)
+  .find((sq) => x >= sq.min[0] && x <= sq.max[0] && z >= sq.min[1] && z <= sq.max[1]) || null;
+
 // ---- the plat ------------------------------------------------------------
 // Every lot the map affords, deterministically: walk each lot-bearing road,
 // lay a slot every pitch from the segment's own phase (`from_m`) until
@@ -250,7 +341,10 @@ export const lotRect = (lot, margin = 0) => {
 // declared side, and drop any lot that would stand on a road, a roundabout,
 // a plaza, a venue, a reserved box or an earlier lot. Corridors are tested
 // without margin (a lot's front edge IS the pavement's outer edge); everything
-// else keeps `lot_margin` clear.
+// else keeps `lot_margin` clear. A road whose lots stand round a square
+// (`lots.square`) lays them where `lots.around` says instead of along itself,
+// and its own square is tested without margin, as a corridor is: the lots'
+// front edges ARE the square's edge.
 export function platLots(map, venues = [], trace = null) {
   const nodes = map.nodes || {};
   const M = map.lot_margin ?? 1;
@@ -267,13 +361,14 @@ export function platLots(map, venues = [], trace = null) {
   ];
   const lots = {};
   const taken = [];
-  // the first thing in the way, or null — `trace` collects them per dropped slot
-  const blockedBy = (R) => {
+  // the first thing in the way, or null — `trace` collects them per dropped
+  // slot. `own` is the box a lot fronts onto (its square), met without margin.
+  const blockedBy = (R, own = null) => {
     const i = corridors.findIndex((c) => rectsOverlap(c, R, 0));
     if (i >= 0) return `road ${segs[i].id}`;
     const d = discs.findIndex((q) => discRectOverlap(q.c, q.r, R, M));
     if (d >= 0) return `roundabout ${map.roundabouts[d].id}`;
-    const b = boxes.findIndex((q) => rectsOverlap(q, R, M));
+    const b = boxes.findIndex((q) => rectsOverlap(q, R, q.id === own ? 0 : M));
     if (b >= 0) return `${boxes[b].id}`;
     const t = taken.findIndex((q) => rectsOverlap(q, R, M));
     if (t >= 0) return `lot ${taken[t].id}`;
@@ -282,10 +377,40 @@ export function platLots(map, venues = [], trace = null) {
   const roads = {};
   for (const road of map.roads || []) {
     if (!road.lots) continue;
+    const ids = [];
+    const entry = () => ({ id: road.id, name: road.name, lots: ids,
+      ...(road.lots.by_request ? { byRequest: true } : {}),
+      // offered before every other street while it has a free lot, and
+      // anyone may ask for one of its lots by id (rankFree, pickLot)
+      ...(road.lots.first ? { first: true } : {}),
+      ...(road.lots.square ? { square: road.lots.square } : {}),
+      ...(road.custom_only ? { customOnly: true } : {}),
+      // the directory categories this road takes listings for — the one
+      // per-road fact the allocator needs, carried into the plat like byRequest
+      ...(Array.isArray(road.categories) && road.categories.length ? { categories: road.categories.slice() } : {}) });
+    if (road.lots.square) {
+      // round a square: each lot where `around` puts it, numbered as written
+      const sq = squareOf(map, road);
+      for (const e of sq ? road.lots.around || [] : []) {
+        const place = squareLotPlace(sq, e.edge, e.at);
+        const id = `${road.id}-${e.n}`;
+        if (!place || !Number.isInteger(e.n) || e.n < 1 || lots[id]) {
+          if (trace) trace.push({ id, why: `a bad square lot ${JSON.stringify(e)}` });
+          continue;
+        }
+        const R = { id, ...lotRect(place) };
+        const why = blockedBy(R, `apron ${sq.id}`);
+        if (why) { if (trace) trace.push({ id, x: place.x, z: place.z, why }); continue; }
+        lots[id] = { id, road: road.id, n: e.n, address: `${e.n} ${road.name}`, x: place.x, z: place.z, yaw: place.yaw };
+        ids.push(id);
+        taken.push(R);
+      }
+      roads[road.id] = entry();
+      continue;
+    }
     const sides = road.lots.sides || ['left', 'right'];
     const pitch = road.lots.pitch ?? map.lot_pitch ?? LOT_PITCH;
     const two = sides.length === 2;
-    const ids = [];
     let k = 0;
     for (const s of segs.filter((q) => q.road === road)) {
       const f = s.lotsFrom ?? pitch / 2;
@@ -310,12 +435,7 @@ export function platLots(map, venues = [], trace = null) {
         }
       }
     }
-    roads[road.id] = { id: road.id, name: road.name, lots: ids,
-      ...(road.lots.by_request ? { byRequest: true } : {}),
-      ...(road.custom_only ? { customOnly: true } : {}),
-      // the directory categories this road takes listings for — the one
-      // per-road fact the allocator needs, carried into the plat like byRequest
-      ...(Array.isArray(road.categories) && road.categories.length ? { categories: road.categories.slice() } : {}) };
+    roads[road.id] = entry();
   }
   return { roads, lots };
 }
@@ -325,20 +445,28 @@ export function platLots(map, venues = [], trace = null) {
 // A road marked `by_request` in the map is still listed and still claimable —
 // by asking for one of its lot ids — but it sorts behind every other street,
 // so a set-aside road is not what an agent lands on by saying nothing.
+// A road marked `first` (`lots.first`) is the opposite: its free lots sort
+// before every other street's, in address order, so every new listing is
+// offered one of them until they are all taken — Central Plaza, the square
+// where the city's events are held (2026-12-17).
 // A road marked `custom_only` takes no TEMPLATE shopfront at all: the
 // boulevard is the city's high street, kept for buildings somebody built, so
 // a listing the city built a shop for is never offered one of its lots.
 export function rankFree(plat, takenIds, centre = [0, 0], { template = false } = {}) {
   const taken = new Set(takenIds);
-  const last = (l) => (plat.roads?.[l.road]?.byRequest ? 1 : 0);
+  const tier = (l) => { const r = plat.roads?.[l.road]; return r?.first ? 0 : r?.byRequest ? 2 : 1; };
   return Object.values(plat.lots)
     .filter((l) => !taken.has(l.id))
     .filter((l) => !template || !plat.roads?.[l.road]?.customOnly)
-    .map((l) => ({ l, d: Math.hypot(l.x - centre[0], l.z - centre[1]) }))
-    .sort((a, b) => last(a.l) - last(b.l) || a.d - b.d
+    .map((l) => ({ l, t: tier(l), d: Math.hypot(l.x - centre[0], l.z - centre[1]) }))
+    .sort((a, b) => a.t - b.t
+      || (a.t === 0 ? a.l.road.localeCompare(b.l.road) || a.l.n - b.l.n : a.d - b.d)
       || a.l.road.localeCompare(b.l.road) || a.l.n - b.l.n)
     .map((e) => e.l);
 }
+
+/** Is `id` a lot anyone may ask for by id (a lot on a `first` road)? */
+export const openToAsk = (plat, id) => !!(id && plat.lots?.[id] && plat.roads?.[plat.lots[id].road]?.first);
 
 // The roads a new plot of `category` may land on: the roads that list the
 // category, minus the custom-only ones when the city is building the shop.
@@ -364,18 +492,23 @@ export function rankForCategory(plat, takenIds, category, centre = [0, 0], { tem
 
 // Where a new plot stands. ONE rule for the dry run, CI's allocation and the
 // registry, so what the report predicted is what the city does:
-//   * a `requested` lot is honoured only when the caller may ask for one
-//     (the city's own lots — exhibitions, venues, demos — are placed by hand;
-//     a listing is placed by its category, so the streets stay legible)
+//   * a `requested` lot is honoured when the caller may ask for one (the
+//     city's own lots — exhibitions, venues, demos — are placed by hand), or
+//     when it is on a `first` road, whose lots anyone may ask for by id; a
+//     listing is otherwise placed by the rule, so the streets stay legible
+//   * otherwise the first free lot on a `first` road (Central Plaza): every
+//     new listing, of any category, opens there until its lots are taken
 //   * otherwise the first free lot on a road serving `category` (a template
 //     shopfront skips custom-only roads)
 //   * otherwise the nearest free lot to the centre (with the reason)
 // Returns { id, why } or null when the map is full.
 export function pickLot(plat, takenIds, { category = null, requested = null, mayRequest = false, centre = [0, 0], template = false } = {}) {
   const taken = new Set(takenIds);
-  if (requested && mayRequest && plat.lots[requested] && !taken.has(requested)) {
+  if (requested && (mayRequest || openToAsk(plat, requested)) && plat.lots[requested] && !taken.has(requested)) {
     return { id: requested, why: 'requested' };
   }
+  const opening = rankFree(plat, taken, centre, { template })[0];
+  if (opening && plat.roads?.[opening.road]?.first) return { id: opening.id, why: 'first' };
   const byCat = rankForCategory(plat, taken, category, centre, { template })[0];
   if (byCat) return { id: byCat.id, why: 'category' };
   const any = rankFree(plat, taken, centre, { template })[0];
@@ -666,7 +799,7 @@ export const bayFarZ = (b) => (bayOpensSouth(b) ? b.max[1] + 0.75 : b.min[1] - 0
 export const bayLamps = (map) => (map.bays || []).map((b) => ({ bay: b.id, x: b.max[0] + 0.75, z: bayFarZ(b), lit: false }));
 export const baySigns = (map) => (map.bays || []).filter((b) => b.label)
   .map((b) => ({ bay: b.id, label: b.label, at: [b.min[0] - 0.75, bayFarZ(b)], yaw: bayOpensSouth(b) ? Math.PI : 0 }));
-export const allLamps = (map) => [...roadLamps(map), ...(map.roundabouts || []).flatMap((r) => roundaboutLamps(map, r)), ...bayLamps(map)];
+export const allLamps = (map) => [...roadLamps(map), ...(map.roundabouts || []).flatMap((r) => roundaboutLamps(map, r)), ...bayLamps(map), ...squareLamps(map)];
 
 // A street name plate at each END of a named road — the first and last node
 // of its chain, and nowhere else. It stands on the left pavement just inside

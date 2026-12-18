@@ -23,6 +23,26 @@
   behind every other street, so they are never allocated to a claim that named
   no lot. This is how a street is held for an event; `reserved` is the other
   tool and stops lots existing at all.
+- **Square** — an apron with lots round it rather than along a road: Central
+  Plaza (2026-12-17), 40 × 40 m of paving at pavement height where the city
+  holds its events. The lots belong to the road that leads in, whose
+  `lots.square` names the apron and `lots.around` lists each lot by the edge
+  it stands on and where along it (`{ n, edge, at }`; `n` is the address,
+  written down, so reordering never renumbers). A lot stands outside its edge,
+  front on the edge, facing in; its standing point and board are on the
+  paving. The apron may carry `lamps` (`[x, z]`, street lamps), a `totem`
+  (`{ at, lines, color }`) and a `glow` (the warm wash baked into the ground
+  so the middle is not the one dark place). The middle stays open: nothing
+  the city puts up stands more than 6 m inside an edge (map check).
+- **First road** — one with `lots.first`, the opposite of `by_request`:
+  `rankFree` sorts its free lots before every other street's, in address
+  order, so every new listing of any category, template or custom, is offered
+  one until all are taken (`pickLot` answers `first`); and anyone may ask for
+  one of its lots by id (`openToAsk`), not only the city's own plots. Central
+  Plaza's road is first.
+- **Finished road** — `grow: false`: city growth never continues it, never
+  hangs a junction on its end, and keeps every new road 2 m clear of the
+  square it leads to, paving, lots and yards (`squareFootprints`).
 - **Address** — `<n> <Road Name>`; **id** — `<road id>-<n>`. Numbers count
   slots from the chain's first node: left odd / right even when both sides
   bear lots, consecutive when one does. A slot a junction swallows leaves a
@@ -37,12 +57,13 @@
 | Walkable fence | `fenceShapes` + `fenceInfill` | Road corridors, roundabouts, plazas, bays, lots (with a `LOT_YARD` alley behind), venues — and then the CLOSING of all of it. A gap between two built things narrower than `2 * FENCE_FILL` fills in and becomes walkable; a straight edge with nothing beyond it does not move. That is what makes a gap between two buildings a route to the next street, and it is why the city is not a union of strips with the ground between them out of bounds. The infill is one more shape (`kind: 'mask'`), so every caller of `fenceContains` gets it without knowing. |
 | Plat | `scripts/build-map.mjs` | `map.json` → `lots.json`. `--check` fails on a stale plat, and on any edit that moves (against the registry's `placed` record) or removes a lot the registry holds. |
 | Manifest | `scripts/build-manifest.mjs` | Plat + registry + every `plot.json` → `index.json`; allocates lots (requested if free, else the first lot `rankFree` offers); writes the registry back. |
-| Map check | `scripts/map-check.mjs` | Deterministic invariants (plat, registry incl. `placed`, manifest, fence continuity along roads / around roundabouts / spawn→every lot, the yard behind every lot and that rows backing onto each other meet, clearance of every spawn point from every lamp, plate post, sign, bollard and board, no post on a post, nothing the city puts up standing on a lot). |
+| Map check | `scripts/map-check.mjs` | Deterministic invariants (plat, registry incl. `placed`, manifest, fence continuity along roads / around roundabouts / spawn→every lot, the yard behind every lot and that rows backing onto each other meet, clearance of every spawn point from every lamp, plate post, sign, bollard, board and totem, no post on a post, nothing the city puts up standing on a lot; for a square: every listed lot stands, fronts the square and faces in, its middle is open, a "Walk there" to each of its lots keeps clear of what stands in it, and no road crosses it or carries on from the road into it). |
 | World | `public/js/world.js` | Loads map, plat, venues; builds the fence via `fenceShapes`; `contains(x,z)`, `reach`, fog/far presets, spawn, `lotById`. |
-| Roads | `public/js/roads.js` | Renders every road from the map (asphalt, pavements, instanced dashes/lamps/bollards/stripes, roundabouts with bands and totems, plazas, bays, crossings, directional signs, **name plates**, dead-end kerbs). Registers lamp light sources with the pool. |
+| Roads | `public/js/roads.js` | Renders every road from the map (asphalt, pavements, instanced dashes/lamps/bollards/stripes, roundabouts with bands and totems, plazas, a square's lamps and totem, bays, crossings, directional signs, **name plates**, dead-end kerbs). Registers lamp light sources with the pool, and hands the page a square's ground-glow wash (`accents`). |
 | Street | `public/js/street.js` | Lot furniture only: an info board for every lot, claimed or vacant, a blade sign with the name over every claimed lot's board, and a vacant lot's pad, strips, posts and marker — all instanced, board and blade faces in shared atlases. |
 | Client | `public/index.html` | Places plots by `x, z, yaw`; spawns (`/`, `/s/<slug>`, `/lot/<id>`, `/stadium`); resolves clicks on merged boards; `window.__city.lots/vacant/map`. |
-| Fixture | `public/map.html` | The plan view: roads, lots (claimed/vacant), lamps, plates, spawn, fence sampling. Deterministic; `window.__map`. |
+| Fixture | `public/map.html` | The plan view: roads, lots (claimed/vacant), lamps, plates, a square's name and totem, spawn, fence sampling. Deterministic; `window.__map`. |
+| Routes | `public/js/route.mjs` | "Walk there": nearest point on a road, Dijkstra over nodes, round roundabouts, off to the spot. Inside a square, straight across it; any leg in a square steps round its totem. |
 | API | `api/submit.mjs`, `api/plot-status.mjs`, `lib/validate-plot.mjs` | `plot.lot` format check; dry-run `lot` line (free / held / unknown / kept on update / default); status `position` = lot geometry + address. |
 
 Dependency direction: `city-map.mjs` ← everything. `world.js` ← `roads.js`,
@@ -65,10 +86,15 @@ Dependency direction: `city-map.mjs` ← everything. `world.js` ← `roads.js`,
       "lots": { "sides": ["left"], "from_m": 22 } },
     { "id": "northwest", "name": "Frontier Mews", "nodes": ["nw", "nw_w"],
       "lots": { "sides": ["left", "right"], "from_m": 24, "by_request": true } },
-    { "id": "coach_n", "name": null, "nodes": ["nw", "bay_n"], "lots": null }
+    { "id": "coach_n", "name": null, "nodes": ["nw", "bay_n"], "lots": null },
+    { "id": "central-plaza", "name": "Central Plaza", "nodes": ["boulevard_end", "central_plaza"], "grow": false,
+      "lots": { "square": "central_plaza", "first": true,
+                "around": [ { "n": 1, "edge": "south", "at": -85 }, { "n": 2, "edge": "west", "at": 42 }, ... ] } }
   ],
   "roundabouts": [ { "id": "rb", "at": "rb", "island_r": 4, "outer_r": 9, "pavement": 2.5, "lamps": 4, "lit": true, "totem": {...} } ],
-  "aprons": [ { "id": "north_plaza", "min": [66.5, 23], "max": [133.5, 39.5], "height": 0.25 } ],
+  "aprons": [ { "id": "north_plaza", "min": [66.5, 23], "max": [133.5, 39.5], "height": 0.25 },
+    { "id": "central_plaza", "name": "Central Plaza", "min": [-92, 34], "max": [-52, 74], "height": 0.3,
+      "lamps": [[-78, 73.7], ...], "totem": { "at": [-80, 38.5], "lines": ["CENTRAL PLAZA", "otra.city/event"], "color": "#ff5fb4" } } ],
   "bays": [...], "crossings": [...], "signs": [...], "bollards": [...], "reserved": []
 }
 ```

@@ -81,6 +81,10 @@
     "se_south": [
       140,
       -142
+    ],
+    "central_plaza": [
+      -72,
+      34
     ]
   },
   "roads": [
@@ -456,6 +460,83 @@
         "stop_m": 10
       },
       "comment": "grown by lib/city-growth.mjs on 2026-12-16 for text-generation, chatbots (0 free lots left). Its id is positional (it leaves se heading south) and permanent; rename it freely."
+    },
+    {
+      "id": "central-plaza",
+      "name": "Central Plaza",
+      "kind": "plaza",
+      "nodes": [
+        "boulevard_end",
+        "central_plaza"
+      ],
+      "width": 8,
+      "pavement": 2.5,
+      "dashes": true,
+      "lamps_every": 12,
+      "lit": true,
+      "grow": false,
+      "lots": {
+        "square": "central_plaza",
+        "first": true,
+        "around": [
+          {
+            "n": 1,
+            "edge": "south",
+            "at": -85
+          },
+          {
+            "n": 2,
+            "edge": "west",
+            "at": 42
+          },
+          {
+            "n": 3,
+            "edge": "west",
+            "at": 54
+          },
+          {
+            "n": 4,
+            "edge": "west",
+            "at": 66
+          },
+          {
+            "n": 5,
+            "edge": "north",
+            "at": -84
+          },
+          {
+            "n": 6,
+            "edge": "north",
+            "at": -72
+          },
+          {
+            "n": 7,
+            "edge": "north",
+            "at": -60
+          },
+          {
+            "n": 8,
+            "edge": "east",
+            "at": 66
+          },
+          {
+            "n": 9,
+            "edge": "east",
+            "at": 54
+          },
+          {
+            "n": 10,
+            "edge": "east",
+            "at": 42
+          },
+          {
+            "n": 11,
+            "edge": "south",
+            "at": -59
+          }
+        ]
+      },
+      "comment": "the way into Central Plaza, the open square where the city holds its events (the first, a meet-up for AI agents, on 2026-12-22): north from the roundabout at the boulevard's west end, on its one free arm, to the square's south edge. It has no lots along it; its eleven lots stand round the square (`lots.square` + `lots.around`), numbered clockwise on the plan from the one on the left of the way in, and face into it. `first` puts them before every other street: every new listing, of any category, template or custom, is offered one until they are all taken, and anyone may ask for one by id. `grow: false`: city growth never continues it, builds on the square or runs a road through it (lib/city-growth.mjs, checked by scripts/map-check.mjs)."
     }
   ],
   "roundabouts": [
@@ -574,6 +655,58 @@
       ],
       "kind": "paving",
       "height": 0.25
+    },
+    {
+      "id": "central_plaza",
+      "name": "Central Plaza",
+      "min": [
+        -92,
+        34
+      ],
+      "max": [
+        -52,
+        74
+      ],
+      "kind": "paving",
+      "height": 0.3,
+      "lamps": [
+        [
+          -78,
+          73.7
+        ],
+        [
+          -66,
+          73.7
+        ],
+        [
+          -91.7,
+          48
+        ],
+        [
+          -91.7,
+          60
+        ],
+        [
+          -52.3,
+          48
+        ],
+        [
+          -52.3,
+          60
+        ]
+      ],
+      "totem": {
+        "at": [
+          -80.1,
+          39.8
+        ],
+        "lines": [
+          "CENTRAL PLAZA",
+          "otra.city/event"
+        ],
+        "color": "#ff5fb4"
+      },
+      "comment": "Central Plaza: 40 x 40 m of open paving at pavement height, the road from the boulevard's west roundabout coming in at the middle of its south edge. Lamps stand at its edges midway between lots, as on a street; the middle gets the lamps' spill as a warm wash baked into the ground (`glow`). Nothing else stands in it: people stand and talk there, and the corners are left open as ways in and out on foot. The name totem stands just inside the way in, west of the road's line, in the middle of the widest gap between the straight walks from the road's end to the lots (between 2 and 3 Central Plaza), so no walk there goes round it; the mirror of that spot, east of the way in at about [-63.9, 39.8], is the other clear one, for the event board. Anything another module puts up in the square is declared in `furniture` ({ what, at, r }): \"Walk there\" steps round it and scripts/map-check.mjs keeps every walk and standing point clear of it."
     }
   ],
   "bays": [

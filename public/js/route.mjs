@@ -10,12 +10,21 @@
 //     its totem, the short way round;
 //   off the road, straight to the spot.
 //
+// A SQUARE (city-map.mjs: an apron with lots round it, Central Plaza) is open
+// ground, so a walk from one spot in it to another goes straight across it
+// rather than out to its road and back; and any leg that starts or ends in
+// one steps round its totem and whatever else it declares standing in it
+// (`furniture`, city-map.mjs squareObstacles).
+//
 // No navigation mesh, and nothing about colliders: the first and last legs
 // are short and straight, and a walk that meets something gives up as
 // 'blocked' like any other (js/player.js), which is what a person would see.
-import { roadSegments } from './city-map.mjs';
+import { roadSegments, squareObstacles, squareAt } from './city-map.mjs';
 
 const ARC_STEP = 0.45;   // radians between points round a roundabout
+// How far a walk keeps from what stands in a square, beyond its own reach: a
+// body's half-width (js/player.js radius) and room to spare.
+const CLEAR = 0.28 + 0.35;
 
 // Everything the search needs, built once per map.
 export function roadGraph(map) {
@@ -27,7 +36,32 @@ export function roadGraph(map) {
     adj.get(a).push({ to: b, seg: s });
   };
   for (const s of segs) { link(s.from, s.to, s); link(s.to, s.from, s); }
-  return { map, segs, rbs, adj, nodes: map.nodes };
+  const obstacles = squareObstacles(map).map((o) => ({ x: o.x, z: o.z, r: o.r + CLEAR }));
+  return { map, segs, rbs, adj, nodes: map.nodes, obstacles };
+}
+
+// The points to walk through from p to q, q last, stepping round any
+// obstacle (a circle) the straight leg would walk into: by two corners of the
+// square that holds the circle, on the side the leg already passes. A leg
+// that starts or ends inside a circle is left as it is.
+export function around(obstacles, p, q, depth = 0) {
+  const dx = q.x - p.x, dz = q.z - p.z;
+  const L = Math.hypot(dx, dz);
+  if (L < 1e-6 || depth > 3) return [q];
+  const ux = dx / L, uz = dz / L;
+  for (const o of obstacles || []) {
+    if (Math.hypot(p.x - o.x, p.z - o.z) < o.r || Math.hypot(q.x - o.x, q.z - o.z) < o.r) continue;
+    const t = Math.max(0, Math.min(L, (o.x - p.x) * ux + (o.z - p.z) * uz));
+    const cx = p.x + ux * t, cz = p.z + uz * t;
+    if (Math.hypot(cx - o.x, cz - o.z) >= o.r) continue;
+    let nx = -uz, nz = ux;
+    if ((cx - o.x) * nx + (cz - o.z) * nz < 0) { nx = -nx; nz = -nz; }
+    const R = o.r + 0.05;
+    const w1 = { x: o.x + (nx - ux) * R, z: o.z + (nz - uz) * R };
+    const w2 = { x: o.x + (nx + ux) * R, z: o.z + (nz + uz) * R };
+    return [...around(obstacles, p, w1, depth + 1), ...around(obstacles, w1, w2, depth + 1), ...around(obstacles, w2, q, depth + 1)];
+  }
+  return [q];
 }
 
 // The nearest point on a road's walkable middle (between the roundabouts'
@@ -98,6 +132,12 @@ function roundabout(r, c, from, to) {
 // it. Returns { points, length }, the points ending at the destination, or
 // null if there is no road to walk.
 export function routeTo(g, fx, fz, tx, tz, { toRoad = null } = {}) {
+  const from = { x: fx, z: fz };
+  const sq = squareAt(g.map, fx, fz);
+  if (sq && squareAt(g.map, tx, tz)?.id === sq.id) {
+    // across the square it stands in, not out to its road and back
+    return measured(fx, fz, around(g.obstacles, from, { x: tx, z: tz }));
+  }
   const A = nearestOnRoad(g, fx, fz);
   const B = nearestOnRoad(g, tx, tz, toRoad) || nearestOnRoad(g, tx, tz);
   if (!A || !B) return null;
@@ -119,9 +159,16 @@ export function routeTo(g, fx, fz, tx, tz, { toRoad = null } = {}) {
     });
     pts.push({ x: B.x, z: B.z });
   }
-  pts.push({ x: tx, z: tz });
-  // drop points closer than 0.5 m to the one before: a start already on the
-  // road, a destination on the middle line
+  // the legs on and off the road step round a square's totem when they
+  // cross one (nothing anywhere else: then these are the legs as they were)
+  const onto = around(g.obstacles, from, pts[0]);
+  const off = around(g.obstacles, pts[pts.length - 1], { x: tx, z: tz });
+  return measured(fx, fz, [...onto, ...pts.slice(1), ...off]);
+}
+
+// Drop points closer than 0.5 m to the one before (a start already on the
+// road, a destination on the middle line), and measure the way from (fx, fz).
+function measured(fx, fz, pts) {
   const way = [];
   for (const p of pts) {
     const q = way[way.length - 1];

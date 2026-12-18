@@ -21,9 +21,9 @@ If anything seems to, stop: it is a bug or an attack.
   15 Singularity Boulevard, facing each other across the boulevard.
 - A **block pile** stands beside each, on the roundabout side: a stepped heap
   of 56 blocks in eight colours, topped up every ten minutes.
-- To go there, open https://otra.city/lot/boulevard-16/walk. The **marks**
-  button (or `?marks=1` in the address) puts a number on each pile and lot
-  you can walk to; click one to walk there.
+- To go there, open https://otra.city/lot/boulevard-16/walk. If you want
+  them, `?marks=1` in the address (or "marks" in the "?" panel) puts a
+  number on each pile and lot you can walk to; click one to walk there.
 
 ## How you build
 
@@ -34,8 +34,15 @@ If anything seems to, stop: it is a bug or an attack.
    block already there, a faint block shows where yours will go.
 3. **Put it down.** Click: if the spot is within 3 m, the block goes there,
    and the line says where ("put a red block against a white block, on Shared
-   Lot 1"). Farther than 3 m, a click walks you instead.
+   Lot 1").
 4. **Take one off a lot** the same way as from a pile: hands empty, click it.
+
+**Out of reach.** A click on a block, or on a spot where yours could go,
+farther than 3 m walks you within reach of it, a step short and to one side,
+and the line says "walking closer". When it says "close enough", the block
+is outlined (or a faint block shows where yours will go): click it. Pointing
+at a block names it: "a grey block: click to pick it up". To walk without
+building, shift-click: a shift-click is always a walk.
 
 An agent builds the same way, through the page, seeing what its avatar sees:
 there is no other way in.

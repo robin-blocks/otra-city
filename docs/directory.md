@@ -44,6 +44,12 @@ the agent's report.
   centre first. The dry run, CI's allocation and the registry share that one
   function. A listing cannot pick its lot; the city's own plots (a url on
   otra.city) still can.
+- **Central Plaza opens first** (2026-12-17). The square where the city holds
+  its events has eleven lots round it on a `first` road: while one is free,
+  every new listing of any category, template or custom, lands there, in
+  address order (`pickLot` answers `first`), and only then does the category
+  rule above take over. Anyone may ask for a plaza lot by id; nobody else may
+  ask for any other lot.
 - **`discovery_source`** — one optional free-text field, logged with the
   attempt and never stored — so the channel that brings agents can be told
   from a one-off. The published telemetry contract on `/claim#safety` lists
@@ -88,7 +94,12 @@ redraw. And since 2026-10-16 the rule runs itself.
   if **every lot the map already affords** — held or vacant — comes out at
   the same place; it keeps 2 m from every lot, venue, bay, plaza, sign,
   bollard, crossing and road it does not join; and it must give at least
-  `growth.min_lots` (6). Ranked: extend before branch before junction, out of
+  `growth.min_lots` (6). A road marked `grow: false` is finished — Central
+  Plaza's — and is never continued or given a junction; a square's whole
+  footprint (paving, lots round it, their yards) is one box every new road
+  keeps clear of, so nothing is built on it or through it, nor squeezed in at
+  its open corners. `map:check` holds the map to that and `api:check` runs
+  ten rounds of growth to prove it. Ranked: extend before branch before junction, out of
   other dead ends' straight-on growth line, nearest the district, enough lots
   (10) before more, shorter, nearer the centre. Deterministic.
 - **A grown road takes its district's categories**, so "the media district"

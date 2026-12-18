@@ -15,7 +15,8 @@
 //
 // Every block picked up or put down is kept, who and when, in an append-only
 // history (a JSON line each, a file a day), so the city's building can be
-// played back. The lots and piles as they stand are kept in one file,
+// played back: each day's file starts with every lot and pile as they stand,
+// and a top-up lists the blocks it added. The lots and piles as they stand are kept in one file,
 // rewritten after each change, so a restart (Fly stops the machine when the
 // city is empty) loses nothing.
 //
@@ -127,8 +128,19 @@ export function createBuilding({ dir = '', now = () => Date.now(), log = console
     clearTimeout(dirty);
     dirty = setTimeout(write, 300);
   }
-  // The history: only ever added to.
+  // The history: only ever added to. Each day's file, and each start of the
+  // server, begins with every lot and pile as they stand, so the building
+  // can be played back from any day without the days before it.
+  let keptDay = null;
   function keep(line) {
+    const day = line.at.slice(0, 10);
+    if (day !== keptDay) {
+      keptDay = day;
+      if (line.act !== 'here') {
+        const s = snapshot();
+        keep({ at: line.at, act: 'here', lots: s.lots.map(({ n, blocks }) => ({ n, blocks })), piles: s.piles.map(({ id, blocks }) => ({ id, blocks })) });
+      }
+    }
     const json = JSON.stringify(line);
     log('BUILD ' + json);
     if (!dir) return;
@@ -157,7 +169,8 @@ export function createBuilding({ dir = '', now = () => Date.now(), log = console
       }
     }
     if (changes.length) {
-      keep({ at: new Date(now()).toISOString(), act: 'refill', blocks: changes.length });
+      keep({ at: new Date(now()).toISOString(), act: 'refill', blocks: changes.length,
+        added: changes.map(({ at, x, y, z, c }) => [at.pile, x, y, z, c]) });
       save();
     }
     return changes;

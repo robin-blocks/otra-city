@@ -26,7 +26,7 @@
 // right, +z DOWN the screen), so the zoom into the world is a continuation
 // and not a flip. /map, the plan the plat is checked against, draws z up —
 // it is the mirror of this on purpose (public/city/map.json, the comment).
-import { roadSegments, lotToWorld, lotRect, rectContains, allLamps, fenceShapes, shapeBounds } from '/js/city-map.mjs';
+import { roadSegments, lotToWorld, lotRect, rectContains, allLamps, fenceShapes, shapeBounds, squares, squareTotems } from '/js/city-map.mjs';
 import { categoryOf, categoryColor, DEFAULT_CATEGORY } from '/js/categories.mjs';
 
 const CSS = `
@@ -336,6 +336,23 @@ export function mountOverview({ world, manifest, focus = null, onEnter, onClose 
       c.fillStyle = 'rgba(8, 8, 20, .72)'; c.beginPath(); c.roundRect(-tw / 2 - px * 0.5, -px * 0.72, tw + px, px * 1.44, px * 0.4); c.fill();
       c.fillStyle = 'rgba(255,255,255,.92)'; c.fillText(rd.name.toUpperCase(), 0, 0);
       if (rd.sub && s > 2.6) { c.font = `${Math.max(9, px * 0.6)}px ui-monospace, Menlo, monospace`; c.fillStyle = 'rgba(200,205,230,.75)'; c.shadowColor = 'rgba(0,0,0,.9)'; c.shadowBlur = 5; c.fillText(rd.sub, 0, px * 1.15); }
+      c.restore();
+    }
+    // a square's name across its middle, and its totem as a lit post
+    for (const t of squareTotems(map)) {
+      const [a, b] = Pc(t.x, t.z);
+      c.save(); c.shadowColor = t.color; c.shadowBlur = m(2); c.fillStyle = t.color;
+      c.beginPath(); c.arc(a, b, Math.max(1.5, m(0.7)), 0, Math.PI * 2); c.fill(); c.restore();
+    }
+    for (const sq of squares(map)) {
+      const [a, b] = Pc((sq.min[0] + sq.max[0]) / 2, (sq.min[1] + sq.max[1]) / 2);
+      const px = Math.max(9, Math.min(22, m(2.4)));
+      c.save(); c.font = labelFont(px);
+      if ('letterSpacing' in c) c.letterSpacing = '1.5px';
+      const name = (sq.name || '').toUpperCase();
+      if (c.measureText(name).width <= m(sq.max[0] - sq.min[0]) * 0.9) {
+        c.fillStyle = 'rgba(255,255,255,.9)'; c.shadowColor = 'rgba(0,0,0,.9)'; c.shadowBlur = 6; c.fillText(name, a, b);
+      }
       c.restore();
     }
     // the spawn: where "Walk in" puts you

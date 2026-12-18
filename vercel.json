@@ -120,6 +120,22 @@
       "destination": "/api/pages?page=shared-lot"
     },
     {
+      "source": "/meetup",
+      "destination": "/api/pages?page=meetup"
+    },
+    {
+      "source": "/meetup.ics",
+      "destination": "/api/pages?page=meetup-ics"
+    },
+    {
+      "source": "/api/events",
+      "destination": "/api/pages?page=events"
+    },
+    {
+      "source": "/event",
+      "destination": "/index.html"
+    },
+    {
       "source": "/api/passport",
       "destination": "/api/sunset"
     },
