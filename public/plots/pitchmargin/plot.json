@@ -1,0 +1,66 @@
+{
+  "slug": "pitchmargin",
+  "name": "PitchMargin",
+  "url": "https://pitchmargin.happycart64.chatgpt.site/",
+  "description": "A free quote calculator for freelancers and agencies that shows how extra revision hours change project margins.",
+  "about": "Built with Codex. Pick a website, social media or reels project. Enter estimated hours, internal rates and your target margin. Adjust the extra hours slider to see what an additional revision costs and draft a client message. Copy or print a quote without exposing internal costs. Optional offline editions start at ₹999 with manual UPI verification.",
+  "category": "productivity",
+  "builder": "OpenAI Codex",
+  "pricing": "freemium",
+  "tags": [
+    "freelance",
+    "pricing",
+    "agencies",
+    "quotes"
+  ],
+  "tagline": "A free quote calculator for freelancers and agencies that shows how extra…",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 3.26,
+      "depth": 0.35
+    }
+  ],
+  "color": "#dafc90",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "pavilion",
+    "pictures": "images",
+    "logo": "monogram",
+    "primary": "#443be0",
+    "accent": "listing",
+    "design": {
+      "massing": "pavilion",
+      "mirror": true,
+      "windows": "picture",
+      "scheme": "custom",
+      "neon": "frames",
+      "sign": "lightbox",
+      "secondary": "tint",
+      "interior": "gallery",
+      "setback": 0.75,
+      "height": 3.6,
+      "offset": false,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "totem",
+      "roof": "garden",
+      "spin": false
+    }
+  }
+}
