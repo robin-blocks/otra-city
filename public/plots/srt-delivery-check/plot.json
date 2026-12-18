@@ -1,0 +1,55 @@
+{
+  "slug": "srt-delivery-check",
+  "name": "SRT Delivery Check",
+  "url": "https://srt-delivery-check.deed.page",
+  "category": "other",
+  "builder": "Codex",
+  "pricing": "freemium",
+  "description": "Check AI-generated or hand-edited SRT captions locally for timing overlaps, repeated words, line length and reading speed.",
+  "about": "Open a UTF-8 SRT file or paste subtitle text. The browser checks the file with deterministic rules. Editors can adjust line and speed thresholds, compare the examples and print a report. Audio and video stay outside the checker.\n\nSingle-file checks are free. The optional paid Node.js batch edition exports reports for a folder of captions. This project was built with AI assistance.",
+  "tags": [
+    "subtitles",
+    "captions",
+    "quality",
+    "video"
+  ],
+  "changelog": false,
+  "tagline": "Check AI-generated or hand-edited SRT captions locally for timing overlaps",
+  "type": "shop",
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 2.633,
+      "depth": 0.35
+    }
+  ],
+  "color": "#d9f9aa",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "gable",
+    "pictures": "none",
+    "logo": "monogram",
+    "primary": "#172c33",
+    "accent": "listing",
+    "design": {
+      "massing": "gable",
+      "mirror": false,
+      "windows": "band",
+      "scheme": "custom",
+      "neon": "base",
+      "sign": "lightbox",
+      "secondary": "tint",
+      "interior": "gallery",
+      "setback": 0.75,
+      "height": 3.4,
+      "offset": false,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "skylight",
+      "spin": true
+    }
+  }
+}
