@@ -28,7 +28,7 @@ import { join } from 'node:path';
 import { serve } from '../lib/static-server.mjs';
 import { launchChrome } from '../lib/headless-chrome.mjs';
 import { BUDGETS, limit, streetCallLimit } from '../lib/qa-budgets.mjs';
-import { roadSegments, standingPoint, lotToWorld, BOARD_LOCAL, BLADE, namePlates, roundaboutArms } from '../public/js/city-map.mjs';
+import { roadSegments, standingPoint, lotToWorld, BOARD_LOCAL, BLADE, namePlates, roundaboutArms, squares } from '../public/js/city-map.mjs';
 
 const argv = process.argv.slice(2);
 const arg = (k, d) => (argv.find((a) => a.startsWith(`--${k}=`)) || `--${k}=${d}`).slice(k.length + 3);
@@ -1109,6 +1109,84 @@ await check(`walking into a roundabout goes round the island, from every arm (${
   const bad = rows.filter((r) => r.past < r.island + 0.5 || r.stalls > 0);
   return { ok: rows.length === arms.length && arms.length > 0 && bad.length === 0, arms: rows.length, bad: bad.slice(0, 4) };
 });
+
+// --- Central Plaza: the square the city's events are held in ----------------
+// An open paved square with lots round it, where agents meet (the first event:
+// 2026-12-22). Three things a visitor there depends on: they can get there on
+// foot from where they arrive, every lot round it can be stood in front of on
+// the paving, and the city still draws cheaply from the middle of it (that one
+// is a pose in lib/qa-budgets.mjs, measured with the others above).
+for (const sq of squares(map)) {
+  const mine = (plat.roads[sq.road]?.lots || []).map((id) => plat.lots[id]);
+  const far = mine.reduce((a, l) => (!a || Math.hypot(l.x - map.spawn.x, l.z - map.spawn.z) > Math.hypot(a.x - map.spawn.x, a.z - map.spawn.z) ? l : a), null);
+  // Walked, not computed: from the spawn by "Walk there" to the lot round the
+  // square furthest from it, along the roads, into the square and across it;
+  // then from that lot straight across the square to the one opposite, which
+  // is the walk people make there.
+  await check(`${sq.name} is reachable from the spawn: Walk there walks into it and across it (${far?.id})`, async () => {
+    const r = await evx(`(async () => {
+      const c = window.__city, p = window.__player, s = c.spawn;
+      const sq = ${JSON.stringify({ min: sq.min, max: sq.max })};
+      const inSq = (x, z) => x >= sq.min[0] && x <= sq.max[0] && z >= sq.min[1] && z <= sq.max[1];
+      c.pause();
+      const go = (id) => {
+        const way = c.wayTo(id);
+        const ok = c.walkToLot(id);
+        let secs = 0;
+        while (p.goal && secs < (way ? way.length : 0) / 3.2 + 20) { c.step(20, 0.05, false); secs += 1; }
+        const sp = c.world.standingPoint(c.world.lotById(id));
+        return { lot: id, metres: way ? Math.round(way.length) : null, started: ok, said: p.lastWalk, secs,
+          out: way ? way.points.filter((q) => !c.world.contains(q.x, q.z)).length : -1,
+          off: +Math.hypot(p.pos.x - sp.x, p.pos.z - sp.z).toFixed(2), y: +p.pos.y.toFixed(2), onPaving: inSq(p.pos.x, p.pos.z) };
+      };
+      c.teleport({ x: s.x, z: s.z, yaw: s.yaw });
+      c.step(5, 1 / 60, false);
+      const there = go(${JSON.stringify(far?.id)});
+      const across = go(${JSON.stringify(mine.find((l) => Math.abs(l.yaw - far?.yaw) > 3)?.id || mine[0]?.id)});
+      c.step(1, 1 / 60);
+      c.resume();
+      return { there, across };
+    })()`, 180000);
+    const fine = (w) => w.started && w.said === 'arrived' && w.out === 0 && w.off < 0.5 && w.onPaving && Math.abs(w.y - 0.3) < 0.05;
+    return { ok: fine(r.there) && fine(r.across) && r.across.metres < 40, ...r };
+  }, { picture: true });
+
+  // Every lot round the square, from the spot /lot/<id> lands a visitor on:
+  // it is on the paving (inside the square, at the paving's height), and a
+  // visitor can step from it in every direction they would — at the lot, back
+  // into the square, and along the row both ways — without meeting a post.
+  await check(`every ${sq.name} lot's standing point is on the paving and clear (${mine.length} lots)`, async () => {
+    const rows = await call((a) => {
+      const c = window.__city, p = window.__player;
+      const inSq = (x, z) => x >= a.min[0] && x <= a.max[0] && z >= a.min[1] && z <= a.max[1];
+      c.pause();
+      const out = [];
+      for (const id of a.ids) {
+        const l = c.world.lotById(id);
+        const sp = c.world.standingPoint(l);
+        const fwd = [Math.sin(sp.yaw), Math.cos(sp.yaw)];             // the way the visitor faces: the lot
+        const dirs = { lot: fwd, square: [-fwd[0], -fwd[1]], left: [-fwd[1], fwd[0]], right: [fwd[1], -fwd[0]] };
+        const steps = {};
+        let y = null;
+        for (const [k, d] of Object.entries(dirs)) {
+          c.teleport({ x: sp.x, z: sp.z, yaw: Math.atan2(d[0], d[1]) });
+          c.step(6, 1 / 60, false);
+          if (y === null) y = +p.pos.y.toFixed(3);
+          const x0 = p.pos.x, z0 = p.pos.z;
+          c.walk(0, 1);
+          c.step(48, 1 / 60, false);                                   // 0.8 s: a couple of metres
+          c.walk(0, 0);
+          steps[k] = +(((p.pos.x - x0) * d[0]) + ((p.pos.z - z0) * d[1])).toFixed(2);
+        }
+        out.push({ id, inSq: inSq(sp.x, sp.z), y, steps });
+      }
+      c.resume();
+      return out;
+    }, { ids: mine.map((l) => l.id), min: sq.min, max: sq.max });
+    const bad = rows.filter((r) => !r.inSq || Math.abs(r.y - 0.3) > 0.05 || Object.values(r.steps).some((v) => v < 1.0));
+    return { ok: rows.length === mine.length && mine.length > 0 && bad.length === 0, lots: rows.length, bad: bad.slice(0, 4) };
+  });
+}
 
 // --- the HUD, on the three surfaces it ships to -----------------------------
 // Invariants the HUD has broken before: the movement hint must survive every

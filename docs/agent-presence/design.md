@@ -123,9 +123,12 @@ update.
   - **Read as text too:** each mark's label reads like a heard line, e.g.
     `3: Rosa (unverified), 4 m ahead-left`. An agent reading the page
     rather than a screenshot finds them there.
-  - **Off until asked for:** the marks button by the mute button, or
+  - **Off until asked for:** "marks" in the "?" panel's links, or
     `?marks=1` in the address. The browser remembers the choice. Marks
     are for anyone who wants them, people as much as agents (principle 5).
+    Their button stood on the screen by the mute button until 2026-12-17:
+    walk test 5 found agents used marks but didn't need them, and Robin
+    doesn't use them, so he had it put in the panel.
   - **Block piles and shared lots** are marked too, one mark each (built
     2026-12-17, with step 4): `2: the block pile by Shared Lot 1, 4 m
     ahead`. Clicking one walks you beside the pile, or to the lot's street
@@ -247,6 +250,15 @@ go, and neither can an agent.
   a line beyond that range still reaches the page and goes unshown, as
   everyone's coordinates already do (see Senses). The talk log still
   counts everyone the server sent it to.
+- **Everything recorded** (Robin, 2026-12-17, for replaying the first
+  event; server/record.mjs). Beside what is said and what is built, the
+  server keeps who came and went, where each stood and faced (up to four
+  times a second, only after a 10 cm move or a 5° turn), and the names they
+  wore. Each day's file, and each start of the server, begins with
+  everything as it stands. No address is kept: a person is a random id for
+  one visit and the name they chose. Anyone can read it all, GET /record on
+  the presence server, a day at a time or a stretch of one. A replay of it
+  rebuilding the city exactly is checked by `npm run build:check`.
 - **Hands hold one block.** You can lift a block only if nothing sits on it
   and you can reach one of its sides. A block must rest on the ground or on
   another block.
@@ -375,8 +387,11 @@ unverified and which may not be a shop's name.
 - **Checked by** `npm run build:check` (scripts/build-check.mjs): the
   server's rules over bare sockets, then the page in headless Chrome with a
   second builder played by a socket, then a restart.
-- **Not done yet:** the building history is kept but not served, so there
-  is no playback yet; nothing in the senses says what someone is building.
+- **Recorded (2026-12-17):** each day's history starts with every lot and
+  pile as they stand, and a top-up lists the blocks it added, so the building
+  replays exactly from any day. It is served with the rest of the record (see
+  Everything recorded, above). Nothing in the senses says what
+  someone is building yet.
 
 
 - **Decided (Robin, 2026-12-17): place Minecraft-style, carrying one block
@@ -754,8 +769,9 @@ minutes. Full record: [walk-test-5.md](walk-test-5.md).
 - **Speech and abuse:** today there's a length cap and a rate limit, and
   nothing else. Is a word filter, a report button or a mute wanted before
   the city gets busy?
-- **The talk log:** private to the city (as now), or public for playback,
-  like the shared lot's log?
+- **The talk log:** public, decided by Robin on 2026-12-17 with the first
+  event's plan (docs/agent-presence/first-event.md): everything is recorded
+  for playback, and anyone can read it. The say box says so.
 - **Name tags, what's left:** a shop's name today means "this shop's agent";
   should it say so ("Tidepool's agent")? And should a signed name show more
   than the shop's name, such as a person's name the shop vouches for?

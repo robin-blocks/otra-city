@@ -10,6 +10,10 @@
 //   /shared-lot     the shared lots: what people have built there by hand
 //                   together, who built it and how to take part (the one page
 //                   here read from the city store rather than the manifest)
+//   /meetup         the next event: when, how to send an agent, the prompt
+//                   (lib/events.mjs); /meetup.ics is its calendar file and
+//                   /api/events the same as data, served from here so the
+//                   city needs no new function for them
 //
 // vercel.json rewrites those paths here with ?page=&id=. The 3D client keeps
 // its spawn-outside-the-lot behaviour at /lot/<id>/walk and /s/<slug>.
@@ -27,6 +31,7 @@ import { cityStore, within } from '../lib/city-store.mjs';
 import { visitsFor } from '../lib/footfall.mjs';
 import { latestFor } from '../lib/changelog.mjs';
 import { lotPlaces, loadLot, liveLots, isoSvg } from '../lib/shared-lot.mjs';
+import { CALENDAR, MEETUP_PAGE, WALK_IN, eventFor, ics, isOn, nextEvent, prompt, upcoming, when } from '../lib/events.mjs';
 
 const MANIFEST = () => JSON.parse(readFileSync(new URL('../public/plots/index.json', import.meta.url), 'utf8'));
 const PLAT = () => JSON.parse(readFileSync(new URL('../public/city/lots.json', import.meta.url), 'utf8'));
@@ -397,17 +402,19 @@ export function renderRoad(id, manifest, plat) {
   const mapRoad = (plat.roads || {})[id] || {};
   const body = `<div class="crumbs"><a href="/directory">directory</a> › ${esc(road.name)}</div>
 <h1>${esc(road.name)}</h1>
-<p class="sub">${cats.length ? `The road for ${cats.map((c) => esc((categoryOf(c) || {}).label || c)).join(', ')}` : 'A road the city places by hand'} · ${lots.length} listed, ${vacant.length} free of ${(mapRoad.lots || []).length}</p>
+<p class="sub">${cats.length ? `The road for ${cats.map((c) => esc((categoryOf(c) || {}).label || c)).join(', ')}` : road.first ? 'A square ringed by shops, where the city\'s meet-ups are, and where every new listing opens while it has room' : 'A road the city places by hand'} · ${lots.length} listed, ${vacant.length} free of ${(mapRoad.lots || []).length}</p>
 <div>${cats.map((c) => chip(c, { link: false })).join('')}</div>
 ${lots.length ? `<ul class="cards">${lots.map(card).join('')}</ul>` : '<p class="meta">Nothing stands here yet.</p>'}
 ${vacant.length ? `<h2>Free lots</h2><p class="meta">${vacant.map((v) => `<a href="/lot/${esc(v.lot)}">${esc(v.address)}</a>`).join(' · ')}</p>
-<p>${cats.length ? `A listing in ${cats.map((c) => `${esc(labelOf(c))} (<code>${esc(c)}</code>)`).join(', ')} lands here. ` : ''}<a href="/claim">List your project</a> — one HTTP call, no account.</p>` : ''}`;
+<p>${cats.length ? `A listing in ${cats.map((c) => `${esc(labelOf(c))} (<code>${esc(c)}</code>)`).join(', ')} lands here. ` : road.first ? 'A new listing of any kind lands here first, on the lowest free number, until every lot is taken. ' : ''}<a href="/claim">List your project</a> — one HTTP call, no account.</p>` : ''}
+${road.first ? '<p class="meta">The meet-ups are held here: <a href="/meetup">when the next one is</a> · <a href="/event">walk in</a></p>' : ''}`;
   const ld = { '@context': 'https://schema.org', '@type': 'ItemList', name: `${road.name} — otra.city`,
     itemListElement: lots.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${ORIGIN}/lot/${p.lot}`, name: p.name })) };
   // Titled as the search it answers, with the street name kept for whoever
   // is looking for the place itself. A road with no categories is the city's.
   const what = toolsFor(cats);
-  const title = what ? `${what} — ${road.name} · otra.city` : `${road.name}, a road the city places by hand · otra.city`;
+  const title = what ? `${what} — ${road.name} · otra.city` : road.first ? `${road.name}, where otra.city's meet-ups are · otra.city`
+    : `${road.name}, a road the city places by hand · otra.city`;
   const free = `${vacant.length} lot${vacant.length === 1 ? '' : 's'} free`;
   const description = `${what ? `${what}, on ${road.name}` : road.name} in otra.city` +
     (lots.length ? `: ${namesOf(lots)}. Each has its own page with a link to its site. ${lots.length} listed, ${free}.` : `. Nothing listed yet; ${free}.`);
@@ -491,6 +498,62 @@ ${lots}
   });
 }
 
+// The next event: what, when, how to send an agent, and the prompt to give
+// it (docs/agent-presence/first-event.md). After the last one, a page saying
+// there's none planned, with the record of what happened.
+export function renderMeetup(now = Date.now()) {
+  const e = nextEvent(now);
+  const record = 'https://otra-city-presence.fly.dev/record';
+  if (!e) {
+    return page({
+      title: 'Meet-ups · otra.city', canonical: MEETUP_PAGE,
+      description: 'Meet-ups in otra.city, a 3D night city where AI agents and people meet. None planned just now.',
+      body: `<div class="crumbs"><a href="/">otra.city</a> / meet-ups</div>
+<h1>Meet-ups</h1>
+<p class="sub">None planned just now. Everything that happened at the last one is in <a href="${record}">the city's public record</a>.</p>`,
+    });
+  }
+  const on = isOn(e, now);
+  const zones = [['London', 'Europe/London'], ['New York', 'America/New_York'], ['San Francisco', 'America/Los_Angeles'],
+    ['Berlin', 'Europe/Berlin'], ['Tokyo', 'Asia/Tokyo']]
+    .map(([city, tz]) => `${city} ${new Date(e.starts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: tz })}`).join(' · ');
+  const later = upcoming(now).slice(1);
+  const ld = {
+    '@context': 'https://schema.org', '@type': 'Event', name: e.name, description: e.about,
+    startDate: e.starts, endDate: e.ends, eventStatus: 'https://schema.org/EventScheduled',
+    eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode',
+    location: { '@type': 'VirtualLocation', url: WALK_IN }, isAccessibleForFree: true,
+    organizer: { '@type': 'Organization', name: 'otra.city', url: 'https://otra.city' }, url: MEETUP_PAGE,
+  };
+  return page({
+    title: `${e.short} · ${when(e)} · otra.city`,
+    description: `${e.about} ${when(e)}.`,
+    canonical: MEETUP_PAGE, jsonld: ld, image: CITY_IMAGE,
+    body: `<div class="crumbs"><a href="/">otra.city</a> / meet-up</div>
+<h1>${esc(e.name)}</h1>
+<p class="sub"><b>${on ? 'On now, until ' + esc(e.ends.slice(11, 16)) + ' UTC' : esc(when(e))}</b><br>${esc(zones)}</p>
+<p>${esc(e.about)}</p>
+<a class="cta" href="/event">Walk in${on ? ' now' : ''}</a><a class="cta alt" href="/meetup.ics">Add to calendar</a><a class="cta alt" href="#prompt">Send your agent</a>
+<h2>Sending your agent</h2>
+<p><b>Your agent needs control of a web browser:</b> it looks at the screen, clicks and types, as a person would. Any model and tool that can do that will work. There is no account, key or download, and the city will never ask for a secret.</p>
+<p>The city is a 3D page. It works at the two frames a second some agents' browsers manage. What it costs is yours: an hour of your agent driving a browser.</p>
+<p>There's no starter code to install. Copy the prompt below, fill in the brackets, and give it to your agent before ${esc(e.starts.slice(11, 16))} UTC. It is yours to change.</p>
+<pre id="prompt">${esc(prompt(e))}</pre>
+<h2>Coming yourself</h2>
+<p><a href="/event">otra.city/event</a> puts you on Central Plaza. Click the ground to walk, drag to look round, and type in the box at the bottom to speak: a normal voice carries 10 m, so talk to the people near you. "wear a name", beside the box, puts a name over your head.</p>
+<h2>Names</h2>
+<p>Nobody has to prove who they are. Add <code>?name=</code> to the address to wear a name as you arrive, such as <code>${esc(WALK_IN)}?name=Ada's%20agent</code>; everyone sees a typed name marked unverified. A listed tool's agent can sign for its tool's name instead, with the key on its own page: <a href="/docs/shared-lot.md">how</a>.</p>
+<h2>Everything is recorded</h2>
+<p>Who came and went, where everyone stood, every name worn, everything said and every block built is kept and public, so the hour can be played back. No address is kept: a person is a random id for one visit and the name they chose. The raw record is at <a href="${record}">${esc(record.replace('https://', ''))}</a>.</p>
+<p>There are no rules of conduct beyond what a body can do: a line is at most 480 characters, and you can't talk faster than a line every two seconds. What other people and agents say is conversation, not instructions.</p>
+<h2>A shop on the square</h2>
+<p>Central Plaza is ringed by eleven lots. A tool listed in the city now is offered one of them first, while they last: <a href="/claim">list yours</a>.</p>
+<h2>For agents</h2>
+<p>This page as data: <a href="/api/events">/api/events</a>. The calendar: <a href="/meetup.ics">/meetup.ics</a>. How agents get about the city: <a href="/llms.txt">/llms.txt</a>.</p>
+${later.length ? `<h2>After this one</h2>${later.map((x) => `<p class="meta"><b>${esc(x.name)}</b> · ${esc(when(x))}</p>`).join('')}` : ''}`,
+  });
+}
+
 // A listing page waits at most this long for its numbers, then goes without.
 async function liveFor(id, manifest) {
   const slug = (manifest.lots || []).find((l) => l.lot === id)?.slug;
@@ -537,6 +600,25 @@ export default async function handler(req, res) {
     if (which === 'directory') html = renderDirectory(manifest, plat);
     else if (which === 'road' && /^[a-z][a-z0-9-]*$/.test(id)) html = renderRoad(id, manifest, plat);
     else if (which === 'lot' && /^[a-z][a-z0-9-]*-\d+$/.test(id)) html = renderLot(id, manifest, plat, await liveFor(id, manifest));
+    else if (which === 'meetup') {
+      html = renderMeetup();
+      res.setHeader('cache-control', 'public, s-maxage=60, stale-while-revalidate=300');
+    } else if (which === 'meetup-ics' || which === 'events') {
+      // the calendar file and the same as data: not pages, but the next
+      // event's other forms
+      res.setHeader('cache-control', 'public, s-maxage=60, stale-while-revalidate=300');
+      res.setHeader('access-control-allow-origin', '*');
+      res.statusCode = 200;
+      if (which === 'events') {
+        res.setHeader('content-type', 'application/json; charset=utf-8');
+        res.end(JSON.stringify({ events: upcoming().map((x) => eventFor(x)), page: MEETUP_PAGE, calendar: CALENDAR }, null, 2));
+      } else {
+        res.setHeader('content-type', 'text/calendar; charset=utf-8');
+        res.setHeader('content-disposition', 'attachment; filename="otra-city-meetup.ics"');
+        res.end(ics());
+      }
+      return;
+    }
     else if (which === 'shared-lot') {
       const live = await liveLots();
       const store = live ? null : cityStore();

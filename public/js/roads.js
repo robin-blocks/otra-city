@@ -20,7 +20,7 @@
 import * as THREE from 'three';
 import {
   roadSegments, roadLamps, roundaboutArcs, roundaboutLamps, bayLamps, baySigns, bayOpensSouth,
-  namePlates, deadEnds, islandChevrons, PLATE, SIGN, CHEVRON, postsOf, plateYaw,
+  namePlates, deadEnds, islandChevrons, squareLamps, squareTotems, squareGlows, PLATE, SIGN, CHEVRON, TOTEM, postsOf, plateYaw,
 } from '/js/city-map.mjs';
 import { createInstancer, mergedQuads } from '/js/geom.js';
 
@@ -186,7 +186,7 @@ export function buildRoads(scene, world, { surface = (m) => m } = {}) {
   const colliders = [];
   const interactables = [];
   const sources = [];   // light sources for the city's light pool (js/lights.js)
-  if (!map) return { group: g, colliders, interactables, sources, lamps: 0, plates: 0 };
+  if (!map) return { group: g, colliders, interactables, sources, accents: [], lamps: 0, plates: 0 };
   const nodes = map.nodes || {};
 
   const M = {
@@ -389,6 +389,32 @@ export function buildRoads(scene, world, { surface = (m) => m } = {}) {
   for (const s of baySigns(map)) sign(s.at, s.yaw, [s.label, ''], '#ffbf80');
   for (const l of bayLamps(map)) lamp(l);
 
+  // ---- squares: lamps at the edges, a name totem by the way in -------------
+  // A square's paving is an apron (above). Its lamps are street lamps, and
+  // its totem is the stadium totem's language — a dark column with lit
+  // corners and a neon name board — built from kinds the city already draws,
+  // so a square costs one draw call: its boards' faces, merged.
+  const sqLamps = squareLamps(map);
+  for (const l of sqLamps) lamp(l);
+  for (const t of squareTotems(map)) {
+    const y0 = t.base;
+    box('sign_post', t.x, y0 + TOTEM.h / 2, t.z, 0, TOTEM.w, TOTEM.h, TOTEM.w);
+    const e = TOTEM.w / 2 + 0.02;
+    for (const [sx, sz] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) {
+      box('bollard_cap', t.x + sx * e, y0 + TOTEM.h / 2, t.z + sz * e, 0, 0.06, TOTEM.h - 0.4, 0.06);
+    }
+    box('bollard_cap', t.x, y0 + TOTEM.h + 0.05, t.z, 0, TOTEM.w + 0.2, 0.12, TOTEM.w + 0.2);
+    const quads = t.faces.map(([fx, fz]) => {
+      const L = Math.hypot(fx, fz) || 1;
+      const m = new THREE.Matrix4().makeRotationY(Math.atan2(fx / L, fz / L))
+        .setPosition(t.x + (fx / L) * (TOTEM.w / 2 + 0.01), y0 + TOTEM.board.y, t.z + (fz / L) * (TOTEM.w / 2 + 0.01));
+      return { matrix: m, w: TOTEM.board.w, h: TOTEM.board.h };
+    });
+    const faces = new THREE.Mesh(mergedQuads(quads), new THREE.MeshBasicMaterial({ map: boardTexture(t.lines, t.color) }));
+    faces.name = `totem:${t.square}`;
+    g.add(faces);
+  }
+
   // ---- crossings, directional signs, bollards ----------------------------
   for (const c of map.crossings || []) {
     const [x, z] = c.at;
@@ -435,5 +461,6 @@ export function buildRoads(scene, world, { surface = (m) => m } = {}) {
   }
 
   inst.flush();
-  return { group: g, colliders, interactables, sources, lamps: roadLampList.length + rbLamps, plates: plates.length };
+  // `accents`: ground-glow washes the page bakes with the lamps (a square's middle)
+  return { group: g, colliders, interactables, sources, accents: squareGlows(map), lamps: roadLampList.length + rbLamps + sqLamps.length, plates: plates.length };
 }

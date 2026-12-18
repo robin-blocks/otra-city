@@ -18,6 +18,11 @@
 //   * nothing a visitor is placed at (the spawn, every lot's standing point)
 //     is inside a lamp, a plate, a bollard or a board post; and no post the
 //     map puts up stands on another post
+//   * a SQUARE (Central Plaza) keeps its shape: every lot it lists stands
+//     round it, front on its edge and facing in; its middle is open; a walk
+//     to any of its lots keeps clear of its totem; and no road crosses it or
+//     continues the road that leads into it (city growth is held to that by
+//     lib/city-growth.mjs, and a growth proposal runs this file)
 //
 // A failure prints what and where; the numbers are metres.
 import { readFileSync, existsSync } from 'node:fs';
@@ -27,7 +32,10 @@ import {
   LOT_HALF, LOT_SIZE, LOT_YARD, FENCE_FILL, BOARD_LOCAL, lotToWorld, lotRect, rectsOverlap, rectContains, roadSegments,
   fenceShapes, fenceContains, standingPoint, allLamps, namePlates, baySigns, platLots, rankFree,
   PLATE, SIGN, CHEVRON, postsOf, plateYaw, deadEnds, nodeDegrees, islandChevrons,
+  squares, squareObstacles, squareAt, SQUARE_EDGES,
 } from '../public/js/city-map.mjs';
+import { roadGraph, routeTo } from '../public/js/route.mjs';
+import { squareFootprints, fixedRoad } from '../lib/city-growth.mjs';
 
 const root = new URL('..', import.meta.url).pathname;
 const pub = join(root, 'public');
@@ -70,7 +78,25 @@ check('lot ids are url-safe and carry their road', lots.every((l) => /^[a-z][a-z
 {
   const segs = roadSegments(map);
   const bad = [];
+  const sqOf = new Map(squares(map).map((q) => [q.road, q]));
   for (const l of lots) {
+    const sq = sqOf.get(l.road);
+    if (sq) {
+      // round a square: its front edge lies along one of the square's edges,
+      // inside its length, and its front looks into the square
+      const f0 = lotToWorld(l, -LOT_HALF, LOT_HALF);
+      const f1 = lotToWorld(l, LOT_HALF, LOT_HALF);
+      const onEdge = [[0, sq.min[0]], [0, sq.max[0]], [1, sq.min[1]], [1, sq.max[1]]].some(([ax, v]) => {
+        const other = 1 - ax;
+        const lo = sq.min[other] - 1e-3, hi = sq.max[other] + 1e-3;
+        const p = [[f0.x, f0.z], [f1.x, f1.z]];
+        return p.every((q) => Math.abs(q[ax] - v) < 1e-3 && q[other] >= lo && q[other] <= hi);
+      });
+      const inward = lotToWorld(l, 0, LOT_HALF + 0.5);
+      if (!onEdge) bad.push(`${l.id}: its front edge is not on an edge of ${sq.id}`);
+      else if (!squareAt(map, inward.x, inward.z)) bad.push(`${l.id}: faces away from ${sq.id}`);
+      continue;
+    }
     const mine = segs.filter((s) => s.road.id === l.road);
     // distance from the lot centre to the nearest axis of its road, and which side of it
     let best = null;
@@ -94,7 +120,20 @@ check('lot ids are url-safe and carry their road', lots.every((l) => /^[a-z][a-z
     if (Math.abs(best.d - want) > 1e-3) bad.push(`${l.id}: ${f1(best.d)} m off the axis, pavement edge needs ${want}`);
     else if (facing < 0.999) bad.push(`${l.id}: faces away from its road`);
   }
-  check('every lot fronts its road: front edge on the pavement, facing it', bad.length === 0, bad.slice(0, 4).join('; '));
+  check('every lot fronts its road (or its square): front edge on the pavement, facing it', bad.length === 0, bad.slice(0, 4).join('; '));
+}
+{
+  // a square's lots are listed by hand, so one the plat had to drop would
+  // otherwise just be missing: every lot `around` names stands
+  const bad = [];
+  for (const sq of squares(map)) {
+    const road = map.roads.find((r) => r.id === sq.road);
+    const want = (road.lots.around || []).map((e) => `${road.id}-${e.n}`);
+    const missing = want.filter((id) => !plat.lots[id]);
+    if (missing.length || !want.length) bad.push(`${sq.id}: ${missing.length ? `${missing.join(', ')} not platted` : 'no lots'}`);
+    if (!(road.lots.around || []).every((e) => SQUARE_EDGES[e.edge])) bad.push(`${sq.id}: an edge that is not north, south, east or west`);
+  }
+  check(`every lot round a square stands (${squares(map).map((q) => `${q.id} ${plat.roads[q.road]?.lots.length ?? 0}`).join(', ') || 'no squares'})`, bad.length === 0, bad.join('; '));
 }
 {
   // the plat's own exclusions, re-derived from the map on disk
@@ -361,7 +400,9 @@ const fmtGaps = (g) => g.slice(0, 3).map((q) => `[${q.from}]..[${q.to}]`).join('
     ];
   };
   const posts = [
-    ...allLamps(map).map((l) => ({ what: `lamp ${l.road || l.roundabout || l.bay}`, x: l.x, z: l.z, r: 0.1 })),
+    ...allLamps(map).map((l) => ({ what: `lamp ${l.road || l.roundabout || l.bay || l.square}`, x: l.x, z: l.z, r: 0.1 })),
+    // a square's totem, and what another module declares standing in it
+    ...squareObstacles(map).map((o) => ({ what: o.what, x: o.x, z: o.z, r: o.r })),
     ...namePlates(map).flatMap((p) => assembly(PLATE, `plate ${p.road}`, p.at, plateYaw(p))),
     ...(map.signs || []).flatMap((s) => assembly(SIGN, `sign "${(s.lines || [])[0]}"`, s.at, s.yaw ?? 0)),
     ...baySigns(map).flatMap((s) => assembly(SIGN, `sign "${s.label}"`, s.at, s.yaw)),
@@ -399,6 +440,88 @@ const fmtGaps = (g) => g.slice(0, 3).map((q) => `[${q.from}]..[${q.to}]`).join('
   check('no post stands on another post', clash.length === 0, clash.slice(0, 3).join('; '));
   const inFence = posts.filter((p) => !inside(p.x, p.z));
   check('every post stands on walkable ground (so nothing is fenced off behind it)', inFence.length === 0, inFence.slice(0, 3).map((p) => `${p.what} at ${f1(p.x)},${f1(p.z)}`).join('; '));
+
+  // ---- squares ----------------------------------------------------------------
+  // The middle of a square is where people stand and talk: nothing the city
+  // puts up stands more than OPEN_EDGE m inside its edges. Its lamps and its
+  // lots' boards are at the edge, its totem by the way in.
+  const OPEN_EDGE = 6;
+  {
+    const bad = [];
+    for (const sq of squares(map)) {
+      for (const p of posts) {
+        const inset = Math.min(p.x - sq.min[0], sq.max[0] - p.x, p.z - sq.min[1], sq.max[1] - p.z);
+        if (inset > OPEN_EDGE) bad.push(`${p.what} at ${f1(p.x)},${f1(p.z)} is ${f1(inset)} m inside ${sq.id}`);
+      }
+    }
+    check(`the middle of every square is open (nothing put up more than ${OPEN_EDGE} m inside its edges)`, bad.length === 0, bad.slice(0, 3).join('; '));
+  }
+  {
+    // "Walk there" (js/route.mjs) to every lot round a square, from the spawn
+    // and from the standing point of every other lot round it: inside the
+    // square, every leg keeps a body's width clear of everything put up there
+    // — the totem, the lamps, the lots' boards. The walk on a planned way does
+    // not look again, so a post on the line is a walk that stops.
+    const g = roadGraph(map);
+    const BODY = 0.28 + 0.1;
+    const bad = [];
+    let walks = 0;
+    for (const sq of squares(map)) {
+      const mine = (plat.roads[sq.road]?.lots || []).map((id) => plat.lots[id]);
+      const here = posts.filter((p) => p.x >= sq.min[0] - 1 && p.x <= sq.max[0] + 1 && p.z >= sq.min[1] - 1 && p.z <= sq.max[1] + 1);
+      const starts = [{ what: 'the spawn', x: map.spawn.x, z: map.spawn.z }, ...mine.map((l) => ({ what: l.id, ...standingPoint(l) }))];
+      for (const l of mine) {
+        const sp = standingPoint(l);
+        for (const s of starts) {
+          if (s.what === l.id) continue;
+          const w = routeTo(g, s.x, s.z, sp.x, sp.z, { toRoad: l.road });
+          walks += 1;
+          const end = w?.points.at(-1);
+          if (!w || Math.hypot(end.x - sp.x, end.z - sp.z) > 0.01) { bad.push(`${s.what} -> ${l.id}: no way`); continue; }
+          let prev = { x: s.x, z: s.z };
+          for (const q of w.points) {
+            const n = Math.max(1, Math.ceil(Math.hypot(q.x - prev.x, q.z - prev.z) / 0.1));
+            for (let k = 0; k <= n; k++) {
+              const x = prev.x + ((q.x - prev.x) * k) / n;
+              const z = prev.z + ((q.z - prev.z) * k) / n;
+              if (!squareAt(map, x, z)) continue;
+              const hit = here.find((p) => Math.hypot(x - p.x, z - p.z) < p.r + BODY);
+              if (hit) { bad.push(`${s.what} -> ${l.id} passes ${f1(Math.hypot(x - hit.x, z - hit.z))} m from ${hit.what}`); k = n; }
+            }
+            prev = q;
+          }
+        }
+      }
+    }
+    check(`a walk to every lot round a square keeps clear of what stands in it (${walks} walks)`, bad.length === 0, [...new Set(bad)].slice(0, 3).join('; '));
+  }
+}
+{
+  // City growth never touches a square: no road but its own comes within the
+  // growth clearance of its footprint (paving, lots and yards), and its own
+  // road stops at its edge, an end no road carries on from. A growth proposal
+  // runs this file, so a plan that broke either would go red here too.
+  const bad = [];
+  const segs = roadSegments(map);
+  const deg = nodeDegrees(map);
+  const foot = squareFootprints(map, plat);
+  for (const sq of squares(map)) {
+    const F = foot.find((f) => f.id === `square ${sq.id}`);
+    for (const s of segs) {
+      if (s.road.id === sq.road) continue;
+      const R = { c: [(s.a[0] + s.b[0]) / 2, (s.a[1] + s.b[1]) / 2], ux: s.ux, uz: s.uz, hx: s.L / 2, hz: s.half };
+      if (rectsOverlap(F, R, 2)) bad.push(`${s.id} runs into ${sq.id}`);
+    }
+    const road = map.roads.find((r) => r.id === sq.road);
+    const end = road.nodes.at(-1);
+    const [ex, ez] = nodes[end];
+    const onEdge = (Math.abs(ez - sq.min[1]) < 1e-6 || Math.abs(ez - sq.max[1]) < 1e-6) ? ex > sq.min[0] && ex < sq.max[0]
+      : (Math.abs(ex - sq.min[0]) < 1e-6 || Math.abs(ex - sq.max[0]) < 1e-6) && ez > sq.min[1] && ez < sq.max[1];
+    if (!onEdge) bad.push(`${road.id} does not end on ${sq.id}'s edge`);
+    if ((deg.get(end) || 0) !== 1) bad.push(`a road carries on from ${road.id}'s end`);
+    if (!fixedRoad(road)) bad.push(`${road.id} is not marked grow: false`);
+  }
+  check(`no road crosses a square or carries on from the road into it (${squares(map).length} square${squares(map).length === 1 ? '' : 's'})`, bad.length === 0, bad.slice(0, 3).join('; '));
 }
 
 console.log(failed ? `\n${failed} check(s) failed` : '\nmap ok');

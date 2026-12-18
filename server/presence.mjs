@@ -49,6 +49,12 @@
 // for the city's API (api/lot.mjs). LOT_DIR keeps the lots and their
 // append-only history.
 //
+// Everything is kept, so any moment can be played back (Robin 2026-12-17,
+// server/record.mjs): who came and went, where they stood and faced, and the
+// names they wore, in RECORD_DIR, beside what was said and what was built.
+// GET /record lists the days kept and GET /record/<day> serves one as JSON
+// lines, to anyone: a replay is for everyone to watch.
+//
 // Cameras are counted separately and admitted separately. RFL's Twitch channel
 // is a continuous capture of /broadcast, and being turned away at the door on
 // a busy night would empty the stands of the stream at exactly the moment they
@@ -63,6 +69,7 @@ import { WebSocketServer } from 'ws';
 import { randomBytes } from 'node:crypto';
 import { createServer } from 'node:http';
 import { createBuilding } from './blocks.mjs';
+import { createRecorder, serveRecord } from './record.mjs';
 import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { findKeys, signedBy, fetchPage } from '../lib/site-key.mjs';
@@ -83,6 +90,7 @@ const SAY_BURST = 3;        // lines that may come at once...
 const SAY_EVERY_MS = 2000;  // ...and then one every two seconds
 const TALK_LOG_DIR = process.env.TALK_LOG_DIR || '';
 const LOT_DIR = process.env.LOT_DIR || '';
+const RECORD_DIR = process.env.RECORD_DIR || '';
 const NAME_MAX = 24;          // characters in a typed name
 const NAME_BURST = 3;         // names that may come at once...
 const NAME_EVERY_MS = 10000;  // ...and then one every ten seconds
@@ -224,6 +232,7 @@ async function wear(ws, me, msg) {
   if (!clients.has(ws)) return;      // gone while its page was read
   me.tag = tag;
   me.tagVer += 1;
+  record.named(me);
   ws.send(JSON.stringify({ t: 'named', name: tag?.name ?? null, ...(tag?.site ? { site: tag.site } : {}), ...(token ? { token } : {}) }));
 }
 
@@ -243,6 +252,15 @@ function keep(line) {
 
 const clients = new Map(); // ws -> {id, p:[x,y,z,yaw], dirty}
 const building = createBuilding({ dir: LOT_DIR });
+const record = createRecorder({
+  dir: RECORD_DIR,
+  people: () => [...clients.values()],
+  world: () => {
+    const s = building.snapshot();
+    return { lots: s.lots.map(({ n, blocks }) => ({ n, blocks })), piles: s.piles.map(({ id, blocks }) => ({ id, blocks })) };
+  },
+});
+const RECORD_DIRS = { record: RECORD_DIR, build: LOT_DIR ? join(LOT_DIR, 'history') : '', talk: TALK_LOG_DIR };
 // GET /lots: the lots and piles as they stand, read-only, for the city's API.
 // Anything else over plain HTTP is not for this server.
 const http = createServer((req, res) => {
@@ -251,8 +269,12 @@ const http = createServer((req, res) => {
     res.end(JSON.stringify({ at: new Date().toISOString(), ...building.snapshot() }));
     return;
   }
+  if (req.method === 'GET' && /^\/record(\/|\?|$)/.test(req.url)) {
+    serveRecord(req, res, RECORD_DIRS).catch((e) => { console.error('record:', e.message); res.destroy(); });
+    return;
+  }
   res.writeHead(404, { 'content-type': 'text/plain' });
-  res.end('otra.city presence: connect over WebSocket; GET /lots for the shared lots\n');
+  res.end('otra.city presence: connect over WebSocket; GET /lots for the shared lots; GET /record for everything kept\n');
 });
 const wss = new WebSocketServer({ server: http });
 http.listen(PORT);
@@ -306,6 +328,7 @@ wss.on('connection', (ws, req) => {
       // can only ever SET the flag: a camera admitted past the house cap must
       // not be able to turn itself into a citizen and put the room over it.
       if (msg.observe === true) me.observe = true;
+      record.seen(me);
     } else if (msg.t === 'say') {
       say(ws, clients.get(ws), msg);
     } else if (msg.t === 'name') {
@@ -321,6 +344,7 @@ wss.on('connection', (ws, req) => {
     clients.delete(ws);
     const back = building.letGo(me);
     if (back) tellAll([back], me.id);
+    record.gone(me);
   };
   ws.on('close', leave);
   ws.on('error', leave);
@@ -399,6 +423,7 @@ setInterval(() => {
 readSites().then(() => console.log(`listings: ${sites.size} sites from ${SITES_URL}`));
 setInterval(readSites, SITES_EVERY_MS);
 
-console.log(`otra.city presence on :${PORT} (cap ${HARD_CAP} + ${OBSERVER_CAP} cameras, interest ${INTEREST_M} m, nearest ${MAX_PEERS_SENT}; talk log ${TALK_LOG_DIR || 'to stdout only'}; lots ${LOT_DIR || 'in memory only'})`);
+console.log(`otra.city presence on :${PORT} (cap ${HARD_CAP} + ${OBSERVER_CAP} cameras, interest ${INTEREST_M} m, nearest ${MAX_PEERS_SENT}; talk log ${TALK_LOG_DIR || 'to stdout only'}; lots ${LOT_DIR || 'in memory only'}; record ${RECORD_DIR || 'not kept'})`);
 // Fly stops the machine with a signal: the lots as they stand are written first.
-for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { building.flush(); process.exit(0); });
+// Everyone still here leaves the record as they go.
+for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { building.flush(); record.close(); process.exit(0); });

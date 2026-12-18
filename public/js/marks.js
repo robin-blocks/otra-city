@@ -9,10 +9,13 @@
 // and a pile you stand by have none: you're there, and in walk test 5 the
 // lot's label sat over the top of the tower being built on it.
 //
-// Off unless asked for, by the marks button beside the mute button or by
-// ?marks=1 in the address (an agent opening the city), and then kept on in
-// this browser. They are for anyone who wants them, people as much as agents:
-// the same controls for both (design principle 5).
+// Off unless asked for, by "marks" in the "?" panel's links or by ?marks=1 in
+// the address (an agent opening the city), and then kept on in this browser.
+// They are for anyone who wants them, people as much as agents: the same
+// controls for both (design principle 5). Their button used to sit on the
+// screen by the mute button; walk test 5 found agents used marks but didn't
+// need them, and Robin doesn't use them, so it went into the panel
+// (2026-12-17).
 //
 // A thing keeps its number while it is in view and for a few seconds after,
 // so an agent that looks, thinks and then clicks "3" still reaches what was 3
@@ -48,15 +51,6 @@ body.marks-on #marks { display: block; }
 #marks .mark[hidden] { display: none; }
 #marks .mark .what { max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
 #marks .mark:hover, #marks .mark:focus-visible { background: #1a1433; outline: none; }
-#marksbtn { position: fixed; z-index: 5; right: 12px; bottom: 60px; height: 32px; padding: 0 12px; border-radius: 999px;
-  background: rgba(10, 8, 23, .72); border: 1px solid #31234f; color: #cfd3e8; cursor: pointer;
-  font: 600 12px/1 ui-monospace, Menlo, monospace; }
-#marksbtn[aria-pressed="true"] { color: #0a0817; background: #2fe0f8; border-color: #2fe0f8; }
-body.embed #marksbtn { display: none; }
-@media (pointer: coarse) {
-  /* a phone's minimap sits above the mute button: the marks button goes beside it */
-  #marksbtn { right: calc(60px + env(safe-area-inset-right)); bottom: calc(16px + env(safe-area-inset-bottom)); }
-}
 `;
 
 export function createMarks({ player, camera, presence, world, manifest, doors, walkTo, blocks = null }) {
@@ -69,12 +63,8 @@ export function createMarks({ player, camera, presence, world, manifest, doors, 
   layer.setAttribute('role', 'group');
   layer.setAttribute('aria-label', 'marks: what you can act on in view; click one to walk there');
   document.body.appendChild(layer);
-  const btn = document.createElement('button');
-  btn.id = 'marksbtn';
-  btn.type = 'button';
-  btn.textContent = 'marks';
-  btn.title = 'marks: a number on each person, door, block pile and lot you can walk to';
-  document.body.appendChild(btn);
+  // the switch, a line in the "?" panel (index.html); none on a page without one
+  const btn = document.getElementById('marksbtn');
 
   const local = {
     get: () => { try { return localStorage.getItem(KEY); } catch { return null; } },
@@ -85,12 +75,15 @@ export function createMarks({ player, camera, presence, world, manifest, doors, 
   function set(v) {
     on = !!v;
     local.set(on ? '1' : '0');
-    btn.setAttribute('aria-pressed', String(on));
+    if (btn) {
+      btn.setAttribute('aria-pressed', String(on));
+      btn.textContent = on ? 'marks: on' : 'marks: off';
+    }
     document.body.classList.toggle('marks-on', on);
     if (!on) for (const m of marks.values()) m.el.hidden = true;
     checked = 0;
   }
-  btn.addEventListener('click', () => set(!on));
+  btn?.addEventListener('click', () => set(!on));
 
   // --- what could be marked ---------------------------------------------------
   // Shops with a door, each with where its mark sits, where a walk to it ends

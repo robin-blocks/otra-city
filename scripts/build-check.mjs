@@ -13,7 +13,10 @@
 //   * what you carry is seen by those near; leaving with a block puts it
 //     back on a pile; acting too fast is refused;
 //   * every pick-up and put-down is kept, who and when, in an append-only
-//     history; the lots survive a restart; GET /lots serves them read-only.
+//     history; the lots survive a restart; GET /lots serves them read-only;
+//   * everything is recorded (server/record.mjs): replaying the record that
+//     GET /record serves rebuilds who is in the city, where each stands, the
+//     names they wear and every block, before a restart and after it.
 // And in the page, in headless Chrome:
 //   * the lots and piles are drawn from the server; a click on a pile's
 //     block within reach picks it up (the line says so, the block is in your
@@ -42,6 +45,8 @@ import { WebSocket } from 'ws';
 import { serve } from '../lib/static-server.mjs';
 import { launchChrome } from '../lib/headless-chrome.mjs';
 import { PILES, cellCentre } from '../server/blocks.mjs';
+import { POS_MOVE_M } from '../server/record.mjs';
+import { apply, emptyState } from '../lib/record.mjs';
 
 const argv = process.argv.slice(2);
 const arg = (n, d) => { const i = argv.indexOf(`--${n}`); return i >= 0 && argv[i + 1] ? argv[i + 1] : d; };
@@ -69,7 +74,8 @@ let srv = null;
 let srvOut = '';
 function startServer() {
   srv = spawn(process.execPath, [join(HERE, 'server', 'presence.mjs')], {
-    env: { ...process.env, PORT: String(PORT), TALK_LOG_DIR: '', LOT_DIR, SITES_URL: join(HERE, 'public', 'plots', 'index.json') },
+    env: { ...process.env, PORT: String(PORT), TALK_LOG_DIR: join(LOT_DIR, 'talk'), LOT_DIR, RECORD_DIR: join(LOT_DIR, 'record'),
+      SITES_URL: join(HERE, 'public', 'plots', 'index.json') },
     stdio: ['ignore', 'pipe', 'pipe'] });
   srv.stdout.on('data', (b) => { srvOut += b; });
   srv.stderr.on('data', (b) => { srvOut += b; });
@@ -532,6 +538,48 @@ try {
   });
   check('no mark for the lot you stand on', !onLot.some((m) => /Shared Lot 1/.test(m)), JSON.stringify(onLot));
 
+  // --- everything recorded: a replay rebuilds the city -----------------------------
+  // The whole day's record, replayed, against the city as it stands: GET /lots
+  // for the blocks, and the visitors played here for who is where.
+  const replayed = async () => {
+    await wait(400);   // a position is kept within a quarter of a second
+    const day = new Date().toISOString().slice(0, 10);
+    const text = await (await fetch(`http://127.0.0.1:${PORT}/record/${day}`)).text();
+    const lines = text.trim().split('\n').map((l) => JSON.parse(l));
+    const s = emptyState();
+    for (const l of lines) apply(s, l);
+    const live = await (await fetch(`http://127.0.0.1:${PORT}/lots`)).json();
+    const sameBlocks = (list, map) => JSON.stringify(list.map(([x, y, z, c]) => `${x},${y},${z}${c}`).sort()) ===
+      JSON.stringify([...(map || new Map())].map(([k, c]) => `${k}${c}`).sort());
+    const blocksOk = live.lots.every((l) => sameBlocks(l.blocks, s.lots.get(l.n))) && live.piles.every((p) => sameBlocks(p.blocks, s.piles.get(p.id)));
+    return { lines, s, blocksOk };
+  };
+  const near = (q, p) => q && Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) < POS_MOVE_M;
+  c.ws.send(JSON.stringify({ t: 'name', name: 'Builder C' }));
+  c.ws.send(JSON.stringify({ t: 'say', text: 'kept for the replay', vol: 'normal' }));
+  await c.at(two[0] + 2.5, two[2] - 3.0);
+  const pageId = await call(() => window.__presence?.id ?? null).catch(() => null);
+  let rec = await replayed();
+  const evs = new Set(rec.lines.map((l) => l.ev));
+  check('everything is recorded: arrivals, leavings, names, positions, what was said and what was built',
+    ['here', 'arrive', 'leave', 'name', 'pos', 'say', 'build'].every((e) => evs.has(e)), [...evs].join(','));
+  const ids = [...rec.s.people.keys()];
+  check('a replay of the record rebuilds who is in the city, where each stands and the name they wear',
+    rec.s.people.has(a.id) && rec.s.people.has(c.id) && !rec.s.people.has(b.id) && ids.length === 3 &&
+      near(rec.s.people.get(a.id).p, a.p) && near(rec.s.people.get(c.id).p, c.p) &&
+      rec.s.people.get(c.id).name === 'Builder C' && !rec.s.people.get(a.id).name,
+    JSON.stringify({ people: ids.length, page: pageId, c: rec.s.people.get(c.id) }));
+  check('and every block on the lots and the piles, exactly', rec.blocksOk);
+  const half = rec.lines[Math.floor(rec.lines.length / 2)].at;
+  const day = half.slice(0, 10);
+  const part = (await (await fetch(`http://127.0.0.1:${PORT}/record/${day}?from=${encodeURIComponent(half)}`)).text()).trim().split('\n').map((l) => JSON.parse(l));
+  const fromPart = emptyState();
+  for (const l of part) apply(fromPart, l);
+  check('a stretch of the record starts from everything as it stood, and ends where the whole day does',
+    part[0].ev === 'here' && part[0].at === half && JSON.stringify([...fromPart.people.keys()].sort()) === JSON.stringify(ids.sort()) &&
+      JSON.stringify([...fromPart.lots.get(1)].sort()) === JSON.stringify([...rec.s.lots.get(1)].sort()),
+    `${part.length} of ${rec.lines.length} lines`);
+
   // --- a restart loses nothing ----------------------------------------------------
   for (const o of people.splice(0)) o.leave();
   await page.close();
@@ -546,6 +594,10 @@ try {
   await d.ready();
   const again = d.got.find((m) => m.t === 'blocks')?.lots.find((l) => l.n === 1)?.blocks.map(([x, y, z]) => `${x},${y},${z}`).sort();
   check('a restart loses nothing: the lots come back as they stood', again?.join(' ') === '10,0,19 10,1,19 6,0,17 9,0,18 9,1,18', again?.join(' '));
+  rec = await replayed();
+  check('after a restart, a replay of the record still rebuilds the city: only the one visitor here now, and every block',
+    rec.s.people.size === 1 && rec.s.people.has(d.id) && near(rec.s.people.get(d.id).p, d.p) && rec.blocksOk,
+    JSON.stringify([...rec.s.people.keys()]));
 } catch (e) {
   check('the check ran', false, String(e.stack || e.message || e).slice(0, 400));
 } finally {

@@ -71,7 +71,7 @@
     <a href="/api/lots">lots.json</a> · <a href="/api/plots">plots.json</a></footer>
 </main>
 <script type="module">
-import { roadSegments, allLamps, namePlates, lotToWorld, fenceShapes, fenceContains, fenceReach, shapeBounds, standingPoint } from '/js/city-map.mjs';
+import { roadSegments, allLamps, namePlates, lotToWorld, fenceShapes, fenceContains, fenceReach, shapeBounds, standingPoint, squares, squareTotems, TOTEM } from '/js/city-map.mjs';
 
 const params = new URLSearchParams(location.search);
 const J = async (u) => { const r = await fetch(u, { cache: 'no-cache' }); if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.json(); };
@@ -181,6 +181,17 @@ function draw({ fence = params.get('fence') === '1' } = {}) {
     x.fillStyle = '#f1f1ea';
     x.fillRect(-m(0.8), -m(0.15), m(1.6), m(0.3));
     x.restore();
+  }
+  // a square: its name across the middle, its totem by the way in
+  for (const t of squareTotems(map)) {
+    const [a, b] = P(t.x, t.z);
+    x.fillStyle = t.color; x.fillRect(a - m(TOTEM.w / 2), b - m(TOTEM.w / 2), m(TOTEM.w), m(TOTEM.w));
+  }
+  x.fillStyle = '#8a86a0'; x.textAlign = 'center';
+  for (const sq of squares(map)) {
+    const [a, b] = P((sq.min[0] + sq.max[0]) / 2, (sq.min[1] + sq.max[1]) / 2);
+    x.font = `700 ${Math.max(10, m(3))}px Helvetica, Arial, sans-serif`;
+    x.fillText((sq.name || '').toUpperCase(), a, b + 4);
   }
   // road names along the first segment of each named road
   x.fillStyle = '#e9edf6';

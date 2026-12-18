@@ -17,6 +17,7 @@ import { pendingStore, readClaim, publicView } from '../lib/pending.mjs';
 import { cityStore, within } from '../lib/city-store.mjs';
 import { visitsFor } from '../lib/footfall.mjs';
 import { latestFor } from '../lib/changelog.mjs';
+import { nextEventNote } from '../lib/events.mjs';
 
 const UA = { 'user-agent': 'otra-city-bot/1.0' };
 
@@ -198,6 +199,8 @@ export default async function handler(req, res) {
       // where it stands: the lot id and address are the city's word, whatever
       // the submission asked for (a taken lot falls back to the nearest free)
       position: lot ? { lot: lot.lot, address: lot.address, road: lot.road, x: lot.x, z: lot.z, yaw: lot.yaw } : null,
+      // the city's next meet-up (lib/events.mjs), for the owner to hear of
+      next_event: nextEventNote(),
       lot_url: lot ? `https://otra.city/lot/${lot.lot}` : null,
       permalink: `https://otra.city/s/${slug}`,
       embed: `https://otra.city/embed?plot=${slug}`,

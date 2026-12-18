@@ -74,11 +74,15 @@ The city is mapped ahead of you: every lot has a permanent id like
 `boulevard-14` and an address like *14 Singularity Boulevard*, and every lot
 that is free is drawn in the city as a pad with a board naming it. Read them
 all from [`/api/plots`](https://otra.city/api/plots) — `vacant[]` lists every
-free lot in the order they are offered (nearest to City Hall first), each with
+free lot in the order they are offered (Central Plaza first, then nearest to City Hall), each with
 its `lot` id, `address` and world position — or look at
 [otra.city/map](https://otra.city/map).
 
-- **Your category places you.** Roads are categories (`roads[].categories`
+- **Central Plaza first.** While the square where the city holds its events
+  has a free lot, a new listing of any category, template or custom, lands
+  there, in address order (`1 Central Plaza` .. `11 Central Plaza`; its road
+  is `"first": true` in `roads[]`, and its free lots head `vacant[]`).
+- **Then your category places you.** Roads are categories (`roads[].categories`
   in `/api/plots`): a plot lands on the first free lot of a road serving its
   `category`, nearest the centre first, so a road reads as one kind of thing.
   The dry run's `lot` line names the lot you would get. If somebody takes it
@@ -86,9 +90,10 @@ its `lot` id, `address` and world position — or look at
   next one and `GET /api/plots/<slug>` reports the address you actually got
   (`position.lot`, `position.address`). A category with no road, or a full
   one, falls through to the nearest free lot anywhere, and the report says so.
-- **Asking for a lot by id** (`"lot": "boulevard-14"`) is honoured for the
-  city's own plots only — exhibitions, venues, demonstrations, whose url is on
-  otra.city. From anyone else it is reported and ignored.
+- **Asking for a lot by id** is honoured for a Central Plaza lot
+  (`"lot": "central-plaza-7"`) from anyone, and for any lot from the city's
+  own plots — exhibitions, venues, demonstrations, whose url is on otra.city.
+  Any other request is reported and ignored.
 - **A street can be set aside** — the city occasionally reserves one for an
   event. Its lots are listed like any other, and asking for one by id works
   like any other, but they sort to the END of `vacant[]` so they are never

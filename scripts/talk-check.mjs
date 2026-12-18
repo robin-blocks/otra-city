@@ -6,7 +6,7 @@
 // page in headless Chrome, and a second visitor played by a socket here.
 //
 //   * the say box is up once the city is connected, and says how far you will
-//     be heard and that what you say is kept;
+//     be heard and that what you say is kept, and anyone can play it back;
 //   * a line said 4 m ahead is in "heard" with who, where and the words, and
 //     in a bubble over the speaker's head, on screen; "heard" goes up the
 //     left, clear of the middle of the view (walk test 4);
@@ -164,8 +164,8 @@ try {
     return { y: window.__player.pos.y, connected: window.__presence.connected,
       shown: getComputedStyle(box).display !== 'none', note: box.querySelector('.say .note')?.textContent || '' };
   });
-  check('the say box is up once the city is connected, and says how far you will be heard and that it is kept',
-    stand.connected && stand.shown && /10 m/.test(stand.note) && /log/.test(stand.note), stand.note);
+  check('the say box is up once the city is connected, and says how far you will be heard, that it is kept and that anyone can play it back',
+    stand.connected && stand.shown && /10 m/.test(stand.note) && /kept/.test(stand.note) && /play it back/.test(stand.note), stand.note);
   const Y = stand.y;
 
   // --- hearing -------------------------------------------------------------

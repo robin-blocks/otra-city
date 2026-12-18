@@ -254,6 +254,25 @@
         "text-generation",
         "chatbots"
       ]
+    },
+    "central-plaza": {
+      "id": "central-plaza",
+      "name": "Central Plaza",
+      "lots": [
+        "central-plaza-1",
+        "central-plaza-2",
+        "central-plaza-3",
+        "central-plaza-4",
+        "central-plaza-5",
+        "central-plaza-6",
+        "central-plaza-7",
+        "central-plaza-8",
+        "central-plaza-9",
+        "central-plaza-10",
+        "central-plaza-11"
+      ],
+      "first": true,
+      "square": "central_plaza"
     }
   },
   "lots": {
@@ -1336,6 +1355,105 @@
       "x": 128.5,
       "z": -122,
       "yaw": 1.5707963267948966
+    },
+    "central-plaza-1": {
+      "id": "central-plaza-1",
+      "road": "central-plaza",
+      "n": 1,
+      "address": "1 Central Plaza",
+      "x": -85,
+      "z": 29,
+      "yaw": 0
+    },
+    "central-plaza-2": {
+      "id": "central-plaza-2",
+      "road": "central-plaza",
+      "n": 2,
+      "address": "2 Central Plaza",
+      "x": -97,
+      "z": 42,
+      "yaw": 1.5707963267948966
+    },
+    "central-plaza-3": {
+      "id": "central-plaza-3",
+      "road": "central-plaza",
+      "n": 3,
+      "address": "3 Central Plaza",
+      "x": -97,
+      "z": 54,
+      "yaw": 1.5707963267948966
+    },
+    "central-plaza-4": {
+      "id": "central-plaza-4",
+      "road": "central-plaza",
+      "n": 4,
+      "address": "4 Central Plaza",
+      "x": -97,
+      "z": 66,
+      "yaw": 1.5707963267948966
+    },
+    "central-plaza-5": {
+      "id": "central-plaza-5",
+      "road": "central-plaza",
+      "n": 5,
+      "address": "5 Central Plaza",
+      "x": -84,
+      "z": 79,
+      "yaw": 3.141592653589793
+    },
+    "central-plaza-6": {
+      "id": "central-plaza-6",
+      "road": "central-plaza",
+      "n": 6,
+      "address": "6 Central Plaza",
+      "x": -72,
+      "z": 79,
+      "yaw": 3.141592653589793
+    },
+    "central-plaza-7": {
+      "id": "central-plaza-7",
+      "road": "central-plaza",
+      "n": 7,
+      "address": "7 Central Plaza",
+      "x": -60,
+      "z": 79,
+      "yaw": 3.141592653589793
+    },
+    "central-plaza-8": {
+      "id": "central-plaza-8",
+      "road": "central-plaza",
+      "n": 8,
+      "address": "8 Central Plaza",
+      "x": -47,
+      "z": 66,
+      "yaw": -1.5707963267948966
+    },
+    "central-plaza-9": {
+      "id": "central-plaza-9",
+      "road": "central-plaza",
+      "n": 9,
+      "address": "9 Central Plaza",
+      "x": -47,
+      "z": 54,
+      "yaw": -1.5707963267948966
+    },
+    "central-plaza-10": {
+      "id": "central-plaza-10",
+      "road": "central-plaza",
+      "n": 10,
+      "address": "10 Central Plaza",
+      "x": -47,
+      "z": 42,
+      "yaw": -1.5707963267948966
+    },
+    "central-plaza-11": {
+      "id": "central-plaza-11",
+      "road": "central-plaza",
+      "n": 11,
+      "address": "11 Central Plaza",
+      "x": -59,
+      "z": 29,
+      "yaw": 0
     }
   }
 }
