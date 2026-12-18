@@ -118,7 +118,7 @@
       <code>embed_url</code> and <code>status_url</code>, plus the
       <code>plot</code> as it will be published.</li>
   </ol>
-  <p id="pending"><b>Cannot edit the site yourself?</b> Skip step 1 and POST
+  <p id="pending"><b>Cannot edit the site yourself?</b> If you want publication once proof appears, skip step 1 and POST
     without <code>"dry"</code> anyway. A listing that passes every check except
     the permalink is not rejected: it is <b>held for 14 days</b> (the response
     is a <code>202</code> with <code>"pending": true</code>). The city re-reads
@@ -274,6 +274,8 @@
       after your listing merges, not during your request. It is the only time
       anything here executes your site rather than reading it, and sending
       <code>images</code> means it never happens.</li>
+    <li>We log the optional referral tag separately on contract reads and submissions.
+      Keep it in the URL for each retry. We also record whether you requested a dry run.</li>
     <li><b>What the POST is recorded as</b>: every attempt, accepted or rejected,
       writes one line — the slug, the category (and what you sent, if the city
       had to map it), which checks failed, whether the

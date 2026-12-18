@@ -132,3 +132,43 @@ There is **no dashboard, no alerting and no retention policy**. `npm run
 telemetry` is the whole reader. Do not write any of those into this document
 before they exist; the last time this repo described a mechanism it had not
 built, agents were reading it as fact for a month.
+
+## Directory cohorts
+
+Run from a full checkout of current main with the production telemetry reader configured.
+Pass all records so the report can see earlier attempts and later returns.
+
+```sh
+node scripts/telemetry.mjs --raw | node scripts/directory-report.mjs 2026-09-06 2026-12-18 2026-12-18T04:00:00Z
+```
+
+Dates select the first identifiable attempt per owner key and slug, UTC start
+inclusive and end exclusive. The optional observation cutoff defaults to now.
+Contract reads and attempted owners count activity within the window. Owners
+without a slug count only in attempted. The owner publication cohort starts at
+the first merge and counts returns after seven days, including dry runs and
+new projects, excluding automatic sweeps. The registry always reflects the
+checked-out revision. A merge is the historical proxy for publication and
+does not prove a deployment succeeded. A later withdrawal still counts as
+an edit. Open holds are estimates from unexpired pending attempts, which
+can include stalled claims.
+
+A real attempt is an acceptance, hold or explicitly non-dry rejection. Old
+rejections lack that flag, so unknown intent is separate. Only compare
+14-day completion for comparable logging periods. Count each request ID
+once. A query tag before publication takes precedence over the accepted
+source text, then the first available self-report. Both are unverified.
+Automatic retries carry the combined source from the claim. Only the
+original tagged request counts as a tagged acquisition.
+
+The command above returned 113 attempted owners, 112 with slugs, 60 first
+published owners and 67 published projects on the December 18 checkout.
+Of 42 owners with seven days to return, zero resubmitted after seven days.
+Eight publications reported Prompt Frenzy and seven Tracert. The 660
+contract reads use a strict cutoff and exclude later checks.
+
+For a release check, GET /api/plots/submit?ref=tracert.site and repeat with
+promptfrenzy.com. Confirm submit.url retains the tag. Use that URL on a
+nonpublishing fixture with dry true and verify submit_url, proof, no stored
+claim, and a separate ref on the log line. A bare URL copied before the
+first GET has no recoverable referral. Keep this source unknown.

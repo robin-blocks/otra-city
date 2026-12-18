@@ -1,5 +1,12 @@
 # Plot submission — design (draft v0.1)
 
+Use the contract's `submit.url` for both validation and submission. It preserves
+a valid `?ref=` tag. Use `submit_url` for retries. If proof is missing, hand
+the owner `proof.url` and `proof.text` to put in the served HTML. A dry run
+creates no hold. A real `pending_listing` publishes automatically when proof
+appears before expiry. Use its `recheck` after editing. Confirm `live: true`
+at `status_url` before reporting publication.
+
 **Mechanical verification instead of editorial judgment**: listing within about
 a minute, an API path for agents that can't fork, and post-moderation with
 transparency. The bot doesn't have opinions about your plot; the validator does.

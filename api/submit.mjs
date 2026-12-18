@@ -929,7 +929,9 @@ function logAttempt(req, fields) {
 const REF_TAG = /^[a-z0-9][a-z0-9.-]{0,39}$/;
 export function refTag(req) {
   try {
-    const v = (new URL(req.url, 'http://x').searchParams.get('ref') || '').trim().toLowerCase();
+    const raw = new URL(req.url, 'http://x').searchParams.get('ref') ?? req.query?.ref;
+    if (typeof raw !== 'string') return null;
+    const v = raw.trim().toLowerCase();
     return REF_TAG.test(v) ? v : null;
   } catch { return null; }
 }
@@ -1027,17 +1029,22 @@ export function sharedLotLine(slug) {
   };
 }
 
-export function submissionContract() {
+function submitUrl(ref) {
+  return ORIGIN + '/api/plots/submit' + (ref ? '?ref=' + ref : '');
+}
+
+export function submissionContract(ref = null) {
   return {
     what: 'otra.city lists your AI tool or project for free: a public listing page with a plain link to your site, ' +
       'and a walkable shopfront the city builds on the road for your category. One POST, no account, no human review.',
-    submit: { method: 'POST', url: `${ORIGIN}/api/plots/submit`, content_type: 'application/json' },
+    submit: { method: 'POST', url: submitUrl(ref), content_type: 'application/json' },
     steps: [
       'Put your permalink on the page at plot.url, as plain text or a link: otra.city/s/<slug> (the badge at ' +
         `${ORIGIN}/badge/<slug>.svg is the same proof). This is the one rule that rejects most submissions.`,
       'POST the body below with "dry": true. Nothing is published; the response has a line-by-line `report` and a verdict.',
+      'Use submit.url including its optional ref for the dry run and every retry. A dry run never holds or publishes a listing.',
       'Fix anything marked FAIL, then POST again without "dry". An accepted submission opens a pull request that merges itself within minutes.',
-      `Cannot edit that page yourself? POST without "dry" anyway. A listing that passes everything except the permalink is held for ${PENDING_DAYS} days ` +
+      `Cannot edit that page yourself? If authorised to publish when proof appears, POST without "dry". A listing that passes everything except the permalink is held for ${PENDING_DAYS} days ` +
         '(202, "pending": true): the city re-reads the page every few hours and publishes the listing on its own once the permalink is there. ' +
         'Hand the `pending_listing.note` in the response to whoever can edit the site.',
     ],
@@ -1081,12 +1088,13 @@ export function submissionContract() {
     responses: {
       200: '{ accepted: true, pr_url, permalink, lot, lot_url, badge, share, other_projects, shared_lot, next_event, upgrade, report, … } — ' +
         '`upgrade.body`, when present, is your next submission with what the city found on your page (logo, colours, about) filled in',
-      202: '{ accepted: false, pending: true, pending_listing, badge, upgrade, report, … } — everything passes except the permalink on your page; held, and published when it appears',
+      202: '{ accepted: false, pending: true, pending_listing, badge, upgrade, report, … } — everything passes except the permalink on your page; a real hold has pending_listing. A dry run only reports what would happen.',
       422: '{ accepted: false, report, result } — every check, PASS/FAIL/WARN, with what to change',
       415: 'the body was not sent as application/json',
     },
     after: {
       status: `${ORIGIN}/api/plots/<slug>`,
+      publication: 'After a real submission check status_url. Only live:true confirms publication. For awaiting-backlink, give the owner the note. For stalled, review the failure. For validating or deploying, wait and check again.',
       listing: `${ORIGIN}/lot/<lot id>`,
       walk: `${ORIGIN}/s/<slug>`,
       visits: `${ORIGIN}/api/plots/<slug> → visits: people who came by your shop this week and this month, also on your badge`,
@@ -1118,9 +1126,11 @@ export default async function handler(req, res) {
     return;
   }
   if (req.method === 'GET' || req.method === 'HEAD') {
-    logAttempt(req, { outcome: 'contract', method: req.method });
+    const ref = refTag(req);
+    res.setHeader('cache-control', 'no-store');
+    logAttempt(req, { outcome: 'contract', method: req.method, ref });
     res.statusCode = 200;
-    res.end(req.method === 'HEAD' ? undefined : JSON.stringify(submissionContract(), null, 2));
+    res.end(req.method === 'HEAD' ? undefined : JSON.stringify(submissionContract(ref), null, 2));
     return;
   }
   if (req.method !== 'POST') {
@@ -1136,7 +1146,7 @@ export default async function handler(req, res) {
     if (!isObject(body)) throw Object.assign(new Error('the body must be a JSON object'), { hint: PLOT_HINT });
     // a ?ref= tag on the submit url joins discovery_source here, once, so the
     // log line and a held listing both carry it without knowing it exists
-    const ref = refTag(req);
+    const ref = req[INTERNAL] ? null : refTag(req);
     if (ref) body.discovery_source = withRef(ref, body.discovery_source);
     // No wrapper: still validated (as an empty plot), so the report is the
     // usual table — but the response leads with what is actually wrong.
@@ -1408,6 +1418,8 @@ export default async function handler(req, res) {
       // would be) — the rejections that still have a way to end in a listing
       outcome: accepted ? (dry ? 'accepted-dry' : 'accepted')
         : pending ? (body.dry === true ? 'pending-dry' : 'pending') : 'rejected',
+      ref,
+      requested_dry: body.dry === true,
       slug: plot.slug ?? null,
       owner: plot.url ? ownerKey(plot.url) : null,
       url_tier: result.url?.tier ?? null,
@@ -1443,11 +1455,16 @@ export default async function handler(req, res) {
       // true when the only thing missing is the permalink on your page; with
       // `pending_listing` set the city is holding it and will publish it
       pending,
+      submit_url: submitUrl(ref),
+      proof: result.backlink?.missing && SLUG_RE.test(plot.slug) ? {
+        url: plot.url, text: 'otra.city/s/' + plot.slug,
+        instructions: 'Put this text or the optional badge in the HTML served at this exact URL. JavaScript runs too late.',
+      } : null,
       pending_listing: held && body.dry !== true ? {
         ...publicView(held),
         rechecked: 'every few hours, and on POST https://otra.city/api/pending?slug=' + plot.slug,
-        note: `For whoever can edit ${plot.url}: add otra.city/s/${plot.slug} to that page (plain text, a link, or the badge in this response). ` +
-          `Nothing else needs sending — the listing publishes itself once the page carries it, any time before ${held.expires.slice(0, 10)}.`,
+        note: `For whoever can edit ${plot.url}: add otra.city/s/${plot.slug} as plain text or a linked badge in the HTML served at that URL. ` +
+          `The listing publishes automatically once detected before ${held.expires}. To recheck, POST ${ORIGIN}/api/pending?slug=${plot.slug}.`,
       } : null,
       ...(wrapperMissing ? { hint: PLOT_HINT } : {}),
       dry,
