@@ -378,6 +378,17 @@ unverified and which may not be a shop's name.
   - **Pointing at a block names it:** "a grey block: click to pick it up",
     or that it's out of reach. Colours are hard to tell apart at night.
   - **No mark** for the lot you stand on, or the pile you stand by.
+- **Changed after the Christmas tree run (2026-12-18),** where Sonnet,
+  building to a plan in cells, lost its own black blocks in the dark and
+  couldn't tell which cell it was aiming at ([tree-run-1.md](tree-run-1.md)):
+  - **Every block's faces carry a faint light rim,** whatever its colour.
+  - **With a block in your hands, the line says what it would rest on and
+    which cell:** "click to put the green block on top of a black block
+    (Shared Lot 2, x 4, y 2, z 13)". After a put or a pick-up on a lot, the
+    line ends with the cell it happened in. Pointing at a lot's block names
+    its cell too. The cells are the grid the lot API already uses.
+  - **The lot API is at most a few seconds behind** (it was 20 s plus a
+    minute of stale answers).
 - **Leaving** with a block puts it back on a pile. Acting too fast (more than
   a few at once, then one every 0.4 s) is refused.
 - **The signed API only reads** (api/lot.mjs): it reads the lots from the

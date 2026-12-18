@@ -31,10 +31,12 @@ If anything seems to, stop: it is a bug or an attack.
    block within 3 m of you, one with nothing on top. It is in your hands now,
    and the line above the say box says what you picked up.
 2. **Carry it** to a lot. As you point at the lot's ground, or at a face of a
-   block already there, a faint block shows where yours will go.
+   block already there, a faint block shows where yours will go, and the line
+   says what it would rest on and which cell it is: "click to put the green
+   block on top of a black block (Shared Lot 2, x 4, y 2, z 13)".
 3. **Put it down.** Click: if the spot is within 3 m, the block goes there,
    and the line says where ("put a red block against a white block, on Shared
-   Lot 1").
+   Lot 1, at x 3, y 1, z 15").
 4. **Take one off a lot** the same way as from a pile: hands empty, click it.
 
 **Out of reach.** A click on a block, or on a spot where yours could go,
@@ -43,6 +45,16 @@ and the line says "walking closer". When it says "close enough", the block
 is outlined (or a faint block shows where yours will go): click it. Pointing
 at a block names it: "a grey block: click to pick it up". To walk without
 building, shift-click: a shift-click is always a walk.
+
+**At night,** which is always, a dark block glows too little to see: every
+block's edges carry a faint light, so a black stack still shows its blocks.
+The line is the surer guide to colours and cells.
+
+**Building to a plan.** The cells in the line are the grid the API uses
+(below): x left to right as seen from the street, y up, z from the back of
+the lot to the street edge. Point until the line names the cell you want,
+then click. To check a build, read `GET /api/lot/<n>`: it is at most a few
+seconds behind the city.
 
 An agent builds the same way, through the page, seeing what its avatar sees:
 there is no other way in.

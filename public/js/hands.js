@@ -32,8 +32,15 @@ import { LOT_GRID, PILE_GRID, lotCellOk, pileCellOk } from './shared-lot.js';
 const BLOCK = 0.5;
 const HANDS_M = 1.2;          // hands above the feet, as the server measures reach
 const SAID_MS = 6000;         // how long what just happened stays in the line
+const SAID_FIRST_MS = 250;    // unless you point somewhere new after this
 const HEX = { W: '#e6e3da', R: '#c8323a', K: '#24222c', G: '#8c8994', S: '#7a5233', B: '#2d62b0', N: '#3f8a4a', Y: '#ffd479' };
 const NAMES = { W: 'white', R: 'red', K: 'black', G: 'grey', S: 'brown', B: 'blue', N: 'green', Y: 'lamp yellow' };
+// A lot's cell, in the grid the guide and the lot API use (x left to right
+// as seen from the street, y up, z from the back to the street edge). The
+// Christmas tree run (docs/agent-presence/tree-run-1.md) had a plan in cells
+// and no way to tell, before a click or after it, which cell was meant.
+const cellWords = (at, x, y, z) => (at && at.lot != null ? `Shared Lot ${at.lot}, x ${x}, y ${y}, z ${z}` : '');
+const inCell = (at, x, y, z) => { const w = cellWords(at, x, y, z); return w ? ` (${w})` : ''; };
 
 const CSS = `
 #hands { margin: 0 auto; max-width: 100%; padding: 5px 10px; border-radius: 8px; pointer-events: none;
@@ -73,9 +80,16 @@ export function createHands({ scene, camera, player, presence, blocks, walk = nu
   let said = null;      // { text, no, until }: what just happened
   let reaching = null;  // a block (or a spot) clicked from too far: see reachFor
   let hovered = '';     // what the pointer is on, in words
+  let hoverShown = false;   // and the faint block (or outline) is on it
+  let movedAt = 0;          // when the pointer last moved to somewhere new
   presence.on('blocks', (m) => { if (Number.isFinite(m.reach)) reach = m.reach; });
-  presence.on('did', (m) => { said = { text: m.said, no: false, until: performance.now() + SAID_MS }; paintLine(); });
-  presence.on('undone', (m) => { said = { text: `can't ${m.act === 'take' ? 'pick that up' : 'put it there'}: ${m.why}`, no: true, until: performance.now() + SAID_MS }; paintLine(); });
+  presence.on('did', (m) => {
+    const ch = m.change;
+    const cell = ch?.at?.lot != null ? `, at x ${ch.x}, y ${ch.y}, z ${ch.z}` : '';
+    said = { text: `${m.said}${cell}`, no: false, at: performance.now(), until: performance.now() + SAID_MS };
+    paintLine();
+  });
+  presence.on('undone', (m) => { said = { text: `can't ${m.act === 'take' ? 'pick that up' : 'put it there'}: ${m.why}`, no: true, at: performance.now(), until: performance.now() + SAID_MS }; paintLine(); });
   presence.on('closed', () => { said = null; reaching = null; paintLine(); });
 
   function paintLine() {
@@ -83,7 +97,12 @@ export function createHands({ scene, camera, player, presence, blocks, walk = nu
     const now = performance.now();
     if (said && now > said.until) said = null;
     let msg = '', no = false;
-    if (said) ({ text: msg, no } = said);
+    // what just happened, unless you have since pointed at somewhere new:
+    // then what a click there would do (straight after picking up, the
+    // words for where it would go matter more than what you picked up)
+    const pointedSince = hovered && said && movedAt - said.at > SAID_FIRST_MS;
+    if (said && !pointedSince) ({ text: msg, no } = said);
+    else if (hovered && (hoverShown || pointedSince)) msg = hovered;
     else if (reaching?.text) ({ text: msg, no } = reaching);
     else if (hovered) msg = hovered;
     else if (c) msg = `carrying a ${NAMES[c]} block: click a block's face or a lot's ground within ${reach} m to put it down, or shift-click to walk`;
@@ -184,7 +203,20 @@ export function createHands({ scene, camera, player, presence, blocks, walk = nu
     if (!okCell(thing, x, y, z) || blocks.has(thing.at, x, y, z)) return null;
     if (thing.kind === 'pile' && y > 0 && !blocks.has(thing.at, x, y - 1, z)) return null;
     const centre = centreOf(thing, x, y, z);
-    return { act: 'put', thing, x, y, z, centre, near: reachTo(centre) <= reach };
+    return { act: 'put', thing, x, y, z, centre, near: reachTo(centre) <= reach, against: restsOn(thing, x, y, z) };
+  }
+  // what a block put at (x, y, z) would rest on, as the server will say it
+  // after (server/blocks.mjs): the ground, the block below, else one beside
+  function restsOn(thing, x, y, z) {
+    if (y === 0) return { how: 'ground' };
+    const at = thing.at;
+    const below = blocks.colourAt(at, x, y - 1, z);
+    if (below) return { how: 'on', c: below };
+    for (const [dx, dy, dz] of [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, 1, 0]]) {
+      const c = blocks.colourAt(at, x + dx, y + dy, z + dz);
+      if (c) return { how: 'against', c };
+    }
+    return null;
   }
 
   // --- the faint block, and the outline on a block you could pick up ----------
@@ -260,7 +292,7 @@ export function createHands({ scene, camera, player, presence, blocks, walk = nu
     hovered = '';
   }
   function hover(cx, cy) {
-    if (!pointer || Math.hypot(cx - pointer.x, cy - pointer.y) > 2) pointerFresh = true;
+    if (!pointer || Math.hypot(cx - pointer.x, cy - pointer.y) > 2) { pointerFresh = true; movedAt = performance.now(); }
     pointer = { x: cx, y: cy };
     aimed = 0;
   }
@@ -359,7 +391,7 @@ export function createHands({ scene, camera, player, presence, blocks, walk = nu
   function reachFor(t) {
     if (!walk) return false;
     const c = t.act === 'take' ? t.c : presence.holding;
-    const where = t.act === 'take' ? `the ${NAMES[c] || ''} block`.replace('  ', ' ') : `where the ${NAMES[c] || ''} block would go`;
+    const where = (t.act === 'take' ? `the ${NAMES[c] || ''} block`.replace('  ', ' ') : `where the ${NAMES[c] || ''} block would go`) + inCell(t.thing.at, t.x, t.y, t.z);
     const s = standFor(t);
     said = null;
     if (!walk(s.x, s.z, { face: s.face })) {
@@ -409,20 +441,26 @@ export function createHands({ scene, camera, player, presence, blocks, walk = nu
       return null;
     }
     if (t.act === 'take' && !t.free) Object.assign(r, { text: `close enough, but ${r.where} has another on top of it`, no: true });
-    else if (t.act === 'take') Object.assign(r, { text: `close enough: click the outlined ${NAMES[r.c]} block to pick it up`, no: false });
-    else Object.assign(r, { text: `close enough: click the faint block to put the ${NAMES[r.c]} block there`, no: false });
+    else if (t.act === 'take') Object.assign(r, { text: `close enough: click the outlined ${NAMES[r.c]} block${inCell(r.at, r.x, r.y, r.z)} to pick it up`, no: false });
+    else Object.assign(r, { text: `close enough: click the faint block to put the ${NAMES[r.c]} block there${inCell(r.at, r.x, r.y, r.z)}`, no: false });
     return t;
   }
   // what the pointer is on, in words: a block's colour can't be read at
-  // night, and whether it's in reach can't be read at all
+  // night, whether it's in reach can't be read at all, and with a block in
+  // your hands, which face the faint block is against can be hard to tell
   function describe(t) {
     if (!t) return '';
+    const cell = inCell(t.thing.at, t.x, t.y, t.z);
     if (t.act === 'take') {
-      const name = `a ${NAMES[t.c] || ''} block`.replace('  ', ' ');
+      const name = `a ${NAMES[t.c] || ''} block`.replace('  ', ' ') + cell;
       if (!t.near) return `${name}, out of reach: a click walks you closer`;
       return t.free ? `${name}: click to pick it up` : `${name}, with another on top of it`;
     }
-    return t.near ? '' : `out of reach: a click walks you closer`;
+    const a = t.against, other = `a ${NAMES[a?.c] || ''} block`.replace('  ', ' ');
+    const how = !a ? '' : a.how === 'ground' ? ' on the ground' : a.how === 'on' ? ` on top of ${other}` : ` against ${other}`;
+    const block = `the ${NAMES[presence.holding] || ''} block`.replace('  ', ' ');
+    if (!t.near) return `out of reach: a click walks you closer to put ${block}${how}${cell}`;
+    return `click to put ${block}${how}${cell}`;
   }
 
   function update() {
@@ -455,6 +493,7 @@ export function createHands({ scene, camera, player, presence, blocks, walk = nu
       aimed = now;
       const t = pointer && pointerFresh ? targetAt(pointer.x, pointer.y) : null;
       hovered = describe(t);
+      hoverShown = !!(t && t.near && (t.act === 'put' || t.free));
       const r = reaching?.act && !reaching.walking ? judge() : null;
       showAim(t && t.near ? t : r);
     }
