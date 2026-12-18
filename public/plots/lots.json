@@ -7,6 +7,7 @@
     "ai-fruit-video": "east-5",
     "ai-room-makeover": "east-2",
     "ai-tool-lab": "boulevard-end-south-1",
+    "aicost": "sw-west-6",
     "aiswaplab-compare": "boulevard-end-south-18",
     "archive-9": "boulevard-12",
     "autocat": "north-4",
@@ -473,6 +474,11 @@
     },
     "sw-west-12": {
       "x": -16,
+      "z": -34.5,
+      "yaw": 3.141592653589793
+    },
+    "sw-west-6": {
+      "x": 20,
       "z": -34.5,
       "yaw": 3.141592653589793
     },
