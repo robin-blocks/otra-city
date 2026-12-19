@@ -635,6 +635,11 @@ rejected before the function runs, so it reaches no line of our code, and
 those are exactly the attempts most likely to mean an agent tried and gave up.
 Maintainer setup and the reader are in `docs/telemetry.md`.
 
+Separately, when a **new** listing merges, the city sends its Google
+Analytics one `plot_added` event — the slug, category and type, all public
+in the repo by then — so it can count new plots a day. Nothing about the
+request goes with it.
+
 The field list is published on [/claim](https://otra.city/claim#safety);
 adding one means adding it there in the same commit.
 
