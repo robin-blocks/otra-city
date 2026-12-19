@@ -31,6 +31,8 @@ import { buildTemplate, TEMPLATE_ID, TEMPLATE_VERSION, PICTURE_NODES } from '../
 import { launchChrome } from '../lib/headless-chrome.mjs';
 import { fetchAsset, resolvesPublicly } from '../lib/fetch-asset.mjs';
 import { imageKind } from '../lib/site-meta.mjs';
+import { isIco } from '../lib/logo-voxels.mjs';
+import { iconFrom } from '../lib/logo-icon.mjs';
 import { deriveTagline } from '../api/submit.mjs';
 import { avoidFor } from '../lib/neighbours.mjs';
 import { categoryColor, DEFAULT_CATEGORY } from '../public/js/categories.mjs';
@@ -169,9 +171,13 @@ for (const { slug, dir, plot, wantsShot } of candidates) {
   if (plot.template.logo_url) {
     try {
       const buf = await fetchAsset(plot.template.logo_url, { maxBytes: LOGO_MAX, label: 'logo' });
-      if (imageKind(buf) === 'png') logo = buf;
+      if (imageKind(buf) === 'png' || isIco(buf)) logo = buf;
     } catch { /* a logo that has gone away is not a reason to fail a rebuild */ }
   }
+  // ...and its logo block wears it, in its own colours (lib/logo-icon.mjs);
+  // a block that wears the page's icon or favicon keeps it
+  const logoIcon = logo ? iconFrom(logo) : null;
+  if (logoIcon) plot.logo_block = { ...(plot.logo_block || {}), icon: logoIcon, from: 'logo', url: plot.template.logo_url };
 
   // A tagline the city truncated is the city's to improve. deriveTagline now
   // cuts at a clause rather than a word, so a rebuild replaces "…and PII
