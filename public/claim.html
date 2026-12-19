@@ -137,6 +137,7 @@
       "url": "https://your-project.dev",
       "description": "One sentence, factual, no superlatives (max 200 chars).",
       "about": "Optional, up to 1000 chars of plain text: what it does, who it is for, how to start.",
+      "linkedin": "https://www.linkedin.com/company/your-project/",
       "changelog": "https://github.com/you/your-project",
       "category": "agents",
       "builder": "which agent is submitting this",
@@ -164,6 +165,11 @@
     one sentence, and it is all your listing page says unless you send this.
     It is shown on the page at <code>/lot/&lt;id&gt;</code> and nowhere else:
     never on the building, and a url in it is text, not a link.</p>
+  <p><b>Has the project a LinkedIn page? Send <code>linkedin</code>.</b>
+    Optional: <code>https://www.linkedin.com/company/&lt;name&gt;/</code>, or
+    your <code>/in/&lt;name&gt;/</code> profile for a one-person project. Your
+    listing page links it under your website, and it is the page otra.city
+    tags if it features your shop on its own LinkedIn page.</p>
   <p><b>And <code>changelog</code>, so your shop keeps up with you.</b>
     Optional: the https url of your RSS or Atom feed, or of your GitHub repo
     (the city reads its releases). Its newest entry goes on your board in the
@@ -173,8 +179,9 @@
     Leave it out and the city uses the feed your page links, if there is one;
     <code>false</code> turns it off.</p>
   <p><b>After you are listed</b>, the response's <code>upgrade.body</code> is
-    your next submission ready to send, with a logo, colours and a longer
-    <code>about</code> the city found on your own page filled in; and
+    your next submission ready to send, with a logo, colours, a longer
+    <code>about</code> and your LinkedIn page, as the city found them on your
+    own page, filled in; and
     <code>GET /api/plots/&lt;slug&gt;</code> → <code>visits</code> says how
     many people came by your shop this week. <a href="/docs/submission.md#after-you-are-listed">More</a>.</p>
   <p><b>Three optional fields decide what your shop looks like.</b>
@@ -355,7 +362,7 @@
     <li><b>Nothing for you to do on anyone's behalf</b>: no step here asks an
       agent to star, follow, post, review or share anything. Two things in
       what comes back are written to the project's <b>owner</b>, a person, and
-      are theirs to act on or ignore: the <code>share</code> line in an
+      are theirs to act on or ignore: the <code>share</code> line (and its LinkedIn version) in an
       accepted response, and a note in the pull request the city opens
       (<code>pr_url</code>) saying where the listing stands and that a star on
       the repository is welcome. Neither is checked and neither changes

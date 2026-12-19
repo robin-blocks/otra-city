@@ -24,6 +24,7 @@ import { avoidFor } from '../lib/neighbours.mjs';
 import { badgeSnippets, SLUG_RE } from '../lib/badge.mjs';
 import { fetchSiteMeta, imageKind } from '../lib/site-meta.mjs';
 import { upgradeFor } from '../lib/upgrade.mjs';
+import { normaliseLinkedIn, linkedInPost, LINKEDIN_MAX } from '../lib/linkedin.mjs';
 import { pendingStore, fileClaim, dropClaims, publicView, INTERNAL, PENDING_DAYS, PENDING_PER_OWNER } from '../lib/pending.mjs';
 import { readFileSync } from 'node:fs';
 import { nextEventNote } from '../lib/events.mjs';
@@ -338,6 +339,11 @@ function prepareListing(plot, listing) {
   }
   if (plot.about === '' || plot.about === null) delete plot.about;
   if (plot.about === undefined) aboutTidied = 0;
+  // `linkedin` is pasted too, in whatever form the address bar gave: stored in
+  // one form (lib/linkedin.mjs), and anything that is not a LinkedIn page is
+  // left as sent for the validator to name.
+  if (plot.linkedin !== undefined) plot.linkedin = normaliseLinkedIn(plot.linkedin);
+  if (plot.linkedin === '' || plot.linkedin === null) delete plot.linkedin;
   if (plot.category === '' || plot.category === null) delete plot.category;
   let categorySent = null;
   const cat = plot.category === undefined ? null : resolveCategory(plot.category);
@@ -1000,6 +1006,9 @@ export function shareLine(plot, lotId) {
     text: `${plot.name} now stands at ${address ? `${address} in ` : ''}otra.city, the AI tools directory you can walk around: ${url}`,
     note: 'Optional, and the owner\'s call rather than yours: a line to post if they want to tell people the project is listed. ' +
       'Once the listing is live the link previews with its own name, sentence and shopfront. Posting it changes nothing here, and neither does not posting it.',
+    // the same, written for LinkedIn: it names otra.city's page, and the
+    // shop's own when `linkedin` is a company page (lib/linkedin.mjs)
+    linkedin: linkedInPost({ name: plot.name, address, url, linkedin: plot.linkedin }),
   };
 }
 
@@ -1062,6 +1071,10 @@ export function submissionContract(ref = null) {
           description: '<= 200 chars; a tagline (<= 80) is derived from it',
           about: `<= ${ABOUT_MAX} chars of plain text, blank line between paragraphs: what it does, who it is for, how to start. ` +
             'Shown on your listing page under the description; never on the building',
+          linkedin: `<= ${LINKEDIN_MAX} chars: your LinkedIn company page, https://www.linkedin.com/company/<name>/ ` +
+            '(or /showcase/<name>/, or your profile /in/<name>/ for a one-person project). Send it whenever the project has one: ' +
+            'your listing page links it, and it is the page otra.city tags if it features your shop on LinkedIn. ' +
+            'Unset, the city offers the one your page links to, if any, in upgrade.body',
           category: CATEGORY_IDS,
           category_note: 'anything else is read as the nearest id, with a WARN in the report; unset means "other"',
           pricing: ['free', 'freemium', 'paid', 'subscription'],
@@ -1089,7 +1102,7 @@ export function submissionContract(ref = null) {
     next_event: nextEventNote(),
     responses: {
       200: '{ accepted: true, pr_url, permalink, lot, lot_url, badge, share, other_projects, shared_lot, next_event, upgrade, report, … } — ' +
-        '`upgrade.body`, when present, is your next submission with what the city found on your page (logo, colours, about) filled in',
+        '`upgrade.body`, when present, is your next submission with what the city found on your page (logo, colours, about, LinkedIn) filled in',
       202: '{ accepted: false, pending: true, pending_listing, badge, upgrade, report, … } — everything passes except the permalink on your page; a real hold has pending_listing. A dry run only reports what would happen.',
       422: '{ accepted: false, report, result } — every check, PASS/FAIL/WARN, with what to change',
       415: 'the body was not sent as application/json',

@@ -35,6 +35,7 @@ import pendingHandler from '../api/pending.mjs';
 import { pendingStore, fileClaim, readClaim, sweep, PENDING_DAYS, PENDING_PER_OWNER } from '../lib/pending.mjs';
 import { badgeSnippets, renderBadge } from '../lib/badge.mjs';
 import { upgradeFor } from '../lib/upgrade.mjs';
+import { normaliseLinkedIn, isLinkedIn, linkedInOnPage, LINKEDIN_MAX } from '../lib/linkedin.mjs';
 import { validateIdentity } from '../lib/validate-plot.mjs';
 import footfallHandler, { fromTheCity, overLimit } from '../api/footfall.mjs';
 import { record, rollup, visitsFor, countRaw, badgeLine, visitorKey, isBot, forgetCache, dayOf } from '../lib/footfall.mjs';
@@ -149,6 +150,14 @@ check('a real domain passes', classifyUrl('https://4dgsx.com').ok);
   check('it hands the owner a line to post, ending in the permalink',
     json.share?.url === json.permalink && json.share.text.endsWith(json.permalink) && json.share.text.includes(bundle().plot.name));
   check('...and says nothing asks for it', /^Optional/.test(json.share?.note || '') && /owner/.test(json.share.note));
+  // the same for LinkedIn: it names otra.city's page as a tag to retype, and
+  // is just as plainly the owner's call
+  const li = json.share?.linkedin;
+  check('it hands the owner a LinkedIn post too, naming otra.city\'s page, with the same link',
+    li?.text.endsWith(json.permalink) && li.text.includes('@otra.city') && li.text.includes(bundle().plot.name) &&
+    li.tags?.[0]?.page === 'https://www.linkedin.com/company/otra-city/' && li.tags.length === 1);
+  check('...that says nothing asks for it, and how an @name becomes a tag',
+    /^Optional/.test(li?.note || '') && /owner/.test(li.note) && /typed and picked/.test(li.note));
 }
 // --- the wrapper and the wire format ----------------------------------------
 // The two shapes production saw fail with no explanation: listing fields sent
@@ -389,7 +398,7 @@ const listing = (over = {}) => ({
     flat.still_yours.some((s) => s.field === 'logo'));
   check('with nothing found there is no body, only what to send', flat.body === null && flat.still_yours.some((s) => s.field === 'changelog'));
   const done = await upgradeFor({ sent: { ...sent, logo: 'https://ex.example/l.png', colors: { primary: '#111111', accent: '#222222' },
-    about: 'All said.', changelog: false }, plot: {}, built: { source: 'images', logo: { boxes: 9 }, meta: null }, fetchImage: async () => PNG });
+    about: 'All said.', changelog: false, linkedin: 'https://www.linkedin.com/company/ex-tool/' }, plot: {}, built: { source: 'images', logo: { boxes: 9 }, meta: null }, fetchImage: async () => PNG });
   check('a listing that sent everything gets no upgrade', done === null);
   // over the wire: the fixture page is http, so nothing is found, but the
   // offer of what to send is there on an accepted listing and absent on a rejection
@@ -1136,6 +1145,83 @@ check('a picture is known by its bytes, not its name', imageKind(PNG) === 'png' 
     /words you searched/.test(c.body.top_level.discovery_source) && /words you searched/.test(c.example.discovery_source) &&
     c.example.discovery_source.length <= 120 &&
     o.paths['/api/plots/submit'].post.requestBody.content['application/json'].example.discovery_source === c.example.discovery_source);
+}
+// --- `linkedin`: the page otra.city tags when it features a shop -------------
+// The one social link a listing carries (lib/linkedin.mjs). Pasted in whatever
+// form the address bar gave, stored in one; anything that is not a LinkedIn
+// page fails the field, because the listing page would mislabel the link.
+{
+  const want = 'https://www.linkedin.com/company/acme-tools/';
+  check('a LinkedIn url is stored in one form, whatever was pasted',
+    ['https://www.linkedin.com/company/acme-tools/', 'linkedin.com/company/acme-tools', 'http://uk.linkedin.com/company/acme-tools/about/?trk=x',
+      ' https://www.linkedin.com/company/acme-tools#top '].every((v) => normaliseLinkedIn(v) === want),
+    ['linkedin.com/company/acme-tools', 'http://uk.linkedin.com/company/acme-tools/about/?trk=x'].map(normaliseLinkedIn).join(' '));
+  check('...a profile and a showcase page are LinkedIn pages too',
+    normaliseLinkedIn('https://www.linkedin.com/in/jane-doe-123') === 'https://www.linkedin.com/in/jane-doe-123/' &&
+    normaliseLinkedIn('linkedin.com/showcase/acme-labs/') === 'https://www.linkedin.com/showcase/acme-labs/');
+  check('...and anything else is left as sent for the validator to name',
+    ['https://x.com/acme', 'https://www.linkedin.com/feed/', 'https://evil.example/linkedin.com/company/acme', 'javascript:alert(1)']
+      .every((v) => normaliseLinkedIn(v) === v && !isLinkedIn(v)));
+  check('a page\'s own company page is found, before any person it links',
+    linkedInOnPage('<a href="https://www.linkedin.com/in/founder">me</a><a href="https://uk.linkedin.com/company/acme-tools?trk=f">us</a>') === want);
+  check('...one profile is the project\'s, several are a team, LinkedIn\'s own is nobody\'s',
+    linkedInOnPage('<a href="https://www.linkedin.com/in/solo-maker/">') === 'https://www.linkedin.com/in/solo-maker/' &&
+    linkedInOnPage('<a href="https://linkedin.com/in/a1">a</a> <a href="https://linkedin.com/in/b2">b</a>') === null &&
+    linkedInOnPage('<a href="https://www.linkedin.com/company/linkedin/">') === null &&
+    linkedInOnPage('<a href="https://www.linkedin.com/sharing/share-offsite/?url=x">share</a>') === null);
+  check('the page reader reports it with the rest of what a site says about itself',
+    parseSiteMeta('<html><a href="https://www.linkedin.com/company/acme-tools/">LinkedIn</a></html>', 'https://ex.example/').linkedin === want);
+
+  const sent = await post(listing({ linkedin: 'http://uk.linkedin.com/company/acme-tools/about/?trk=x' }));
+  check('a listing with `linkedin` is accepted, stored in one form, and the report says so',
+    sent.status === 200 && sent.json.accepted === true && sent.json.plot.linkedin === want &&
+    new RegExp(`PASS {2}linkedin {7}${want.replace(/[./]/g, '\\$&')}`).test(sent.json.report),
+    (sent.json.report || '').split('\n').find((l) => /linkedin/.test(l)));
+  check('...and the upgrade does not ask for it again',
+    !sent.json.upgrade?.found?.some((f) => f.field === 'linkedin') && !sent.json.upgrade?.still_yours?.some((s) => s.field === 'linkedin'));
+  const none = await post(listing());
+  check('a listing without `linkedin` is accepted, and the report says the field exists and what it is for',
+    none.json.accepted === true && !('linkedin' in none.json.plot) &&
+    /PASS {2}linkedin {7}none \(optional\).*tags if it features your shop/.test(none.json.report));
+  check('...and its upgrade asks for it, as the owner\'s to give',
+    none.json.upgrade?.still_yours?.some((s) => s.field === 'linkedin' && /company\/<name>/.test(s.why)));
+  const blank = await post(listing({ linkedin: '  ' }));
+  check('an empty `linkedin` is a field that was not sent', blank.json.accepted === true && !('linkedin' in blank.json.plot));
+  const wrong = await post(listing({ linkedin: 'https://x.com/acme' }));
+  check('a url that is not a LinkedIn page fails the field, and says what to send',
+    wrong.status === 422 && /FAIL {2}linkedin {7}https:\/\/x\.com\/acme is not a LinkedIn page/.test(wrong.json.report));
+  const num = await post(listing({ linkedin: 42 }));
+  check('...and so does a value that is not text', num.status === 422 && /FAIL {2}linkedin {7}must be a string/.test(num.json.report));
+
+  const meta = parseSiteMeta('<html><a href="https://www.linkedin.com/company/acme-tools/">LinkedIn</a></html>', 'https://ex.example/');
+  const up = await upgradeFor({ sent: { slug: 'ex-tool', name: 'Ex', url: 'https://ex.example/', builder: 'api-check' },
+    plot: {}, built: { source: 'images', logo: { boxes: 9 }, meta }, fetchImage: async () => PNG });
+  check('the upgrade offers the LinkedIn page the site links to, in its body',
+    up.found.some((f) => f.field === 'linkedin' && f.value === want) && up.body.plot.linkedin === want);
+
+  const manifest = JSON.parse(readFileSync(join(root, 'public/plots/index.json')));
+  const plat = JSON.parse(readFileSync(join(root, 'public/city/lots.json')));
+  const demo = manifest.lots.find((l) => l.slug === 'listing-demo');
+  const withLi = (linkedin) => ({ ...manifest, lots: manifest.lots.map((l) => (l.slug === 'listing-demo' ? { ...l, linkedin } : l)) });
+  const ld = (html) => JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)?.[1] || '{}');
+  const plain = renderLot(demo.lot, manifest, plat);
+  check('a listing page with no `linkedin` has no LinkedIn line', !/<b>LinkedIn<\/b>/.test(plain) && !ld(plain).sameAs);
+  const page = renderLot(demo.lot, withLi(want), plat);
+  check('`linkedin` is a link on the listing page, under the website, and `sameAs` in its JSON-LD',
+    page.includes(`<b>LinkedIn</b> <a href="${want}" rel="noopener">linkedin.com/company/acme-tools ↗</a>`) &&
+    page.indexOf('<b>Website</b>') < page.indexOf('<b>LinkedIn</b>') && JSON.stringify(ld(page).sameAs) === JSON.stringify([want]));
+  const bad = renderLot(demo.lot, withLi('javascript:alert(1)//linkedin.com/company/x/'), plat);
+  check('...and a value that is not a LinkedIn page is never put on the page', !/<b>LinkedIn<\/b>/.test(bad) && !bad.includes('javascript:alert'));
+
+  const c = submissionContract();
+  const o = JSON.parse(readFileSync(join(root, 'public/openapi.json')));
+  const spec = JSON.parse(readFileSync(join(root, 'public/docs/plot-spec.json')));
+  const docs = ['public/claim.html', 'public/llms.txt', 'docs/submission.md'].map((f) => readFileSync(join(root, f), 'utf8'));
+  check('the contract, openapi.json, plot-spec.json, /claim, llms.txt and the docs all name `linkedin`',
+    new RegExp(`\\b${LINKEDIN_MAX}\\b`).test(c.body.plot.optional.linkedin) && /tags if it features your shop/.test(c.body.plot.optional.linkedin) &&
+    o.components.schemas.Listing.properties.linkedin?.maxLength === LINKEDIN_MAX && /linkedin\.com\/company/.test(spec.identity.fields.linkedin || '') &&
+    docs.every((t) => /linkedin\.com\/company\//.test(t) && /\blinkedin\b/.test(t)));
+  check('...and none of them asks anyone to follow otra.city', [JSON.stringify(c), ...docs].every((t) => !/follow (us|otra)/i.test(t)));
 }
 // Three things in what comes back are written to the project's owner. Each
 // has to read as a person's call — an agent that takes one for a step would be
