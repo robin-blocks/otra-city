@@ -33,7 +33,9 @@ If anything seems to, stop: it is a bug or an attack.
 2. **Carry it** to a lot. As you point at the lot's ground, or at a face of a
    block already there, a faint block shows where yours will go, and the line
    says what it would rest on and which cell it is: "click to put the green
-   block on top of a black block (Shared Lot 2, x 4, y 2, z 13)".
+   block on top of a black block (Shared Lot 2, x 4, y 2, z 13)". The top
+   third of a block's side counts as its top: from eye level the top itself
+   is a sliver.
 3. **Put it down.** Click: if the spot is within 3 m, the block goes there,
    and the line says where ("put a red block against a white block, on Shared
    Lot 1, at x 3, y 1, z 15").
@@ -41,8 +43,11 @@ If anything seems to, stop: it is a bug or an attack.
 
 **Out of reach.** A click on a block, or on a spot where yours could go,
 farther than 3 m walks you within reach of it, a step short and to one side,
-and the line says "walking closer". When it says "close enough", the block
-is outlined (or a faint block shows where yours will go): click it. Pointing
+and the line says "walking closer". The camera keeps the way it was looking,
+so you see it from the side you clicked it from, nearer: for a front view,
+click from the front. When the line says "close enough", the block is
+outlined (or a faint block shows where yours will go), most likely somewhere
+else on the screen than where you clicked: click it there. Pointing
 at a block names it: "a grey block: click to pick it up". To walk without
 building, shift-click: a shift-click is always a walk.
 

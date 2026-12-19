@@ -251,7 +251,9 @@ try {
   // Put the visitor somewhere and the camera behind them, by hand (as
   // scripts/talk-check.mjs does): the clock stopped, the page moves only when
   // this script steps it.
-  const place = (x, z, yaw) => call((q) => {
+  // (`up`: how far above their head the camera is; 1.6 m is looking down on
+  // the lot, a little over 0 is eye level)
+  const place = (x, z, yaw, up = 1.6) => call((q) => {
     const p = window.__player, c = window.__city;
     p.pos.set(q.x, p.pos.y, q.z);
     p.vel.set(0, 0, 0);
@@ -261,13 +263,48 @@ try {
     const ty = p.pos.y + 1.15;
     p.followPos.set(q.x, ty, q.z);
     c.controls.target.set(q.x, ty, q.z);
-    c.camera.position.set(q.x - Math.sin(q.yaw) * 4.2, ty + 1.6, q.z - Math.cos(q.yaw) * 4.2);
+    c.camera.position.set(q.x - Math.sin(q.yaw) * 4.2, ty + q.up, q.z - Math.cos(q.yaw) * 4.2);
     c.controls.update();
     p.aimCamera();
     c.step(20, 1 / 60, false);
     c.step(1, 1 / 60, true);
     return p.pos.y;
-  }, { x, z, yaw });
+  }, { x, z, yaw, up });
+  // the way the camera looks, as a heading
+  const heading = async () => (await call(() => {
+    const d = window.__city.camera.getWorldDirection(window.__player.pos.clone());
+    return { h: Math.atan2(d.x, d.z), d: [d.x, d.y, d.z] };
+  })).h;
+  const turnOf = (a, b) => Math.abs(Math.atan2(Math.sin(b - a), Math.cos(b - a)));
+  // The mouse moved to (x, y) by the browser, as an agent's browser tool
+  // moves it, with the clock stopped (no frame drawn): the line, read every
+  // 10 ms for up to `ms`, and how long after the page had the move it said
+  // `want` (or changed). (With no frames, the browser itself may hold a move
+  // a few hundred ms before the page has it: not the page's time.)
+  const mouseTo = async (q, want = null, ms = 1000) => {
+    await call(() => {
+      window.__lineWas = window.__hands.line;
+      window.__movedAt = null;
+      if (!window.__movesHeard) {
+        window.__movesHeard = true;
+        const heard = () => { window.__movedAt ??= performance.now(); };
+        addEventListener('pointerrawupdate', heard, true);
+        addEventListener('pointermove', heard, true);
+      }
+    });
+    await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: Math.round(q.x), y: Math.round(q.y), button: 'none' });
+    return call(async (w) => {
+      const t0 = Date.now();
+      while (Date.now() - t0 < w.ms) {
+        const line = window.__hands.line;
+        if (w.want ? new RegExp(w.want).test(line) : line !== window.__lineWas) {
+          return { line, ms: window.__movedAt == null ? null : Math.round(performance.now() - window.__movedAt) };
+        }
+        await new Promise((r) => setTimeout(r, 10));
+      }
+      return { line: window.__hands.line, ms: null, heard: window.__movedAt != null };
+    }, { want: want && want.source, ms });
+  };
   // a point in the world, on screen
   const onScreen = (w) => call((q) => {
     const v = window.__player.pos.clone().set(q[0], q[1], q[2]).project(window.__city.camera);
@@ -338,6 +375,38 @@ try {
   // tree run: a plan in cells, and no telling which cell a click meant)
   check('carrying, the line says where the block would go: on what, and which cell',
     /^click to put the [\w ]+ block on the ground \(Shared Lot 1, x 6, y 0, z 17\)$/.test(aimed.line), aimed.line);
+  // ...and says it in the pointer's own event, not at the next frame: the
+  // third tree run's pane drew 2 frames a second, and the line answered a
+  // pointer move 1-2 s late. Here the city's loop is paused, so no frame
+  // runs at all: the line answers from the pointer's event or not at all
+  // (before, it never did). The time it took is shown, not judged: on a busy
+  // machine this page's timers run late too.
+  const cellIn = (line) => { const m = /x (\d+), y (\d+), z (\d+)\)/.exec(line || ''); return m ? m.slice(1).map(Number) : null; };
+  const groundAt = (x, z) => { const c = lotCell(x, 0, z); return [c[0], 0.02, c[2]]; };
+  const away = await onScreen(groundAt(3, 18));
+  const moved = await mouseTo(away, /x 3, y 0, z 18\)/, 2000);
+  check('pointing answers in the pointer\'s own event, with no frame drawn', moved.ms !== null, JSON.stringify(moved));
+  // Carrying, a pointer moved up the lot from the street reads every cell
+  // in turn. The faint block used to hold on to the pointer, and hid the
+  // cells behind it: the tree run read z 17, then z 13, never 14 to 16.
+  // A pointer move, then a frame's worth of the page (its update, and the
+  // faint block moved where the draw would move it), every 6 px.
+  const edgeRow = await onScreen(groundAt(3, 19)), backRow = await onScreen(groundAt(3, 12));
+  const read = await call(async (q) => {
+    const h = window.__hands, out = [];
+    for (let y = q.a.y + 8; y >= q.b.y - 8; y -= 6) {
+      h.hover(q.a.x + (q.b.x - q.a.x) * (q.a.y - y) / (q.a.y - q.b.y), y);
+      await new Promise((r) => setTimeout(r, 110));
+      h.update();
+      window.__city.scene.updateMatrixWorld();
+      const m = /x (\d+), y (\d+), z (\d+)\)/.exec(h.line);
+      if (m && m[1] === '3' && m[2] === '0' && out[out.length - 1] !== +m[3]) out.push(+m[3]);
+    }
+    return out;
+  }, { a: edgeRow, b: backRow });
+  const every = read.length > 1 && read.every((z, i) => i === 0 || z === read[i - 1] - 1);
+  check('carrying, a pointer moved up the lot from the street reads every cell in turn',
+    every && read[0] >= 17 && read[read.length - 1] <= 12, read.join(' '));
   got = await clickAt(s);
   const placed = await call(() => window.__lots.has({ lot: 1 }, 6, 0, 17));
   check('a click on the lot\'s ground within reach puts it down there', !got.holding && placed && /put a .* block on the ground/.test(got.line), JSON.stringify(got));
@@ -345,10 +414,12 @@ try {
 
   // Out of reach: a click on a block walks you within reach of it, a step short
   // and to one side, never up on top of it (walk test 5). The top of the two
-  // the sockets built, from 5.5 m off.
-  await place(spot[0], spot[2] - 5.5, 0);
+  // the sockets built, from 5.5 m off and 5 m to the side, the camera looking
+  // straight into the lot, as after "Walk there".
+  await place(spot[0] + 3, spot[2] - 5.5, 0);
   const top = lotCell(10, 1, 19), under = lotCell(10, 0, 19);
   s = await onScreen([top[0], top[1] + 0.26, top[2]]);
+  const looked = await heading();
   got = await clickAt(s);
   let far = await call(() => window.__hands.reaching);
   check('a click on a block out of reach walks you closer, and the line says so',
@@ -382,6 +453,32 @@ try {
     !r5.goal && r5.y < 0.4 && r5.reach <= 3 && !r5.hidden, JSON.stringify(r5));
   check('then the line says it is close enough, and the block is outlined',
     /close enough: click the outlined [\w ]+ block \(Shared Lot 1, x 10, y 1, z 19\) to pick it up$/.test(r5.line) && on(r5.aim, top), JSON.stringify(r5));
+  // The camera looks the way it looked when you clicked: the picture you
+  // clicked in, nearer. The third tree run's walks turned it the way the
+  // body came, along the tree's row, away from the front it was clicked from.
+  const after = await heading();
+  check('and the camera still looks the way it did when you clicked',
+    turnOf(looked, after) < 0.05, `turned ${(turnOf(looked, after) * 180 / Math.PI).toFixed(1)} degrees (${looked} -> ${after})`);
+  // Pointing somewhere new says what a click there would do, not what you
+  // walked to: the tree run's agent pointed at a block it couldn't pick up
+  // and read "close enough" about another.
+  // (a point where it shows: on the city's canvas, not under the say box,
+  // and not behind the lot's raised edge)
+  const underAt = await call((q) => {
+    const v = window.__player.pos.clone(), el = window.__city.renderer.domElement;
+    for (let dy = 0.22; dy >= -0.22; dy -= 0.04) {
+      for (const dx of [0, -0.12, 0.12, -0.2, 0.2]) {
+        v.set(q[0] + dx, q[1] + dy, q[2] - 0.26).project(window.__city.camera);
+        const x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight;
+        const t = window.__hands.targetAt(x, y);
+        if (document.elementFromPoint(x, y) === el && t?.act === 'take' && t.x === 10 && t.y === 0 && t.z === 19) return { x, y };
+      }
+    }
+    return null;
+  }, under);
+  const below = underAt ? await mouseTo(underAt, /x 10, y 0, z 19/) : { line: 'no point on its face shows' };
+  check('then pointing at another block says what a click there would do',
+    /^a [\w ]+ block \(Shared Lot 1, x 10, y 0, z 19\), with another on top of it$/.test(below.line), JSON.stringify(below));
   s = await onScreen([top[0], top[1] + 0.26, top[2]]);
   got = await clickAt(s);
   check('and a click on it now picks it up', !!got.holding && /picked up a [\w ]+ block/.test(got.line), JSON.stringify(got));
@@ -531,6 +628,37 @@ try {
   });
   check('the roundabout\'s island is still a wall', island.near > 3.1 && island.high < 0.4, JSON.stringify(island));
 
+  // Carrying, at eye level, the top third of a block's side puts on top of
+  // it, and the rest against it. From eye level a block's top is a few
+  // pixels: in the third tree run, aiming at the top of a stack hit its
+  // front face nearly every time, and one cell was never built for it.
+  await place(PILE1.x, PILE1.z - 2.4, 0);
+  const took = await call(async () => {
+    // the server hears where you are now, then you take one from the pile
+    for (let i = 0; i < 6; i++) { window.__city.step(2, 1 / 60, false); await new Promise((r) => setTimeout(r, 60)); }
+    const pile = window.__lots.things.find((t) => t.kind === 'pile' && t.at.pile === 'pile-1');
+    for (const k of pile.blocks.keys()) {
+      const [x, y, z] = k.split(',').map(Number);
+      if (z > 1 || pile.blocks.has(`${x},${y + 1},${z}`)) continue;
+      window.__presence.act('take', pile.at, x, y, z);
+      for (let i = 0; i < 30 && !window.__presence.holding; i++) await new Promise((r) => setTimeout(r, 50));
+      return window.__presence.holding;
+    }
+    return null;
+  });
+  const stack = lotCell(9, 1, 18);
+  await place(stack[0] + 0.3, stack[2] - 2.4, 0, 0.1);
+  await new Promise((r) => setTimeout(r, 300));   // a moment after picking up, as anyone takes
+  const faceAt = (dy) => onScreen([stack[0], stack[1] + dy, stack[2] - 0.25]);
+  const upper = await mouseTo(await faceAt(0.17), /x 9, y 2, z 18\)/);
+  check('carrying, at eye level, the top third of a block\'s side puts it on top of that block',
+    !!took && /^click to put the [\w ]+ block on top of a [\w ]+ block \(Shared Lot 1, x 9, y 2, z 18\)$/.test(upper.line), JSON.stringify(upper));
+  const middle = await mouseTo(await faceAt(-0.05), /x 9, y 1, z 19\)/);
+  check('and the rest of the side puts it against that side',
+    /^click to put the [\w ]+ block against a [\w ]+ block \(Shared Lot 1, x 9, y 1, z 19\)$/.test(middle.line), JSON.stringify(middle));
+  got = await clickAt(await faceAt(0.17));
+  check('a click on the top third puts it on top', !got.holding && /, on Shared Lot 1, at x 9, y 2, z 18$/.test(got.line), JSON.stringify(got));
+
   // marks on the pile and the lot
   await place(-53, 0, 0.1);
   const marked = await call(async () => {
@@ -618,7 +746,7 @@ try {
   people.push(d);
   await d.ready();
   const again = d.got.find((m) => m.t === 'blocks')?.lots.find((l) => l.n === 1)?.blocks.map(([x, y, z]) => `${x},${y},${z}`).sort();
-  check('a restart loses nothing: the lots come back as they stood', again?.join(' ') === '10,0,19 10,1,19 6,0,17 9,0,18 9,1,18', again?.join(' '));
+  check('a restart loses nothing: the lots come back as they stood', again?.join(' ') === '10,0,19 10,1,19 6,0,17 9,0,18 9,1,18 9,2,18', again?.join(' '));
   rec = await replayed();
   check('after a restart, a replay of the record still rebuilds the city: only the one visitor here now, and every block',
     rec.s.people.size === 1 && rec.s.people.has(d.id) && near(rec.s.people.get(d.id).p, d.p) && rec.blocksOk,
