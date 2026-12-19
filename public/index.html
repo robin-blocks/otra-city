@@ -729,19 +729,35 @@ footfall.watch(street.manifest.lots);
 interactables.push(...street.interactables);
 for (const s of street.sources) lights.add(s);
 // The world: the map (roads, roundabouts, plazas), the plat (every lot),
-// venues, the walkable fence over all of them and the fog line that lets a
+// venues, the city's footprint over all of them and the fog line that lets a
 // stadium read from the spawn. See docs/map/ARCHITECTURE.md.
 const world = await loadWorld();
 window.__world = world;
-player.setBounds(world.contains);
+// No bounds: a visitor walks wherever nothing solid is in the way, off into
+// the dark past the last lot if they want to, and the fog is the city's edge.
+// The footprint (world.contains) was the bound until 2026-12-19, and the
+// ground beyond it looked the same as the ground inside, so open ground
+// between two streets was an invisible wall (Robin, Polydance OTRA-1).
 player.setIslands(islands(world.map || {}));   // walked round, not into
 // The plane runs past the fog line from anywhere a visitor can stand, so its
 // edge is always fully fogged: with a sky that is no longer black, a nearer
-// edge would show as a dark shelf against the horizon.
+// edge would show as a dark shelf against the horizon. Centred on the city,
+// it does that for anyone within `reach` of the middle; a visitor who walks
+// further out takes it with them (followGround). Its shader reads the world
+// position, so moving it moves nothing you can see.
 const groundSize = Math.max(300, (world.reach + world.presets.fog[1] + 20) * 2);
 if (groundSize > ground.geometry.parameters.width) {
   ground.geometry.dispose();
   ground.geometry = new THREE.PlaneGeometry(groundSize, groundSize);
+}
+const groundSlack = ground.geometry.parameters.width / 2 - world.presets.fog[1] - 20;
+function followGround() {
+  const dx = player.pos.x - ground.position.x;
+  const dz = player.pos.z - ground.position.z;
+  if (Math.max(Math.abs(dx), Math.abs(dz)) <= groundSlack) return;
+  ground.position.x = Math.round(player.pos.x);
+  ground.position.z = Math.round(player.pos.z);
+  ground.updateMatrixWorld();   // this frame's rays stand on it, not next frame's
 }
 scene.fog.near = world.presets.fog[0];
 scene.fog.far = world.presets.fog[1];
@@ -1129,6 +1145,7 @@ addEventListener('resize', () => {
 function tick(dt, time) {
   introRestore();
   const speed = player.update(dt, time);
+  followGround();
   updateWalkRing(dt, time);
   doors.update(dt, [player.pos, ...presence.positions]);
   venues.update(dt, player.pos, time);
@@ -1258,7 +1275,7 @@ const lotFor = (target) => {
 // has to stop one of them first.
 window.__city = {
   scene, camera, renderer, composer, controls, street, world, roads, venues,
-  doors, interactables, lights, perf, errors, sky, ground: cityGround,
+  doors, interactables, lights, perf, errors, sky, ground: cityGround, groundPlane: ground,
   step: window.__step,
   pause() { renderer.setAnimationLoop(null); },
   resume() { renderer.setAnimationLoop(frame); },

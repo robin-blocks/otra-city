@@ -1186,6 +1186,57 @@ for (const sq of squares(map)) {
     const bad = rows.filter((r) => !r.inSq || Math.abs(r.y - 0.3) > 0.05 || Object.values(r.steps).some((v) => v < 1.0));
     return { ok: rows.length === mine.length && mine.length > 0 && bad.length === 0, lots: rows.length, bad: bad.slice(0, 4) };
   });
+
+  // No invisible walls (Robin, Polydance OTRA-1, 2026-12-19). From behind the
+  // lots on the square's east side, across the open ground to the next street
+  // (33 m of it when this was written, past anything the fence's closing
+  // fills), then from behind its far side straight out of the city into the
+  // dark, far enough that the ground plane has to come along. Ground off the
+  // city's footprint looks like the ground on it, so it walks like it too;
+  // only something solid stops you.
+  await check(`no invisible walls round ${sq.name}: across the open ground east, and out of the city north`, async () => {
+    const r = await call((a) => {
+      const c = window.__city, p = window.__player, w = c.world, g = c.groundPlane;
+      c.pause();
+      const go = (x, z, yaw, secs) => {
+        c.teleport({ x, z, yaw });
+        c.step(6, 1 / 60, false);
+        const x0 = p.pos.x, z0 = p.pos.z;
+        let off = 0, minY = p.pos.y, maxY = p.pos.y;
+        c.walk(0, 1);
+        for (let i = 0; i < secs * 60; i += 6) {
+          c.step(6, 1 / 60, false);
+          if (!w.contains(p.pos.x, p.pos.z)) off += 1;
+          minY = Math.min(minY, p.pos.y); maxY = Math.max(maxY, p.pos.y);
+        }
+        c.walk(0, 0);
+        return { from: [+x0.toFixed(1), +z0.toFixed(1)], to: [+p.pos.x.toFixed(1), +p.pos.z.toFixed(1)],
+          progressed: +((p.pos.x - x0) * Math.sin(yaw) + (p.pos.z - z0) * Math.cos(yaw)).toFixed(1),
+          offFootprint: off, minY: +minY.toFixed(2), maxY: +maxY.toFixed(2) };
+      };
+      const mid = (a.min[1] + a.max[1]) / 2;
+      // east: starting in the yard behind the east row, facing +x
+      const east = go(a.max[0] + 12.5, mid, Math.PI / 2, 7);
+      east.gapOffFootprint = !w.contains(a.max[0] + 25, mid);
+      // north: from behind the far row, 40 s at a full stick (about 220 m)
+      const north = go((a.min[0] + a.max[0]) / 2, a.max[1] + 12.5, 0, 40);
+      const reach = w.reach;
+      north.ground = [g.position.x, g.position.z];
+      // the plane's edge is still past the fog line from where they stand
+      north.groundUnder = Math.max(Math.abs(p.pos.x - g.position.x), Math.abs(p.pos.z - g.position.z))
+        <= g.geometry.parameters.width / 2 - w.presets.fog[1];
+      north.pastReach = Math.hypot(p.pos.x, p.pos.z) > reach;
+      c.teleport({ x: c.spawn.x, z: c.spawn.z, yaw: c.spawn.yaw });
+      c.step(6, 1 / 60, false);
+      c.resume();
+      return { east, north, reach: Math.round(reach) };
+    }, { min: sq.min, max: sq.max });
+    const { east, north } = r;
+    const eastOk = east.gapOffFootprint && east.offFootprint > 0 && east.progressed >= 28 && east.minY > -0.2;
+    const northOk = north.offFootprint > 0 && north.progressed >= 200 && north.minY > -0.2 && north.maxY < 0.5
+      && north.pastReach && north.groundUnder;
+    return { ok: eastOk && northOk, ...r };
+  }, { picture: true });
 }
 
 // --- the HUD, on the three surfaces it ships to -----------------------------

@@ -33,8 +33,11 @@ const ROAD_TOP = 0.01;   // asphalt top (box at y -0.05, 0.12 thick)
 // The island kerb is deliberately TALLER than the avatar's 0.35 m step: a
 // 0.3 m kerb let visitors walking the centre line climb onto the island and
 // jam against the planter, instead of flowing around it the way a roundabout
-// is meant to be walked. Dead-end kerb blocks use the same height.
+// is meant to be walked. Dead-end kerb blocks used the same height, to stop
+// you at the end of the world; there is no end of the world now (Polydance
+// OTRA-1, 2026-12-19), so they are a step, 2 cm proud of the pavement.
 const ISLAND_H = 0.45;
+const DEAD_END_H = PAVE_H + 0.02;
 // PLATE and SIGN (their sizes, and where their two posts stand) come from
 // js/city-map.mjs, so the map check measures the posts this file builds.
 
@@ -277,12 +280,18 @@ export function buildRoads(scene, world, { surface = (m) => m } = {}) {
   }
   const roadLampList = roadLamps(map);
   for (const l of roadLampList) lamp(l);
-  // a kerb block across every dead end, taller than a step, with a lit edge:
-  // the end of a road is a thing you can see at night, not an invisible wall
-  // (the nearest lamp is a pitch away and the block is the pavement's colour)
+  // a kerb block across every dead end, with a lit edge: the end of a road is
+  // a thing you can see at night (the nearest lamp is a pitch away and the
+  // block is the pavement's colour). It was taller than a step, a wall at the
+  // edge of the walkable world; since 2026-12-19 a visitor may walk off the
+  // end of a road into the dark (Polydance OTRA-1), so it is a step up, a
+  // little proud of the pavement it crosses (level with it, the two tops
+  // share a depth and shimmer; the walkthrough's depth check caught it), and
+  // under the body's lowest ray (js/player.js rayHeights), so it is stepped
+  // onto, not walked into.
   for (const e of deadEnds(map)) {
-    box('kerb', e.at[0] - e.ux * 0.3, ISLAND_H / 2, e.at[1] - e.uz * 0.3, yawOf(e.ux, e.uz), 0.6, ISLAND_H, e.width);
-    box('bollard_cap', e.at[0] - e.ux * 0.3, ISLAND_H + 0.02, e.at[1] - e.uz * 0.3, yawOf(e.ux, e.uz), 0.14, 0.04, e.width - 0.3);
+    box('kerb', e.at[0] - e.ux * 0.3, DEAD_END_H / 2, e.at[1] - e.uz * 0.3, yawOf(e.ux, e.uz), 0.6, DEAD_END_H, e.width);
+    box('bollard_cap', e.at[0] - e.ux * 0.3, DEAD_END_H + 0.02, e.at[1] - e.uz * 0.3, yawOf(e.ux, e.uz), 0.14, 0.04, e.width - 0.3);
   }
 
   // ---- roundabouts ---------------------------------------------------------
