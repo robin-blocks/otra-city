@@ -17,56 +17,54 @@
   ],
   "changelog": false,
   "type": "shop",
+  "color": "#d6ff87",
   "media": {
+    "audio": {
+      "file": "media/sky.mp3",
+      "position": [
+        0,
+        2,
+        1.45
+      ]
+    },
+    "screens": [
+      {
+        "node": "screen_1",
+        "file": "media/sky.mp4"
+      },
+      {
+        "node": "screen_2",
+        "file": "media/record.mp4"
+      }
+    ],
     "pictures": [
       {
         "node": "pic_1",
-        "file": "media/pic-1.jpg"
+        "file": "media/instrument.jpg"
       },
       {
         "node": "pic_2",
-        "file": "media/pic-2.jpg"
+        "file": "media/editor.jpg"
       }
-    ],
-    "audio": {
-      "file": "media/sample.mp3"
-    }
+    ]
   },
   "anims": [
     {
+      "type": "spinner",
+      "node": "wax",
+      "rpm": 5
+    },
+    {
       "type": "pulse",
-      "node": "lintel",
-      "period": 2.805,
-      "depth": 0.35
+      "node": "lamp",
+      "period": 3,
+      "depth": 0.48
+    },
+    {
+      "type": "pulse",
+      "node": "meter",
+      "period": 4.5,
+      "depth": 0.39
     }
-  ],
-  "color": "#d6ff87",
-  "template": {
-    "id": "shopfront",
-    "version": 3,
-    "variant": "arcade",
-    "pictures": "images",
-    "logo": "voxel",
-    "logo_url": "https://versefoil.deed.page/mark.png",
-    "primary": "#151923",
-    "accent": "listing",
-    "design": {
-      "massing": "arcade",
-      "mirror": false,
-      "windows": "grid",
-      "scheme": "custom",
-      "neon": "outline",
-      "sign": "marquee",
-      "secondary": "tint",
-      "interior": "shop",
-      "setback": 1.5,
-      "height": 4.3,
-      "offset": true,
-      "canopy": false,
-      "signAt": "fascia",
-      "pic": "case",
-      "roof": "logo",
-      "spin": false
-    }
-  }
+  ]
 }
