@@ -77,6 +77,7 @@
     "srt-delivery-check": "central-plaza-1",
     "stand-atlas-jojo": "ne-east-4",
     "subtext-phrasebook": "boulevard-end-south-7",
+    "tambola-press": "central-plaza-4",
     "thread-index": "boulevard-end-west-4",
     "tiny-stream": "east-6",
     "tmps-fyi": "boulevard-end-south-10",
@@ -338,6 +339,11 @@
     "central-plaza-3": {
       "x": -97,
       "z": 54,
+      "yaw": 1.5707963267948966
+    },
+    "central-plaza-4": {
+      "x": -97,
+      "z": 66,
       "yaw": 1.5707963267948966
     },
     "east-1": {
