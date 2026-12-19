@@ -14,8 +14,8 @@
 //     the letters typed never walk you or open the map; a long one is said
 //     whole, and one too long stays in the box with a note, never cut;
 //   * a normal voice 18 m away is not heard, a loud one is;
-//   * name tags: a typed name over its wearer's head, marked unverified, a
-//     shop's signed name with a tick, lines heard under the name worn, the
+//   * name tags: a typed name over its wearer's head with no mark, a
+//     shop's signed name with the verified tick drawn after it, lines heard under the name worn, the
 //     name button that puts yours on (and shows it, and over your own head
 //     marked "you"), a name too long kept in its box, two people side by side
 //     whose tags don't cover each other, and nobody's name or bubble seen
@@ -235,9 +235,9 @@ try {
     return { heads: window.__talk.heads, line: window.__talk.heard.at(-1), tag: t && [t.top, t.bottom, t.width], bubble: b && [b.top, b.bottom] };
   });
   const rosa = tagged.heads.find((h) => h.id === other.id);
-  check('a name typed by its wearer is over their head, marked unverified', rosa?.tag === 'Rosa unverified' && rosa.alpha === 1, JSON.stringify(rosa));
+  check('a name typed by its wearer is over their head, with no mark after it', rosa?.tag === 'Rosa' && rosa.alpha === 1, JSON.stringify(rosa));
   check('their line is heard under it, its bubble over the tag',
-    /^Rosa \(unverified\), 4 m ahead: “hello again”$/.test(tagged.line) && !!tagged.tag && !!tagged.bubble && tagged.bubble[1] <= tagged.tag[0] + 1,
+    /^Rosa, 4 m ahead: “hello again”$/.test(tagged.line) && !!tagged.tag && !!tagged.bubble && tagged.bubble[1] <= tagged.tag[0] + 1,
     `${tagged.line}; bubble ${JSON.stringify(tagged.bubble)}, tag ${JSON.stringify(tagged.tag)}`);
   // just behind Rosa and a little to one side: on screen, over their heads,
   // the two would be in one place
@@ -247,7 +247,16 @@ try {
   await wait(500);
   await tick();
   const shopHead = (await call(() => window.__talk.heads)).find((h) => h.id === shop.id);
-  check('a shop\'s agent, signed with the key on its page, wears the shop\'s name with a tick', shopHead?.tag === 'Tidepool ✓', JSON.stringify(shopHead));
+  // the tick is a badge, drawn; its ✓ is there for reading as text, unseen
+  const badge = await call((id) => {
+    const tag = document.querySelector(`#bubbles .over[data-id="${id}"] .tag`);
+    const svg = tag?.querySelector('.verified svg')?.getBoundingClientRect();
+    const sr = tag?.querySelector('.verified .sr')?.getBoundingClientRect();
+    return { svg: svg && [svg.width, svg.height], sr: sr && [sr.width, sr.height], text: tag?.innerText };
+  }, shop.id);
+  check('a shop\'s agent, signed with the key on its page, wears the shop\'s name with the verified tick drawn after it',
+    shopHead?.tag === 'Tidepool ✓' && badge.svg?.[0] >= 10 && badge.svg?.[1] >= 10 && badge.sr?.[0] < 1 && badge.text === 'Tidepool ✓',
+    JSON.stringify({ shopHead, badge }));
   const side = await call(() => [...document.querySelectorAll('#bubbles .over')].filter((o) => o.style.display !== 'none')
     .map((o) => { const r = o.getBoundingClientRect(); return { id: o.dataset.id, r: [r.left, r.top, r.right, r.bottom].map((v) => +v.toFixed(1)) }; }));
   const [s1, s2] = side.filter((o) => o.id === other.id || o.id === shop.id).map((o) => o.r);
@@ -271,7 +280,7 @@ try {
   const page_id = await call(() => window.__presence.me);
   const toldRobin = other.got.some((m) => m.t === 'peers' && m.peers.some((e) => e[0] === page_id && e[2]?.name === 'Robin'));
   check('the name button puts a typed name on: the button shows it, so does your own head, marked "you", and people near are told it',
-    worn.before === 'wear a name' && worn.opened && worn.closed && worn.button === 'Robin' && worn.mine === 'you Robin unverified' && toldRobin,
+    worn.before === 'wear a name' && worn.opened && worn.closed && worn.button === 'Robin' && worn.mine === 'you Robin' && toldRobin,
     JSON.stringify({ ...worn, toldRobin }));
   const refusedName = await call(async () => {
     document.querySelector('#talk .say .me').click();
@@ -302,7 +311,7 @@ try {
   other.say('@Robinson, not you');
   const notMe = await heardLine('not you');
   check('"@name" calls whoever wears it: on their screen the line says "to you" and is yellow, and the bubble glows',
-    /^Rosa \(unverified\), .*, to you: “@robin, over here by the pile”$/.test(calledMe.line || '') && calledMe.yellow && calledMe.glows,
+    /^Rosa, .*, to you: “@robin, over here by the pile”$/.test(calledMe.line || '') && calledMe.yellow && calledMe.glows,
     JSON.stringify(calledMe));
   check('and a longer name that only starts with yours does not call you',
     !!notMe.line && !/to you/.test(notMe.line) && !notMe.yellow && !notMe.glows, JSON.stringify(notMe));
@@ -513,7 +522,7 @@ try {
   const seenMarks = await showMarks();
   const rosaMark = seenMarks.find((m) => m.kind === 'person');
   check('marks: the person in front of you has a number, saying only what can be seen of them',
-    !!rosaMark && rosaMark.label === 'Rosa (unverified)' && /^\d+: Rosa \(unverified\), [4-6] m ahead/.test(rosaMark.said),
+    !!rosaMark && rosaMark.label === 'Rosa' && /^\d+: Rosa, [4-6] m ahead/.test(rosaMark.said),
     JSON.stringify(seenMarks));
   await wall(true);
   await call(() => new Promise((r) => setTimeout(r, 250)));
