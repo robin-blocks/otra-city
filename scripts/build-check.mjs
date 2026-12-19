@@ -56,6 +56,8 @@ import { launchChrome } from '../lib/headless-chrome.mjs';
 import { PILES, cellCentre, createBuilding, RESTOCK_MS } from '../server/blocks.mjs';
 import { POS_MOVE_M } from '../server/record.mjs';
 import { apply, emptyState } from '../lib/record.mjs';
+import { H as LOT_H } from '../lib/shared-lot.mjs';
+import { LOT_GRID } from '../public/js/lot-grid.mjs';
 
 const argv = process.argv.slice(2);
 const arg = (n, d) => { const i = argv.indexOf(`--${n}`); return i >= 0 && argv[i + 1] ? argv[i + 1] : d; };
@@ -773,6 +775,13 @@ try {
     served.highest.every((e, i) => posted.lines.some((l) => l.startsWith(rowOf(e, i)) && l.includes(`Shared Lot ${e.lot}`))) &&
     served.most.every((e, i) => posted.lines.some((l) => l.startsWith(rowOf(e, i)) && l.includes(`${e.count} block`))),
     JSON.stringify({ posted: posted.lines, highest: served.highest.map((e) => e.slug), most: served.most.map((e) => `${e.slug}:${e.count}`) }));
+  // the front page's list says how high a lot goes, as high as the server
+  // lets anyone build (it said "of 24" after lots went to 120: Robin, 2026-12-19)
+  const told = await call(() => document.getElementById('highest')?.title || '');
+  check('the front page\'s highest list says how high a lot goes, the same height the server builds to',
+    LOT_GRID.h === LOT_H && served.highest.length > 0 &&
+    served.highest.every((e) => told.includes(`layer ${e.y + 1} of ${LOT_H} on Shared Lot ${e.lot}`)),
+    JSON.stringify({ page: LOT_GRID.h, server: LOT_H, title: told }));
   check('pointing at a logo block names it and shows its shop\'s card, with its site and a walk to it',
     logoLine.line.includes(`${SC.name} logo block`) && logoCard.card === SC.slug && /Visit /.test(logoCard.text) && /Walk to the shop/.test(logoCard.text),
     JSON.stringify({ line: logoLine.line, card: logoCard.card, text: logoCard.text.slice(0, 120) }));

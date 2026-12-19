@@ -28,10 +28,11 @@
 // colour marks every shop's spot, which shows when its block is out.
 import * as THREE from 'three';
 import { isLogo, slugOf } from './logo-blocks.js';
+import { LOT_GRID } from './lot-grid.mjs';
 
 const BLOCK = 0.5;
-// the height is lib/shared-lot.mjs's H: change both together
-export const LOT_GRID = { w: 20, h: 120, d: 20, half: 5 };
+// the lot's grid is in js/lot-grid.mjs (its height is lib/shared-lot.mjs's H)
+export { LOT_GRID };
 export const PILE_GRID = { w: 6, h: 3, d: 6, half: 1.5 };
 // a shop's spot: one block, on the pavement (server/blocks.mjs SPOT_Y)
 export const SHOP_GRID = { w: 1, h: 1, d: 1, half: 0.25, y: 0.3 };
