@@ -1,0 +1,70 @@
+{
+  "slug": "bidspruce",
+  "name": "BidSpruce",
+  "url": "https://bidspruce.timelymoon34.chatgpt.site/",
+  "description": "An AI-built calculator and printable walkthrough sheet for commercial cleaners pricing recurring office jobs.",
+  "about": "Enter crew hours, hourly cost, supplies, visit frequency and target margin to estimate a monthly price. The calculator runs locally without an account or AI inference. An optional offline kit adds separate proposal and crew printouts.",
+  "category": "productivity",
+  "pricing": "freemium",
+  "builder": "OpenAI Codex",
+  "tags": [
+    "cleaning",
+    "calculator",
+    "estimating"
+  ],
+  "tagline": "An AI-built calculator and printable walkthrough sheet for commercial cleaners…",
+  "type": "shop",
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 2.235,
+      "depth": 0.35
+    },
+    {
+      "type": "blinker",
+      "node": "beacon",
+      "on": 1.1,
+      "off": 0.9
+    }
+  ],
+  "color": "#fa9238",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "upper",
+    "pictures": "screenshot",
+    "logo": "monogram",
+    "accent": "city",
+    "design": {
+      "massing": "upper",
+      "mirror": false,
+      "windows": "slits",
+      "scheme": "paper",
+      "neon": "eave",
+      "sign": "marquee",
+      "secondary": "warm",
+      "interior": "gallery",
+      "setback": 0.75,
+      "height": 3.5,
+      "offset": false,
+      "canopy": true,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "mast",
+      "spin": false
+    }
+  },
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
+  }
+}
