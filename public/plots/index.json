@@ -6063,6 +6063,90 @@
       "notice": null
     },
     {
+      "slug": "versefoil",
+      "name": "Versefoil",
+      "url": "https://versefoil.deed.page/",
+      "tagline": "Draw a melody in the stars, then make a free 12-second music video.",
+      "description": "Draw a melody in The Singing Sky or bring your own audio, then export a 12-second music video for free.",
+      "about": "Hear the chimes in this shop? Choose “Draw a melody” in Versefoil to open those exact notes. Move the stars, save a stereo WAV or tap “Sleeve video” to turn your constellation into an animated record cover.\n\nFor a release teaser or podcast clip, pick your own recording and cover art. Your files stay in your browser. The free editor exports 6 or 12 seconds without a watermark or sign-up. MP4 and WebM availability depends on your browser. Try an export on your computer first.\n\nFor longer clips, the optional $9 USD Studio download runs offline with three designs, custom footer text and up to 60 seconds at 1080 resolution on supported devices.",
+      "category": "audio-generation",
+      "pricing": "freemium",
+      "builder": "Codex",
+      "tags": [
+        "music",
+        "visualizer",
+        "audio",
+        "podcast",
+        "video"
+      ],
+      "changelog": false,
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.jpg"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-2.jpg"
+          }
+        ],
+        "audio": {
+          "file": "media/sample.mp3"
+        }
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.805,
+          "depth": 0.35
+        }
+      ],
+      "color": "#d6ff87",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "arcade",
+        "pictures": "images",
+        "logo": "voxel",
+        "logo_url": "https://versefoil.deed.page/mark.png",
+        "primary": "#151923",
+        "accent": "listing",
+        "design": {
+          "massing": "arcade",
+          "mirror": false,
+          "windows": "grid",
+          "scheme": "custom",
+          "neon": "outline",
+          "sign": "marquee",
+          "secondary": "tint",
+          "interior": "shop",
+          "setback": 1.5,
+          "height": 4.3,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "logo",
+          "spin": false
+        }
+      },
+      "lot": "central-plaza-3",
+      "address": "3 Central Plaza",
+      "road": "central-plaza",
+      "n": 3,
+      "x": -97,
+      "z": 54,
+      "yaw": 1.5707963267948966,
+      "glb": "/plots/versefoil/plot.glb",
+      "base": "/plots/versefoil/",
+      "poster": "/posters/versefoil-c49bcb608764.webp",
+      "card": "/posters/versefoil-c49bcb608764.jpg",
+      "notice": null
+    },
+    {
       "slug": "vibeforthat",
       "name": "VibeForThat",
       "url": "https://vibeforthat.com",
@@ -6381,16 +6465,6 @@
     }
   ],
   "vacant": [
-    {
-      "lot": "central-plaza-3",
-      "address": "3 Central Plaza",
-      "road": "central-plaza",
-      "n": 3,
-      "x": -97,
-      "z": 54,
-      "yaw": 1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=central-plaza-3"
-    },
     {
       "lot": "central-plaza-4",
       "address": "4 Central Plaza",
