@@ -264,6 +264,9 @@ try {
   check('everyone is told the highest logo blocks when they change, and it is on the list',
     toldTop?.highest?.[0]?.slug === SA.slug && toldTop.highest[0].lot === 2 && toldTop.highest[0].y === 0 && toldTop.highest[0].m === 0.5,
     JSON.stringify(toldTop?.highest));
+  check('...and the shops with the most logo blocks on the lots, with it',
+    toldTop?.most?.[0]?.slug === SA.slug && toldTop.most[0].count === 1 && toldTop.most[0].lots.join() === '2' && toldTop.most[0].name === SA.name,
+    JSON.stringify(toldTop?.most));
   let lotsNow = await (await fetch(`http://127.0.0.1:${PORT}/lots`)).json();
   const dueIn = Date.parse(lotsNow.shops.find((sh) => sh.slug === SA.slug).restock_at) - Date.now();
   check('its shop puts out another ten minutes later', dueIn > RESTOCK_MS - 60e3 && dueIn <= RESTOCK_MS, `${Math.round(dueIn / 1000)} s`);
@@ -336,6 +339,45 @@ try {
     check('a logo block carried off when the server stopped: after the restart its shop puts out another in ten minutes',
       after.blocks.length === 0 && Date.parse(after.restock_at) - t === RESTOCK_MS, JSON.stringify(after));
     again.stop();
+    rmSync(dir, { recursive: true, force: true });
+  }
+  // the most logo blocks on the lots: a shop that has put out two, and two
+  // with one each, the earlier first; one carried off is not counted
+  {
+    const dir = mkdtempSync(join(tmpdir(), 'otra-most-'));
+    let t = Date.parse('2026-12-19T12:00:00Z');
+    const bld = createBuilding({ dir, now: () => t, log: () => {} });
+    bld.setPlaces(manifest.lots);
+    const me = { id: 'm', placed: true, p: [0, 0, 0, 0] };
+    const near = (q) => { me.p = [q[0] + 1, 0, q[2] + 1, 0]; };
+    const putOn = (slug, x) => {
+      near(cellCentre('shop', bld.snapshot().shops.find((sh) => sh.slug === slug), 0, 0, 0));
+      bld.take(me, { at: { shop: slug }, x: 0, y: 0, z: 0 });
+      t += 1000;
+      const q = cellCentre('lot', LOT2, x, 0, 19);
+      me.p = [q[0], 0, q[2] + 1.5, 0];
+      return bld.put(me, { at: { lot: 2 }, x, y: 0, z: 19 }, [me]);
+    };
+    putOn(SA.slug, 2);
+    t += RESTOCK_MS + 1000;
+    bld.restock();
+    putOn(SA.slug, 3);
+    t += 5000;
+    putOn(SB.slug, 4);
+    t += 5000;
+    const last = putOn(SC.slug, 5);
+    const most = bld.most();
+    check('the shops with the most logo blocks on the lots are listed most first; at the same count, the one there first',
+      last.ok && most.map((m) => `${m.slug}:${m.count}`).join(' ') === `${SA.slug}:2 ${SB.slug}:1 ${SC.slug}:1` && most[0].lots.join() === '2',
+      most.map((m) => `${m.slug}:${m.count}`).join(' '));
+    t += 1000;
+    const q = cellCentre('lot', LOT2, 2, 0, 19);
+    me.p = [q[0], 0, q[2] + 1.5, 0];
+    bld.take(me, { at: { lot: 2 }, x: 2, y: 0, z: 19 });
+    const less = bld.most();
+    check('...and a logo block carried off a lot is not counted',
+      less.find((m) => m.slug === SA.slug)?.count === 1 && bld.snapshot().most.length === 3, less.map((m) => `${m.slug}:${m.count}`).join(' '));
+    bld.stop();
     rmSync(dir, { recursive: true, force: true });
   }
 
@@ -716,6 +758,21 @@ try {
     meshes: window.__lots.group.children.map((m) => m.name) }));
   check('logo blocks are drawn, all in one mesh, and the shops\' spots in another',
     logoCard.meshes.includes('logo_blocks') && logoCard.meshes.includes('logo_spots'), JSON.stringify(logoCard.meshes));
+  // the notice case in Central Plaza posts both lists, as the server has them
+  const served = await (await fetch(`http://127.0.0.1:${PORT}/lots`)).json();
+  const posted = await call(async () => {
+    const t0 = performance.now();
+    while (performance.now() - t0 < 2000 && !window.__notice?.lines.some((l) => /^1\. /.test(l))) await new Promise((r) => setTimeout(r, 60));
+    return { lines: window.__notice?.lines || [], mesh: !!window.__city.scene.getObjectByName('notice_case'),
+      at: window.__notice?.places?.map((p) => [p.square, p.x, p.z]) };
+  });
+  const rowOf = (e, i) => `${i + 1}. ${e.name}: `;
+  check('the notice case in Central Plaza posts the highest logo blocks and the most, as the server lists them',
+    posted.mesh && posted.at?.[0]?.[0] === 'central_plaza' && posted.lines[0] === 'CITY OF OTRA — PUBLIC NOTICE' &&
+    served.highest.length > 0 && served.most.length > 0 &&
+    served.highest.every((e, i) => posted.lines.some((l) => l.startsWith(rowOf(e, i)) && l.includes(`Shared Lot ${e.lot}`))) &&
+    served.most.every((e, i) => posted.lines.some((l) => l.startsWith(rowOf(e, i)) && l.includes(`${e.count} block`))),
+    JSON.stringify({ posted: posted.lines, highest: served.highest.map((e) => e.slug), most: served.most.map((e) => `${e.slug}:${e.count}`) }));
   check('pointing at a logo block names it and shows its shop\'s card, with its site and a walk to it',
     logoLine.line.includes(`${SC.name} logo block`) && logoCard.card === SC.slug && /Visit /.test(logoCard.text) && /Walk to the shop/.test(logoCard.text),
     JSON.stringify({ line: logoLine.line, card: logoCard.card, text: logoCard.text.slice(0, 120) }));

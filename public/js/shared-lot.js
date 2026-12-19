@@ -101,6 +101,12 @@ export function createSharedLots(scene, { live = null, logos = null } = {}) {
   const id = (at) => (at.lot != null ? `lot:${at.lot}` : at.pile != null ? `pile:${at.pile}` : `shop:${at.shop}`);
   let highest = null;     // the highest logo blocks, as the server lists them: null until it has
   const onHighest = new Set();
+  let most = null;        // the shops with the most logo blocks on the lots, the same way
+  const onMost = new Set();
+  const heard = (m) => {
+    if (Array.isArray(m.highest)) { highest = m.highest; for (const fn of onHighest) fn(highest); }
+    if (Array.isArray(m.most)) { most = m.most; for (const fn of onMost) fn(most); }
+  };
   let changed = null;     // the page's: new colliders after a change
   let heardLive = false;  // once the presence server has spoken, the API is not asked
 
@@ -194,7 +200,7 @@ export function createSharedLots(scene, { live = null, logos = null } = {}) {
       things.set(id(at), { kind: 'shop', at, name: sh.name, restockAt: sh.restock_at || null,
         place: { x: sh.x, z: sh.z, yaw: sh.yaw || 0 }, blocks: new Map(sh.blocks.map(([x, y, z, c]) => [`${x},${y},${z}`, c])) });
     }
-    if (Array.isArray(snapshot.highest)) { highest = snapshot.highest; for (const fn of onHighest) fn(highest); }
+    heard(snapshot);
     if (build()) changed?.(colliders);
   }
   function setFromApi(lots) {
@@ -221,7 +227,7 @@ export function createSharedLots(scene, { live = null, logos = null } = {}) {
     live.on('blocks', set);
     live.on('block', (m) => {
       apply(m.changes);
-      if (Array.isArray(m.highest)) { highest = m.highest; for (const fn of onHighest) fn(highest); }
+      heard(m);
     });
   }
 
@@ -242,6 +248,11 @@ export function createSharedLots(scene, { live = null, logos = null } = {}) {
     // function it returns is called.
     get highest() { return highest; },
     onHighest(fn) { onHighest.add(fn); if (highest) fn(highest); return () => onHighest.delete(fn); },
+    // The shops with the most logo blocks on the lots, each shop once:
+    // [{slug, name, count, lots, since}], or null until the server has said;
+    // `onMost(fn)` as `onHighest`.
+    get most() { return most; },
+    onMost(fn) { onMost.add(fn); if (most) fn(most); return () => onMost.delete(fn); },
     // The lots, piles and shops' spots: [{kind, at, name?, place, blocks}].
     get things() { return [...things.values()]; },
     thing: (at) => things.get(id(at)) || null,

@@ -14,7 +14,7 @@
 // its own tile (`aTile`): the stadium's draw budget has no room for a call a
 // shop.
 import * as THREE from 'three';
-import { faceOf, faceDrawing, FACE_GREY } from '/js/logo-face.mjs';
+import { faceOf, paintFace, FACE_GREY } from '/js/logo-face.mjs';
 
 const TILE = 128;             // pixels a face
 const COLS = 16;              // tiles a row of the texture
@@ -113,34 +113,10 @@ export function createLogoBlocks(lots = []) {
   };
 }
 
-// One face, as js/logo-face.mjs draws it, with a thin darker border so a
-// face reads as a block's face from across the street. Tile 0, a shop the
-// city no longer lists: grey, a question mark.
+// One face, as js/logo-face.mjs draws it. Tile 0, a shop the city no longer
+// lists: grey, a question mark.
 const CLOSED = { kind: 'letters', bg: FACE_GREY, ink: '#fbfaf6', letters: '?' };
-function paint(ctx, x, y, shop) {
-  const d = faceDrawing(shop?.face || CLOSED, TILE);
-  ctx.fillStyle = d.bg;
-  ctx.fillRect(x, y, TILE, TILE);
-  for (const c of d.cells) {
-    ctx.fillStyle = c.colour;
-    ctx.fillRect(Math.floor(x + c.x), Math.floor(y + c.y), Math.ceil(c.w), Math.ceil(c.h));
-  }
-  if (d.letters) {
-    const { text, colour, inner } = d.letters;
-    let size = d.letters.size;
-    ctx.fillStyle = colour;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    do {
-      ctx.font = `800 ${size}px system-ui, -apple-system, "Segoe UI", sans-serif`;
-      size -= 4;
-    } while (ctx.measureText(text).width > inner && size > 16);
-    ctx.fillText(text, x + TILE / 2, y + TILE / 2 + 4);
-  }
-  ctx.strokeStyle = d.border;
-  ctx.lineWidth = 6;
-  ctx.strokeRect(x + 3, y + 3, TILE - 6, TILE - 6);
-}
+const paint = (ctx, x, y, shop) => paintFace(ctx, shop?.face || CLOSED, x, y, TILE);
 
 // --- the highest ------------------------------------------------------------------
 // The highest logo blocks on the shared lots, each shop once (Robin,

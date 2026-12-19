@@ -256,9 +256,10 @@ export const lotRect = (lot, margin = 0) => {
 // counted, so reordering the list never renumbers a lot.
 //
 // A square may carry its own furniture: `lamps` ([x, z] each, standard street
-// lamps) and a `totem` ({ at, lines, color }), a name column like the
-// stadium roundabout's. Both are placed HERE, so the map check measures what
-// the renderer builds, and js/route.mjs walks round the totem. Anything
+// lamps), a `totem` ({ at, lines, color }), a name column like the
+// stadium roundabout's, and a `notice` ({ at, facing }), the city's notice
+// case. All are placed HERE, so the map check measures what the renderer
+// builds, and js/route.mjs walks round the totem and the notice case. Anything
 // another module puts up in the square (an event board) is declared in
 // `furniture`, [{ what, at: [x, z], r }] — not drawn here, but walked round
 // and checked like the totem (squareObstacles).
@@ -273,6 +274,13 @@ export const SQUARE_EDGES = {
 // name board high enough to clear every head and low enough to read from the
 // paving, on each face the map asks for.
 export const TOTEM = { w: 1.2, h: 5, r: 0.85, board: { w: 1.1, h: 0.55, y: 3.9 } };
+// The city's notice case (Robin, 2026-12-19: "some kind of notice from the
+// city", "a physical proxy" for the logo block rankings): a glazed iron case
+// on two legs, the same notice behind the glass on both faces, as a town
+// hall's case stands in a square. Its glazing is w x h, centred y above the
+// paving, in a body `frame` thick at the edges and d deep; r reaches its
+// corners in plan, as for the totem.
+export const NOTICE = { w: 2.4, h: 1.5, y: 1.85, d: 0.22, frame: 0.08, leg: 0.1, r: 1.35 };
 /** The apron a road's lots stand round, or null. */
 export function squareOf(map, road) {
   const id = road?.lots?.square;
@@ -305,12 +313,23 @@ export const squareTotems = (map) => squares(map).filter((sq) => sq.totem?.at).m
   faces: sq.totem.faces || [[0, -1], [0, 1]],
 }));
 /**
+ * The notice cases squares carry: { square, x, z, base, yaw }, `yaw` the
+ * rotation.y that turns a plane's +z to its front (`facing`, plan [x, z],
+ * south by default: the way in). Its back faces the other way, and carries
+ * the same notice.
+ */
+export const squareNotices = (map) => squares(map).filter((sq) => sq.notice?.at).map((sq) => {
+  const [fx, fz] = sq.notice.facing || [0, -1];
+  return { square: sq.id, x: sq.notice.at[0], z: sq.notice.at[1], base: sq.height ?? 0.3, yaw: Math.atan2(fx, fz) };
+});
+/**
  * What stands inside a square that a walk must go round, as circles in plan:
- * its totem, and its declared `furniture` ({ what, at, r }, r the reach of
- * the thing from `at`, in metres).
+ * its totem, its notice case, and its declared `furniture` ({ what, at, r },
+ * r the reach of the thing from `at`, in metres).
  */
 export const squareObstacles = (map) => [
   ...squareTotems(map).map((t) => ({ square: t.square, what: `totem ${t.square}`, x: t.x, z: t.z, r: TOTEM.r })),
+  ...squareNotices(map).map((n) => ({ square: n.square, what: `notice case ${n.square}`, x: n.x, z: n.z, r: NOTICE.r })),
   ...squares(map).flatMap((sq) => (sq.furniture || []).filter((f) => Array.isArray(f.at))
     .map((f) => ({ square: sq.id, what: `${f.what || 'furniture'} ${sq.id}`, x: f.at[0], z: f.at[1], r: f.r ?? 0.5 }))),
 ];

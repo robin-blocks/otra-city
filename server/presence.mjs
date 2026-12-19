@@ -58,7 +58,9 @@
 // append-only history.
 // The highest logo blocks (Robin 2026-12-18), each shop once, for the
 // homepage: `highest: [{slug, name, lot, x, y, z, m, since}]` in {t:'blocks'}
-// and in {t:'block'} when it changes.
+// and in {t:'block'} when it changes. Beside it, the shops with the most
+// logo blocks on the lots (Robin 2026-12-19), for the notice in Central
+// Plaza: `most: [{slug, name, count, lots, since}]`, sent the same way.
 // Logo blocks (Robin 2026-12-18): every shop's logo block on the pavement
 // outside it is in the same messages, at {shop: slug}, cell (0, 0, 0), code
 // "@slug"; {t:'blocks'} carries `shops: [{slug, name, x, z, yaw, blocks,
@@ -304,15 +306,21 @@ const wss = new WebSocketServer({ server: http });
 http.listen(PORT);
 
 // Everyone in the city is told what changed on a lot or a pile, and the
-// highest logo blocks when they have changed with it.
-let highestSaid = JSON.stringify(building.highest());
+// rankings of logo blocks (the highest, the most) when they have changed with it.
+const ranked = { highest: JSON.stringify(building.highest()), most: JSON.stringify(building.most()) };
+function rankings() {
+  const now = { highest: building.highest(), most: building.most() };
+  const out = {};
+  for (const k of Object.keys(now)) {
+    const said = JSON.stringify(now[k]);
+    if (said !== ranked[k]) out[k] = now[k];
+    ranked[k] = said;
+  }
+  return out;
+}
 function tellAll(changes, by) {
   if (!changes.length) return;
-  const top = building.highest();
-  const said = JSON.stringify(top);
-  const changed = said !== highestSaid;
-  highestSaid = said;
-  const out = JSON.stringify({ t: 'block', changes, ...(by ? { by } : {}), ...(changed ? { highest: top } : {}) });
+  const out = JSON.stringify({ t: 'block', changes, ...(by ? { by } : {}), ...rankings() });
   for (const [ows] of clients) if (ows.readyState === 1) ows.send(out);
 }
 building.onRefill((changes) => tellAll(changes));

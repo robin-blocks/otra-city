@@ -128,6 +128,39 @@ export function faceDrawing(face, size = 128) {
   return out;
 }
 
+/**
+ * The face painted on a canvas, `size` square at (x, y), with a thin darker
+ * border so it reads as a block's face from across the street: the logo
+ * blocks' texture (js/logo-blocks.js) and the notice case (js/notice-case.js).
+ */
+export function paintFace(ctx, face, x, y, size) {
+  const d = faceDrawing(face, size);
+  ctx.fillStyle = d.bg;
+  ctx.fillRect(x, y, size, size);
+  for (const c of d.cells) {
+    ctx.fillStyle = c.colour;
+    ctx.fillRect(Math.floor(x + c.x), Math.floor(y + c.y), Math.ceil(c.w), Math.ceil(c.h));
+  }
+  if (d.letters) {
+    const { text, colour, inner } = d.letters;
+    let px = d.letters.size;
+    ctx.save();
+    ctx.fillStyle = colour;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    do {
+      ctx.font = `800 ${px}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+      px -= 4;
+    } while (ctx.measureText(text).width > inner && px > 16);
+    ctx.fillText(text, x + size / 2, y + size / 2 + size / 32);
+    ctx.restore();
+  }
+  const line = Math.max(2, Math.round(size * 0.047));
+  ctx.strokeStyle = d.border;
+  ctx.lineWidth = line;
+  ctx.strokeRect(x + line / 2, y + line / 2, size - line, size - line);
+}
+
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const n2 = (v) => +v.toFixed(2);
 /** The face as an svg, for a page the server writes. */

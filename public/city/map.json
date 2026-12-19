@@ -717,7 +717,17 @@
         ],
         "color": "#ff5fb4"
       },
-      "comment": "Central Plaza: 40 x 40 m of open paving at pavement height, the road from the boulevard's west roundabout coming in at the middle of its south edge. Lamps stand at its edges midway between lots, as on a street; the middle gets the lamps' spill as a warm wash baked into the ground (`glow`). Nothing else stands in it: people stand and talk there, and the corners are left open as ways in and out on foot. The name totem stands just inside the way in, west of the road's line, in the middle of the widest gap between the straight walks from the road's end to the lots (between 2 and 3 Central Plaza), so no walk there goes round it; the mirror of that spot, east of the way in at about [-63.9, 39.8], is the other clear one, for the event board. Anything another module puts up in the square is declared in `furniture` ({ what, at, r }): \"Walk there\" steps round it and scripts/map-check.mjs keeps every walk and standing point clear of it."
+      "notice": {
+        "at": [
+          -63.9,
+          39.8
+        ],
+        "facing": [
+          0,
+          -1
+        ]
+      },
+      "comment": "Central Plaza: 40 x 40 m of open paving at pavement height, the road from the boulevard's west roundabout coming in at the middle of its south edge. Lamps stand at its edges midway between lots, as on a street; the middle gets the lamps' spill as a warm wash baked into the ground (`glow`). Nothing else stands in it: people stand and talk there, and the corners are left open as ways in and out on foot. The name totem stands just inside the way in, west of the road's line, in the middle of the widest gap between the straight walks from the road's end to the lots (between 2 and 3 Central Plaza), so no walk there goes round it; the mirror of that spot, east of the way in at [-63.9, 39.8], is the other clear one, and the city's notice case stands there (`notice`, 2026-12-19): the logo block rankings behind glass on both faces, its front to the way in. Anything another module puts up in the square is declared in `furniture` ({ what, at, r }): \"Walk there\" steps round it and scripts/map-check.mjs keeps every walk and standing point clear of it."
     }
   ],
   "bays": [
