@@ -233,14 +233,17 @@ export class PlayerController {
   // A refused spot still ends the walk in hand: you pointed somewhere new.
   // `face`, a yaw, turns the body (and the camera) that way on arrival: a
   // walk to a mark (js/marks.js) ends turned to the person or the door.
-  walkTo(x, z, { run = false, face = null } = {}) {
+  // `steady` turns the camera to that heading from the start and holds it,
+  // instead of looking along the way: a walk within reach of a block
+  // (js/hands.js) keeps the picture it was clicked in.
+  walkTo(x, z, { run = false, face = null, steady = false } = {}) {
     const d = Math.hypot(x - this.pos.x, z - this.pos.z);
     if (!Number.isFinite(d) || d > this.reach) {
       this.goal = null;
       this.lastWalk = 'too far';
       return false;
     }
-    this.setWay(x, z, run, false, face);
+    this.setWay(x, z, run, false, face, steady && face != null);
     this.lastWalk = null;
     return true;
   }
@@ -265,15 +268,15 @@ export class PlayerController {
   // A click walk's goal: the way round, or the straight line if none was
   // found. It looks toward the spot pointed at, not each corner of the way,
   // so a step round a post doesn't swing the view about.
-  setWay(x, z, run, replanned = false, face = null) {
+  setWay(x, z, run, replanned = false, face = null, steady = false) {
     const way = this.clearWay(x, z) || [{ x, z }];
     const first = way[0];
     // a new click looks again; a second look for a way keeps a drag's say,
     // and the way it was to end up facing
     const look = replanned && this.goal ? this.goal.look : true;
-    if (replanned && this.goal) face = this.goal.face;
+    if (replanned && this.goal) ({ face, steady } = this.goal);
     this.goal = {
-      x: first.x, z: first.z, run, stall: 0, look, i: 0, face, turned: 0,
+      x: first.x, z: first.z, run, stall: 0, look, i: 0, face, steady, turned: 0,
       best: Math.hypot(first.x - this.pos.x, first.z - this.pos.z),
       path: way.length > 1 ? way : null, aim: way[way.length - 1], near: 0.35, replanned,
     };
@@ -701,9 +704,11 @@ export class PlayerController {
         desired.set(dx / dist, 0, dz / dist).multiplyScalar(speed);
         this.yaw = Math.atan2(dx, dz);
         // look along the way (a click walk: toward the spot pointed at); the
-        // last half metre is too short a line to take a direction from
+        // last half metre is too short a line to take a direction from. A
+        // steady walk looks the way it will end up facing, all the way.
         const lx = g.aim ? g.aim.x - this.pos.x : dx, lz = g.aim ? g.aim.z - this.pos.z : dz;
-        if (g.look && Math.hypot(lx, lz) > 0.5) this.lookTurn(Math.atan2(-lx, -lz), dt);
+        if (g.look && g.steady) this.lookTurn(g.face + Math.PI, dt);
+        else if (g.look && Math.hypot(lx, lz) > 0.5) this.lookTurn(Math.atan2(-lx, -lz), dt);
         // Something in the way (a post, a planter, a person) shows up as a
         // walk that stops getting closer. Give up rather than push forever:
         // seeing that you stopped short is part of the walk.

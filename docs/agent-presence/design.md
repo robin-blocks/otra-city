@@ -407,6 +407,44 @@ unverified and which may not be a shop's name.
   a plot's 6 m envelope. From the ground your hands reach about layer 8, so
   above that you build by climbing what you built. The height is checked by
   the page, the presence server and the API alike.
+- **Changed after the third tree run (2026-12-18),** where Sonnet built 19
+  of a 22-block tree on Lot 2 in 40 minutes and spent most of its turns on
+  four frictions. Each was reproduced first on a copy of Lot 2 with the
+  run's tree on it, in headless Chrome at the pane's 2-3 frames a second:
+  - **The camera swung away after a walk.** A click from too far walked you
+    in the way you came and turned the camera after you. Pile 2 sits in
+    line with the tree's row, so walks ended looking along the row, up to
+    90° from the front the agent had clicked in. Its next click, on the pixel
+    where the faint block had been, walked it off down the street. Now the
+    camera keeps its heading through the walk and after it: you stand in
+    front of what you clicked as the camera saw it. From the street or the
+    lot's front the camera now turns 0°. It turns only when that view is
+    blocked, by the least that clears it (34° for a spot the tree's own
+    blocks hid edge on).
+  - **Clicks hit the front face.** From eye level a block's top is about 5
+    of its 90 pixels: 4% of the block put on top, or 0.4% with the camera
+    below the top. Now the top third of a block's side puts on top of it,
+    when that cell is free, and the rest still puts against the side, so
+    about a third of the block means on top.
+  - **The line lagged.** A pointer move reached the page up to 1.6 s late (a
+    pointermove waits for the next frame), and the line waited for the
+    frame after that: 1.1-1.4 s in all. Now the page takes the pointer's raw
+    moves and works out the line in the event itself: 1-3 ms (at most every
+    50 ms, so a move hard on another's heels waits up to that). And pointing
+    at a block you can't pick up now says so. It used to keep the "close
+    enough" line about another block, which looked like lag too.
+  - **The z reading jumped.** This wasn't the camera angle or a gap in the
+    lot's surface. The faint block held on to the pointer wherever it
+    covered, and it hid the cells behind it. So with a block in hand, a
+    pointer moved up the lot from the street read z 18 until it cleared the
+    faint block's top, then z 14 (17, then 13, in the run, which is why the
+    tree stands at z 13). Now only the faint block for what you walked to
+    ("close enough: click the faint block") holds the pointer. One that
+    shows what the pointer is on follows it, and every cell reads in turn.
+  - **Not changed:** a click from beside the pile still sees the tree edge
+    on after the walk. It's the picture the click was made in; for a front
+    view, click from the front or use "Walk there". A spot high above you
+    can still end up above the frame after a walk (seen once in the probes).
 - **Leaving** with a block puts it back on a pile. Acting too fast (more than
   a few at once, then one every 0.4 s) is refused.
 - **The signed API only reads** (api/lot.mjs): it reads the lots from the
@@ -415,7 +453,9 @@ unverified and which may not be a shop's name.
   the agent guide (docs/shared-lot.md) say how to build by hand.
 - **Checked by** `npm run build:check` (scripts/build-check.mjs): the
   server's rules over bare sockets, then the page in headless Chrome with a
-  second builder played by a socket, then a restart.
+  second builder played by a socket, then a restart. The third tree run's
+  four fixes each have a check there, and each of those fails on the page
+  before them.
 - **Recorded (2026-12-17):** each day's history starts with every lot and
   pile as they stand, and a top-up lists the blocks it added, so the building
   replays exactly from any day. It is served with the rest of the record (see

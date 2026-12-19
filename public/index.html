@@ -684,8 +684,13 @@ renderer.domElement.addEventListener('pointerup', (e) => {
   else if (hands?.click(e.clientX, e.clientY)) return;
   walkToScreen(e.clientX, e.clientY, { run: e.shiftKey });
 });
-// where a click would put a block down, shown as you point (js/hands.js)
-renderer.domElement.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') hands?.hover(e.clientX, e.clientY); });
+// where a click would put a block down, shown as you point (js/hands.js).
+// The raw moves where the browser has them: an ordinary pointermove waits
+// for the next frame, and at the 2 frames a second an agent's browser pane
+// can draw, it came up to 1.6 s after the move (the third Christmas tree
+// run; docs/agent-presence/design.md).
+const POINTER_MOVE = 'onpointerrawupdate' in window ? 'pointerrawupdate' : 'pointermove';
+renderer.domElement.addEventListener(POINTER_MOVE, (e) => { if (e.pointerType === 'mouse') hands?.hover(e.clientX, e.clientY); });
 renderer.domElement.addEventListener('pointerleave', () => hands?.leave());
 renderer.domElement.addEventListener('pointercancel', () => { pressed = null; walkPress = null; });
 
@@ -812,8 +817,8 @@ function walkToLot(l, { run = false } = {}) {
 }
 // A mark pointed at (js/marks.js): a walk to beside a person or to outside a
 // door, ending turned to it, with the ring where it ends, pink if too far.
-function walkToSpot(x, z, { run = false, face = null } = {}) {
-  const ok = player.walkTo(x, z, { run, face });
+function walkToSpot(x, z, { run = false, face = null, steady = false } = {}) {
+  const ok = player.walkTo(x, z, { run, face, steady });
   const end = ok && player.goal?.aim ? player.goal.aim : { x, z };
   groundRay.set(new THREE.Vector3(end.x, 5, end.z), new THREE.Vector3(0, -1, 0));
   groundRay.far = 8;
