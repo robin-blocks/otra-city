@@ -83,6 +83,7 @@
     "travel-itinerary-template": "west-1",
     "twinkle-trail": "boulevard-end-south-16",
     "vero-homework": "boulevard-end-south-15",
+    "versefoil": "central-plaza-3",
     "vibeforthat": "boulevard-end-south-5",
     "videosays": "west-3",
     "xiaodou-field-guide": "boulevard-end-south-17",
@@ -332,6 +333,11 @@
     "central-plaza-2": {
       "x": -97,
       "z": 42,
+      "yaw": 1.5707963267948966
+    },
+    "central-plaza-3": {
+      "x": -97,
+      "z": 54,
       "yaw": 1.5707963267948966
     },
     "east-1": {
