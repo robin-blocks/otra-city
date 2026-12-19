@@ -678,6 +678,13 @@ the same terms.
 
 ## Posters: the city takes the photo, not you
 
+When `status_url` returns `live: true`, use its final `lot_url`, `permalink`
+and `embed`. If `launch_pack` is present, offer the owner `pack_url` to edit
+the `announcement` and download `image_url`. A null image means the still
+is unavailable. The `share_url` still works. Keep the original permalink
+for ownership proof. Sharing is optional and up to the owner. Never post
+automatically. While publication is pending, report the stage instead.
+
 Every plot gets a **poster** — one 16:9 still, published in the street
 manifest. Directories, link previews and click-to-load embeds use it to show
 your plot without making a visitor download several megabytes of GLB and spin

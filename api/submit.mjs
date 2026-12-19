@@ -1093,6 +1093,7 @@ export function submissionContract(ref = null) {
       415: 'the body was not sent as application/json',
     },
     after: {
+      launch_pack: 'Once live, offer the owner launch_pack from status_url. Sharing is optional. Never post automatically.',
       status: `${ORIGIN}/api/plots/<slug>`,
       publication: 'After a real submission check status_url. Only live:true confirms publication. For awaiting-backlink, give the owner the note. For stalled, review the failure. For validating or deploying, wait and check again.',
       listing: `${ORIGIN}/lot/<lot id>`,
@@ -1483,6 +1484,7 @@ export default async function handler(req, res) {
       badge: SLUG_RE.test(plot.slug || '') ? badgeSnippets(plot.slug) : null,
       // for the project's owner, once it is in: a line to post, whose link
       // previews as this listing rather than as the city (api/pages.mjs)
+      launch_pack_note: accepted && !dry ? 'Wait for live:true at status_url. Offer its launch_pack to the owner for optional sharing. Use the final address there.' : null,
       share: accepted && SLUG_RE.test(plot.slug || '') ? shareLine(plot, result.lot?.lot) : null,
       // and, for whoever the agent is working for: the rule on listing more
       // than one project, which nothing else in the response states

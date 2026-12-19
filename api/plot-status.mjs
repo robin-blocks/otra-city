@@ -12,6 +12,7 @@
 // And a fourth since 2026-11-27: a listing that passed everything except the
 // backlink is held (lib/pending.mjs), and answers 202 with stage
 // `awaiting-backlink` and the one thing it is waiting for.
+import { launchPack } from '../lib/launch-pack.mjs';
 import { badgeSnippets } from '../lib/badge.mjs';
 import { pendingStore, readClaim, publicView } from '../lib/pending.mjs';
 import { cityStore, within } from '../lib/city-store.mjs';
@@ -210,6 +211,7 @@ export default async function handler(req, res) {
       // absolute here, unlike the root-relative path in the street manifest,
       // because everything else in this response is a link you can follow
       poster: lot?.poster ? `https://otra.city${lot.poster}` : null,
+      launch_pack: launchPack(lot),
       // a notice to quit: the site has not answered the inspector's daily
       // knock for 48 h, and the plot is evicted on evict_on unless it comes
       // back. null when there is none. See docs/submission.md.

@@ -5,11 +5,11 @@ import { pathToFileURL } from 'node:url';
 import { ownerKey } from '../lib/submitter-host.mjs';
 
 const DAY = 86400000;
-const internal = new Set(['otra.city', 'promptfrenzy.com', 'promptfrenzy.dev', '4dgsx.com', 'tiny.stream', 'example.com', 'localhost']);
+export const internal = new Set(['otra.city', 'promptfrenzy.com', 'promptfrenzy.dev', '4dgsx.com', 'tiny.stream', 'example.com', 'localhost']);
 const key = (owner, slug) => JSON.stringify([owner, slug]);
 const project = p => key(ownerKey(p.url), p.slug);
 
-function publications() {
+export function publications() {
   const git = (...args) => execFileSync('git', args, { encoding: 'utf8' });
   if (git('rev-parse', '--is-shallow-repository').trim() === 'true') throw Error('Full main history required');
   const log = git('log', '--reverse', '--format=%ct', '--raw', '--no-abbrev', '--diff-filter=A', 'HEAD', '--', 'public/plots/*/plot.json');

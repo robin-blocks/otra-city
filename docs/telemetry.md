@@ -172,3 +172,41 @@ promptfrenzy.com. Confirm submit.url retains the tag. Use that URL on a
 nonpublishing fixture with dry true and verify submit_url, proof, no stored
 claim, and a separate ref on the log line. A bare URL copied before the
 first GET has no recoverable referral. Keep this source unknown.
+
+## Launch pack experiment
+
+Use a full checkout of production main with the city store configured. Pass
+the actual UTC rollout timestamp. For a midnight rollout on 23 December,
+run `node scripts/launch-report.mjs 2026-12-23T00:00:00Z`. Save aggregate
+results before the 35-day retention window expires.
+
+The report takes the first 20 external owner/slug pairs first added after
+rollout, including shops that later left. Merge time approximates publication.
+Availability approximates an offer. We cannot see whether an agent delivered
+its report. Check for withheld packs, slug reuse or telemetry outages before
+interpreting the totals. Only shops with seven full days elapsed by the
+last rollup enter the action counts. Daily totals cover the publication UTC
+date and six subsequent dates. The first day may be partial.
+
+Each metric counts distinct shops. `download` means a click, `copy` a
+successful clipboard write for either field and `used` their union.
+`referred` counts visible visits via ?launch=<current-slug>. `launchfollow`
+counts website clicks on those tagged pages. `usedAndReferred` requires
+both signals at the same shop in any order. `followedDays2to7` includes
+ordinary website follows across all surfaces. The launch events use the
+same daily visitor hashes and retention as footfall and add zero public
+visits. The existing website ping still counts normally.
+
+Public visitors can copy too. An owner can open their own link. External
+agent downloads, manual copies, blocked beacons and stripped tags can be
+missed. No event proves an owner posted. Review the first 20 mature shops
+before funding video. If five use the pack and two attract tagged visits,
+try three manually made clips.
+
+An agent might report the following for a live shop.
+
+> Vero is live at 15 Local Llama Lane. [Edit the announcement or download
+> your shop image](https://otra.city/lot/boulevard-end-south-15#launch).
+> Suggested post — Vero has a shop at 15 Local Llama Lane in otra.city.
+> Take a look around! https://otra.city/lot/boulevard-end-south-15?launch=vero-homework
+> I haven’t posted anything.
