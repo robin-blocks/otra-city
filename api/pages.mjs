@@ -30,6 +30,7 @@ import { badgeSnippets, SLUG_RE } from '../lib/badge.mjs';
 import { CARD_SIZE } from '../lib/poster-paths.mjs';
 import { cityStore, within } from '../lib/city-store.mjs';
 import { visitsFor } from '../lib/footfall.mjs';
+import { isLinkedIn, linkedInLabel } from '../lib/linkedin.mjs';
 import { latestFor } from '../lib/changelog.mjs';
 import { lotPlaces, loadLot, liveLots, isoSvg } from '../lib/shared-lot.mjs';
 import { faceOf, faceSvg } from '../public/js/logo-face.mjs';
@@ -250,7 +251,7 @@ function card(p) {
 
 // A listing's `about`, as paragraphs: a blank line starts a new one and a
 // single newline is a line break. Escaped like every other string a submitter
-// wrote, and a url in it stays text — the one link a listing gets is its own.
+// wrote, and a url in it stays text — a listing's links are its own `url` and `linkedin`.
 const paragraphs = (s) => String(s).split(/\n{2,}/).map((x) => x.trim()).filter(Boolean)
   .map((x) => `<p>${esc(x).replace(/\n/g, '<br>')}</p>`).join('\n');
 
@@ -269,6 +270,7 @@ function listingLd(p) {
     ld.keywords = Array.isArray(p.tags) && p.tags.length ? p.tags.join(', ') : undefined;
     ld.license = typeof p.license === 'string' && p.license ? p.license : undefined;
   }
+  ld.sameAs = isLinkedIn(p.linkedin) ? [p.linkedin] : undefined;
   return ld;
 }
 
@@ -319,6 +321,10 @@ ${pack.image_url ? `<img class="poster" loading="lazy" src="${esc(p.poster)}" al
 <textarea id="share-link" aria-label="Public share link" rows="2" readonly>${esc(pack.share_url)}</textarea>
 <button hidden data-copy="announcement">Copy announcement</button>
 <button hidden data-copy="share-link">Copy link</button>
+<label for="linkedin-post">Or a post for LinkedIn</label>
+<textarea id="linkedin-post" rows="4">${esc(pack.linkedin_post.text)}</textarea>
+<button hidden data-copy="linkedin-post" data-copied="LinkedIn post copied.">Copy LinkedIn post</button>
+<p class="meta">LinkedIn only makes a tag of an @name you type and pick from its list, so retype ${pack.linkedin_post.tags.map((t) => `<a href="${esc(t.page)}" rel="noopener">${esc(t.text)}</a>`).join(' and ')} after pasting.</p>
 <p role="status">Only you can see your edits. Nothing posts automatically.</p>
 </section><script src="/js/launch-pack.js" defer></script>`;
 }
@@ -362,6 +368,7 @@ ${noticeBanner(p)}
 ${img ? `<img class="poster" src="${esc(img)}" alt="${esc(p.name)} — ${esc(lot.address)}, otra.city">` : ''}
 ${p.description ? `<p>${esc(p.description)}</p>` : ''}
 <p class="meta"><b>Website</b> ${href ? `<a href="${esc(href)}" ping="/api/footfall?slug=${esc(p.slug)}&amp;kind=followed">${esc(host || href)} ↗</a>` : esc(p.url || '')}</p>
+${isLinkedIn(p.linkedin) ? `<p class="meta"><b>LinkedIn</b> <a href="${esc(p.linkedin)}" rel="noopener">${esc(linkedInLabel(p.linkedin))} ↗</a></p>` : ''}
 ${liveSection(p, live)}
 <p class="meta"><b>Address</b> ${esc(lot.address)}, otra.city · <a href="/s/${esc(p.slug)}">otra.city/s/${esc(p.slug)}</a></p>
 <p class="meta"><b>Built by</b> ${esc(p.builder || 'unknown')}${p.template ? ` · shopfront by the city (${esc(p.template.id)}/${esc(p.template.variant)} v${esc(p.template.version)})` : ''}</p>

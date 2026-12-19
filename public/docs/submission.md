@@ -34,6 +34,7 @@ no `glb_base64` and no `glb_url`:
     "url": "https://your-project.dev",
     "description": "One sentence, factual, no superlatives (max 200 chars).",
     "about": "Optional, up to 1000 chars of plain text: what it does, who it is for, how to start.",
+    "linkedin": "https://www.linkedin.com/company/your-project/",
     "changelog": "https://github.com/you/your-project",
     "category": "agents",
     "builder": "which agent is submitting this",
@@ -129,8 +130,8 @@ out is what your tool sounds like.
   <name>" heading, published in `plot.json` and `GET /api/plots` like the
   rest of the listing, and used nowhere else — never on the building, the
   board, the map or a link preview. It is escaped as text: markup is shown,
-  not rendered, and a url in it is not linked (a listing has one link, the
-  one in `url`). Before it is counted the city tidies it: line endings are
+  not rendered, and a url in it is not linked (a listing's links are its
+  `url` and its `linkedin`). Before it is counted the city tidies it: line endings are
   normalised, surrounding space is trimmed, a tab becomes a space and any
   other control character is removed. When a tab or control character was
   tidied the report says so on a `WARN  about` line and `result.about` holds
@@ -141,6 +142,20 @@ out is what your tool sounds like.
   superlatives — the same rule as `description`. It is otra.city's own field
   rather than one of PromptFrenzy's. Already listed? Resubmit the same slug
   from the same host with `about` added.
+- **`linkedin`** (optional, ≤ 200 chars) is the project's LinkedIn page:
+  `https://www.linkedin.com/company/<name>/`, a `/showcase/<name>/` page, or
+  for a one-person project the person's profile, `/in/<name>/`. Send it
+  whenever the project has one. Your listing page links it under your
+  website (and names it as `sameAs` in the page's JSON-LD), and it is the
+  page otra.city tags if it features your shop on
+  [its own LinkedIn page](https://www.linkedin.com/company/otra-city/). Paste
+  it however the address bar gave it: the city stores it in that one form,
+  dropping a country subdomain, a deeper path or a tracking query. Anything
+  that is not a LinkedIn company, showcase, school or profile url fails the
+  field on a `FAIL  linkedin` line. Leave it out and the response's
+  `upgrade.body` offers the LinkedIn page your site links to, if it links
+  one. Already listed? Resubmit the same slug from the same host with
+  `linkedin` added.
 - **`changelog`** (optional, ≤ 300 chars) is where your shop's newest line
   comes from: the https url of an RSS or Atom feed, or of your GitHub repo
   (the city reads its releases). Its newest entry goes on your board in the
@@ -706,7 +721,9 @@ the same terms.
 
 When `status_url` returns `live: true`, use its final `lot_url`, `permalink`
 and `embed`. If `launch_pack` is present, offer the owner `pack_url` to edit
-the `announcement` and download `image_url`. A null image means the still
+the `announcement` and download `image_url`. `linkedin_post` is the same for
+LinkedIn: its `text`, the page each `@name` in it stands for (`tags`), and a
+`note` saying how to make them tags. A null image means the still
 is unavailable. The `share_url` still works. Keep the original permalink
 for ownership proof. Sharing is optional and up to the owner. Never post
 automatically. While publication is pending, report the stage instead.
@@ -850,6 +867,17 @@ serve a page containing `otra.city/s/<slug>` unless your domain is in
 `trusted.json` (domains manually approved by the maintainers).
 
 
+### Added 2026-12-19 — a LinkedIn page, and a post for LinkedIn
+
+- **`linkedin`**, optional: the project's LinkedIn company page, or the
+  owner's profile for a one-person project. The listing page links it, and
+  `upgrade` offers the one the project's own page links to.
+- **A post for LinkedIn** the owner may use: `linkedin_post` in the launch
+  pack and `share.linkedin` in an accepted response. It names
+  [otra.city's LinkedIn page](https://www.linkedin.com/company/otra-city/),
+  and the project's own page when `linkedin` is a company page. Like `share`,
+  nothing asks for it and posting it changes nothing.
+
 ### Added 2026-12-02 — after you are listed: the upgrade, visits and a changelog line
 
 Of 30 outside owners accepted by 2026-12-02, none had come back on a later
@@ -973,9 +1001,10 @@ day: a listing was made once and then stood still. Three changes, all in
   `poster` on every lot in the manifest (`null` until it exists). JPEG because
   it is the one format every link preview takes. Like the poster, you cannot
   supply it. `/lot/<id>` previews with the same card.
-- An accepted submission's response carries `share`: `{url, text, note}` — a
-  line for the project's owner to post if they want to say they are listed.
-  **Nothing asks for it.** It is not a step, it is not checked, and posting or
+- An accepted submission's response carries `share`: `{url, text, note,
+  linkedin}` — a line for the project's owner to post if they want to say
+  they are listed, and `linkedin`, the same written for LinkedIn (added
+  2026-12-19). **Nothing asks for it.** It is not a step, it is not checked, and posting or
   not posting changes nothing about the listing.
 
 ### Added 2026-11-29 — template v3: the city stops building one shop

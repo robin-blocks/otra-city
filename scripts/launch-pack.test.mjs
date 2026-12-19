@@ -20,6 +20,32 @@ test('only deployed, active third-party shops get a launch pack', () => {
   assert.doesNotMatch(render({ ...lot, name:'Listing withdrawn' }), /id="launch"/);
 });
 
+test('the pack offers a LinkedIn post with the same link, tagging the shop only when it has a company page', () => {
+  const plain = launchPack(lot).linkedin_post;
+  assert.ok(plain.text.startsWith('Test now has a shop at 1 Test Lane in @otra.city'));
+  assert.ok(plain.text.endsWith('https://otra.city/lot/lane-1?launch=tester'));
+  assert.deepEqual(plain.tags.map(t => t.page), ['https://www.linkedin.com/company/otra-city/']);
+  assert.match(plain.note, /^Optional/);
+
+  const company = launchPack({ ...lot, linkedin:'https://www.linkedin.com/company/test-co/' }).linkedin_post;
+  assert.ok(company.text.startsWith('@Test now has a shop'));
+  assert.deepEqual(company.tags.map(t => t.page),
+    ['https://www.linkedin.com/company/otra-city/', 'https://www.linkedin.com/company/test-co/']);
+  assert.match(company.note, /retype @otra\.city and @Test/);
+
+  // a profile is the person posting, so it is not tagged; a bad value is ignored
+  for (const linkedin of ['https://www.linkedin.com/in/someone/', 'javascript:alert(1)']) {
+    const post = launchPack({ ...lot, linkedin }).linkedin_post;
+    assert.ok(post.text.startsWith('Test now has'));
+    assert.equal(post.tags.length, 1);
+  }
+
+  const page = render({ ...lot, linkedin:'https://www.linkedin.com/company/test-co/' });
+  assert.match(page, /<textarea id="linkedin-post"[^>]*>@Test now has a shop/);
+  assert.match(page, /data-copy="linkedin-post"/);
+  assert.match(page, /href="https:\/\/www\.linkedin\.com\/company\/otra-city\/"[^>]*>@otra\.city<\/a> and <a href="https:\/\/www\.linkedin\.com\/company\/test-co\/"/);
+});
+
 test('missing still preserves sharing and announcement cannot escape its field', () => {
   const p = { ...lot, poster:null, name:'</textarea><script>alert(1)</script>' };
   assert.equal(launchPack(p).image_url,null);
@@ -27,6 +53,7 @@ test('missing still preserves sharing and announcement cannot escape its field',
   assert.match(page,/No image is available/);
   assert.match(page,/launch=tester/);
   assert.doesNotMatch(page,/download=|<\/textarea><script>/);
+  assert.match(page,/<textarea id="linkedin-post"[^>]*>&lt;\/textarea&gt;/);
 });
 
 test('distinct shops, full follow-up, separate actions and ordinary visits', () => {
