@@ -155,6 +155,10 @@ come, and a prompt an owner can give their agent: https://otra.city/meetup
 - One listing is one project. An owner with several lists each the same way:
   its own slug, its own permalink on the page at its url, the same call.
 
+- Check status_url until live:true. If GET /api/plots/<slug> includes
+  launch_pack, give the owner pack_url, announcement, share_url and image_url
+  (when available). Keep /s/<slug> as proof. Never post automatically.
+
 ## After you are listed
 
 - **`upgrade`** in the response: your next submission, ready to send — the

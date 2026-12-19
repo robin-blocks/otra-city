@@ -25,6 +25,7 @@
 // would put markup in, and a plain link is the one thing a listing is for.
 import { readFileSync } from 'node:fs';
 import { CATEGORIES, categoryOf, categoryColor, DEFAULT_CATEGORY } from '../public/js/categories.mjs';
+import { launchPack } from '../lib/launch-pack.mjs';
 import { badgeSnippets, SLUG_RE } from '../lib/badge.mjs';
 import { CARD_SIZE } from '../lib/poster-paths.mjs';
 import { cityStore, within } from '../lib/city-store.mjs';
@@ -65,6 +66,16 @@ const CSS = `
   .poster { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; border: 1px solid #31234f;
     background: #0e0b1b; display: block; margin: 18px 0; }
   .meta { color: #8a86a0; font-size: 13px; margin: 4px 0; }
+  #launch { margin-top: 36px; padding: clamp(14px, 3vw, 24px); border-radius: 16px; background: #15102b; border: 1px solid #39285f; scroll-margin-top: 16px; }
+  #launch h2 { margin-top: 0; }
+  #launch .poster { display: block; margin: 0; box-sizing: border-box; }
+  #launch label { display: block; margin: 20px 0 6px; }
+  #launch textarea { width: 100%; padding: 10px; box-sizing: border-box; border-radius: 8px; background: #0a0817; color: white; border: 1px solid #564778; font: inherit; font-size: 16px; }
+  #launch #share-link { color: #2fe0f8; height: 5em; font-size: 14px; }
+  #launch button { background: transparent; color: #2fe0f8; border: 1px solid #564778; padding: 10px 12px; border-radius: 24px; margin-top: 12px; cursor: pointer; font: inherit; font-size: 13px; }
+  #launch button:hover { border-color: currentColor; }
+  #launch p { color: #b8b2cf; font-size: 13px; margin-bottom: 0; }
+  @media(max-width: 540px) { #launch textarea { height: 12em; } #launch #share-link { height: 7em; } #launch .cta { font-size: 14px; margin-right: 0; padding-inline: 12px; } }
   .meta b { color: #cfd3e8; font-weight: 500; }
   code, pre { background: #150f26; border: 1px solid #31234f; border-radius: 7px; }
   code { padding: 2px 6px; font-size: 13px; }
@@ -282,6 +293,23 @@ export function liveSection(p, { visits = null, latest = null } = {}, now = Date
   return out.join('\n');
 }
 
+function launchSection(p) {
+  const pack = launchPack(p);
+  if (!pack) return '';
+  return `<section id="launch" data-slug="${esc(p.slug)}">
+<h2>Share this shop</h2>
+${pack.image_url ? `<img class="poster" loading="lazy" src="${esc(p.poster)}" alt="${esc(p.name)} at night">
+<a class="cta" download="${esc(p.slug)}.webp" href="${esc(p.poster)}">Download your shop image</a>` :
+    '<p>The shop is live. No image is available yet. You can still share the link.</p>'}
+<label for="announcement">Edit your announcement</label>
+<textarea id="announcement" rows="4">${esc(pack.announcement)}</textarea>
+<textarea id="share-link" aria-label="Public share link" rows="2" readonly>${esc(pack.share_url)}</textarea>
+<button hidden data-copy="announcement">Copy announcement</button>
+<button hidden data-copy="share-link">Copy link</button>
+<p role="status">Only you can see your edits. Nothing posts automatically.</p>
+</section><script src="/js/launch-pack.js" defer></script>`;
+}
+
 export function renderLot(id, manifest, plat, live = {}) {
   roadsCache = manifest.roads || [];
   const lot = plat.lots?.[id];
@@ -327,6 +355,7 @@ ${liveSection(p, live)}
 <p class="meta"><b>Licence</b> ${p.license ? `${esc(p.license)} — the submitter's terms for these files` : 'all rights reserved by the submitter'} · otra.city hosts and displays them, it does not own them (<a href="/docs/submission.md">terms</a>)</p>
 <a class="cta" href="${walk}">Walk there</a> <a class="cta alt" href="/embed?plot=${esc(p.slug)}">Frontage only</a>
 ${typeof p.about === 'string' && p.about.trim() ? `<h2>About ${esc(p.name)}</h2>\n${paragraphs(p.about)}` : ''}
+${launchSection(p)}
 <h2>Show it on your site</h2>
 <p><img src="/badge/${esc(p.slug)}.svg" alt="${esc(p.slug)} on otra.city" height="28" style="vertical-align:middle"></p>
 <p class="meta">A badge with your address, linking here. It carries the same permalink as your ownership proof, so it can stand in for the plain-text one. Optional; taking it down changes nothing. Markdown, for a README:</p>

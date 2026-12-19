@@ -59,7 +59,7 @@ export default async function handler(req, res, { store = cityStore(), manifest 
     res.statusCode = 405;
     res.setHeader('allow', 'POST');
     res.setHeader('content-type', 'application/json');
-    res.end(JSON.stringify({ error: 'POST ?slug=<slug>&kind=passed|opened|followed — the city sends these itself. ' +
+    res.end(JSON.stringify({ error: 'POST ?slug=<slug>&kind=' + KINDS.join('|') + ' — the city sends these itself. ' +
       'A shop\'s numbers are at GET https://otra.city/api/plots/<slug>' }));
     return;
   }

@@ -60,7 +60,7 @@
         "summary": "Whether a slug is free, pending or live, and where it stands",
         "parameters": [{ "name": "slug", "in": "path", "required": true, "schema": { "type": "string" } }],
         "responses": {
-          "200": { "description": "Status of the slug: exists, available, live, pending, position, lot_url, permalink, visits ({week, month, since}: people who came by in the 3D city — visits, passed, opened, followed), changelog (the newest entry shown on the board, and the refresh url)", "content": { "application/json": { "schema": { "type": "object" } } } },
+          "200": { "description": "Status of the slug: exists, available, live, pending, position, lot_url, permalink, launch_pack (when live and eligible, includes pack_url, share_url, announcement and nullable image_url for optional owner sharing), visits ({week, month, since}: people who came by in the 3D city — visits, passed, opened, followed), changelog (the newest entry shown on the board, and the refresh url)", "content": { "application/json": { "schema": { "type": "object" } } } },
           "202": { "description": "Not live yet. `stage` says why: `validating` or `deploying` (accepted, in the pipeline), or `awaiting-backlink` (held as a pending listing: `waiting_for` names the url and the permalink it needs, `expires` when the hold ends)", "content": { "application/json": { "schema": { "type": "object" } } } },
           "404": { "description": "The slug is free" }
         }
