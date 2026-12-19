@@ -1,0 +1,67 @@
+{
+  "slug": "tambola-press",
+  "name": "Tambola Press",
+  "url": "https://tambola-press.tripleflare64.chatgpt.site/",
+  "description": "Create printable or mobile Tambola tickets, host a 90-number Housie game or try a daily number challenge.",
+  "about": "Make 12 free Tambola tickets for a house party. Choose a theme and print the PDF or send each person a playable card to mark on their phone. The caller draws numbers from 1 to 90 and helps the host check claims.\n\nFor larger events, a ₹149 Party Pack includes up to 120 named tickets and individual images for sharing. A seller checks UPI payments manually. The free daily game, Tambola Sprint, gives everyone the same challenge until midnight in India.",
+  "category": "other",
+  "builder": "OpenAI Codex",
+  "pricing": "freemium",
+  "changelog": false,
+  "tags": [
+    "game",
+    "tambola",
+    "party"
+  ],
+  "tagline": "Create printable or mobile Tambola tickets",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 3,
+      "depth": 0.35
+    }
+  ],
+  "color": "#ffdc68",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "gable",
+    "pictures": "images",
+    "logo": "voxel",
+    "logo_url": "https://tambola-press.tripleflare64.chatgpt.site/brand.png",
+    "primary": "#6739da",
+    "accent": "listing",
+    "design": {
+      "massing": "gable",
+      "mirror": true,
+      "windows": "slits",
+      "scheme": "custom",
+      "neon": "corner",
+      "sign": "marquee",
+      "secondary": "tint",
+      "interior": "lounge",
+      "setback": 0,
+      "height": 3.4,
+      "offset": true,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "icon",
+      "spin": false
+    }
+  }
+}
