@@ -99,7 +99,7 @@ export function createSharedLots(scene, { live = null, logos = null } = {}) {
   // place is {x, z, yaw} and blocks is a Map of "x,y,z" -> colour code.
   const things = new Map();
   const id = (at) => (at.lot != null ? `lot:${at.lot}` : at.pile != null ? `pile:${at.pile}` : `shop:${at.shop}`);
-  let highest = [];       // the highest logo blocks, as the server lists them
+  let highest = null;     // the highest logo blocks, as the server lists them: null until it has
   const onHighest = new Set();
   let changed = null;     // the page's: new colliders after a change
   let heardLive = false;  // once the presence server has spoken, the API is not asked
@@ -236,10 +236,12 @@ export function createSharedLots(scene, { live = null, logos = null } = {}) {
     set,
     apply,
     // The highest logo blocks on the lots, each shop once: [{slug, name, lot,
-    // x, y, z, m, since}]; `onHighest(fn)` hears it now and at each change,
-    // until the function it returns is called.
+    // x, y, z, m, since}], or null until the server has said (an older server
+    // never does, and with no server there are no logo blocks to list);
+    // `onHighest(fn)` hears it once it is known and at each change, until the
+    // function it returns is called.
     get highest() { return highest; },
-    onHighest(fn) { onHighest.add(fn); fn(highest); return () => onHighest.delete(fn); },
+    onHighest(fn) { onHighest.add(fn); if (highest) fn(highest); return () => onHighest.delete(fn); },
     // The lots, piles and shops' spots: [{kind, at, name?, place, blocks}].
     get things() { return [...things.values()]; },
     thing: (at) => things.get(id(at)) || null,
