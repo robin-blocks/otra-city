@@ -1,0 +1,277 @@
+// Logo blocks (Robin, 2026-12-18): every shop has one block in its own
+// colour with its logo on it, on the pavement outside, left of the door as
+// seen from the street. Anyone can pick it up and put it on a shared lot like
+// any block; pointing at one shows the shop, with a link to its site and a
+// walk to its door. The presence server keeps where they are
+// (server/blocks.mjs); this draws them and says whose they are.
+//
+// A logo block's code is "@" and the shop's slug ("@sleepzly"). Every shop's
+// face is one tile of one texture, painted here from the city's plot index:
+// the shop's `color`, and on it its mark (`template.mark`, the rows of # and
+// . its shopfront's logo was built from) or, when it sent no logo, its
+// letters, as its shopfront's flat mark shows them. All the logo blocks in
+// the city are then one instanced mesh, one draw call, each instance reading
+// its own tile (`aTile`): the stadium's draw budget has no room for a call a
+// shop.
+import * as THREE from 'three';
+
+const TILE = 128;             // pixels a face
+const COLS = 16;              // tiles a row of the texture
+const PAD = 10;               // the face's border, in its colour, around the mark
+const SELF_LIT = 0.3;         // a little more than a plain block: a logo should read at night
+const RIM = [0.13, 0.13, 0.15];
+export const isLogo = (c) => typeof c === 'string' && c[0] === '@';
+export const slugOf = (c) => (isLogo(c) ? c.slice(1) : null);
+
+const lum = (hex) => {
+  const n = parseInt(String(hex).replace('#', '').padEnd(6, '0').slice(0, 6), 16);
+  const ch = [n >> 16, (n >> 8) & 255, n & 255].map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+};
+const okHex = (h) => (typeof h === 'string' && /^#[0-9a-f]{6}$/i.test(h) ? h : '#8c8994');
+// a shop's letters, as its shopfront's flat mark has them (lib/template-atlas.mjs)
+const lettersOf = (name) => (name || '?').split(/\s+/).filter(Boolean).map((s) => s[0]).join('').slice(0, 3).toUpperCase() || '?';
+// a mark worth drawing: a shape, not a smear (a wide wordmark voxelised into
+// a 22 x 10 grid can come out as one line of dots)
+const goodMark = (rows) => Array.isArray(rows) && rows.length >= 3 &&
+  rows.filter((r) => typeof r === 'string' && r.includes('#')).length >= 3;
+const hostOf = (url) => { try { return new URL(url).host.replace(/^www\./, ''); } catch { return ''; } };
+
+// `lots` is the city's plot index (street.manifest.lots).
+export function createLogoBlocks(lots = []) {
+  const shops = new Map();
+  for (const l of lots) {
+    if (l?.type !== 'shop' || !l.slug) continue;
+    shops.set(l.slug, {
+      slug: l.slug, name: l.name || l.slug, tagline: l.tagline || '', url: l.url || '', host: hostOf(l.url),
+      address: l.address || '', hex: okHex(l.color), mark: goodMark(l.template?.mark) ? l.template.mark : null,
+      lot: l,
+    });
+  }
+  // tile 0 is for a shop the city no longer lists: grey, a question mark
+  const order = ['', ...shops.keys()];
+  const tileIndex = new Map(order.map((s, i) => [s, i]));
+  const rows = Math.ceil(order.length / COLS);
+  const canvas = document.createElement('canvas');
+  canvas.width = COLS * TILE;
+  canvas.height = rows * TILE;
+  const ctx = canvas.getContext('2d');
+  order.forEach((slug, i) => paint(ctx, (i % COLS) * TILE, Math.floor(i / COLS) * TILE, shops.get(slug)));
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  texture.flipY = false;   // tile (u, v) counts from the top left, as painted
+  const tileSize = new THREE.Vector2(1 / COLS, 1 / rows);
+  const tileOf = (slug) => {
+    const i = tileIndex.get(slug) ?? 0;
+    return [(i % COLS) / COLS, Math.floor(i / COLS) / rows];
+  };
+
+  // One material for every logo block: the tile its instance reads (aTile,
+  // the tile's top-left corner), a faint glow in the face's own colours, and
+  // the same light rim at its edges as every block (js/shared-lot.js).
+  const material = new THREE.MeshStandardMaterial({ map: texture, emissive: 0xffffff, emissiveIntensity: SELF_LIT, roughness: 0.8 });
+  material.onBeforeCompile = (shader) => {
+    const f = shader.fragmentShader, v = shader.vertexShader;
+    if (!f.includes('#include <emissivemap_fragment>') || !v.includes('#include <uv_vertex>')) {
+      console.warn('otra.city logo blocks: shader chunks moved; logo blocks show the whole texture');
+      return;
+    }
+    shader.uniforms.uTileSize = { value: tileSize };
+    shader.vertexShader = 'attribute vec2 aTile;\nuniform vec2 uTileSize;\nvarying vec2 vFaceUv;\n' + v.replace('#include <uv_vertex>',
+      // a box's faces each run 0..1 with v up; the texture's tiles run down
+      '#include <uv_vertex>\n\tvFaceUv = uv;\n\tvMapUv = aTile + vec2(uv.x, 1.0 - uv.y) * uTileSize;');
+    shader.fragmentShader = 'varying vec2 vFaceUv;\n' + f.replace('#include <emissivemap_fragment>',
+      '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance *= diffuseColor.rgb;' +
+      `\n\tfloat rimAt = max(abs(vFaceUv.x - 0.5), abs(vFaceUv.y - 0.5)) * 2.0;` +
+      `\n\ttotalEmissiveRadiance += vec3(${RIM.join(', ')}) * smoothstep(0.82, 0.95, rimAt);`);
+  };
+  material.customProgramCacheKey = () => 'otra-city-logo-block';
+
+  // one block's geometry with every instance's tile: for a lot's blocks, or
+  // the one in someone's hands
+  function geometryFor(slugs, size = 0.5) {
+    const g = new THREE.BoxGeometry(size, size, size);
+    const tiles = new Float32Array(slugs.length * 2);
+    slugs.forEach((s, i) => { const [u, v] = tileOf(s); tiles[i * 2] = u; tiles[i * 2 + 1] = v; });
+    g.setAttribute('aTile', new THREE.InstancedBufferAttribute(tiles, 2));
+    return g;
+  }
+
+  const swatches = new Map();
+  // a shop's face as an image, for the line and the card
+  function swatch(slug) {
+    if (!swatches.has(slug)) {
+      const c = document.createElement('canvas');
+      c.width = c.height = 48;
+      const i = tileIndex.get(slug) ?? 0;
+      c.getContext('2d').drawImage(canvas, (i % COLS) * TILE, Math.floor(i / COLS) * TILE, TILE, TILE, 0, 0, 48, 48);
+      swatches.set(slug, c.toDataURL());
+    }
+    return swatches.get(slug);
+  }
+
+  return {
+    material,
+    geometryFor,
+    tileOf,
+    swatch,
+    info: (slug) => shops.get(slug) || null,
+    hex: (c) => shops.get(slugOf(c) ?? c)?.hex || '#8c8994',
+    // "Sleepzly logo", for "a Sleepzly logo block"
+    nameOf: (c) => `${shops.get(slugOf(c))?.name || 'a closed shop\'s'} logo`,
+    get count() { return shops.size; },
+  };
+}
+
+// One face: the shop's colour, its mark or its letters in whichever of
+// near-white or near-black reads on it, and a thin darker border so a face
+// reads as a block's face from across the street.
+function paint(ctx, x, y, shop) {
+  const hex = shop?.hex || '#8c8994';
+  ctx.fillStyle = hex;
+  ctx.fillRect(x, y, TILE, TILE);
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.28)';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(x + 3, y + 3, TILE - 6, TILE - 6);
+  const ink = lum(hex) > 0.42 ? '#17151f' : '#fbfaf6';
+  ctx.fillStyle = ink;
+  const inner = TILE - PAD * 2 - 8;
+  if (shop?.mark) {
+    const rows = shop.mark.length;
+    const cols = Math.max(...shop.mark.map((r) => r.length));
+    const cell = inner / Math.max(rows, cols);
+    const ox = x + (TILE - cols * cell) / 2;
+    const oy = y + (TILE - rows * cell) / 2;
+    shop.mark.forEach((r, gy) => {
+      for (let gx = 0; gx < r.length; gx++) {
+        if (r[gx] === '#') ctx.fillRect(Math.floor(ox + gx * cell), Math.floor(oy + gy * cell), Math.ceil(cell), Math.ceil(cell));
+      }
+    });
+    return;
+  }
+  const text = shop ? lettersOf(shop.name) : '?';
+  let size = text.length === 1 ? 84 : text.length === 2 ? 66 : 48;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  do {
+    ctx.font = `800 ${size}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+    size -= 4;
+  } while (ctx.measureText(text).width > inner && size > 16);
+  ctx.fillText(text, x + TILE / 2, y + TILE / 2 + 4);
+}
+
+// --- the highest ------------------------------------------------------------------
+// The highest logo blocks on the shared lots, each shop once (Robin,
+// 2026-12-18: "some sort of incentive to build and place your logo block as
+// high as possible"), as the line the map and the "?" panel show:
+// "1 Sleepzly 7.5 m · 2 AICost 4 m · 3 Naizi 0.5 m". Heights are the top
+// of the block, from the lot's ground.
+export function highestText(list) {
+  if (!Array.isArray(list) || !list.length) return 'none yet: carry a shop\'s logo block from outside it and build it up on a shared lot';
+  return list.map((h, i) => `${i + 1} ${h.name || h.slug} ${+(h.m ?? (h.y + 1) / 2).toFixed(1)} m`).join(' · ');
+}
+export const highestTitle = (list) => (Array.isArray(list) ? list : [])
+  .map((h, i) => `${i + 1}. ${h.name || h.slug}: layer ${h.y + 1} of 24 on Shared Lot ${h.lot}`).join('\n');
+
+// --- the card -------------------------------------------------------------------
+// Pointing at a logo block shows whose it is: the shop's name and tagline,
+// where it is, a link to its site (a followed link, counted in its footfall)
+// and a walk to its door. The card waits for the pointer to come to it; it
+// goes when the pointer has been on neither the block nor the card for a
+// moment. On a touch screen, a tap on a logo block shows it for a while.
+const CARD_CSS = `
+#logocard { position: fixed; z-index: 30; width: 260px; max-width: calc(100vw - 16px); padding: 10px 12px; border-radius: 10px;
+  background: rgba(10, 8, 23, .94); border: 1px solid #31234f; color: #e6e9f5; font: 13px/1.35 system-ui, -apple-system, sans-serif;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .45); }
+#logocard[hidden] { display: none; }
+#logocard .head { display: flex; gap: 10px; align-items: center; }
+#logocard img { width: 40px; height: 40px; border-radius: 6px; flex: none; image-rendering: pixelated; }
+#logocard .name { font-weight: 700; font-size: 14px; }
+#logocard .where { color: #8a86a0; font-size: 12px; }
+#logocard .tag { margin: 8px 0 0; color: #cfd3e8; }
+#logocard .acts { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+#logocard a, #logocard button { font: 600 12px system-ui, -apple-system, sans-serif; padding: 6px 10px; border-radius: 7px; cursor: pointer;
+  text-decoration: none; border: 1px solid #2fe0f8; }
+#logocard a { background: #2fe0f8; color: #0a0817; }
+#logocard button { background: transparent; color: #2fe0f8; }
+#logocard button[hidden] { display: none; }
+`;
+
+// `visit(slug)` counts a followed link (the anchor opens it); `walk(slug)`
+// walks to the shop's door and is true if it set off.
+export function createLogoCard({ logos, visit = () => {}, walk = () => false }) {
+  const style = document.createElement('style');
+  style.textContent = CARD_CSS;
+  document.head.appendChild(style);
+  const card = document.createElement('div');
+  card.id = 'logocard';
+  card.hidden = true;
+  card.setAttribute('role', 'dialog');
+  card.innerHTML = '<div class="head"><img alt=""><div><div class="name"></div><div class="where"></div></div></div>' +
+    '<p class="tag"></p><div class="acts"><a target="_blank" rel="noopener"></a><button type="button">Walk to the shop</button></div>';
+  document.body.appendChild(card);
+  const img = card.querySelector('img');
+  const nameEl = card.querySelector('.name');
+  const whereEl = card.querySelector('.where');
+  const tagEl = card.querySelector('.tag');
+  const link = card.querySelector('a');
+  const walkBtn = card.querySelector('button');
+  let slug = null;
+  let over = false;   // the pointer is on the card
+  let hideAt = 0;
+  let timer = null;
+
+  link.addEventListener('click', () => { if (slug) visit(slug); });
+  walkBtn.addEventListener('click', () => { if (slug && walk(slug)) hide(); });
+  card.addEventListener('pointerenter', () => { over = true; });
+  card.addEventListener('pointerleave', () => { over = false; hideSoon(); });
+
+  function show(s, cx, cy, { atShop = false, ms = 0 } = {}) {
+    const info = logos.info(s);
+    clearTimeout(timer);
+    timer = null;
+    if (!info) { hide(); return; }
+    if (slug !== s) {
+      slug = s;
+      img.src = logos.swatch(s);
+      nameEl.textContent = info.name;
+      whereEl.textContent = info.address ? `${info.address}${atShop ? ' · its logo block' : ''}` : '';
+      tagEl.textContent = info.tagline;
+      tagEl.hidden = !info.tagline;
+      link.href = info.url;
+      link.textContent = `Visit ${info.host || 'their site'} ↗`;
+      link.hidden = !info.url;
+      walkBtn.hidden = atShop;
+    }
+    walkBtn.hidden = atShop;
+    if (card.hidden) {
+      // beside the pointer, a short move away, and inside the window
+      card.hidden = false;
+      const w = card.offsetWidth, h = card.offsetHeight;
+      const left = cx + 18 + w > innerWidth - 8 ? cx - 18 - w : cx + 18;
+      const top = Math.min(Math.max(8, cy - h / 2), innerHeight - h - 8);
+      card.style.left = `${Math.max(8, left)}px`;
+      card.style.top = `${top}px`;
+    }
+    if (ms) timer = setTimeout(hide, ms);
+  }
+  // the pointer has left the block: the card goes in a moment, unless the
+  // pointer is on its way to it
+  function hideSoon(ms = 700) {
+    if (card.hidden || timer) return;
+    timer = setTimeout(() => { timer = null; if (!over) hide(); }, ms);
+  }
+  function hide() {
+    clearTimeout(timer);
+    timer = null;
+    card.hidden = true;
+    slug = null;
+  }
+  return {
+    show, hideSoon, hide,
+    get slug() { return card.hidden ? null : slug; },
+    get el() { return card; },
+  };
+}

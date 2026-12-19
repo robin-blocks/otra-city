@@ -536,6 +536,8 @@ export async function buildListing(plot, { fetchMeta = true, fetchImage = fetchA
     pictures: source,
     logo: t.logo ? 'voxel' : 'monogram',
     ...(logoUrl ? { logo_url: logoUrl } : {}),
+    // the mark as rows of # and ., for the shop's logo block (js/logo-blocks.js)
+    ...(t.logo?.mark ? { mark: t.logo.mark } : {}),
     ...(colors.primary ? { primary: colors.primary } : {}),
     accent: colors.accent ? 'listing' : 'city',
     design: t.design,

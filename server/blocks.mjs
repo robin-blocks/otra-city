@@ -24,6 +24,18 @@
 // seen from the street, y 0-23 up, z 0-19 from the back of the lot to the
 // street edge, in 0.5 m blocks; grid (x, y, z) sits at lot-local
 // (-4.75 + x/2, 0.25 + y/2, -4.75 + z/2), turned by the lot's yaw like a plot.
+//
+// Logo blocks (Robin, 2026-12-18): every shop has one block in its own
+// colour with its logo on it, on the pavement outside, left of the door as
+// seen from the street (the info board is on the right). Anyone may pick it
+// up and put it on a lot like any block. Once one of a shop's logo blocks
+// is put on a lot, the shop puts out another RESTOCK_MS later, if its spot
+// is still empty then. A logo block never goes on a pile: put on its own
+// shop's spot it goes back to the shop (into the shop, when there is one
+// there already), and someone who leaves the city carrying one takes it
+// home. A logo block's code is "@" and the shop's slug ("@sleepzly"); the
+// eight colours are single letters. A shop's spot is a one-cell grid,
+// (0, 0, 0), at {shop: slug}.
 import { appendFileSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { randomInt } from 'node:crypto';
 import { join } from 'node:path';
@@ -39,6 +51,20 @@ export const COLOUR_NAMES = {
   W: 'white', R: 'red', K: 'black', G: 'grey', S: 'brown', B: 'blue', N: 'green', Y: 'lamp yellow',
 };
 const CODES = Object.keys(COLOUR_NAMES);
+
+// Logo blocks: where a shop's stands, in lot metres (the info board, BOARD_LOCAL
+// in public/js/city-map.mjs, is at [3.4, 5.45]: this is its mirror, clear of
+// the 3 m door at x = 0), and how long a shop takes to put out another.
+export const SHOP_SPOT = { lx: -3.4, lz: 5.45 };
+export const SPOT_Y = 0.3;          // the pavement's top (PAVE_H in public/js/roads.js)
+export const HIGHEST_N = 3;         // the highest logo blocks the city lists (Robin, 2026-12-18)
+export const RESTOCK_MS = 10 * 60e3;
+const RESTOCK_EVERY_MS = 15e3;
+export const isLogo = (c) => typeof c === 'string' && /^@[a-z0-9][a-z0-9-]{0,79}$/.test(c);
+export const logoOf = (slug) => `@${slug}`;
+export const shopOf = (c) => (isLogo(c) ? c.slice(1) : null);
+export const isCode = (c) => CODES.includes(c) || isLogo(c);
+const shopCellOk = (x, y, z) => x === 0 && y === 0 && z === 0;
 
 // The piles: a stepped heap of 56 blocks, 6 x 6 at the bottom, 4 x 4, then
 // 2 x 2 on top, on open ground beside each lot at the boulevard's west end.
@@ -66,8 +92,9 @@ function toWorld(place, lx, ly, lz) {
   return [place.x + lx * c + lz * s, ly, place.z - lx * s + lz * c];
 }
 export function cellCentre(kind, place, x, y, z) {
-  const half = kind === 'lot' ? 5 : (PILE.w * BLOCK_M) / 2;
-  return toWorld(place, -half + BLOCK_M / 2 + x * BLOCK_M, BLOCK_M / 2 + y * BLOCK_M, -half + BLOCK_M / 2 + z * BLOCK_M);
+  const half = kind === 'lot' ? 5 : kind === 'shop' ? BLOCK_M / 2 : (PILE.w * BLOCK_M) / 2;
+  const base = kind === 'shop' ? SPOT_Y : 0;
+  return toWorld(place, -half + BLOCK_M / 2 + x * BLOCK_M, base + BLOCK_M / 2 + y * BLOCK_M, -half + BLOCK_M / 2 + z * BLOCK_M);
 }
 
 // Distance from someone's hands to the nearest point of a block.
@@ -83,8 +110,18 @@ export function reachTo(p, centre) {
 }
 
 export function createBuilding({ dir = '', now = () => Date.now(), log = console.log } = {}) {
-  const lots = new Map(LOTS.map(({ n }) => [n, { n, place: null, blocks: new Map() }]));
+  // a lot's `since`: when each logo block on it was put where it is (ms),
+  // so the highest are listed first come, first listed
+  const lots = new Map(LOTS.map(({ n }) => [n, { n, place: null, blocks: new Map(), since: new Map() }]));
   const piles = new Map(PILES.map((p) => [p.id, { ...p, blocks: new Map() }]));
+  // slug -> { slug, name, place: the spot's {x, z, yaw} or null until the
+  // city's plot index is read, blocks: its one cell, due: when it puts out
+  // another (ms) or null }
+  const shops = new Map();
+  const shopName = (slug) => shops.get(slug)?.name || slug;
+  // what a block is called: "red", "Sleepzly logo"; with its article
+  const nameOf = (c) => (isLogo(c) ? `${shopName(shopOf(c))} logo` : COLOUR_NAMES[c] || 'odd');
+  const aOf = (c) => `${/^[aeiou]/i.test(nameOf(c)) ? 'an' : 'a'} ${nameOf(c)}`;
 
   // --- kept state ---------------------------------------------------------------
   const statePath = dir ? join(dir, 'state.json') : '';
@@ -95,11 +132,23 @@ export function createBuilding({ dir = '', now = () => Date.now(), log = console
       const s = JSON.parse(readFileSync(statePath, 'utf8'));
       for (const [n, l] of Object.entries(s.lots || {})) {
         const lot = lots.get(Number(n));
-        if (lot) lot.blocks = new Map(Object.entries(l.blocks || {}).filter(([k, c]) => lotCellOk(...unkey(k)) && CODES.includes(c)));
+        if (!lot) continue;
+        lot.blocks = new Map(Object.entries(l.blocks || {}).filter(([k, c]) => lotCellOk(...unkey(k)) && isCode(c)));
+        lot.since = new Map(Object.entries(l.since || {}).filter(([k, t]) => isLogo(lot.blocks.get(k)) && Number.isFinite(t)));
+        for (const [k, c] of lot.blocks) if (isLogo(c) && !lot.since.has(k)) lot.since.set(k, 0);
       }
       for (const [id, p] of Object.entries(s.piles || {})) {
         const pile = piles.get(id);
         if (pile) pile.blocks = new Map(Object.entries(p.blocks || {}).filter(([k, c]) => pileCellOk(...unkey(k)) && CODES.includes(c)));
+      }
+      // A spot left empty with nothing due was emptied by someone still
+      // carrying its block when the server stopped: that block went with
+      // them, so the shop puts out another in its own time.
+      for (const [slug, sh] of Object.entries(s.shops || {})) {
+        if (!isLogo(logoOf(slug))) continue;
+        const blocks = new Map(Object.entries(sh.blocks || {}).filter(([k, c]) => shopCellOk(...unkey(k)) && c === logoOf(slug)));
+        shops.set(slug, { slug, name: sh.name || slug, place: null, blocks,
+          due: Number.isFinite(sh.due) ? sh.due : blocks.size ? null : now() + RESTOCK_MS });
       }
       return true;
     } catch (e) {
@@ -113,8 +162,9 @@ export function createBuilding({ dir = '', now = () => Date.now(), log = console
     {
       const s = {
         version: 1, at: new Date(now()).toISOString(),
-        lots: Object.fromEntries([...lots].map(([n, l]) => [n, { blocks: Object.fromEntries(l.blocks) }])),
+        lots: Object.fromEntries([...lots].map(([n, l]) => [n, { blocks: Object.fromEntries(l.blocks), since: Object.fromEntries(l.since) }])),
         piles: Object.fromEntries([...piles].map(([id, p]) => [id, { blocks: Object.fromEntries(p.blocks) }])),
+        shops: Object.fromEntries([...shops].map(([slug, sh]) => [slug, { name: sh.name, blocks: Object.fromEntries(sh.blocks), due: sh.due }])),
       };
       try {
         mkdirSync(dir, { recursive: true });
@@ -138,7 +188,8 @@ export function createBuilding({ dir = '', now = () => Date.now(), log = console
       keptDay = day;
       if (line.act !== 'here') {
         const s = snapshot();
-        keep({ at: line.at, act: 'here', lots: s.lots.map(({ n, blocks }) => ({ n, blocks })), piles: s.piles.map(({ id, blocks }) => ({ id, blocks })) });
+        keep({ at: line.at, act: 'here', lots: s.lots.map(({ n, blocks }) => ({ n, blocks })), piles: s.piles.map(({ id, blocks }) => ({ id, blocks })),
+          shops: s.shops.map(({ slug, blocks }) => ({ slug, blocks })) });
       }
     }
     const json = JSON.stringify(line);
@@ -181,14 +232,77 @@ export function createBuilding({ dir = '', now = () => Date.now(), log = console
   const refilling = setInterval(() => { const ch = refill(); if (ch.length) onRefill?.(ch); }, REFILL_MS);
   refilling.unref?.();
 
+  // --- shops' logo blocks --------------------------------------------------------
+  // A shop puts out a logo block on its spot: when it first comes to the
+  // city, and RESTOCK_MS after one of its logo blocks went onto a lot, if
+  // the spot is still empty then (one back on it since, and it needs none).
+  function stock(sh, why) {
+    const c = logoOf(sh.slug);
+    sh.blocks.set(key(0, 0, 0), c);
+    sh.due = null;
+    keep({ at: new Date(now()).toISOString(), act: 'stock', where: { shop: sh.slug }, x: 0, y: 0, z: 0, c, why });
+    save();
+    return { at: { shop: sh.slug }, x: 0, y: 0, z: 0, c };
+  }
+  function restock() {
+    const t = now();
+    const changes = [];
+    for (const sh of shops.values()) {
+      if (sh.due == null || sh.due > t || !sh.place) continue;
+      if (sh.blocks.size) { sh.due = null; save(); continue; }
+      changes.push(stock(sh, 'restock'));
+    }
+    return changes;
+  }
+  const restocking = setInterval(() => { const ch = restock(); if (ch.length) onRefill?.(ch); }, RESTOCK_EVERY_MS);
+  restocking.unref?.();
+
   // --- where things are -----------------------------------------------------------
-  // The lots' places come from the city's plot index, read by the presence
-  // server with the listings: [{slug, x, z, yaw}].
+  // The lots' places, and the shops, come from the city's plot index, read by
+  // the presence server with the listings: [{slug, type, name, x, z, yaw}].
+  // Every shop there has a spot; a shop new to the city puts its logo block
+  // out at once. A shop gone from the index takes its spot (and the block on
+  // it) away; its logo blocks on the lots stay. Returns {moved, changes}:
+  // whether any place changed (pages need everything again) and the blocks
+  // that came or went.
+  const samePlace = (a, b) => !!a && !!b && a.x === b.x && a.z === b.z && a.yaw === b.yaw;
   function setPlaces(manifestLots) {
+    let moved = false;
+    const changes = [];
     for (const { n, plot } of LOTS) {
       const p = manifestLots.find((l) => l.slug === plot);
-      if (p && Number.isFinite(p.x) && Number.isFinite(p.z)) lots.get(n).place = { x: p.x, z: p.z, yaw: p.yaw || 0 };
+      if (p && Number.isFinite(p.x) && Number.isFinite(p.z)) {
+        const place = { x: p.x, z: p.z, yaw: p.yaw || 0 };
+        if (!samePlace(place, lots.get(n).place)) moved = true;
+        lots.get(n).place = place;
+      }
     }
+    const listed = manifestLots.filter((l) => l?.type === 'shop' && isLogo(logoOf(l.slug || '')) &&
+      Number.isFinite(l.x) && Number.isFinite(l.z));
+    if (!listed.length) return { moved, changes };   // a city with no shops is a misread index
+    const seen = new Set();
+    for (const l of listed) {
+      seen.add(l.slug);
+      const yaw = l.yaw || 0;
+      const [x, , z] = toWorld({ x: l.x, z: l.z, yaw }, SHOP_SPOT.lx, 0, SHOP_SPOT.lz);
+      const place = { x: Math.round(x * 1e4) / 1e4, z: Math.round(z * 1e4) / 1e4, yaw };
+      let sh = shops.get(l.slug);
+      const isNew = !sh;
+      if (isNew) { sh = { slug: l.slug, name: l.name || l.slug, place: null, blocks: new Map(), due: null }; shops.set(l.slug, sh); }
+      if (!samePlace(place, sh.place)) moved = true;
+      sh.place = place;
+      if (l.name && sh.name !== l.name) { sh.name = l.name; moved = true; save(); }
+      if (isNew) changes.push(stock(sh, 'new'));
+    }
+    for (const [slug, sh] of [...shops]) {
+      if (seen.has(slug)) continue;
+      shops.delete(slug);
+      moved = true;
+      keep({ at: new Date(now()).toISOString(), act: 'gone', where: { shop: slug } });
+      if (sh.blocks.size) changes.push({ at: { shop: slug }, x: 0, y: 0, z: 0, c: null });
+      save();
+    }
+    return { moved, changes };
   }
   function spot(at) {
     if (at && Number.isInteger(at.lot) && lots.has(at.lot)) {
@@ -199,9 +313,13 @@ export function createBuilding({ dir = '', now = () => Date.now(), log = console
       const pile = piles.get(at.pile);
       return { kind: 'pile', thing: pile, place: pile, ok: pileCellOk, name: 'the pile' };
     }
+    if (at && typeof at.shop === 'string' && shops.has(at.shop)) {
+      const sh = shops.get(at.shop);
+      return sh.place ? { kind: 'shop', thing: sh, place: sh.place, ok: shopCellOk, name: `the pavement outside ${sh.name}` } : null;
+    }
     return null;
   }
-  const atOf = (s) => (s.kind === 'lot' ? { lot: s.thing.n } : { pile: s.thing.id });
+  const atOf = (s) => (s.kind === 'lot' ? { lot: s.thing.n } : s.kind === 'shop' ? { shop: s.thing.slug } : { pile: s.thing.id });
 
   // Every block still rests on the ground, through the blocks it touches, if
   // `gone` were taken away.
@@ -253,19 +371,20 @@ export function createBuilding({ dir = '', now = () => Date.now(), log = console
     if (r.why) return { ok: false, why: r.why };
     const { s, k } = r;
     const { x, y, z } = msg;
-    if (me.hold) return { ok: false, why: `your hands are full: you carry a ${COLOUR_NAMES[me.hold]} block` };
+    if (me.hold) return { ok: false, why: `your hands are full: you carry ${aOf(me.hold)} block` };
     const c = s.thing.blocks.get(k);
     if (!c) return { ok: false, why: 'there is no block there' };
     if (s.thing.blocks.has(key(x, y + 1, z))) return { ok: false, why: 'another block sits on it' };
     if (s.kind === 'lot' && !allRest(s.thing.blocks, k)) return { ok: false, why: 'blocks would be left hanging in the air without it' };
     s.thing.blocks.delete(k);
+    s.thing.since?.delete(k);
     me.hold = c;
     me.holdFrom = s.kind === 'pile' ? s.thing.id : null;
     const at = new Date(now()).toISOString();
     keep({ at, act: 'take', who: who(me), where: atOf(s), x, y, z, c });
     save();
     return { ok: true, change: { at: atOf(s), x, y, z, c: null }, c,
-      said: `picked up a ${COLOUR_NAMES[c]} block from ${s.name}` };
+      said: `picked up ${aOf(c)} block from ${s.name}` };
   }
 
   function put(me, msg, people = []) {
@@ -274,6 +393,25 @@ export function createBuilding({ dir = '', now = () => Date.now(), log = console
     const { s, k, centre } = r;
     const { x, y, z } = msg;
     if (!me.hold) return { ok: false, why: 'your hands are empty: pick up a block first' };
+    const held = me.hold;
+    if (isLogo(held) && s.kind === 'pile') {
+      return { ok: false, why: `a logo block goes on a lot, or back to its shop (${shopName(shopOf(held))}), not on a pile` };
+    }
+    if (s.kind === 'shop') {
+      const sh = s.thing;
+      if (held !== logoOf(sh.slug)) {
+        return { ok: false, why: isLogo(held)
+          ? `that spot is ${sh.name}'s: ${aOf(held)} block goes back to ${shopName(shopOf(held))}, or on a lot`
+          : `that spot is for ${sh.name}'s logo block: put ${aOf(held)} block on a lot or a pile` };
+      }
+      // one out already: this one goes back into the shop
+      if (sh.blocks.has(k)) {
+        me.hold = null;
+        me.holdFrom = null;
+        keep({ at: new Date(now()).toISOString(), act: 'home', who: who(me), where: atOf(s), c: held });
+        return { ok: true, change: null, said: `took the ${sh.name} logo block back into ${sh.name}: it has one out already` };
+      }
+    }
     if (s.thing.blocks.has(k)) return { ok: false, why: 'there is a block there already' };
     const below = y > 0 ? s.thing.blocks.get(key(x, y - 1, z)) : null;
     const beside = FACES.map(([dx, dy, dz]) => s.thing.blocks.get(key(x + dx, y + dy, z + dz))).find(Boolean);
@@ -295,9 +433,19 @@ export function createBuilding({ dir = '', now = () => Date.now(), log = console
     me.holdFrom = null;
     const at = new Date(now()).toISOString();
     keep({ at, act: 'put', who: who(me), where: atOf(s), x, y, z, c });
+    if (s.kind === 'shop') {
+      s.thing.due = null;
+      save();
+      return { ok: true, change: { at: atOf(s), x, y, z, c }, said: `put the ${s.thing.name} logo block back outside ${s.thing.name}` };
+    }
+    // a logo block on a lot: its shop puts out another in a while, if its
+    // spot is empty then
+    if (s.kind === 'lot' && isLogo(c)) s.thing.since.set(k, now());
+    const sh = s.kind === 'lot' ? shops.get(shopOf(c)) : null;
+    if (sh && !sh.blocks.size && sh.due == null) sh.due = now() + RESTOCK_MS;
     save();
-    const how = y === 0 ? 'on the ground' : below ? `on a ${COLOUR_NAMES[below]} block` : `against a ${COLOUR_NAMES[beside]} block`;
-    return { ok: true, change: { at: atOf(s), x, y, z, c }, said: `put a ${COLOUR_NAMES[c]} block ${how}, on ${s.name}` };
+    const how = y === 0 ? 'on the ground' : below ? `on ${aOf(below)} block` : `against ${aOf(beside)} block`;
+    return { ok: true, change: { at: atOf(s), x, y, z, c }, said: `put ${aOf(c)} block ${how}, on ${s.name}` };
   }
 
   // Someone who leaves with a block in their hands: it goes back on a pile
@@ -306,6 +454,19 @@ export function createBuilding({ dir = '', now = () => Date.now(), log = console
     if (!me?.hold) return null;
     const c = me.hold;
     me.hold = null;
+    // a logo block goes home: onto its shop's spot, or into the shop when
+    // there is one out already
+    if (isLogo(c)) {
+      const sh = shops.get(shopOf(c));
+      const at = new Date(now()).toISOString();
+      if (!sh) { keep({ at, act: 'lost', who: who(me), c }); return null; }
+      if (sh.blocks.size || !sh.place) { keep({ at, act: 'home', who: who(me), where: { shop: sh.slug }, c }); return null; }
+      sh.blocks.set(key(0, 0, 0), c);
+      sh.due = null;
+      keep({ at, act: 'return', who: who(me), where: { shop: sh.slug }, x: 0, y: 0, z: 0, c });
+      save();
+      return { at: { shop: sh.slug }, x: 0, y: 0, z: 0, c };
+    }
     const order = [...piles.values()].sort((a, b) => (b.id === me.holdFrom) - (a.id === me.holdFrom));
     for (const pile of order) {
       for (const [x, y, z] of pileCells) {
@@ -321,6 +482,29 @@ export function createBuilding({ dir = '', now = () => Date.now(), log = console
     return null;
   }
 
+  // The highest logo blocks on the lots (Robin, 2026-12-18: "some sort of
+  // incentive to build and place your logo block as high as possible"):
+  // each shop once, at its highest block, highest first; at the same
+  // height, the one put there first. y is the layer, 0 on the ground; `m`
+  // is the height of its top in metres.
+  function highest(n = HIGHEST_N) {
+    const best = new Map();
+    for (const lot of lots.values()) {
+      for (const [k, c] of lot.blocks) {
+        if (!isLogo(c)) continue;
+        const [x, y, z] = unkey(k);
+        const since = lot.since.get(k) ?? 0;
+        const slug = shopOf(c);
+        const b = best.get(slug);
+        if (!b || y > b.y || (y === b.y && since < b.since)) best.set(slug, { slug, lot: lot.n, x, y, z, since });
+      }
+    }
+    return [...best.values()]
+      .sort((a, b) => b.y - a.y || a.since - b.since || (a.slug < b.slug ? -1 : 1))
+      .slice(0, n)
+      .map((b) => ({ ...b, name: shopName(b.slug), m: (b.y + 1) * BLOCK_M, since: b.since ? new Date(b.since).toISOString() : null }));
+  }
+
   // Everything as it stands, for a page arriving in the city and for the
   // read-only HTTP view.
   function snapshot() {
@@ -328,13 +512,18 @@ export function createBuilding({ dir = '', now = () => Date.now(), log = console
       reach: REACH_M,
       lots: [...lots.values()].map((l) => ({ n: l.n, place: l.place, blocks: [...l.blocks].map(([k, c]) => [...unkey(k), c]) })),
       piles: [...piles.values()].map((p) => ({ id: p.id, name: p.name, x: p.x, z: p.z, yaw: p.yaw, blocks: [...p.blocks].map(([k, c]) => [...unkey(k), c]) })),
+      // each shop's spot: where it is, its logo block if it is there, and
+      // when the shop puts out another if it is not
+      shops: [...shops.values()].map((sh) => ({ slug: sh.slug, name: sh.name, ...(sh.place || { x: null, z: null, yaw: 0 }),
+        blocks: [...sh.blocks].map(([k, c]) => [...unkey(k), c]), restock_at: sh.due ? new Date(sh.due).toISOString() : null })),
+      highest: highest(),
     };
   }
 
   return {
-    setPlaces, take, put, letGo, snapshot, refill,
+    setPlaces, take, put, letGo, snapshot, refill, restock, highest,
     onRefill: (fn) => { onRefill = fn; },
     flush() { if (dirty) write(); },
-    stop() { clearInterval(refilling); clearTimeout(dirty); },
+    stop() { clearInterval(refilling); clearInterval(restocking); clearTimeout(dirty); },
   };
 }

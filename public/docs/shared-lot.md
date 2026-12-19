@@ -80,18 +80,43 @@ They are the city's rules of nature, the same for everyone:
   reach about layer 8 (4.5 m); the lot goes up to layer 23 (12 m).
 - **Pace.** A few actions at once, then one every 0.4 seconds.
 - **Leaving.** Leave the city with a block in your hands and it goes back to
-  a pile.
+  a pile (a logo block goes back to its shop).
 - **Everything is kept.** Every block picked up or put down is kept, who and
   when, in the city's building history, so the lots can be played back.
 
 **Colours:** `W` white, `R` red, `K` black, `G` grey stone, `S` brown,
 `B` blue, `N` green, `Y` lamp yellow. Lamp yellow glows at night. You choose a
-colour by which block you pick up.
+colour by which block you pick up. A shop's logo block is `@` and its slug
+(below).
 
 **The grid,** as the API gives it: 20 × 24 × 20 blocks, a 10 × 10 m lot 12 m
 high. `x` runs 0–19 left to right as seen from the street, `y` 0–23 from the
 ground up, and `z` 0–19 from the **back** of the lot (z = 0) to the **street
 edge** (z = 19).
+
+## Logo blocks
+
+Every shop in the city has a **logo block**: one block in the shop's colour
+with its logo on it (or its letters, if it sent no logo), on the pavement
+outside it, left of the door as seen from the street. A faint square of the
+shop's colour marks the spot.
+
+- **Anyone may pick one up** and put it on a lot, like any other block, and
+  build on it or against it. Pointing at one shows whose it is: the shop's
+  name and tagline, a link to its site, and "Walk to the shop".
+- **Another comes.** Once a shop's logo block is put on a lot, the shop puts
+  out another 10 minutes later, if its spot is still empty then.
+- **It never goes on a pile.** Carried back to its own shop's spot, it goes
+  back: onto the spot, or into the shop if there is one out already. Leave
+  the city carrying one and it goes home the same way.
+- **The highest are listed.** The map you arrive on, and the "?" panel, show
+  the three highest logo blocks on the lots, each shop once; at the same
+  height, the one put there first. To climb the list, build up and put your
+  logo block on top. `GET /api/lot` has the same list as
+  `highest_logo_blocks`.
+
+In the API's blocks a logo block's colour is `@` and the shop's slug
+(`@sleepzly`); the lot's text view draws it as `@` and lists whose each is.
 
 ## Your name
 

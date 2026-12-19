@@ -516,6 +516,50 @@ unverified and which may not be a shop's name.
 - **Context:** neither of today's lots has a single block on it yet (checked
   2026-12-15), so changing the rules breaks nothing.
 
+### Logo blocks (Robin, 2026-12-18)
+
+Robin's ask: every storefront has a logo block, a single block in its colour
+with its logo on it, on the pavement outside it. People pick it up and put it
+on a shared lot like any block; pointing at one shows the company and a link;
+once one is put on a lot, another appears at the shop. His answers to the
+four questions it left (2026-12-18):
+
+- **Supply: a new one after a wait,** not at once and not one a lot: 10
+  minutes after one goes onto a lot, if the shop's spot is still empty
+  (`RESTOCK_MS`, the piles' top-up time). So a shop's logo blocks grow by at
+  most one every ten minutes, however many hands carry them.
+- **Removing: back to its shop.** A logo block goes on any lot, never on a
+  pile. Put on its own shop's spot it goes back: onto the spot, or into the
+  shop when the shop has one out already. Leaving the city carrying one sends
+  it home the same way.
+- **The card has both links:** the shop's site in a new tab (a followed link,
+  counted in its footfall, and a `logo_block_link` event) and "Walk to the
+  shop" (the map's walk on foot). Hover shows it; a tap shows it on a phone.
+- **No logo, its letters:** 52 template shops sent no logo and the 6
+  hand-built ones have none on file; their blocks wear their initials, as
+  their shopfronts' flat marks do. A logo's mark is kept in plot.json as
+  `template.mark` (rows of `#` and `.`, the grid the shop's glb was built
+  from; `scripts/logo-marks.mjs` filled in the 14 shops built before this).
+  A mark under three rows deep (a wordmark voxelised into a line) wears the
+  letters instead.
+
+Then, the same day: **the three highest logo blocks are listed** on the map a
+bare "/" opens on, and in the "?" panel, "so that there's some sort of
+incentive to build and place your logo block as high as possible". Each shop
+once, at its highest; at the same height, the one put there first (the
+server keeps when each logo block was put where it is). Also in `GET
+/api/lot` as `highest_logo_blocks`.
+
+How it is built: the spot is lot-local (-3.4, 5.45), the mirror of the info
+board, clear of the 3 m door, on the pavement (0.3 m up). It is a third kind
+of place beside lots and piles, `{shop: slug}`, a one-cell grid; a logo
+block's code is `@slug`. The page paints every shop's face into one texture
+and draws all logo blocks as one instanced mesh, so they cost two draw calls
+city-wide (the blocks and the spots' faint squares), whatever the number of
+shops. Not built: a logo block someone else is carrying has no card; nothing
+caps how many of one shop's blocks a lot may hold (Robin chose the wait over
+a cap).
+
 ## Networking events
 
 - **An event** has a time, a place (a plaza) and a start and end.

@@ -286,6 +286,7 @@
       <button id="marksbtn" class="link" type="button" aria-pressed="false" title="marks: a number on each person, door, block pile and lot you can walk to">marks: off</button> ·
       <a href="https://github.com/robin-blocks/otra-city" target="_blank" rel="noopener">github ↗</a></div>
     <div id="nextevent" class="dim meta" hidden></div>
+    <div id="highest" class="dim meta" hidden></div>
   </div>
   <a id="mapbtn" href="/" title="the map (M)" aria-label="open the map">🗺 Map</a>
   <a id="outlink" href="https://otra.city" target="_blank" rel="noopener">otra.city ↗</a>
@@ -314,6 +315,7 @@ import { createJoystick } from '/js/joystick.js';
 import { loadStreet, noticePlacard } from '/js/street.js';
 import { createSharedLots } from '/js/shared-lot.js';
 import { createHands } from '/js/hands.js';
+import { createLogoBlocks, highestText, highestTitle } from '/js/logo-blocks.js';
 import { standingPoint, islands } from '/js/city-map.mjs';
 import { roadGraph, routeTo } from '/js/route.mjs';
 import { createMediaSystem } from '/js/media.js';
@@ -680,6 +682,8 @@ renderer.domElement.addEventListener('pointerup', (e) => {
   // off, a click on one (or where one could go) walks you within reach of it
   // (js/hands.js). A shift-click is a walk, a run, and never building: the
   // way to take a step on a lot with a block in your hands.
+  // a tap has no pointer to hover with: a logo block's card shows on a tap
+  if (e.pointerType !== 'mouse') hands?.peek(e.clientX, e.clientY);
   if (e.shiftKey) hands?.forget();
   else if (hands?.click(e.clientX, e.clientY)) return;
   walkToScreen(e.clientX, e.clientY, { run: e.shiftKey });
@@ -703,12 +707,23 @@ const street = await loadStreet(scene, { surface: cityGround.surface });
 // what people have built by hand on the shared lots, and the block piles
 // beside them (js/shared-lot.js): live from the presence server, which an
 // embed has too, so the lots it shows are the lots as they stand
-const sharedLots = createSharedLots(scene, { live: presence });
+// Every shop's logo block, on the pavement outside it, and wherever people
+// have carried one (js/logo-blocks.js): painted from the plot index.
+const logos = createLogoBlocks(street.manifest.lots);
+window.__logos = logos;
+const sharedLots = createSharedLots(scene, { live: presence, logos });
 window.__lots = sharedLots;
 // carrying a block, and picking up and putting down by clicking within
-// reach (js/hands.js); an embed watches, it doesn't build
+// reach (js/hands.js); an embed watches, it doesn't build. Pointing at a
+// logo block shows its shop's card: its site (a followed link, counted in
+// its footfall) and a walk to its door.
 hands = embed ? null : createHands({ scene, camera, player, presence, blocks: sharedLots,
-  walk: (x, z, o) => walkToSpot(x, z, o), seeThrough: () => interactables });
+  walk: (x, z, o) => walkToSpot(x, z, o), seeThrough: () => interactables, logos,
+  visit: (slug) => {
+    if (window.gtag) gtag('event', 'logo_block_link', { plot_name: slug });
+    footfall.note(slug, 'followed');
+  },
+  walkToShop: (slug) => walkToLot(street.manifest.lots.find((l) => l.slug === slug)) });
 window.__hands = hands;
 footfall.watch(street.manifest.lots);
 interactables.push(...street.interactables);
@@ -896,6 +911,19 @@ if (!embed && !headless) (async () => {
   } catch { /* no line */ }
 })();
 
+// The highest logo blocks on the shared lots, each shop once, in the "?"
+// panel (and on the map: js/overview.js), live from the presence server.
+if (!embed) sharedLots.onHighest((list) => {
+  const line = document.getElementById('highest');
+  line.textContent = '';
+  const b = document.createElement('span');
+  b.style.color = '#ffd479';
+  b.textContent = 'highest logo blocks';
+  line.append(b, `: ${highestText(list)}`);
+  line.title = highestTitle(list);
+  line.hidden = false;
+});
+
 // The front door. A bare "/" opens on the map of the city, not in it: the
 // world loads underneath while the visitor reads the map, and Enter zooms the
 // map into a building as the camera swoops from above onto the pavement
@@ -948,6 +976,7 @@ function openMap({ focus = null, mode = 'door' } = {}) {
     wayLength: (l) => wayToLot(l)?.length ?? null,
     onWalk: (l, opts) => walkToLot(l, opts),
     people: () => presence.people(),
+    highest: (fn) => sharedLots.onHighest(fn),
     onEnter(target) {
       back();
       if (target) placeAt(...outsideLot(target.lot));
