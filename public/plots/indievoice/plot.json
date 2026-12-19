@@ -62,5 +62,8 @@
       "roof": "tank",
       "spin": false
     }
+  },
+  "logo_block": {
+    "theme": "#121211"
   }
 }

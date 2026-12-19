@@ -31,10 +31,11 @@ export const RULES = {
   how: 'Built by hand, in the city (https://otra.city/lot/boulevard-16/walk): walk to a block pile, pick up a block, carry it to a lot and put it down. This API only reads.',
   grid: `x 0-${W - 1} left to right as seen from the street, y 0-${H - 1} from the ground up, z 0-${D - 1} from the back of the lot (z=0) to the street edge (z=${D - 1}); one block is ${BLOCK_M} m`,
   colours: COLOURS,
-  logo_blocks: 'Every shop in the city has a logo block, in its colour with its logo on it, on the pavement outside it, left of the door as seen from the street. ' +
+  logo_blocks: 'Every shop in the city has a logo block, with its logo (or its favicon, or else its letters) on it in its own colours, on the pavement outside it, left of the door as seen from the street. ' +
     'Anyone may pick one up and put it on a lot like any block; its colour in the blocks lists is "@" and the shop\'s slug ("@sleepzly"). ' +
     'Once one is put on a lot, the shop puts out another 10 minutes later. A logo block never goes on a pile: put on its own shop\'s spot it goes back to the shop. ' +
-    'highest_logo_blocks lists the highest on the lots, each shop once; at the same height, the one put there first.',
+    'highest_logo_blocks lists the highest on the lots, each shop once; at the same height, the one put there first. ' +
+    'They are also featured at the top of https://otra.city/directory.',
   rules: [
     'you carry one block at a time, picked up from a block pile or from a lot',
     'you reach 3 m, from your hands to the block',

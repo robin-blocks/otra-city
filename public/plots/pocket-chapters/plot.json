@@ -63,5 +63,8 @@
       "roof": "icon",
       "spin": false
     }
+  },
+  "logo_block": {
+    "theme": "#17372e"
   }
 }
