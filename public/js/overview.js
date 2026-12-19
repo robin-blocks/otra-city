@@ -22,6 +22,13 @@
 // visitor. A gesture scales and shifts the cached image; the crisp re-render
 // follows when the finger rests.
 //
+// Everyone in the city is on it (Robin 2026-12-18, ending principle 4's "no
+// list of where everyone is" for the maps): a dot in the colour they wear,
+// moving as they do, on the map you arrive on as on the one you open from the
+// world. They come from the presence server once a second (`people`, from
+// js/presence.js, which glides each dot between), and the map redraws when
+// one has moved a pixel.
+//
 // Orientation: drawn the way the 3D city is seen from above (x east to the
 // right, +z DOWN the screen), so the zoom into the world is a continuation
 // and not a flip. /map, the plan the plat is checked against, draws z up —
@@ -107,7 +114,7 @@ const safeHref = (u) => (/^https?:\/\/[^\s"'<>]+$/i.test(String(u || '')) ? Stri
 const SEA = '#060a1c';
 const labelFont = (px) => `700 ${px}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
 
-export function mountOverview({ world, manifest, focus = null, onEnter, onClose = null, mode = 'door', visitor = null, onVisit = null, onWalk = null, wayLength = null }) {
+export function mountOverview({ world, manifest, focus = null, onEnter, onClose = null, mode = 'door', visitor = null, onVisit = null, onWalk = null, wayLength = null, people = null }) {
   const map = world.map;
   const plat = world.plat;
   const venues = world.venues || [];
@@ -147,7 +154,8 @@ export function mountOverview({ world, manifest, focus = null, onEnter, onClose 
   root.querySelector('.ov-legend').innerHTML = [...cats].map((c) => {
     const k = categoryOf(c);
     return k ? `<span><i style="background:${categoryColor(c)}"></i>${esc(k.label)}</span>` : '';
-  }).join('') + `<span><i style="background:#47f2ff"></i>the city's own</span><span><i style="background:transparent;border:1px dashed #6f7fb0"></i>vacant</span>`;
+  }).join('') + `<span><i style="background:#47f2ff"></i>the city's own</span><span><i style="background:transparent;border:1px dashed #6f7fb0"></i>vacant</span>` +
+    (people ? `<span><i style="background:#ff2d95;border:1.5px solid #fff;border-radius:50%"></i>people, in the colour they wear</span>` : '');
 
   // --- view ------------------------------------------------------------------
   const bounds = shapes.reduce((b, s) => {
@@ -363,6 +371,17 @@ export function mountOverview({ world, manifest, focus = null, onEnter, onClose 
   // --- every frame: the cached picture, then what moves ------------------------
   let hover = null;
   let selected = null;
+  // everyone else, as dots on screen now, and as last drawn
+  let shownPeople = [], peopleKey = '', peopleTimer = null;
+  const dotsNow = () => {
+    const out = [];
+    if (people) for (const p of people()) {
+      const [a, b] = P(p.x, p.z);
+      if (a > -10 && b > -10 && a < W + 10 && b < H + 10) out.push({ id: p.id, colour: p.colour, a, b, x: Math.round(a), y: Math.round(b) });
+    }
+    return out;
+  };
+  const keyOf = (dots) => dots.map((d) => `${d.id}:${d.x},${d.y}`).join(' ');
   function draw() {
     if (!W || !H) return;
     if (!cache.valid) renderStatic();
@@ -381,6 +400,18 @@ export function mountOverview({ world, manifest, focus = null, onEnter, onClose 
     };
     if (hover && hover !== selected && plat.lots[hover]) outline(plat.lots[hover], 'rgba(255,255,255,.14)', 'rgba(255,255,255,.7)', 1.5);
     if (selected && plat.lots[selected]) outline(plat.lots[selected], null, '#ffffff', 2.5);
+    // everyone else in the city: a dot in the colour they wear
+    const dots = dotsNow();
+    // with a white ring, so a person never reads as a lamp or a lot
+    const dr = Math.max(5, m(0.9));
+    for (const d of dots) {
+      ctx.save(); ctx.shadowColor = d.colour; ctx.shadowBlur = 8;
+      ctx.fillStyle = d.colour; ctx.beginPath(); ctx.arc(d.a, d.b, dr, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle = 'rgba(255, 255, 255, .92)'; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+    shownPeople = dots.map(({ id, x, y }) => ({ id, x, y }));
+    peopleKey = keyOf(dots);
     // the visitor, when the map was opened from the world: a green arrow the
     // way they face (yaw is the client's: 0 looks down +z, which is down the screen)
     const me = resume && visitor ? visitor() : null;
@@ -499,6 +530,7 @@ export function mountOverview({ world, manifest, focus = null, onEnter, onClose 
     if (gone) return;
     gone = true;
     clearTimeout(staticTimer);
+    clearInterval(peopleTimer);
     root.remove(); style.remove();
     removeEventListener('resize', resize);
     removeEventListener('keydown', onKey);
@@ -616,7 +648,10 @@ export function mountOverview({ world, manifest, focus = null, onEnter, onClose 
     cache.valid = false;
   }
   draw();
-  const api = { enter, close, openCard: (id) => plat.lots[id] && openCard(plat.lots[id]), view, draw, hit, destroy, mode };
+  // people move while the map is up: a redraw when a dot would move a pixel
+  if (people) peopleTimer = setInterval(() => { if (!gone && W && H && keyOf(dotsNow()) !== peopleKey) draw(); }, 100);
+  const api = { enter, close, openCard: (id) => plat.lots[id] && openCard(plat.lots[id]), view, draw, hit, destroy, mode,
+    people: () => shownPeople.slice() };
   window.__overview = api;
   return api;
 }

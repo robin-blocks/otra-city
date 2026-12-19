@@ -65,7 +65,16 @@ export function createPresence(scene, player, urlOverride, opts = {}) {
   const observe = !!opts.observe;
   const peers = new Map(); // id -> {avatar, body, from, to, t0, speed, yaw}
   const bodies = [];       // every peer's body, one array kept in place
-  const listeners = { heard: [], unheard: [], named: [], unnamed: [], blocks: [], block: [], did: [], undone: [], closed: [] };
+  const listeners = { heard: [], unheard: [], named: [], unnamed: [], blocks: [], block: [], did: [], undone: [], closed: [], people: [] };
+  // Everyone in the city, for the maps (Robin 2026-12-18): where the server
+  // last said each one stands, once a second, and where they were before,
+  // so a dot glides between the two instead of jumping 3 m at a walk.
+  const everyone = new Map();   // id -> { from: [x, z], to: [x, z], t0 }
+  const PEOPLE_MS = 1000;       // as server/presence.mjs sends them
+  const glide = (e, now) => {
+    const k = Math.min(1, Math.max(0, (now - e.t0) / PEOPLE_MS));
+    return [e.from[0] + (e.to[0] - e.from[0]) * k, e.from[1] + (e.to[1] - e.from[1]) * k];
+  };
   const tags = new Map();  // id -> {name, site?}, for everyone in the last list
   const holds = new Map(); // id -> colour of the block they carry
   let myTag = null;
@@ -154,6 +163,8 @@ export function createPresence(scene, player, urlOverride, opts = {}) {
       holds.clear();
       emit('closed', {});
       for (const id of [...peers.keys()]) dropPeer(id);
+      everyone.clear();
+      emit('people', {});
       setTimeout(connect, 5000 + Math.random() * 5000);
     };
     ws.onerror = () => ws.close();
@@ -183,6 +194,18 @@ export function createPresence(scene, player, urlOverride, opts = {}) {
           peer.speed = Math.hypot(p[0] - peer.from[0], p[2] - peer.from[2]) * SEND_HZ;
         }
         for (const id of [...peers.keys()]) if (!seen.has(id)) dropPeer(id);
+      } else if (msg.t === 'people' && Array.isArray(msg.people)) {
+        const now = performance.now();
+        const listed = new Set();
+        for (const [id, x, z] of msg.people) {
+          if (id === myId || !Number.isFinite(x) || !Number.isFinite(z)) continue;
+          listed.add(id);
+          const e = everyone.get(id);
+          if (e) { e.from = glide(e, now); e.to = [x, z]; e.t0 = now; }
+          else everyone.set(id, { from: [x, z], to: [x, z], t0: now });
+        }
+        for (const id of [...everyone.keys()]) if (!listed.has(id)) everyone.delete(id);
+        emit('people', msg);
       } else if (msg.t === 'hi') {
         myId = msg.id;
         putNameOn();
@@ -316,6 +339,19 @@ export function createPresence(scene, player, urlOverride, opts = {}) {
     accentName: (id) => ACCENT_NAMES[accentIndex(id)],
     accentOf: (id) => ACCENTS[accentIndex(id)],
     get count() { return peers.size; },
+    // Everyone else in the city, for the maps: [{ id, x, z, colour }]. Someone
+    // near you is where the server last said (10 a second: not their body,
+    // which stands still while the map is up and the city is not drawn);
+    // anyone else glides between the once-a-second places it sends.
+    people(now = performance.now()) {
+      const out = [];
+      for (const [id, e] of everyone) {
+        const to = peers.get(id)?.to;
+        const [x, z] = to ? [to[0], to[2]] : glide(e, now);
+        out.push({ id, x, z, colour: `#${ACCENTS[accentIndex(id)].toString(16).padStart(6, '0')}` });
+      }
+      return out;
+    },
     get maxRendered() { return maxRendered; },
     get connected() { return connected; },
     // Live peer positions, for the systems that should react to any visitor

@@ -22,6 +22,9 @@
 //   * the visitor: a green arrow at the centre (green as on the full map),
 //     the camera's field of view as a faint wedge, and a dashed ring at the
 //     reach of one walk click;
+//   * everyone else in the city (Robin 2026-12-18, ending principle 4's "no
+//     list of where everyone is" for the maps): a dot in the colour they
+//     wear, moving as they do;
 //   * a walk in progress: the rest of its way in cyan, and where it ends, on
 //     the rim when that is beyond the circle;
 //   * N on the rim: the top of the full map (-z). The road ids north/south
@@ -75,7 +78,7 @@ const NAME = 14;      // characters of a shop name before it is cut, as on the f
 const LABELS = 12;    // at most this many names at once
 const font = (px) => `700 ${px}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
 
-export function createMinimap({ world, manifest, player, camera, onOpen = null }) {
+export function createMinimap({ world, manifest, player, camera, onOpen = null, people = null }) {
   const map = world.map;
   const plat = world.plat;
   if (!map || !plat) return null;   // no map, no minimap: the city still walks
@@ -193,6 +196,7 @@ export function createMinimap({ world, manifest, player, camera, onOpen = null }
   // this when the camera looks along -z).
   let rot = { c: 1, s: 0 };
   let me = { x: 0, z: 0 };
+  let nearPeople = [], shownPeople = [];   // everyone else: those within the circle's square, and those drawn
   const project = (x, z) => {
     const dx = (x - me.x) * SCALE;
     const dz = (z - me.z) * SCALE;
@@ -236,9 +240,12 @@ export function createMinimap({ world, manifest, player, camera, onOpen = null }
       me = { x: pos.x, z: pos.z };
       heading = readHeading();
       const way = wayLeft();
+      const reach = size / 2 / SCALE + 1;
+      nearPeople = people ? people().filter((p) => Math.abs(p.x - me.x) < reach && Math.abs(p.z - me.z) < reach) : [];
       const key = [pos.x.toFixed(2), pos.z.toFixed(2), heading.toFixed(3), player.yaw.toFixed(2),
         camera.position.x.toFixed(1), camera.position.z.toFixed(1),
-        way ? `${way.pts.length}:${way.pts[0].x.toFixed(1)},${way.pts[0].z.toFixed(1)}` : '-', size].join(' ');
+        way ? `${way.pts.length}:${way.pts[0].x.toFixed(1)},${way.pts[0].z.toFixed(1)}` : '-', size,
+        ...nearPeople.map((p) => `${p.id}:${Math.round(p.x * SCALE)},${Math.round(p.z * SCALE)}`)].join(' ');
       if (key === drawn) return;
       drawn = key;
       const th = heading - Math.PI;
@@ -454,6 +461,15 @@ export function createMinimap({ world, manifest, player, camera, onOpen = null }
         ctx.fillStyle = '#2fe0f8'; ctx.fillText(g.t, g.x, g.y + 0.5);
       }
     }
+    // everyone else: a dot in the colour they wear, inside the circle
+    shownPeople = [];
+    for (const p of nearPeople) {
+      const q = project(p.x, p.z);
+      if (Math.hypot(q.x, q.y) > R - 5) continue;
+      ctx.fillStyle = p.colour; ctx.strokeStyle = 'rgba(255, 255, 255, .92)'; ctx.lineWidth = 1.5;   // ringed, as on the full map
+      ctx.beginPath(); ctx.arc(R + q.x, R + q.y, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      shownPeople.push({ id: p.id, x: Math.round(q.x), y: Math.round(q.y) });
+    }
     // you: the green arrow, turned from the heading to the way you face
     ctx.save();
     ctx.translate(R, R); ctx.rotate(heading - player.yaw);
@@ -484,7 +500,7 @@ export function createMinimap({ world, manifest, player, camera, onOpen = null }
     state() {
       const r = el.getBoundingClientRect();
       return {
-        heading: +heading.toFixed(4), scale: SCALE, size, road, labels: labels.slice(), pin: shownPin, failed,
+        heading: +heading.toFixed(4), scale: SCALE, size, road, labels: labels.slice(), pin: shownPin, failed, people: shownPeople.slice(),
         rect: { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) },
       };
     },

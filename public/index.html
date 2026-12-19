@@ -942,6 +942,7 @@ function openMap({ focus = null, mode = 'door' } = {}) {
     onVisit: (slug, kind) => footfall.note(slug, kind),
     wayLength: (l) => wayToLot(l)?.length ?? null,
     onWalk: (l, opts) => walkToLot(l, opts),
+    people: () => presence.people(),
     onEnter(target) {
       back();
       if (target) placeAt(...outsideLot(target.lot));
@@ -964,6 +965,7 @@ addEventListener('popstate', (e) => {
 // turned so that up is the way the camera looks. A click on it opens the map.
 // Drawn after the frame's last step, like the HUD; an embed has none.
 const minimap = embed ? null : createMinimap({ world, manifest: street.manifest, player, camera,
+  people: () => presence.people(),
   onOpen: () => { if (!mapOpen) openMap({ mode: 'resume' }); } });
 
 let loaded = 0;

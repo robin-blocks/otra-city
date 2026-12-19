@@ -572,6 +572,36 @@ try {
   });
   check('someone who leaves is no longer in the way', gone.people === 0 && gone.x > 2.5, `${gone.people} bodies, walked to x ${gone.x.toFixed(2)}`);
 
+  // --- everyone on the maps (Robin 2026-12-18) ------------------------------
+  // One visitor 12 m away, inside the minimap's circle, and one about 80 m
+  // away: beyond the people near the server sends (60 m), so only the
+  // once-a-second everyone feed puts them on the full map.
+  const nearBy = visitor([12, Y, 0, 0]);
+  const farOff = visitor([80, Y, 20, 0]);
+  await new Promise((r) => setTimeout(r, 2500));
+  const dots = await call(async (ids) => {
+    window.__city.step(1);
+    const mm = window.__city.minimap.state().people;
+    const colour = (id) => '#' + window.__presence.accentOf(id).toString(16).padStart(6, '0');
+    const listed = window.__presence.people().map((p) => ({ id: p.id, ok: p.colour === colour(p.id) }));
+    dispatchEvent(new KeyboardEvent('keydown', { key: 'm', bubbles: true }));
+    const t0 = Date.now();
+    while (!window.__overview && Date.now() - t0 < 3000) await new Promise((r) => setTimeout(r, 50));
+    window.__overview?.draw();
+    const ov = window.__overview?.people() || null;
+    window.__overview?.close();
+    await new Promise((r) => setTimeout(r, 300));
+    const has = (list, id) => !!list?.some((d) => d.id === id);
+    const me = window.__player.pos;
+    return { minimap: { near: has(mm, ids.near), far: has(mm, ids.far), at: mm.find((d) => d.id === ids.near), want: Math.hypot(12 - me.x, me.z) * 2.4 },
+      map: ov && { near: has(ov, ids.near), far: has(ov, ids.far), n: ov.length }, coloured: listed.every((l) => l.ok), listed: listed.length };
+  }, { near: nearBy.id, far: farOff.id });
+  check('everyone is on the maps: the minimap has a dot where someone near stands, in the colour they wear; the full map has them and someone 80 m off',
+    dots.minimap.near && !dots.minimap.far && Math.abs(Math.hypot(dots.minimap.at?.x ?? 0, dots.minimap.at?.y ?? 0) - dots.minimap.want) < 3
+      && dots.map?.near && dots.map?.far && dots.coloured,
+    JSON.stringify(dots));
+  nearBy.leave(); farOff.leave();
+
   // --- a shop's agent, opening the page ------------------------------------
   const s = signed('tidepool');
   await load(`&signed=${Buffer.from(s.payload).toString('base64url')}.${s.sig}`);
@@ -591,6 +621,20 @@ try {
     return window.__presence.myTag;
   });
   check('after a reload the shop\'s name goes back on, without signing again', reloaded?.site === 'tidepool', JSON.stringify(reloaded));
+  // The map you arrive on, before you are anywhere in the city (a bare "/";
+  // ?map= opens it under the harness): everyone is on it already.
+  const v1 = visitor([12, Y, 0, 0]), v2 = visitor([-40, Y, 30, 0]);
+  await new Promise((r) => setTimeout(r, 1500));
+  await page.goto(`${origin}/?ws=ws://127.0.0.1:${PORT}&headless=1&map=1`);
+  const arrival = await call(async (ids) => {
+    const t0 = Date.now();
+    const seen = () => (window.__overview?.people() || []).map((d) => d.id);
+    while (!(ids.every((id) => seen().includes(id))) && Date.now() - t0 < 30000) await new Promise((r) => setTimeout(r, 200));
+    return { mode: window.__overview?.mode || null, seen: seen(), me: window.__presence.me };
+  }, [v1.id, v2.id]);
+  check('the map you arrive on, before you are anywhere, shows everyone in the city as dots',
+    arrival.mode === 'door' && [v1.id, v2.id].every((id) => arrival.seen.includes(id)) && !arrival.seen.includes(arrival.me), JSON.stringify(arrival));
+  v1.leave(); v2.leave();
 } catch (e) {
   check('the check ran', false, String(e.message || e).slice(0, 300));
 } finally {

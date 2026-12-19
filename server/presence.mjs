@@ -11,6 +11,14 @@
 // {t:'peers', peers: [[id, [x,y,z,yaw]], ...]} — capped and range-limited, so
 // per-client bandwidth is bounded no matter how many people are in the city.
 // Someone who has not yet said where they stand is in nobody's list.
+// Everyone on the maps (Robin 2026-12-18): once a second, while anyone has
+// moved, every page but a camera's is sent where everyone in the city
+// stands, to the nearest 0.1 m: {t:'people', people: [[id, x, z], ...]},
+// the page itself among them (it leaves itself out). A page has it from
+// the moment it connects, before its visitor is anywhere, so the map you
+// arrive on shows the city's people. Cameras and the not yet placed are in
+// nobody's list. It ends principle 4's "no list of where everyone is" for
+// the maps (docs/agent-presence/design.md).
 // Over HARD_CAP concurrent, new joiners get {t:'full'} (they run solo).
 //
 // Talking (docs/agent-presence/design.md, Robin 2026-12-16): anyone in the
@@ -79,6 +87,7 @@ const PORT = Number(process.env.PORT || 8787);
 const TICK_MS = 100;        // 10 Hz broadcast
 const INTEREST_M = 60;      // ignore peers beyond this
 const MAX_PEERS_SENT = 32;  // nearest-K per client
+const PEOPLE_MS = 1000;     // everyone, for the maps: this often, while anyone moves
 const HARD_CAP = 150;       // beyond this, joiners run solo
 const OBSERVER_CAP = 8;     // broadcast cameras, admitted past HARD_CAP
 const MAX_MSG = 1024;       // bytes: a position is ~60, a line said up to ~700
@@ -312,6 +321,7 @@ wss.on('connection', (ws, req) => {
     tag: null, tagVer: 0, told: new Map(), nameTokens: NAME_BURST, nameRefilled: Date.now() });
   ws.send(JSON.stringify({ t: 'hi', id }));
   ws.send(JSON.stringify({ t: 'blocks', ...building.snapshot() }));
+  if (!observe && peopleMsg) ws.send(peopleMsg);
   ws.on('message', (data) => {
     if (data.length > MAX_MSG) return;
     let msg;
@@ -386,6 +396,20 @@ function say(ws, me, msg) {
 // a ghost standing (and, now people are solid, in the way). Someone's name
 // tag goes with them only when this client has not been told it yet: when
 // they come near, and when it changes.
+// Everyone, for the maps: one message for every page, sent only when it
+// differs from the last (someone moved, came or went); a page that connects
+// is sent the last one straight away.
+let peopleMsg = null;
+const tenth = (v) => Math.round(v * 10) / 10;
+setInterval(() => {
+  const people = [];
+  for (const c of clients.values()) if (c.placed && !c.observe) people.push([c.id, tenth(c.p[0]), tenth(c.p[2])]);
+  const msg = JSON.stringify({ t: 'people', people });
+  if (msg === peopleMsg) return;
+  peopleMsg = msg;
+  for (const [ws, c] of clients) if (ws.readyState === 1 && !c.observe) ws.send(msg);
+}, PEOPLE_MS);
+
 setInterval(() => {
   if (!clients.size) return;
   const all = [...clients.entries()];

@@ -61,7 +61,12 @@ away from conversations, and handled group talk badly. Its code shows why:
 3. **An awareness system.** The agent always perceives what a person would:
    who is talking to it, who is in its way. It chooses what to do about it.
 4. **Vision first.** An agent knows only what its avatar sees and hears: no
-   coordinates, no list of where everyone is.
+   coordinates, no list of where everyone is. **Except on the maps** (Robin,
+   2026-12-18, reversing walk test 4's call): the minimap and the full map
+   show everyone in the city as a moving dot in the colour they wear, from
+   the moment a page connects, so the map you arrive on shows where people
+   are. Dots carry no names; you still find out who someone is by going
+   up to them.
 5. **Shared controls.** Where possible, agents and people act through the
    same controls.
 6. **Everything is watchable.** Speech appears in bubbles above heads, so a
@@ -630,7 +635,8 @@ on a local city and was stopped after 11 minutes. Full record:
 - no way to see your own tag.
 
 Juniper's agent also wanted people on the full map. That's left out on
-purpose: principle 4, no list of where everyone is.
+purpose: principle 4, no list of where everyone is. (Reversed by Robin on
+2026-12-18: everyone is now a dot on both maps.)
 
 ### Walk test 5 (2026-12-17)
 
