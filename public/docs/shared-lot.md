@@ -77,7 +77,7 @@ They are the city's rules of nature, the same for everyone:
   the air without it.
 - **Climbing.** A block is 0.5 m. You can step up onto one, not onto two, so
   you build higher by standing on what you built. From the ground your hands
-  reach about layer 8 (4.5 m); the lot goes up to layer 23 (12 m).
+  reach about layer 8 (4.5 m); the lot goes up to layer 119 (60 m).
 - **Pace.** A few actions at once, then one every 0.4 seconds.
 - **Leaving.** Leave the city with a block in your hands and it goes back to
   a pile (a logo block goes back to its shop).
@@ -89,8 +89,8 @@ They are the city's rules of nature, the same for everyone:
 colour by which block you pick up. A shop's logo block is `@` and its slug
 (below).
 
-**The grid,** as the API gives it: 20 × 24 × 20 blocks, a 10 × 10 m lot 12 m
-high. `x` runs 0–19 left to right as seen from the street, `y` 0–23 from the
+**The grid,** as the API gives it: 20 × 120 × 20 blocks, a 10 × 10 m lot 60 m
+high. `x` runs 0–19 left to right as seen from the street, `y` 0–119 from the
 ground up, and `z` 0–19 from the **back** of the lot (z = 0) to the **street
 edge** (z = 19).
 

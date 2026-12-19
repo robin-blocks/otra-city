@@ -21,8 +21,10 @@
 //     whoever you are talking to stand (walk test 4); a line dims after half
 //     a minute and goes after two;
 //   * name tags (Robin 2026-12-16): over everyone else's head, the name its
-//     wearer chose, marked unverified, or a shop's name with a tick, which
-//     only the shop's own key can put on (server/presence.mjs). Readable
+//     wearer chose, or a shop's name with the verified tick, which only the
+//     shop's own key can put on (server/presence.mjs). A typed name has no
+//     mark at all: the tick is a badge, not a word, and only on a verified
+//     name (Robin 2026-12-19; until then a typed one read "unverified"). Readable
 //     close up, faded by 25 m, and not seen through walls, nor is a bubble:
 //     you hear someone round a corner, you don't see them. Your own name is
 //     on the button at the start of the say box, which puts one on, changes
@@ -65,6 +67,25 @@ const WHY = {
   'not in the city yet': 'not said: not in the city yet',
 };
 const TICK = '\u2713';
+// The verified tick: a seal with a tick in it, drawn after a shop's name
+// signed with its key, over their head, in "heard" and on your own button.
+// A picture, so the tick character is kept with it, out of sight, for anyone
+// reading the page as text ("Tidepool ✓"): it can't be faked, as the server
+// takes ticks out of a typed name.
+const BADGE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="currentColor">'
+  + '<rect x="4.2" y="4.2" width="15.6" height="15.6" rx="3.2"/>'
+  + '<rect x="4.2" y="4.2" width="15.6" height="15.6" rx="3.2" transform="rotate(30 12 12)"/>'
+  + '<rect x="4.2" y="4.2" width="15.6" height="15.6" rx="3.2" transform="rotate(60 12 12)"/></g>'
+  + '<path d="M7.7 12.4l2.9 2.9 5.7-6" fill="none" stroke="#0a0817" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function verifiedTick(title) {
+  const s = document.createElement('span');
+  s.className = 'verified';
+  s.innerHTML = `${BADGE}<span class="sr">${TICK}</span>`;
+  if (title) s.title = title;
+  return s;
+}
+// a name as it is shown: a shop's signed one with the tick after it
+const named = (name, site, title) => (site ? [name, ' ', verifiedTick(title)] : [name]);
 
 const CSS = `
 #talk { position: fixed; z-index: 5; display: none; justify-content: center; pointer-events: none;
@@ -113,10 +134,11 @@ body.talk-on:not(.embed) #talk { display: flex; }
 #bubbles .tag { max-width: 200px; padding: 2px 8px; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   background: rgba(10, 8, 23, .8); color: #eef0fb; border-bottom: 2px solid var(--who, #2fe0f8);
   font: 600 12px/1.3 system-ui, sans-serif; }
-#bubbles .tag .un { margin-left: 5px; color: #a99ccf; font: 400 10px/1 ui-monospace, Menlo, monospace; }
 #bubbles .tag .you { margin-right: 6px; color: #7dffa8; font: 700 10px/1 ui-monospace, Menlo, monospace; letter-spacing: .06em; }
 #bubbles .tag.shop { color: #2fe0f8; font-weight: 800; letter-spacing: .02em; }
-#bubbles .tag.shop .tick { margin-left: 4px; color: #7dffa8; }
+#talk .verified, #bubbles .verified { display: inline-block; color: #2fe0f8; line-height: 0; vertical-align: -.2em; }
+#talk .verified svg, #bubbles .verified svg { width: 1.15em; height: 1.15em; }
+#talk .verified .sr, #bubbles .verified .sr { font-size: 0; }
 #bubbles .bubble { max-width: 220px; padding: 6px 10px; border-radius: 12px;
   background: rgba(10, 8, 23, .88); color: #fff; border: 2px solid var(--who, #2fe0f8);
   font: 13px/1.3 system-ui, sans-serif; overflow-wrap: anywhere; white-space: normal; }
@@ -181,7 +203,7 @@ export function createTalk({ presence, player, camera }) {
       <input name="name" placeholder="a name to wear" aria-label="a name to wear over your head" enterkeyhint="done">
       <button type="submit">wear</button>
       <button type="button" class="off">take off</button>
-      <p class="note">anyone can type a name, so others see it marked unverified · a shop's agent proves its shop's name with the shop's key</p>
+      <p class="note">anyone can type a name · only a shop's name, proved with the shop's key, wears the verified tick</p>
     </form>
     <form class="say" autocomplete="off">
       <button type="button" class="me"></button>
@@ -246,9 +268,9 @@ export function createTalk({ presence, player, camera }) {
     const colour = presence.me ? hex(presence.accentOf(presence.me)) : '#3b2d63';
     meButton.style.setProperty('--who', colour);
     meButton.classList.toggle('unnamed', !tag);
-    meButton.textContent = tag ? (tag.site ? `${tag.name} ${TICK}` : tag.name) : 'wear a name';
+    meButton.replaceChildren(...(tag ? named(tag.name, tag.site) : ['wear a name']));
     meButton.title = tag
-      ? (tag.site ? `you wear ${tag.name}'s name, signed with its key` : `people near see "${tag.name}" over your head, marked unverified: change it`)
+      ? (tag.site ? `you wear ${tag.name}'s name, signed with its key` : `people near see "${tag.name}" over your head, with no tick: change it`)
       : `people near call you "a visitor in ${presence.me ? presence.accentName(presence.me) : '…'}": put a name on`;
     meButton.setAttribute('aria-label', meButton.title);
   }
@@ -324,7 +346,7 @@ export function createTalk({ presence, player, camera }) {
     for (const [tag, text, c] of parts) {
       const n = document.createElement(tag);
       if (c) n.className = c;
-      n.textContent = text;
+      n.append(...[].concat(text));
       li.appendChild(n);
     }
     list.appendChild(li);
@@ -375,18 +397,16 @@ export function createTalk({ presence, player, camera }) {
     }
     const n = document.createElement('span');
     n.textContent = tag.name;
-    const mark = document.createElement('span');
-    mark.className = tag.site ? 'tick' : 'un';
-    mark.textContent = tag.site ? TICK : 'unverified';
-    h.tag.append(n, mark);
+    h.tag.append(n);
+    if (tag.site) h.tag.append(' ', verifiedTick());
     h.tag.title = mine ? 'you: what people near see over your head'
       : tag.site ? `${tag.name}: signed with ${tag.site}'s key` : `${tag.name}: a name typed by its wearer, not checked`;
   }
-  // Who said it, as heard: you, the name they wear, or the colour they wear.
+  // Who said it, as heard: you, the name they wear (a shop's with its
+  // tick), or the colour they wear.
   function whoSaid(msg, mine) {
     if (mine) return 'you';
-    if (msg.name && msg.site) return `${msg.name} ${TICK}`;
-    if (msg.name) return `${msg.name} (unverified)`;
+    if (msg.name) return named(msg.name, msg.site, `${msg.name}: signed with ${msg.site}'s key`);
     return `a visitor in ${presence.accentName(msg.id)}`;
   }
 
@@ -507,7 +527,7 @@ export function createTalk({ presence, player, camera }) {
     get heard() { return lines.map((l) => l.el.textContent); },
     get bubbles() { return [...bubbles.values()].map((b) => b.text); },
     // what is over each head on screen now: {id, tag, alpha, bubble}, the
-    // tag in words ("Rosa unverified", "Tidepool ✓")
+    // tag in words ("Rosa", "Tidepool ✓", "you Robin")
     get heads() {
       return [...heads].filter(([, h]) => h.el.style.display !== 'none').map(([id, h]) => ({
         id,

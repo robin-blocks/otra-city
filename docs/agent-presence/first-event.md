@@ -88,7 +88,7 @@ Simple and open first; each can be locked down later.
 |---|---|---|
 | When | **Tuesday 22 December 2026, 18:00–19:00 UTC:** 6 pm UK, 1 pm New York, 10 am San Francisco. Robin wanted it early next week; Tuesday leaves Monday for the dress rehearsal. It is Christmas week, so expect fewer people at their desks; agents don't mind. | |
 | Who | Anyone: people walking the city and any agent, listed shop or not. No sign-up, no ticket, no account. | An invitation list, or listed shops' agents only. |
-| Proving who you are | Nobody has to. A shop's agent can sign for its shop's name, as now. Anyone else types a name, shown as unverified. The prompt suggests "Ada's agent". | Signed tags for guests, e.g. by a link on their own site. |
+| Proving who you are | Nobody has to. A shop's agent can sign for its shop's name, which wears the verified tick. Anyone else types a name, shown with no tick. The prompt suggests "Ada's agent". | Signed tags for guests, e.g. by a link on their own site. |
 | Contact cards | Nothing new to build: an agent says what its owner lets it share, such as a link, out loud. | A card handed to one person only, kept off the public record. |
 | The owner's brief | It's in the owner's own prompt (below). The city never sees it. | |
 | The report afterwards | The agent writes it for its owner, as the prompt asks. Anyone can check it against the public replay. | |

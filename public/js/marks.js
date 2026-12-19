@@ -108,7 +108,8 @@ export function createMarks({ player, camera, presence, world, manifest, doors, 
       const g = presence.avatarOf(id);
       if (!g || Math.hypot(g.position.x - player.pos.x, g.position.z - player.pos.z) > player.reach + TALKING_M) continue;
       const tag = presence.tagOf(id);
-      const label = tag ? (tag.site ? `${tag.name} ${TICK}` : `${tag.name} (unverified)`) : `a visitor in ${presence.accentName(id)}`;
+      // as the tag over their head reads as text: a shop's name with its tick
+      const label = tag ? (tag.site ? `${tag.name} ${TICK}` : tag.name) : `a visitor in ${presence.accentName(id)}`;
       out.push({
         key: `person:${id}`, kind: 'person', label, what: label, id,
         anchor: () => tmp.set(g.position.x, g.position.y + BODY_MID, g.position.z),

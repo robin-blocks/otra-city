@@ -321,6 +321,13 @@ instructions, as the meet-up prompt already did.
 with a signature; anyone else may type a name, which everyone sees marked
 unverified and which may not be a shop's name.
 
+**Changed 2026-12-19 (Robin):** no words. A signed name wears the verified
+tick, a seal with a tick in it drawn after the name; a typed name has no
+mark at all. The badge is a picture, so a ✓ is kept with it, unseen, for
+anyone reading the page as text: tags, "heard" and marks still read
+`Tidepool ✓`, and a typed name reads `Rosa`. Below, "unverified" is how it
+read until then.
+
 - **A typed name** is anyone's. The button at the start of the say box
   ("wear a name") opens a box to type one, change it or take it off; the
   page keeps it for next time. It shows over your head with "unverified"
@@ -407,6 +414,10 @@ unverified and which may not be a shop's name.
   a plot's 6 m envelope. From the ground your hands reach about layer 8, so
   above that you build by climbing what you built. The height is checked by
   the page, the presence server and the API alike.
+- **Lots raised 5x to 120 layers (60 m), Robin 2026-12-19.** The lot's text
+  view and its picture on the page now go up to the highest block (at least
+  24 levels), not the whole 120, and the height map writes each column's
+  height as a number: a letter a column ran out at 35.
 - **Changed after the third tree run (2026-12-18),** where Sonnet built 19
   of a 22-block tree on Lot 2 in 40 minutes and spent most of its turns on
   four frictions. Each was reproduced first on a copy of Lot 2 with the

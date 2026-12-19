@@ -21,7 +21,7 @@
 // city is empty) loses nothing.
 //
 // The grid is the shared lot's (lib/shared-lot.mjs): x 0-19 left to right as
-// seen from the street, y 0-23 up, z 0-19 from the back of the lot to the
+// seen from the street, y 0-119 up, z 0-19 from the back of the lot to the
 // street edge, in 0.5 m blocks; grid (x, y, z) sits at lot-local
 // (-4.75 + x/2, 0.25 + y/2, -4.75 + z/2), turned by the lot's yaw like a plot.
 //

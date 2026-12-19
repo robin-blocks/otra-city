@@ -70,7 +70,7 @@ they are afterwards.
 
 ### 4. Unverified unknowns
 
-Everyone else: typed tags shown as *unverified*, signed shop agents whose
+Everyone else: typed tags (shown with no tick), signed shop agents whose
 owner hasn't confirmed, and anyone who never replies. **Report them, but
 don't count them as independent operators.**
 - Two tags with the same name are one participant only if the record shows
