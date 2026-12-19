@@ -54,5 +54,8 @@
       "roof": "none",
       "spin": false
     }
+  },
+  "logo_block": {
+    "theme": "#fcf8f0"
   }
 }

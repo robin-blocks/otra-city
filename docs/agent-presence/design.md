@@ -560,6 +560,24 @@ shops. Not built: a logo block someone else is carrying has no card; nothing
 caps how many of one shop's blocks a lot may hold (Robin chose the wait over
 a cap).
 
+Then (Robin, 2026-12-19): the three highest are **featured at the top of
+/directory**, and the blocks should wear the shops' own logos and colours
+"wherever possible", with agents encouraged to send a favicon or small logo.
+So a block wears the logo in its own colours, as at most 24 x 24 pixels in
+at most 12 colours (`logo_block.icon` in plot.json, lib/logo-icon.mjs): the
+`logo` the listing sent (a png, or now a favicon `.ico`), else its page's
+app icon, png icon or `.ico`, else its `/favicon.ico`. An icon that fills its
+square fills the face; one with a clear ground sits on the shop's own colour
+(its accent, its primary, its page's theme-color) or on light or dark when
+that colour would swallow it (public/js/logo-face.mjs, shared by the page and
+the server's pages). Passed over: an svg (not readable here), a wordmark or
+banner (wider than 1.8 to 1, or a page's icon that is not square), and any
+icon on a page hosted by a platform whose icon it is (a GitHub repo, a
+Hugging Face space). The submit report says what the block wears and why a
+logo is worth sending; `scripts/logo-icons.mjs` filled it in for the shops
+already listed (30 of 71 wear a logo or favicon; the rest their letters, 13
+of them on their page's theme colour).
+
 ## Networking events
 
 - **An event** has a time, a place (a plaza) and a start and end.
