@@ -15,6 +15,7 @@
 // shop.
 import * as THREE from 'three';
 import { faceOf, paintFace, FACE_GREY } from '/js/logo-face.mjs';
+import { LOT_GRID } from '/js/lot-grid.mjs';
 
 const TILE = 128;             // pixels a face
 const COLS = 16;              // tiles a row of the texture
@@ -129,7 +130,7 @@ export function highestText(list) {
   return list.map((h, i) => `${i + 1} ${h.name || h.slug} ${+(h.m ?? (h.y + 1) / 2).toFixed(1)} m`).join(' · ');
 }
 export const highestTitle = (list) => (Array.isArray(list) ? list : [])
-  .map((h, i) => `${i + 1}. ${h.name || h.slug}: layer ${h.y + 1} of 24 on Shared Lot ${h.lot}`).join('\n');
+  .map((h, i) => `${i + 1}. ${h.name || h.slug}: layer ${h.y + 1} of ${LOT_GRID.h} on Shared Lot ${h.lot}`).join('\n');
 
 // --- the card -------------------------------------------------------------------
 // Pointing at a logo block shows whose it is: the shop's name and tagline,
