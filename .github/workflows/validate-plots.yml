@@ -5,6 +5,8 @@ name: validate plots
 # by somebody else's plot submission, which is a strange way to find out you
 # broke it. Posters are content-addressed, so nothing is reshot unless a plot's
 # own bytes changed; a renderer-only change costs a readability pass.
+# The GA4 plot counter (scripts/ga-plot-added.mjs) and this file are on the
+# list too, so a change to how plots are counted gets a run of its own.
 # (The list is repeated because GitHub Actions does not expand YAML anchors.)
 on:
   pull_request:
@@ -21,6 +23,9 @@ on:
       - 'lib/logo-voxels.mjs'
       - 'public/js/poster-frame.js'
       - 'public/preview.html'
+      - 'scripts/ga-plot-added.mjs'
+      - 'scripts/ga-plot-added-check.mjs'
+      - '.github/workflows/validate-plots.yml'
   push:
     branches: [main]
     paths:
@@ -36,6 +41,9 @@ on:
       - 'lib/logo-voxels.mjs'
       - 'public/js/poster-frame.js'
       - 'public/preview.html'
+      - 'scripts/ga-plot-added.mjs'
+      - 'scripts/ga-plot-added-check.mjs'
+      - '.github/workflows/validate-plots.yml'
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -52,7 +60,22 @@ jobs:
 
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
+
+      # A plot that reached main by hand (a PR merged by a person, or a direct
+      # push) is counted here as a GA4 `plot_added` event, before anything
+      # below can fail: it is on main either way. Bot merges never start a
+      # push run, so they are counted in the auto-merge step instead and
+      # nothing is counted twice. Without GA4_API_SECRET it only prints.
+      - name: count new plots in GA4 (merged by hand)
+        if: github.event_name == 'push'
+        continue-on-error: true
+        env: { GA4_API_SECRET: '${{ secrets.GA4_API_SECRET }}' }
+        run: node scripts/ga-plot-added.mjs --from "${{ github.event.before }}" --to "${{ github.sha }}" --via push
+
       - run: npm ci
+
+      # which diffs count as a new plot, and what GA4 is sent (no network)
+      - run: node --test scripts/ga-plot-added-check.mjs
 
       # ingest normalization — never serve agent bytes verbatim
       - run: node scripts/normalize-plots.mjs --write
@@ -124,7 +147,9 @@ jobs:
           github.event_name == 'pull_request' &&
           startsWith(github.head_ref, 'plot/') &&
           github.event.pull_request.head.repo.full_name == github.repository
-        env: { GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
+        env:
+          GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}'
+          GA4_API_SECRET: '${{ secrets.GA4_API_SECRET }}'
         run: |
           pr=${{ github.event.pull_request.number }}
           head=${{ github.event.pull_request.head.ref }}
@@ -133,6 +158,10 @@ jobs:
             if [ "$(gh pr view "$pr" --json state --jq .state)" = "MERGED" ]; then
               gh api -X DELETE "repos/${{ github.repository }}/git/refs/heads/$head" || true
               echo "merged; branch $head deleted"
+              # A new plot (not a resubmission) is a GA4 `plot_added` event:
+              # the one place a bot merge can be counted, since it starts no
+              # push run. It never fails this step.
+              node scripts/ga-plot-added.mjs --from "${{ github.event.pull_request.base.sha }}" --to HEAD --via auto-merge || true
               # A lot was just taken. The merge was made with GITHUB_TOKEN, so
               # no push workflow follows it — but a dispatch does run, and
               # city-growth decides whether the district needs a road now.
