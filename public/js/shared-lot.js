@@ -15,7 +15,7 @@
 // (`userData.step`, js/player.js). `cellAt(hit)` says which lot or pile and
 // which grid cell a ray hit.
 //
-// The grid is x 0-19 left to right as seen from the street, y 0-11 up, z 0-19
+// The grid is x 0-19 left to right as seen from the street, y 0-23 up, z 0-19
 // from the back of the lot to the street edge; a plot's street side is +z in
 // its own frame, so grid (x, y, z) sits at lot-local
 // (-4.75 + x/2, 0.25 + y/2, -4.75 + z/2). A pile's grid is 6 x 3 x 6, a
@@ -23,10 +23,11 @@
 import * as THREE from 'three';
 
 const BLOCK = 0.5;
-export const LOT_GRID = { w: 20, h: 12, d: 20, half: 5 };
+// the height is lib/shared-lot.mjs's H: change both together
+export const LOT_GRID = { w: 20, h: 24, d: 20, half: 5 };
 export const PILE_GRID = { w: 6, h: 3, d: 6, half: 1.5 };
 export const pileCellOk = (x, y, z) => x >= 0 && z >= 0 && x < 6 && z < 6 && y >= 0 && y < 3 && y <= Math.min(x, 5 - x, z, 5 - z);
-export const lotCellOk = (x, y, z) => x >= 0 && y >= 0 && z >= 0 && x < 20 && y < 12 && z < 20;
+export const lotCellOk = (x, y, z) => x >= 0 && y >= 0 && z >= 0 && x < 20 && y < LOT_GRID.h && z < 20;
 const HEX = { W: '#e6e3da', R: '#c8323a', K: '#24222c', G: '#8c8994', S: '#7a5233', B: '#2d62b0', N: '#3f8a4a' };
 const REFRESH_MS = 3 * 60e3;
 const SELF_LIT = 0.22;

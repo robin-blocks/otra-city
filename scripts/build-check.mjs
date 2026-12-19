@@ -163,6 +163,15 @@ try {
   await a.at(edge[0], edge[2] - 1.2);
   r = await a.act('put', { lot: 1 }, 10, 2, 19);
   check('a block is never put in the air', r.t === 'undone' && /hang in the air/.test(r.why), r.why);
+  // 24 layers (12 m) since 2026-12-18: the top layer is in the grid, refused
+  // here for some other reason; one above it is outside. Waits keep the pace.
+  await new Promise((res) => setTimeout(res, 900));
+  r = await a.act('put', { lot: 1 }, 10, 23, 19);
+  const topWhy = r.why;
+  r = await a.act('put', { lot: 1 }, 10, 24, 19);
+  check('a lot is 24 layers high: layer 23 is in it, layer 24 is outside',
+    !!topWhy && !/outside/.test(topWhy) && r.t === 'undone' && /outside Shared Lot 1/.test(r.why), `${topWhy} / ${r.why}`);
+  await new Promise((res) => setTimeout(res, 900));
   r = await a.act('put', { lot: 1 }, 10, 0, 19);
   check('on the lot\'s ground within reach, the block goes down and the line says where',
     r.t === 'did' && r.c === null && /put a .* block on the ground, on Shared Lot 1/.test(r.said), r.said);

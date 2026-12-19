@@ -284,6 +284,28 @@ try {
   });
   check('a shop\'s name cannot be typed, and the page says why', /^name not worn: "tide pool" is a shop's name/.test(refusedName.line) && refusedName.button === 'Robin',
     JSON.stringify(refusedName));
+  // @name (2026-12-18): a line with @ and the name you wear calls you, in any
+  // case: its line says "to you" and turns yellow, its bubble glows. A longer
+  // name that only starts with yours doesn't call you.
+  const heardLine = (bit) => call(async (bit) => {
+    const t0 = Date.now();
+    const li = () => [...document.querySelectorAll('#talk .heard li')].find((l) => l.textContent.includes(bit));
+    while (!li() && Date.now() - t0 < 5000) await new Promise((r) => setTimeout(r, 50));
+    window.__city.step(1);
+    const b = [...document.querySelectorAll('#bubbles .bubble')].find((x) => !x.hidden && x.textContent.includes(bit));
+    return { line: li()?.textContent, yellow: !!li()?.classList.contains('mention'), glows: !!b?.classList.contains('mention') };
+  }, bit);
+  await new Promise((r) => setTimeout(r, 2100));
+  other.say('@robin, over here by the pile');
+  const calledMe = await heardLine('over here by the pile');
+  await new Promise((r) => setTimeout(r, 2100));
+  other.say('@Robinson, not you');
+  const notMe = await heardLine('not you');
+  check('"@name" calls whoever wears it: on their screen the line says "to you" and is yellow, and the bubble glows',
+    /^Rosa \(unverified\), .*, to you: “@robin, over here by the pile”$/.test(calledMe.line || '') && calledMe.yellow && calledMe.glows,
+    JSON.stringify(calledMe));
+  check('and a longer name that only starts with yours does not call you',
+    !!notMe.line && !/to you/.test(notMe.line) && !notMe.yellow && !notMe.glows, JSON.stringify(notMe));
   const longName = await call(async () => {
     const me = document.querySelector('#talk .say .me');
     me.click();
