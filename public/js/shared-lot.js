@@ -20,12 +20,22 @@
 // its own frame, so grid (x, y, z) sits at lot-local
 // (-4.75 + x/2, 0.25 + y/2, -4.75 + z/2). A pile's grid is 6 x 3 x 6, a
 // stepped heap, at pile-local (-1.25 + x/2, 0.25 + y/2, -1.25 + z/2).
+//
+// Logo blocks (js/logo-blocks.js): each shop's spot on the pavement outside
+// it is a third kind of place, {shop: slug}, one cell (0, 0, 0) standing on
+// the pavement; a logo block anywhere ("@slug") is drawn by the logo blocks'
+// own mesh, one draw call for all of them, and a faint square in the shop's
+// colour marks every shop's spot, which shows when its block is out.
 import * as THREE from 'three';
+import { isLogo, slugOf } from './logo-blocks.js';
 
 const BLOCK = 0.5;
 // the height is lib/shared-lot.mjs's H: change both together
 export const LOT_GRID = { w: 20, h: 24, d: 20, half: 5 };
 export const PILE_GRID = { w: 6, h: 3, d: 6, half: 1.5 };
+// a shop's spot: one block, on the pavement (server/blocks.mjs SPOT_Y)
+export const SHOP_GRID = { w: 1, h: 1, d: 1, half: 0.25, y: 0.3 };
+export const shopCellOk = (x, y, z) => x === 0 && y === 0 && z === 0;
 export const pileCellOk = (x, y, z) => x >= 0 && z >= 0 && x < 6 && z < 6 && y >= 0 && y < 3 && y <= Math.min(x, 5 - x, z, 5 - z);
 export const lotCellOk = (x, y, z) => x >= 0 && y >= 0 && z >= 0 && x < 20 && y < LOT_GRID.h && z < 20;
 const HEX = { W: '#e6e3da', R: '#c8323a', K: '#24222c', G: '#8c8994', S: '#7a5233', B: '#2d62b0', N: '#3f8a4a' };
@@ -44,7 +54,7 @@ async function fetchLots(timeoutMs) {
   } catch { return []; }
 }
 
-export function createSharedLots(scene, { live = null } = {}) {
+export function createSharedLots(scene, { live = null, logos = null } = {}) {
   const group = new THREE.Group();
   group.name = 'shared_lots';
   scene.add(group);
@@ -76,6 +86,9 @@ export function createSharedLots(scene, { live = null } = {}) {
   // a whole face lit, not a neon strip: bright enough to read as a lamp at
   // night, dim enough that the bloom keeps it yellow instead of white
   const lamp = new THREE.MeshStandardMaterial({ color: 0x3a2c0c, emissive: 0xffc35a, emissiveIntensity: 0.8, roughness: 0.6 });
+  const spotGeometry = new THREE.PlaneGeometry(BLOCK + 0.1, BLOCK + 0.1).rotateX(-Math.PI / 2).translate(0, 0.012, 0);
+  const spotMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.45, depthWrite: false, toneMapped: false });
+  const spotColour = new THREE.Color();
   const colliders = [];
   const colours = Object.fromEntries(Object.entries(HEX).map(([k, v]) => [k, new THREE.Color(v)]));
   const dummy = new THREE.Object3D();
@@ -85,7 +98,9 @@ export function createSharedLots(scene, { live = null } = {}) {
   // What stands where: lot number or pile id -> {kind, place, blocks}, where
   // place is {x, z, yaw} and blocks is a Map of "x,y,z" -> colour code.
   const things = new Map();
-  const id = (at) => (at.lot != null ? `lot:${at.lot}` : `pile:${at.pile}`);
+  const id = (at) => (at.lot != null ? `lot:${at.lot}` : at.pile != null ? `pile:${at.pile}` : `shop:${at.shop}`);
+  let highest = null;     // the highest logo blocks, as the server lists them: null until it has
+  const onHighest = new Set();
   let changed = null;     // the page's: new colliders after a change
   let heardLive = false;  // once the presence server has spoken, the API is not asked
 
@@ -93,15 +108,17 @@ export function createSharedLots(scene, { live = null } = {}) {
     const sig = JSON.stringify([...things].map(([k, t]) => [k, t.place, [...t.blocks]]));
     if (sig === signature) return false;
     signature = sig;
-    for (const m of meshes) { group.remove(m); m.dispose(); }
+    for (const m of meshes) { group.remove(m); m.dispose(); if (m.userData.ownGeometry) m.geometry.dispose(); }
     meshes = [];
     colliders.length = 0;
     const plain = [];
     const lit = [];
+    const logo = [];
+    const spots = [];
     for (const t of things.values()) {
       if (!t.place) continue;
-      const half = t.kind === 'lot' ? LOT_GRID.half : PILE_GRID.half;
-      lot.position.set(t.place.x, 0, t.place.z);
+      const half = t.kind === 'lot' ? LOT_GRID.half : t.kind === 'shop' ? SHOP_GRID.half : PILE_GRID.half;
+      lot.position.set(t.place.x, t.kind === 'shop' ? SHOP_GRID.y : 0, t.place.z);
       lot.rotation.set(0, t.place.yaw || 0, 0);
       lot.updateMatrix();
       for (const [k, c] of t.blocks) {
@@ -109,8 +126,9 @@ export function createSharedLots(scene, { live = null } = {}) {
         dummy.position.set(-half + BLOCK / 2 + x * BLOCK, BLOCK / 2 + y * BLOCK, -half + BLOCK / 2 + z * BLOCK);
         dummy.updateMatrix();
         const matrix = new THREE.Matrix4().multiplyMatrices(lot.matrix, dummy.matrix);
-        (c === 'Y' ? lit : plain).push({ matrix, c, cell: { at: t.at, x, y, z, c } });
+        (isLogo(c) ? logo : c === 'Y' ? lit : plain).push({ matrix, c, cell: { at: t.at, x, y, z, c } });
       }
+      if (t.kind === 'shop') spots.push({ matrix: lot.matrix.clone(), slug: t.at.shop });
     }
     const make = (items, material, name, tint) => {
       if (!items.length) return;
@@ -131,6 +149,29 @@ export function createSharedLots(scene, { live = null } = {}) {
     };
     make(plain, matte, 'shared_lot_blocks', true);
     make(lit, lamp, 'shared_lot_lamps', false);
+    // every logo block, each reading its shop's tile
+    if (logo.length && logos) {
+      const mesh = new THREE.InstancedMesh(logos.geometryFor(logo.map((it) => slugOf(it.c)), BLOCK), logos.material, logo.length);
+      mesh.name = 'logo_blocks';
+      mesh.userData.step = BLOCK;
+      mesh.userData.ownGeometry = true;
+      mesh.userData.cells = logo.map((it) => it.cell);
+      logo.forEach((it, i) => mesh.setMatrixAt(i, it.matrix));
+      mesh.computeBoundingSphere();
+      group.add(mesh);
+      colliders.push(mesh);
+      meshes.push(mesh);
+    }
+    // every shop's spot: a faint square of its colour on the pavement
+    if (spots.length && logos) {
+      const mesh = new THREE.InstancedMesh(spotGeometry, spotMaterial, spots.length);
+      mesh.name = 'logo_spots';
+      spots.forEach((sp, i) => { mesh.setMatrixAt(i, sp.matrix); mesh.setColorAt(i, spotColour.set(logos.hex(sp.slug))); });
+      mesh.computeBoundingSphere();
+      mesh.raycast = () => {};   // a mark on the ground, not a thing
+      group.add(mesh);
+      meshes.push(mesh);
+    }
     return true;
   }
 
@@ -147,6 +188,13 @@ export function createSharedLots(scene, { live = null } = {}) {
       const at = { pile: p.id };
       things.set(id(at), { kind: 'pile', at, name: p.name, place: { x: p.x, z: p.z, yaw: p.yaw || 0 }, blocks: new Map(p.blocks.map(([x, y, z, c]) => [`${x},${y},${z}`, c])) });
     }
+    for (const sh of snapshot.shops || []) {
+      if (sh.x == null || sh.z == null) continue;
+      const at = { shop: sh.slug };
+      things.set(id(at), { kind: 'shop', at, name: sh.name, restockAt: sh.restock_at || null,
+        place: { x: sh.x, z: sh.z, yaw: sh.yaw || 0 }, blocks: new Map(sh.blocks.map(([x, y, z, c]) => [`${x},${y},${z}`, c])) });
+    }
+    if (Array.isArray(snapshot.highest)) { highest = snapshot.highest; for (const fn of onHighest) fn(highest); }
     if (build()) changed?.(colliders);
   }
   function setFromApi(lots) {
@@ -171,7 +219,10 @@ export function createSharedLots(scene, { live = null } = {}) {
   }
   if (live) {
     live.on('blocks', set);
-    live.on('block', (m) => apply(m.changes));
+    live.on('block', (m) => {
+      apply(m.changes);
+      if (Array.isArray(m.highest)) { highest = m.highest; for (const fn of onHighest) fn(highest); }
+    });
   }
 
   // The first read waits at most this long: a slow answer means a city with
@@ -184,7 +235,14 @@ export function createSharedLots(scene, { live = null } = {}) {
     ready,
     set,
     apply,
-    // The lots and piles: [{kind, at, name?, place, blocks}].
+    // The highest logo blocks on the lots, each shop once: [{slug, name, lot,
+    // x, y, z, m, since}], or null until the server has said (an older server
+    // never does, and with no server there are no logo blocks to list);
+    // `onHighest(fn)` hears it once it is known and at each change, until the
+    // function it returns is called.
+    get highest() { return highest; },
+    onHighest(fn) { onHighest.add(fn); if (highest) fn(highest); return () => onHighest.delete(fn); },
+    // The lots, piles and shops' spots: [{kind, at, name?, place, blocks}].
     get things() { return [...things.values()]; },
     thing: (at) => things.get(id(at)) || null,
     has: (at, x, y, z) => !!things.get(id(at))?.blocks.has(`${x},${y},${z}`),

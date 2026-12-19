@@ -181,7 +181,7 @@ out is what your tool sounds like.
   `audio` was sent and used) as `media/sample.<ext>`, the fetched pictures as
   `media/pic-N.ext`, and `plot.json` with what the city derived — `tagline`,
   `color`, `media.pictures`, `anims`, and `template: {id, version, variant,
-  pictures, logo, logo_url?, primary?, accent, design}` so a template build can
+  pictures, logo, logo_url?, mark?, primary?, accent, design}` so a template build can
   be told from a hand-built one and regenerated when the template improves.
   `variant` is the massing; `design` is every choice the shop was drawn from;
   `accent` is `listing` when the neon's colour was yours and `city` when the
@@ -189,7 +189,12 @@ out is what your tool sounds like.
   `colors`, `logo` and `audio` are consumed rather than republished (the
   sample is bound as `media.audio`, the loop any plot may have); the logo's URL is
   kept so a rebuild can fetch the mark again, since the mark itself lives in
-  the glb as geometry.
+  the glb as geometry. `template.mark` is that mark as rows of `#` and `.`,
+  which paints your shop's **logo block**: one block in your colour with
+  your logo on it, on the pavement outside your shop, that anyone in the
+  city can carry to a shared lot and build with
+  ([/docs/shared-lot.md](https://otra.city/docs/shared-lot.md), "Logo
+  blocks"). A shop that sent no logo has its letters on its block.
 - **Rebuilds**: `node scripts/rebuild-shopfronts.mjs` runs in CI after a
   listing merges. It photographs a page that had no picture, and rebuilds any
   shop whose `template.version` is behind the current template. This is how a

@@ -155,7 +155,7 @@ export function createMarks({ player, camera, presence, world, manifest, doors, 
           anchor: () => tmp.set(a.x, a.y, a.z),
           stand: () => ({ x: stand.x, z: stand.z, face: (pl.yaw || 0) + Math.PI }),
         });
-      } else {
+      } else if (t.kind === 'pile') {
         // the side nearer the street: the piles stand either side of it
         const side = pl.z > 0 ? -1 : 1;
         const sx = pl.x, sz = pl.z + side * 2.4;

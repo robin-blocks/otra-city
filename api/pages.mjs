@@ -31,7 +31,7 @@ import { CARD_SIZE } from '../lib/poster-paths.mjs';
 import { cityStore, within } from '../lib/city-store.mjs';
 import { visitsFor } from '../lib/footfall.mjs';
 import { latestFor } from '../lib/changelog.mjs';
-import { lotPlaces, loadLot, liveLots, isoSvg } from '../lib/shared-lot.mjs';
+import { lotPlaces, loadLot, liveLots, isoSvg, shopColours } from '../lib/shared-lot.mjs';
 import { CALENDAR, MEETUP_PAGE, WALK_IN, eventFor, ics, isOn, nextEvent, prompt, upcoming, when } from '../lib/events.mjs';
 
 const MANIFEST = () => JSON.parse(readFileSync(new URL('../public/plots/index.json', import.meta.url), 'utf8'));
@@ -507,7 +507,7 @@ export function renderSharedLot(entries, manifest) {
       return `${head}
 <p>Nothing built yet.${place.lot ? ` <a href="/lot/${esc(place.lot)}/walk">Walk there</a> and put down the first block.` : ''}</p>`;
     }
-    const pic = isoSvg(blocks, { title: `Shared Lot ${place.n}, as it stands` }).replace('<svg ', '<svg class="lotpic" ');
+    const pic = isoSvg(blocks, { title: `Shared Lot ${place.n}, as it stands`, logoHex: shopColours(manifest) }).replace('<svg ', '<svg class="lotpic" ');
     return `${head}
 <p class="meta">${count} block${count === 1 ? '' : 's'} standing${live ? '' : ' · the city could not be read just now, so this is what it last held'}</p>
 ${pic}

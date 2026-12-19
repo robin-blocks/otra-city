@@ -228,6 +228,9 @@ for (const { slug, dir, plot, wantsShot } of candidates) {
     accent: cityAccent ? 'city' : 'listing',
     design: t.design,
   };
+  // the mark as rows of # and ., for the shop's logo block (js/logo-blocks.js)
+  if (t.logo?.mark) plot.template.mark = t.logo.mark;
+  else delete plot.template.mark;
   designs.set(slug, t.design);
   writeFileSync(join(dir, 'plot.json'), `${JSON.stringify(plot, null, 2)}\n`);
   changed += 1;

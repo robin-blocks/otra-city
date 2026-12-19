@@ -35,6 +35,15 @@
 //     island is still a wall;
 //   * marks on the pile and the lot; clicking the pile's walks you to it;
 //     none for the lot you stand on.
+// Logo blocks (Robin, 2026-12-18), with bare sockets: every shop's logo block
+// is on the pavement outside it; anyone picks one up; it goes on a lot,
+// never a pile, never another shop's spot; its shop puts out another ten
+// minutes after one goes on a lot; the highest are listed, each shop once,
+// first come first listed at a height; back on its own spot it goes back,
+// and someone leaving with one takes it home. With the building itself on a
+// stopped clock: the ten minutes, a second one carried home going into the
+// shop, and a restart keeping what is due. In the page: logo blocks are
+// drawn, and pointing at one names it and shows its shop's card.
 //
 //   node scripts/build-check.mjs [--port 8797]
 import { spawn } from 'node:child_process';
@@ -44,7 +53,7 @@ import { join } from 'node:path';
 import { WebSocket } from 'ws';
 import { serve } from '../lib/static-server.mjs';
 import { launchChrome } from '../lib/headless-chrome.mjs';
-import { PILES, cellCentre } from '../server/blocks.mjs';
+import { PILES, cellCentre, createBuilding, RESTOCK_MS } from '../server/blocks.mjs';
 import { POS_MOVE_M } from '../server/record.mjs';
 import { apply, emptyState } from '../lib/record.mjs';
 
@@ -66,6 +75,7 @@ console.log(`build check — presence on :${PORT}\n`);
 const manifest = JSON.parse(readFileSync(join(HERE, 'public', 'plots', 'index.json'), 'utf8'));
 const lotPlace = (slug) => { const l = manifest.lots.find((q) => q.slug === slug); return { x: l.x, z: l.z, yaw: l.yaw || 0 }; };
 const LOT1 = lotPlace('shared-lot-1');
+const LOT2 = lotPlace('shared-lot-2');
 const PILE1 = PILES.find((p) => p.id === 'pile-1');
 const PILE2 = PILES.find((p) => p.id === 'pile-2');
 const lotCell = (x, y, z) => cellCentre('lot', LOT1, x, y, z);
@@ -223,13 +233,121 @@ try {
   const back = a.got.find((m) => m.t === 'block' && m.by === bId && m.changes.some((c) => c.at.pile && c.c));
   check('someone who leaves carrying a block puts it back on a pile', !!back, JSON.stringify(back?.changes));
 
+  // --- logo blocks ----------------------------------------------------------------
+  const e = visitor([0, 0, 0, 0]);
+  people.push(e);
+  await e.ready();
+  const shops = e.got.find((m) => m.t === 'blocks')?.shops || [];
+  const listedShops = manifest.lots.filter((l) => l.type === 'shop').length;
+  check('a page arriving gets every shop\'s spot, each with its logo block on it',
+    shops.length === listedShops && shops.every((sh) => sh.blocks.length === 1 && sh.blocks[0][3] === `@${sh.slug}`),
+    `${shops.length} of ${listedShops} shops`);
+  const [SA, SB, SC] = shops;
+  const by = (sh) => { const q = cellCentre('shop', sh, 0, 0, 0); return e.at(q[0] + 1.2, q[2] + 0.8); };
+  const onLot2 = cellCentre('lot', LOT2, 10, 0, 21);   // a metre off the street edge
+  await by(SA);
+  r = await e.act('take', { shop: SA.slug }, 0, 0, 0);
+  check('anyone picks up a shop\'s logo block from the pavement outside it, and the line names the shop',
+    r.t === 'did' && r.c === `@${SA.slug}` && r.said?.includes(`${SA.name} logo block from the pavement outside ${SA.name}`), r.said || r.why);
+  await e.at(PILE2.x, PILE2.z + 2.2);
+  r = await e.act('put', { pile: 'pile-2' }, 2, 0, 5);
+  check('a logo block never goes on a pile', r.t === 'undone' && /not on a pile/.test(r.why), r.why);
+  await by(SB);
+  r = await e.act('put', { shop: SB.slug }, 0, 0, 0);
+  check('nor on another shop\'s spot', r.t === 'undone' && r.why?.includes(`that spot is ${SB.name}'s`), r.why);
+  await e.at(onLot2[0], onLot2[2]);
+  let toldFrom = a.got.length;
+  r = await e.act('put', { lot: 2 }, 10, 0, 19);
+  check('a logo block goes on a lot like any block', r.t === 'did' && r.said?.includes(`${SA.name} logo block on the ground, on Shared Lot 2`), r.said || r.why);
+  await wait(300);
+  const toldTop = a.got.slice(toldFrom).find((m) => m.t === 'block' && m.highest);
+  check('everyone is told the highest logo blocks when they change, and it is on the list',
+    toldTop?.highest?.[0]?.slug === SA.slug && toldTop.highest[0].lot === 2 && toldTop.highest[0].y === 0 && toldTop.highest[0].m === 0.5,
+    JSON.stringify(toldTop?.highest));
+  let lotsNow = await (await fetch(`http://127.0.0.1:${PORT}/lots`)).json();
+  const dueIn = Date.parse(lotsNow.shops.find((sh) => sh.slug === SA.slug).restock_at) - Date.now();
+  check('its shop puts out another ten minutes later', dueIn > RESTOCK_MS - 60e3 && dueIn <= RESTOCK_MS, `${Math.round(dueIn / 1000)} s`);
+  // B's on top of A's, then C's beside A's on the ground: B, then A (there first), then C
+  await by(SB);
+  await e.act('take', { shop: SB.slug }, 0, 0, 0);
+  await e.at(onLot2[0], onLot2[2]);
+  r = await e.act('put', { lot: 2 }, 10, 1, 19);
+  check('a logo block goes on top of another', r.t === 'did' && r.said?.includes(`on ${/^[aeiou]/i.test(SA.name) ? 'an' : 'a'} ${SA.name} logo block`), r.said || r.why);
+  await by(SC);
+  await e.act('take', { shop: SC.slug }, 0, 0, 0);
+  await e.at(onLot2[0], onLot2[2]);
+  await e.act('put', { lot: 2 }, 11, 0, 19);
+  lotsNow = await (await fetch(`http://127.0.0.1:${PORT}/lots`)).json();
+  check('the highest are listed highest first, each shop once; at the same height, the one put there first',
+    lotsNow.highest.map((h) => h.slug).join(' ') === [SB.slug, SA.slug, SC.slug].join(' ') && lotsNow.highest[0].m === 1,
+    lotsNow.highest.map((h) => `${h.slug}@${h.y}`).join(' '));
+  // B's back home: its spot is empty, so it goes back on it
+  await e.act('take', { lot: 2 }, 10, 1, 19);
+  await by(SB);
+  toldFrom = a.got.length;
+  r = await e.act('put', { shop: SB.slug }, 0, 0, 0);
+  await wait(200);
+  check('carried back to its own shop\'s empty spot, a logo block goes back on it, and everyone sees it there',
+    r.t === 'did' && /back outside/.test(r.said) && a.got.slice(toldFrom).some((m) => m.t === 'block' && m.changes.some((ch) => ch.at.shop === SB.slug && ch.c === `@${SB.slug}`)),
+    r.said || r.why);
+  // A's off the lot, and away: it goes home
+  await e.at(onLot2[0], onLot2[2]);
+  await e.act('take', { lot: 2 }, 10, 0, 19);
+  const eId = e.id;
+  e.leave();
+  people.splice(people.indexOf(e), 1);
+  await wait(400);
+  check('someone who leaves carrying a logo block takes it home',
+    a.got.some((m) => m.t === 'block' && m.by === eId && m.changes.some((ch) => ch.at.shop === SA.slug && ch.c === `@${SA.slug}`)));
+
+  // with the building itself, on a clock that only moves when told
+  {
+    const dir = mkdtempSync(join(tmpdir(), 'otra-logo-'));
+    let t = Date.parse('2026-12-18T12:00:00Z');
+    const bld = createBuilding({ dir, now: () => t, log: () => {} });
+    bld.setPlaces(manifest.lots);
+    const snapShop = (slug) => bld.snapshot().shops.find((sh) => sh.slug === slug);
+    const sh = snapShop(SA.slug);
+    const at = cellCentre('shop', sh, 0, 0, 0);
+    const me = { id: 'x', placed: true, p: [at[0] + 1, 0, at[2] + 1, 0] };
+    const lc = cellCentre('lot', LOT2, 5, 0, 19);
+    bld.take(me, { at: { shop: SA.slug }, x: 0, y: 0, z: 0 });
+    t += 1000; me.p = [lc[0], 0, lc[2] + 1.5, 0];
+    bld.put(me, { at: { lot: 2 }, x: 5, y: 0, z: 19 }, [me]);
+    t += RESTOCK_MS - 2000;
+    const early = bld.restock().length;
+    t += 3000;
+    const due = bld.restock();
+    check('ten minutes after a logo block goes on a lot, not before, its shop puts out another',
+      early === 0 && due.length === 1 && due[0].at.shop === SA.slug && snapShop(SA.slug).blocks.length === 1, `${early} early, ${due.length} due`);
+    t += 1000;
+    bld.take(me, { at: { lot: 2 }, x: 5, y: 0, z: 19 });
+    t += 1000; me.p = [at[0] + 1, 0, at[2] + 1, 0];
+    const home = bld.put(me, { at: { shop: SA.slug }, x: 0, y: 0, z: 0 }, [me]);
+    check('a second one carried home, with one out already, goes into the shop',
+      home.ok && home.change === null && /back into/.test(home.said) && !me.hold && snapShop(SA.slug).blocks.length === 1, home.said || home.why);
+    // gone with its carrier when the server stopped: the shop puts out another in its own time
+    t += 1000;
+    bld.take(me, { at: { shop: SA.slug }, x: 0, y: 0, z: 0 });
+    bld.flush(); bld.stop();
+    const again = createBuilding({ dir, now: () => t, log: () => {} });
+    again.setPlaces(manifest.lots);
+    const after = again.snapshot().shops.find((q) => q.slug === SA.slug);
+    check('a logo block carried off when the server stopped: after the restart its shop puts out another in ten minutes',
+      after.blocks.length === 0 && Date.parse(after.restock_at) - t === RESTOCK_MS, JSON.stringify(after));
+    again.stop();
+    rmSync(dir, { recursive: true, force: true });
+  }
+
   // the history, the state, the read-only view
   const days = readdirSync(join(LOT_DIR, 'history'));
   const lines = days.flatMap((f) => readFileSync(join(LOT_DIR, 'history', f), 'utf8').trim().split('\n')).map((l) => JSON.parse(l));
   const acts = lines.map((l) => l.act);
   check('every pick-up and put-down is kept, who and when, in the history',
     acts.filter((x) => x === 'take').length >= 4 && acts.filter((x) => x === 'put').length >= 3 && acts.includes('return') &&
-    lines.filter((l) => l.act === 'put').every((l) => l.who?.id && l.at && l.where?.lot === 1), acts.join(','));
+    // puts land on Lot 1, on Lot 2 (the logo blocks above) or on a shop's spot
+    lines.filter((l) => l.act === 'put').every((l) => l.who?.id && l.at && (l.where?.lot === 1 || l.where?.lot === 2 || l.where?.shop)),
+    acts.filter((x) => x !== 'stock').join(',') + ` (+${acts.filter((x) => x === 'stock').length} stock)`);
   const viaHttp = await (await fetch(`http://127.0.0.1:${PORT}/lots`)).json();
   const lot1 = viaHttp.lots.find((l) => l.n === 1).blocks.map(([x, y, z]) => `${x},${y},${z}`).sort();
   check('GET /lots serves the lots as they stand', lot1.join(' ') === '10,0,19 10,1,19', lot1.join(' '));
@@ -587,6 +705,22 @@ try {
   });
   check('a block someone else puts down appears, without a reload', r.t === 'did' && appears, r.said || r.why);
 
+  // a logo block: drawn, named, and its shop's card (from Lot 2; then back
+  // where the body stood, which the climb below walks from)
+  const stood = await call(() => ({ x: window.__player.pos.x, z: window.__player.pos.z, yaw: window.__player.yaw }));
+  const cOnLot2 = cellCentre('lot', LOT2, 11, 0, 19);
+  await place(cOnLot2[0] + 0.6, cOnLot2[2] + (LOT2.yaw ? -2.6 : 2.6), LOT2.yaw ? 0 : Math.PI, 0.9);
+  const logoAt = await onScreen([cOnLot2[0], cOnLot2[1] + 0.1, cOnLot2[2] + (LOT2.yaw ? -0.26 : 0.26)]);
+  const logoLine = await mouseTo(logoAt, /logo block/);
+  const logoCard = await call(() => ({ card: window.__hands.card, text: document.getElementById('logocard')?.innerText || '',
+    meshes: window.__lots.group.children.map((m) => m.name) }));
+  check('logo blocks are drawn, all in one mesh, and the shops\' spots in another',
+    logoCard.meshes.includes('logo_blocks') && logoCard.meshes.includes('logo_spots'), JSON.stringify(logoCard.meshes));
+  check('pointing at a logo block names it and shows its shop\'s card, with its site and a walk to it',
+    logoLine.line.includes(`${SC.name} logo block`) && logoCard.card === SC.slug && /Visit /.test(logoCard.text) && /Walk to the shop/.test(logoCard.text),
+    JSON.stringify({ line: logoLine.line, card: logoCard.card, text: logoCard.text.slice(0, 120) }));
+  await place(stood.x, stood.z, stood.yaw);
+
   // climbing: one block up, not two; the island stays a wall
   await c.at(PILE2.x, PILE2.z + 2.2);
   await c.act('take', { pile: 'pile-2' }, 0, 0, 3);
@@ -704,7 +838,8 @@ try {
     const live = await (await fetch(`http://127.0.0.1:${PORT}/lots`)).json();
     const sameBlocks = (list, map) => JSON.stringify(list.map(([x, y, z, c]) => `${x},${y},${z}${c}`).sort()) ===
       JSON.stringify([...(map || new Map())].map(([k, c]) => `${k}${c}`).sort());
-    const blocksOk = live.lots.every((l) => sameBlocks(l.blocks, s.lots.get(l.n))) && live.piles.every((p) => sameBlocks(p.blocks, s.piles.get(p.id)));
+    const blocksOk = live.lots.every((l) => sameBlocks(l.blocks, s.lots.get(l.n))) && live.piles.every((p) => sameBlocks(p.blocks, s.piles.get(p.id))) &&
+      live.shops.every((sh) => sameBlocks(sh.blocks, s.shops.get(sh.slug)));
     return { lines, s, blocksOk };
   };
   const near = (q, p) => q && Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) < POS_MOVE_M;
@@ -722,7 +857,7 @@ try {
       near(rec.s.people.get(a.id).p, a.p) && near(rec.s.people.get(c.id).p, c.p) &&
       rec.s.people.get(c.id).name === 'Builder C' && !rec.s.people.get(a.id).name,
     JSON.stringify({ people: ids.length, page: pageId, c: rec.s.people.get(c.id) }));
-  check('and every block on the lots and the piles, exactly', rec.blocksOk);
+  check('and every block on the lots, the piles and the shops\' spots, exactly', rec.blocksOk);
   const half = rec.lines[Math.floor(rec.lines.length / 2)].at;
   const day = half.slice(0, 10);
   const part = (await (await fetch(`http://127.0.0.1:${PORT}/record/${day}?from=${encodeURIComponent(half)}`)).text()).trim().split('\n').map((l) => JSON.parse(l));

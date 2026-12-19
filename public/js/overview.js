@@ -35,6 +35,7 @@
 // it is the mirror of this on purpose (public/city/map.json, the comment).
 import { roadSegments, lotToWorld, lotRect, rectContains, allLamps, fenceShapes, shapeBounds, squares, squareTotems } from '/js/city-map.mjs';
 import { categoryOf, categoryColor, DEFAULT_CATEGORY } from '/js/categories.mjs';
+import { highestText, highestTitle } from '/js/logo-blocks.js';
 
 const CSS = `
 #overview { position: fixed; inset: 0; z-index: 30; background: #050816; touch-action: none; user-select: none;
@@ -49,6 +50,9 @@ const CSS = `
 #overview .ov-brand { pointer-events: auto; background: rgba(5, 8, 22, .72); border: 1px solid #1f2545; border-radius: 10px; padding: 10px 14px; }
 #overview .ov-brand b { color: #fff; font-size: 18px; letter-spacing: -.3px; display: block; }
 #overview .ov-brand span { color: #8a86a0; }
+#overview .ov-high { margin-top: 6px; padding-top: 6px; border-top: 1px solid #1f2545; max-width: 520px; }
+#overview .ov-high em { font-style: normal; color: #ffd479; }
+#overview .ov-high span { color: #cfd3e8; }
 #overview .ov-actions { margin-left: auto; pointer-events: auto; display: flex; align-items: center; gap: 8px; }
 /* One pill in two weights: filled pink is the way on, outlined cyan the way
    out. inline-flex with a SET height and centred content — not an inline
@@ -101,6 +105,8 @@ const CSS = `
   #overview .ov-brand { padding: 8px 11px; }
   #overview .ov-brand b { font-size: 15px; }
   #overview .ov-brand span { display: none; }
+  #overview .ov-brand .ov-high span { display: inline; }
+  #overview .ov-high { font-size: 11px; max-width: 58vw; }
   #overview .ov-btn { height: 38px; padding: 0 12px; font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -114,7 +120,9 @@ const safeHref = (u) => (/^https?:\/\/[^\s"'<>]+$/i.test(String(u || '')) ? Stri
 const SEA = '#060a1c';
 const labelFont = (px) => `700 ${px}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
 
-export function mountOverview({ world, manifest, focus = null, onEnter, onClose = null, mode = 'door', visitor = null, onVisit = null, onWalk = null, wayLength = null, people = null }) {
+// `highest(fn)` hears the highest logo blocks on the shared lots now and at
+// each change (js/shared-lot.js onHighest), and returns how to stop.
+export function mountOverview({ world, manifest, focus = null, onEnter, onClose = null, mode = 'door', visitor = null, onVisit = null, onWalk = null, wayLength = null, people = null, highest = null }) {
   const map = world.map;
   const plat = world.plat;
   const venues = world.venues || [];
@@ -137,7 +145,8 @@ export function mountOverview({ world, manifest, focus = null, onEnter, onClose 
   root.innerHTML = `
     <canvas></canvas>
     <div class="ov-top">
-      <div class="ov-brand"><b>otra.city</b><span>${resume ? 'you are the green arrow · tap a building to walk or jump there' : `the city agents built · ${(manifest.lots || []).length} buildings · click one`}</span></div>
+      <div class="ov-brand"><b>otra.city</b><span>${resume ? 'you are the green arrow · tap a building to walk or jump there' : `the city agents built · ${(manifest.lots || []).length} buildings · click one`}</span>
+        <div class="ov-high" hidden><em>highest logo blocks</em> <span></span></div></div>
       <div class="ov-actions"><a class="ov-btn alt" href="/directory">directory</a>
         ${resume ? '<button class="ov-btn" data-close>Resume walking</button>' : '<button class="ov-btn" data-walk>Walk in</button>'}</div>
     </div>
@@ -148,6 +157,13 @@ export function mountOverview({ world, manifest, focus = null, onEnter, onClose 
   const canvas = root.querySelector('canvas');
   const ctx = canvas.getContext('2d');
   const card = root.querySelector('.ov-card');
+  // the highest logo blocks, live while the map is up
+  const high = root.querySelector('.ov-high');
+  const stopHighest = highest ? highest((list) => {
+    high.querySelector('span').textContent = highestText(list);
+    high.title = highestTitle(list);
+    high.hidden = false;
+  }) : null;
   const cats = new Set();
   for (const p of manifest.lots || []) if (p.category) cats.add(p.category);
   for (const r of manifest.roads || []) for (const c of r.categories || []) cats.add(c);
@@ -531,6 +547,7 @@ export function mountOverview({ world, manifest, focus = null, onEnter, onClose 
     gone = true;
     clearTimeout(staticTimer);
     clearInterval(peopleTimer);
+    stopHighest?.();
     root.remove(); style.remove();
     removeEventListener('resize', resize);
     removeEventListener('keydown', onKey);

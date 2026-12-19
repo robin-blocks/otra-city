@@ -33,8 +33,16 @@
 // Shared Lot 1", or why not. Everyone sees what anyone carries, in front of
 // them. All of it is the same for people and agents: an agent clicks the face
 // it sees in its screenshot, and reads the line.
+//
+// Logo blocks (js/logo-blocks.js; Robin, 2026-12-18) are blocks like any
+// other, with three differences: one never goes on a pile; carried to its
+// own shop's spot on the pavement it goes back (into the shop, when the shop
+// has one out already); and pointing at one shows the shop's card, with a
+// link to its site and a walk to its door. The line names it: "a Sleepzly
+// logo block: click to pick it up".
 import * as THREE from 'three';
-import { LOT_GRID, PILE_GRID, lotCellOk, pileCellOk } from './shared-lot.js';
+import { LOT_GRID, PILE_GRID, SHOP_GRID, lotCellOk, pileCellOk, shopCellOk } from './shared-lot.js';
+import { createLogoCard, isLogo, slugOf } from './logo-blocks.js';
 
 const BLOCK = 0.5;
 const HANDS_M = 1.2;          // hands above the feet, as the server measures reach
@@ -65,7 +73,17 @@ const CSS = `
 // true if it set off. `seeThrough` is what else hides a block from the camera
 // besides what you bump into: the info boards and the like (index.html's
 // interactables).
-export function createHands({ scene, camera, player, presence, blocks, walk = null, seeThrough = () => [] }) {
+// `logos` is js/logo-blocks.js's; `visit(slug)` counts a shop's link
+// followed from its card, `walkToShop(slug)` walks to its door (true if it
+// set off).
+export function createHands({ scene, camera, player, presence, blocks, walk = null, seeThrough = () => [],
+  logos = null, visit = () => {}, walkToShop = () => false }) {
+  // what a block is called, with its article, and its colour
+  const nameOf = (c) => (isLogo(c) ? (logos ? logos.nameOf(c) : 'logo') : NAMES[c] || '');
+  const aName = (c) => { const n = nameOf(c); return `${/^[aeiou]/i.test(n) ? 'an' : 'a'} ${n}`.trim(); };
+  const hexOf = (c) => (isLogo(c) ? (logos ? logos.hex(c) : '#8c8994') : HEX[c]);
+  const shopName = (slug) => logos?.info(slug)?.name || slug;
+  const card = logos ? createLogoCard({ logos, visit, walk: walkToShop }) : null;
   const style = document.createElement('style');
   style.textContent = CSS;
   document.head.appendChild(style);
@@ -116,6 +134,7 @@ export function createHands({ scene, camera, player, presence, blocks, walk = nu
     if (said && !pointedSince) ({ text: msg, no } = said);
     else if (hovered) msg = hovered;
     else if (reaching?.text) ({ text: msg, no } = reaching);
+    else if (c && isLogo(c)) msg = `carrying ${aName(c)} block: click a block's face or a lot's ground within ${reach} m to put it down, or its shop's spot to put it back; shift-click to walk`;
     else if (c) msg = `carrying a ${NAMES[c]} block: click a block's face or a lot's ground within ${reach} m to put it down, or shift-click to walk`;
     const next = `${c || ''}|${msg}|${no ? 1 : 0}`;
     if (line.dataset.k === next) return;
@@ -123,7 +142,7 @@ export function createHands({ scene, camera, player, presence, blocks, walk = nu
     line.hidden = !msg;
     text.textContent = msg;
     swatch.hidden = !c;
-    if (c) swatch.style.background = HEX[c];
+    if (c) swatch.style.background = isLogo(c) && logos ? `${hexOf(c)} center / cover url(${logos.swatch(slugOf(c))})` : hexOf(c);
     line.classList.toggle('no', !!no);
   }
 
@@ -142,15 +161,15 @@ export function createHands({ scene, camera, player, presence, blocks, walk = nu
     const c = Math.cos(pl.yaw || 0), s = Math.sin(pl.yaw || 0);
     return new THREE.Vector3(pl.x + lx * c + lz * s, ly, pl.z - lx * s + lz * c);
   };
-  const grid = (t) => (t.kind === 'lot' ? LOT_GRID : PILE_GRID);
+  const grid = (t) => (t.kind === 'lot' ? LOT_GRID : t.kind === 'shop' ? SHOP_GRID : PILE_GRID);
   // `t` is what a click from too far walked you to (reachFor), there now
   const isReach = (t) => !!(t && reaching?.act === t.act && !reaching.walking &&
     reaching.x === t.x && reaching.y === t.y && reaching.z === t.z &&
     reaching.at.lot === t.thing.at.lot && reaching.at.pile === t.thing.at.pile);
-  const okCell = (t, x, y, z) => (t.kind === 'lot' ? lotCellOk : pileCellOk)(x, y, z);
+  const okCell = (t, x, y, z) => (t.kind === 'lot' ? lotCellOk : t.kind === 'shop' ? shopCellOk : pileCellOk)(x, y, z);
   function centreOf(t, x, y, z) {
     const g = grid(t);
-    return onPlace(t.place, -g.half + BLOCK / 2 + x * BLOCK, BLOCK / 2 + y * BLOCK, -g.half + BLOCK / 2 + z * BLOCK);
+    return onPlace(t.place, -g.half + BLOCK / 2 + x * BLOCK, (g.y || 0) + BLOCK / 2 + y * BLOCK, -g.half + BLOCK / 2 + z * BLOCK);
   }
   // from your hands to the nearest point of the block, as the server measures
   function reachTo(c) {
@@ -194,11 +213,14 @@ export function createHands({ scene, camera, player, presence, blocks, walk = nu
     if (cell) {
       const thing = blocks.thing(cell.at);
       if (!thing) return null;
+      const under = blocks.colourAt(cell.at, cell.x, cell.y, cell.z);
       if (!holding) {
         const centre = centreOf(thing, cell.x, cell.y, cell.z);
         return { act: 'take', thing, x: cell.x, y: cell.y, z: cell.z, centre, near: reachTo(centre) <= reach,
-          free: !blocks.has(cell.at, cell.x, cell.y + 1, cell.z), c: blocks.colourAt(cell.at, cell.x, cell.y, cell.z) };
+          free: !blocks.has(cell.at, cell.x, cell.y + 1, cell.z), c: under, under };
       }
+      // carrying: a shop's spot takes its own logo block back, and nothing else
+      if (thing.kind === 'shop') return withUnder(homeAt(thing), under);
       // the face hit, in the lot's (or pile's) own frame: the cell beyond it
       hit.object.getMatrixAt(hit.instanceId, inv);
       nrm.copy(hit.face.normal).transformDirection(inv);
@@ -210,16 +232,21 @@ export function createHands({ scene, camera, player, presence, blocks, walk = nu
       // a few pixels, and its side all the rest
       if (Math.abs(nrm.y) < 0.5 && hit.point.y - cell.y * BLOCK > BLOCK * (1 - TOP_BAND)) {
         const onTop = putAt(thing, cell.x, cell.y + 1, cell.z);
-        if (onTop) return onTop;
+        if (onTop) return withUnder(onTop, under);
       }
       const x = cell.x + step(lx), y = cell.y + step(nrm.y), z = cell.z + step(lz);
-      return putAt(thing, x, y, z);
+      return withUnder(putAt(thing, x, y, z), under);
     }
     if (!holding) return null;
+    // a logo block, pointed on the pavement at its shop's spot: back home
+    if (isLogo(holding)) {
+      const sh = blocks.thing({ shop: slugOf(holding) });
+      if (sh?.place && hit.point.y < 1 && Math.hypot(hit.point.x - sh.place.x, hit.point.z - sh.place.z) < 0.6) return homeAt(sh);
+    }
     // the ground of a lot or a pile: the cell on the ground there
     if (hit.point.y > 0.3) return null;
     for (const thing of blocks.things) {
-      if (!thing.place) continue;
+      if (!thing.place || thing.kind === 'shop') continue;
       const g = grid(thing);
       const l = toLocal(thing.place, hit.point.x, hit.point.z);
       if (Math.abs(l.x) >= g.half || Math.abs(l.z) >= g.half) continue;
@@ -227,7 +254,18 @@ export function createHands({ scene, camera, player, presence, blocks, walk = nu
     }
     return null;
   }
+  const withUnder = (t, under) => (t && under ? { ...t, under } : t);
+  // the logo block you carry, back on its own shop's spot: a block there
+  // already, and it goes into the shop
+  function homeAt(thing) {
+    if (!thing?.place || presence.holding !== `@${thing.at.shop}`) return null;
+    const centre = centreOf(thing, 0, 0, 0);
+    return { act: 'put', thing, x: 0, y: 0, z: 0, centre, near: reachTo(centre) <= reach, home: true,
+      full: blocks.has(thing.at, 0, 0, 0) };
+  }
   function putAt(thing, x, y, z) {
+    if (thing.kind === 'shop') return homeAt(thing);
+    if (thing.kind === 'pile' && isLogo(presence.holding)) return null;   // a logo block never goes on a pile
     if (!okCell(thing, x, y, z) || blocks.has(thing.at, x, y, z)) return null;
     if (thing.kind === 'pile' && y > 0 && !blocks.has(thing.at, x, y - 1, z)) return null;
     const centre = centreOf(thing, x, y, z);
@@ -265,10 +303,11 @@ export function createHands({ scene, camera, player, presence, blocks, walk = nu
     if (!t || !t.near || (t.act === 'take' && !t.free)) { ghost.visible = false; shown = null; return; }
     shown = t;
     ghost.position.copy(t.centre);
-    ghost.scale.setScalar(t.act === 'take' ? 1.06 : 1);   // over a block, not in its faces
+    const over = t.act === 'take' || (t.home && t.full);
+    ghost.scale.setScalar(over ? 1.06 : 1);   // over a block, not in its faces
     ghost.rotation.set(0, t.thing.place.yaw || 0, 0);
-    if (t.act === 'put') {
-      ghostMat.color.set(HEX[presence.holding] || '#ffffff');
+    if (t.act === 'put' && !over) {
+      ghostMat.color.set(hexOf(presence.holding) || '#ffffff');
       ghostMat.opacity = 0.4;
     } else {
       // the block is there: its outline, and a faint white over it, which
@@ -287,13 +326,30 @@ export function createHands({ scene, camera, player, presence, blocks, walk = nu
   const carryMat = (c) => carryMats[c] || (carryMats[c] = new THREE.MeshStandardMaterial({
     color: HEX[c], emissive: HEX[c], emissiveIntensity: c === 'Y' ? 0.8 : 0.22, roughness: 0.86 }));
   const carried = new Map();   // avatar group -> mesh
+  const one = new THREE.Matrix4();
+  function carryMesh(c) {
+    if (!isLogo(c) || !logos) return new THREE.Mesh(carryGeo, carryMat(c));
+    // a logo block in someone's hands reads its shop's tile, as on a lot
+    const m = new THREE.InstancedMesh(logos.geometryFor([slugOf(c)], BLOCK), logos.material, 1);
+    m.setMatrixAt(0, one);
+    m.computeBoundingSphere();
+    m.userData.ownGeometry = true;
+    return m;
+  }
   function carry(group, c) {
     let m = carried.get(group);
-    if (!c) { if (m) { group.remove(m); carried.delete(group); } return; }
+    if (m && m.userData.c !== c && (isLogo(c) || isLogo(m.userData.c) || !c)) {
+      group.remove(m);
+      if (m.userData.ownGeometry) m.geometry.dispose();
+      carried.delete(group);
+      m = null;
+    }
+    if (!c) return;
     if (!m) {
-      m = new THREE.Mesh(carryGeo, carryMat(c));
+      m = carryMesh(c);
       m.name = 'carried_block';
       m.position.set(0, 1.0, 0.42);   // held in front of the chest
+      m.userData.c = c;
       group.add(m);
       carried.set(group, m);
     }
@@ -440,7 +496,8 @@ export function createHands({ scene, camera, player, presence, blocks, walk = nu
   function reachFor(t) {
     if (!walk) return false;
     const c = t.act === 'take' ? t.c : presence.holding;
-    const where = (t.act === 'take' ? `the ${NAMES[c] || ''} block`.replace('  ', ' ') : `where the ${NAMES[c] || ''} block would go`) + inCell(t.thing.at, t.x, t.y, t.z);
+    const where = t.home ? `${shopName(t.thing.at.shop)}'s spot outside the shop`
+      : (t.act === 'take' ? `the ${nameOf(c)} block`.replace('  ', ' ') : `where the ${nameOf(c)} block would go`) + inCell(t.thing.at, t.x, t.y, t.z);
     const s = standFor(t);
     said = null;
     // steady: the camera turns to that heading at once (none at all, when
@@ -482,7 +539,7 @@ export function createHands({ scene, camera, player, presence, blocks, walk = nu
       t = { act: 'take', thing, x: r.x, y: r.y, z: r.z, centre, near: reachTo(centre) <= reach,
         free: !blocks.has(r.at, r.x, r.y + 1, r.z), c: r.c };
     } else {
-      t = putAt(thing, r.x, r.y, r.z);
+      t = r.at.shop != null ? homeAt(thing) : putAt(thing, r.x, r.y, r.z);
       if (!t) {
         Object.assign(r, { text: `${r.where} has been filled`, no: true });
         return null;
@@ -493,8 +550,9 @@ export function createHands({ scene, camera, player, presence, blocks, walk = nu
       return null;
     }
     if (t.act === 'take' && !t.free) Object.assign(r, { text: `close enough, but ${r.where} has another on top of it`, no: true });
-    else if (t.act === 'take') Object.assign(r, { text: `close enough: click the outlined ${NAMES[r.c]} block${inCell(r.at, r.x, r.y, r.z)} to pick it up`, no: false });
-    else Object.assign(r, { text: `close enough: click the faint block to put the ${NAMES[r.c]} block there${inCell(r.at, r.x, r.y, r.z)}`, no: false });
+    else if (t.act === 'take') Object.assign(r, { text: `close enough: click the outlined ${nameOf(r.c)} block${inCell(r.at, r.x, r.y, r.z)} to pick it up`, no: false });
+    else if (t.home) Object.assign(r, { text: `close enough: click ${t.full ? 'the outlined block' : 'the faint block'} to put the ${nameOf(r.c)} block back`, no: false });
+    else Object.assign(r, { text: `close enough: click the faint block to put the ${nameOf(r.c)} block there${inCell(r.at, r.x, r.y, r.z)}`, no: false });
     return t;
   }
   // what the pointer is on, in words: a block's colour can't be read at
@@ -504,13 +562,18 @@ export function createHands({ scene, camera, player, presence, blocks, walk = nu
     if (!t) return '';
     const cell = inCell(t.thing.at, t.x, t.y, t.z);
     if (t.act === 'take') {
-      const name = `a ${NAMES[t.c] || ''} block`.replace('  ', ' ') + cell;
+      const name = `${aName(t.c)} block`.replace('  ', ' ') + cell + (t.thing.kind === 'shop' ? ' outside its shop' : '');
       if (!t.near) return `${name}, out of reach: a click walks you closer`;
       return t.free ? `${name}: click to pick it up` : `${name}, with another on top of it`;
     }
-    const a = t.against, other = `a ${NAMES[a?.c] || ''} block`.replace('  ', ' ');
+    const block = `the ${nameOf(presence.holding)} block`.replace('  ', ' ');
+    if (t.home) {
+      const shop = shopName(t.thing.at.shop);
+      const what = t.full ? `${block} back into ${shop} (it has one out)` : `${block} back outside ${shop}`;
+      return t.near ? `click to put ${what}` : `out of reach: a click walks you closer to put ${what}`;
+    }
+    const a = t.against, other = `${aName(a?.c)} block`.replace('  ', ' ');
     const how = !a ? '' : a.how === 'ground' ? ' on the ground' : a.how === 'on' ? ` on top of ${other}` : ` against ${other}`;
-    const block = `the ${NAMES[presence.holding] || ''} block`.replace('  ', ' ');
     if (!t.near) return `out of reach: a click walks you closer to put ${block}${how}${cell}`;
     return `click to put ${block}${how}${cell}`;
   }
@@ -549,6 +612,11 @@ export function createHands({ scene, camera, player, presence, blocks, walk = nu
     aimed = performance.now();
     const t = pointer && pointerFresh ? targetAt(pointer.x, pointer.y) : null;
     hovered = describe(t);
+    // a logo block under the pointer: whose it is
+    if (card) {
+      if (isLogo(t?.under)) card.show(slugOf(t.under), pointer.x, pointer.y, { atShop: t.thing.kind === 'shop' && t.thing.at.shop === slugOf(t.under) });
+      else card.hideSoon();
+    }
     const r = reaching?.act && !reaching.walking ? judge() : null;
     // the faint block (or outline) under the pointer, where a click there
     // would act; else on what you walked to
@@ -556,8 +624,17 @@ export function createHands({ scene, camera, player, presence, blocks, walk = nu
     paintLine();
   }
 
+  // A tap (no pointer to hover with): on a logo block, its card for a while.
+  function peek(cx, cy) {
+    if (!card || !presence.connected) return;
+    const t = targetAt(cx, cy);
+    if (isLogo(t?.under)) card.show(slugOf(t.under), cx, cy, { atShop: t.thing.kind === 'shop', ms: 8000 });
+  }
+
   return {
-    update, click, forget, hover, leave, targetAt,
+    update, click, forget, hover, leave, targetAt, peek,
+    // the shop whose card is showing, or null (for checks)
+    get card() { return card?.slug ?? null; },
     get reach() { return reach; },
     get line() { return line.hidden ? '' : text.textContent; },
     // what a click from too far is walking you to, or did (for checks)

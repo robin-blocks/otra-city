@@ -56,6 +56,15 @@
 // Everything as it stands is also served read-only over HTTP, GET /lots,
 // for the city's API (api/lot.mjs). LOT_DIR keeps the lots and their
 // append-only history.
+// The highest logo blocks (Robin 2026-12-18), each shop once, for the
+// homepage: `highest: [{slug, name, lot, x, y, z, m, since}]` in {t:'blocks'}
+// and in {t:'block'} when it changes.
+// Logo blocks (Robin 2026-12-18): every shop's logo block on the pavement
+// outside it is in the same messages, at {shop: slug}, cell (0, 0, 0), code
+// "@slug"; {t:'blocks'} carries `shops: [{slug, name, x, z, yaw, blocks,
+// restock_at}]`, and is sent to everyone again when the city's plot index
+// moves a place. A logo block put back on its shop's spot when the shop has
+// one out already goes into the shop: 'did' with change null.
 //
 // Everything is kept, so any moment can be played back (Robin 2026-12-17,
 // server/record.mjs): who came and went, where they stood and faced, and the
@@ -149,7 +158,12 @@ async function readSites() {
       if (l.url) next.set(l.slug, { name: l.name || l.slug, url: l.url, listed: apexHost(l.url) !== 'otra.city' });
     }
     if (next.size) { sites = next; shopNames = names; }
-    building.setPlaces(JSON.parse(text).lots || []);
+    // the lots' places and the shops' logo blocks: when a place changes
+    // (the first read after a start, a shop new to the city or gone from
+    // it) every page is sent everything again
+    const placed = building.setPlaces(JSON.parse(text).lots || []);
+    if (placed.moved) tellEveryone();
+    else tellAll(placed.changes);
   } catch (e) {
     console.error('listings not read:', e.message);
   }
@@ -266,7 +280,8 @@ const record = createRecorder({
   people: () => [...clients.values()],
   world: () => {
     const s = building.snapshot();
-    return { lots: s.lots.map(({ n, blocks }) => ({ n, blocks })), piles: s.piles.map(({ id, blocks }) => ({ id, blocks })) };
+    return { lots: s.lots.map(({ n, blocks }) => ({ n, blocks })), piles: s.piles.map(({ id, blocks }) => ({ id, blocks })),
+      shops: s.shops.map(({ slug, blocks }) => ({ slug, blocks })) };
   },
 });
 const RECORD_DIRS = { record: RECORD_DIR, build: LOT_DIR ? join(LOT_DIR, 'history') : '', talk: TALK_LOG_DIR };
@@ -288,20 +303,31 @@ const http = createServer((req, res) => {
 const wss = new WebSocketServer({ server: http });
 http.listen(PORT);
 
-// Everyone in the city is told what changed on a lot or a pile.
+// Everyone in the city is told what changed on a lot or a pile, and the
+// highest logo blocks when they have changed with it.
+let highestSaid = JSON.stringify(building.highest());
 function tellAll(changes, by) {
   if (!changes.length) return;
-  const out = JSON.stringify({ t: 'block', changes, ...(by ? { by } : {}) });
+  const top = building.highest();
+  const said = JSON.stringify(top);
+  const changed = said !== highestSaid;
+  highestSaid = said;
+  const out = JSON.stringify({ t: 'block', changes, ...(by ? { by } : {}), ...(changed ? { highest: top } : {}) });
   for (const [ows] of clients) if (ows.readyState === 1) ows.send(out);
 }
 building.onRefill((changes) => tellAll(changes));
+// Everything again, to every page: places came or moved.
+function tellEveryone() {
+  const out = JSON.stringify({ t: 'blocks', ...building.snapshot() });
+  for (const [ows] of clients) if (ows.readyState === 1) ows.send(out);
+}
 function act(ws, me, msg) {
   const kind = msg.t;
   const r = kind === 'take' ? building.take(me, msg) : building.put(me, msg, [...clients.values()]);
   if (!r.ok) { ws.send(JSON.stringify({ t: 'undone', act: kind, why: r.why })); return; }
   me.tagVer += 1;          // what they carry changed: tell those near
   ws.send(JSON.stringify({ t: 'did', act: kind, c: me.hold || null, said: r.said, change: r.change }));
-  tellAll([r.change], me.id);
+  if (r.change) tellAll([r.change], me.id);   // none for a logo block taken back into its shop
 }
 
 wss.on('connection', (ws, req) => {

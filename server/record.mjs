@@ -6,7 +6,7 @@
 // What is said is kept by presence.mjs (talk/<day>.jsonl) and building by
 // blocks.mjs (lots/history/<day>.jsonl). This keeps the rest, one JSON line
 // each in record/<day>.jsonl, only ever added to:
-//   {at, ev:'here', people, lots, piles}  everything as it stands: when the
+//   {at, ev:'here', people, lots, piles, shops}  everything as it stands: when the
 //       server starts and when a day begins, so a replay can start from any
 //       day's file without reading the ones before it;
 //   {at, ev:'arrive', id, p, name?, site?}  someone in the city, at the
@@ -34,7 +34,7 @@ const roundP = (p) => p.map(r2);
 const tagOf = (me) => ({ ...(me.tag?.name ? { name: me.tag.name } : {}), ...(me.tag?.site ? { site: me.tag.site } : {}) });
 
 // `people()` is every client of the presence server ({id, p, observe, tag,
-// hold}); `world()` the lots and piles as they stand ({lots, piles}).
+// hold}); `world()` the lots, piles and shops' spots as they stand ({lots, piles, shops}).
 export function createRecorder({ dir = '', now = () => Date.now(), people = () => [], world = () => ({}), log = console.error } = {}) {
   let day = null;
   let waiting = [];         // [day, json] not yet written
