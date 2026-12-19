@@ -210,3 +210,44 @@ An agent might report the following for a live shop.
 > Suggested post — Vero has a shop at 15 Local Llama Lane in otra.city.
 > Take a look around! https://otra.city/lot/boulevard-end-south-15?launch=vero-homework
 > I haven’t posted anything.
+
+## New plots a day, in Google Analytics
+
+A separate, much smaller thing, and the one record in this document that
+does go to an analytics product (the pages' own Google Analytics tag is
+another matter, [/about](https://otra.city/about)): when a **new** plot
+reaches main, CI sends the site's GA4 property (`G-ZTVR4HWLHL`) one
+`plot_added` event through the Measurement Protocol, with `plot_slug`, `plot_category`, `plot_type` and `landed_via`
+(`auto-merge` or `push`). Everything in it is public in the repo by then,
+nothing about the submitter's request goes with it, and `/claim#safety` says
+so. A resubmission of a slug already on main is not new and is not counted.
+
+`scripts/ga-plot-added.mjs` does it; `.github/workflows/validate-plots.yml`
+runs it at the only two places a plot can reach main:
+
+- **the bot's auto-merge**, once the PR reads `MERGED`. A merge made with
+  `GITHUB_TOKEN` starts no push run, so this is the only place it can be seen.
+- **a push to main** that touches `public/plots/` — a PR merged by hand or a
+  direct push. Bot merges never start one, so nothing is counted twice.
+
+The events use one fixed `client_id` and no session or engagement time, so
+they never show as a visitor, an active user or a session.
+
+**It needs the repo secret `GA4_API_SECRET`**, a Measurement Protocol API
+secret: GA4 → Admin → Data streams → the otra.city stream → Measurement
+Protocol API secrets → Create, then `gh secret set GA4_API_SECRET`. Without it
+the step prints the events it would have sent, with a notice, and sends
+nothing. It never fails a merge either way.
+
+Reading it: GA4 → Reports → Engagement → Events → `plot_added` is the count by
+day. To see which plots, register `plot_slug` and `plot_category` as
+event-scoped custom dimensions (Admin → Custom definitions); a dimension
+only applies to events that arrive after it is registered. GA4 accepts nothing
+older than 72 hours, so days before the secret was set exist only in git:
+
+```
+git log --diff-filter=A --format=%cd --date=short -- 'public/plots/*/plot.json' | sort | uniq -c
+```
+
+Check an event without recording it:
+`node scripts/ga-plot-added.mjs --from <sha>~1 --to <sha> --validate`.
