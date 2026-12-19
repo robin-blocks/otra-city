@@ -20,7 +20,7 @@
 import * as THREE from 'three';
 import {
   roadSegments, roadLamps, roundaboutArcs, roundaboutLamps, bayLamps, baySigns, bayOpensSouth,
-  namePlates, deadEnds, islandChevrons, squareLamps, squareTotems, squareGlows, PLATE, SIGN, CHEVRON, TOTEM, postsOf, plateYaw,
+  namePlates, deadEnds, islandChevrons, squareLamps, squareTotems, squareNotices, squareGlows, PLATE, SIGN, CHEVRON, TOTEM, NOTICE, postsOf, plateYaw,
 } from '/js/city-map.mjs';
 import { createInstancer, mergedQuads } from '/js/geom.js';
 
@@ -422,6 +422,28 @@ export function buildRoads(scene, world, { surface = (m) => m } = {}) {
     const faces = new THREE.Mesh(mergedQuads(quads), new THREE.MeshBasicMaterial({ map: boardTexture(t.lines, t.color) }));
     faces.name = `totem:${t.square}`;
     g.add(faces);
+  }
+  // A square's notice case: a black iron body on two legs under a little
+  // roof, a lamp strip lighting the glass from under the roof. Its notice is
+  // drawn by js/notice-case.js, which knows what is on it; the body is the
+  // kinds the city already draws, so it costs no draw call of its own.
+  for (const n of squareNotices(map)) {
+    const { w, h, y, d, frame, leg } = NOTICE;
+    const ux = Math.cos(n.yaw);
+    const uz = -Math.sin(n.yaw);
+    const bottom = y - h / 2 - frame;
+    for (const side of [-1, 1]) {
+      const along = side * (w / 2 - 0.2);
+      box('plate_post', n.x + ux * along, n.base + bottom / 2, n.z + uz * along, n.yaw, leg, bottom, leg);
+    }
+    box('plate_post', n.x, n.base + y, n.z, n.yaw, w + 2 * frame, h + 2 * frame, d);
+    const top = y + h / 2 + frame;
+    box('plate_post', n.x, n.base + top + 0.05, n.z, n.yaw, w + 0.36, 0.1, d + 0.3);
+    for (const side of [-1, 1]) {
+      const nx = Math.sin(n.yaw) * side * (d / 2 + 0.06);
+      const nz = Math.cos(n.yaw) * side * (d / 2 + 0.06);
+      box('lamp_head', n.x + nx, n.base + top - 0.01, n.z + nz, n.yaw, w, 0.03, 0.05);
+    }
   }
 
   // ---- crossings, directional signs, bollards ----------------------------

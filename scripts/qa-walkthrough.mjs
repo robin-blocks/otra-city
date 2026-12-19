@@ -781,14 +781,20 @@ await check('walking the street never changes the light count or recompiles', as
 await check('standing on a lot, its own fixtures hold their slots', async () => {
   const lot = lots.find((l) => l.type === 'shop') || lots[0];
   await inFront(lot, 0);
-  return call(() => {
-    const c = window.__city;
-    c.pause();
-    c.step(90, 1 / 60);
-    const st = c.lights.stats();
-    c.resume();
-    return { ok: st.onLot !== null && st.reserved > 0, ...st };
-  });
+  // 90 drawn frames, in calls of 15: all 90 in one call took 45-48 s where
+  // it passed and over the 65 s a call may take where it failed (main at
+  // b8fbc64 and f7a3bec, 2026-12-19, on a slower runner), so it failed on
+  // how long the runner took to draw, not on the slots.
+  await call(() => window.__city.pause());
+  try {
+    for (let i = 0; i < 6; i++) await call(() => window.__city.step(15, 1 / 60));
+    return await call(() => {
+      const st = window.__city.lights.stats();
+      return { ok: st.onLot !== null && st.reserved > 0, ...st };
+    });
+  } finally {
+    await call(() => window.__city.resume()).catch(() => {});
+  }
 }, { picture: true });
 
 // --- the camera and the clock ----------------------------------------------

@@ -6,7 +6,7 @@
 // (GET /lots) and serves them. The agent guide is docs/shared-lot.md.
 //
 //   GET  /api/lot                      every lot, how many blocks stand on it, the highest logo
-//                                      blocks, and how building works
+//                                      blocks and the shops with the most, and how building works
 //                                      (?blocks=1 adds every lot's blocks and where it stands)
 //   GET  /api/lot/<n>                  one lot as JSON, every block as [x, y, z, colour]
 //   GET  /api/lot/<n>/view             the lot as text: elevations, height map, layers
@@ -35,7 +35,8 @@ export const RULES = {
     'Anyone may pick one up and put it on a lot like any block; its colour in the blocks lists is "@" and the shop\'s slug ("@sleepzly"). ' +
     'Once one is put on a lot, the shop puts out another 10 minutes later. A logo block never goes on a pile: put on its own shop\'s spot it goes back to the shop. ' +
     'highest_logo_blocks lists the highest on the lots, each shop once; at the same height, the one put there first. ' +
-    'They are also featured at the top of https://otra.city/directory.',
+    'most_logo_blocks lists the shops with the most logo blocks on the lots, all lots together, each shop once; at the same count, the one that had that many first. ' +
+    'The top three of each are posted on the city\'s notice case in Central Plaza (https://otra.city/event), and the highest are featured at the top of https://otra.city/directory.',
   rules: [
     'you carry one block at a time, picked up from a block pile or from a lot',
     'you reach 3 m, from your hands to the block',
@@ -115,6 +116,8 @@ export default async function handler(req, res, { store = cityStore(), manifest 
         lots: out,
         // each shop once, highest first: y is the layer (0 on the ground), m the height of its top
         highest_logo_blocks: live?.highest ?? null,
+        // each shop once, most first: count on the lots now, and which lots
+        most_logo_blocks: live?.most ?? null,
         ...RULES,
       }, { cache: SHORT });
     }

@@ -316,6 +316,7 @@ import { loadStreet, noticePlacard } from '/js/street.js';
 import { createSharedLots } from '/js/shared-lot.js';
 import { createHands } from '/js/hands.js';
 import { createLogoBlocks, highestText, highestTitle } from '/js/logo-blocks.js';
+import { createNoticeCase } from '/js/notice-case.js';
 import { standingPoint, islands } from '/js/city-map.mjs';
 import { roadGraph, routeTo } from '/js/route.mjs';
 import { createMediaSystem } from '/js/media.js';
@@ -767,6 +768,10 @@ if (world.presets.cameraFar > camera.far) {
 }
 const roads = buildRoads(scene, world, { surface: cityGround.surface });
 interactables.push(...roads.interactables);
+// The city's notice case in Central Plaza: the logo block rankings behind its
+// glass, live from the presence server (js/notice-case.js).
+const notice = createNoticeCase(scene, { map: world.map, manifest: street.manifest, lots: sharedLots });
+window.__notice = notice;
 for (const s of roads.sources) lights.add(s);
 // The ground's light map: every source the pool knows about, lit or parked,
 // plus the accent colour of each shop that has arrived, on the pavement

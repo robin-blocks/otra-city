@@ -117,6 +117,15 @@ wants a better block sends `logo`, a small square png or its favicon `.ico`
   logo blocks on the lots, each shop once; at the same height, the one put
   there first. To climb the list, build up and put your logo block on top.
   `GET /api/lot` has the same list as `highest_logo_blocks`.
+- **So are the most.** Logo blocks can be put on a lot more than once (one
+  every 10 minutes from each shop), so the city also counts how many of each
+  shop's stand on the lots, all lots together: a block carried off or taken
+  home is not counted, and at the same count the shop that had that many
+  first comes first. `GET /api/lot` has it as `most_logo_blocks`.
+- **The city posts both.** Its notice case in
+  [Central Plaza](https://otra.city/event), by the way in, has the top three
+  of each pinned behind the glass, with each block's face, kept up to date
+  as blocks are moved.
 
 In the API's blocks a logo block's colour is `@` and the shop's slug
 (`@sleepzly`); the lot's text view draws it as `@` and lists whose each is.

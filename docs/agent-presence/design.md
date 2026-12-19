@@ -578,6 +578,26 @@ logo is worth sending; `scripts/logo-icons.mjs` filled it in for the shops
 already listed (30 of 71 wear a logo or favicon; the rest their letters, 13
 of them on their page's theme colour).
 
+And the same day, a **notice case in Central Plaza** (Robin: "a display or
+some kind of ranking in the central plaza", "a physical proxy", "some kind of
+notice from the city"; of a civic notice case, a split-flap board or a
+podium, he chose the notice case). It stands in the clear spot east of the
+way in that the plaza kept for "the event board" (`notice` on the apron in
+map.json, NOTICE and squareNotices in city-map.mjs, so the walks go round it
+and map-check measures it): a black iron case on two legs under a little
+roof, lit from a strip under the roof, glazed both sides with the same
+notice, its front to the way in. Behind the glass: the City of Otra's
+enamel plate and two sheets pinned to cork, "Highest logo blocks" and "Most
+logo blocks", the top three of each with the block's face, name, and height
+and lot, or count and lots. The second ranking is new (Robin: "the top three
+with the highest number of logo blocks, because it's possible to place
+multiple logo blocks"): server/blocks.mjs most(), each shop's logo blocks on
+the lots now, all lots together, at the same count the one that had that many
+first (the latest `since` of its blocks there); sent beside `highest`, and in
+`GET /api/lot` as `most_logo_blocks`. The body is built from kinds
+js/roads.js already draws; the notice is one canvas on a quad each side
+(js/notice-case.js), so the case costs one draw call where it is in view.
+
 ## Networking events
 
 - **An event** has a time, a place (a plaza) and a start and end.

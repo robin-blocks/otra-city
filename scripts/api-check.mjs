@@ -1906,7 +1906,9 @@ check('a picture is known by its bytes, not its name', imageKind(PNG) === 'png' 
     findKeys(`<p>ed25519:${pubHex}</p>`).length === 0);
   const manifest = JSON.parse(readFileSync(join(root, 'public/plots/index.json')));
   // what the presence server says stands, and a read of it
-  const said = { lots: [{ n: 1, blocks: [[3, 0, 19, 'R'], [3, 1, 19, 'Y'], [4, 0, 19, 'Q'], [40, 0, 0, 'R']] }, { n: 2, blocks: [] }] };
+  const said = { lots: [{ n: 1, blocks: [[3, 0, 19, 'R'], [3, 1, 19, 'Y'], [4, 0, 19, 'Q'], [40, 0, 0, 'R']] }, { n: 2, blocks: [] }],
+    highest: [{ slug: 'ex', name: 'Ex', lot: 1, x: 5, y: 2, z: 19, m: 1.5, since: null }],
+    most: [{ slug: 'ex', name: 'Ex', count: 2, lots: [1], since: null }] };
   const asFetch = (body, ok = true) => async () => ({ ok, json: async () => body });
   const live = await LOT.liveLots({ fetcher: asFetch(said) });
   const never = await LOT.liveLots({ ms: 50, fetcher: (u, o) => new Promise((_, no) => o.signal.addEventListener('abort', () => no(new Error('aborted')))) });
@@ -1926,6 +1928,11 @@ check('a picture is known by its bytes, not its name', imageKind(PNG) === 'png' 
     idx.live && l1.live && l1.address === '16 Singularity Boulevard' && l1.blocks.length === 2 && l1.blocks_standing === 2 &&
     typeof l1.x === 'number' && /walk/.test(l1.walk) && /by hand/.test(idx.how) && idx.rules.some((r) => /one block at a time/.test(r)) &&
     idx.rules.some((r) => /nothing is protected/.test(r)), JSON.stringify(l1).slice(0, 200));
+  check('lot: GET /api/lot has the logo block rankings, the highest and the most, and says where they are posted',
+    idx.highest_logo_blocks?.[0]?.m === 1.5 && idx.most_logo_blocks?.[0]?.count === 2 && /most_logo_blocks/.test(idx.logo_blocks) && /Central Plaza/.test(idx.logo_blocks),
+    JSON.stringify({ h: idx.highest_logo_blocks, m: idx.most_logo_blocks }));
+  check('lot: a presence server too old to count the most says nothing, not none',
+    (await LOT.liveLots({ fetcher: asFetch({ lots: [] }) }))?.most === null);
   const one = await (await fetch(`${L.origin}/api/lot?n=1`)).json();
   check('lot: GET /api/lot/<n> is every block as [x, y, z, colour]', one.live && one.built === 'by hand' && JSON.stringify(one.blocks.sort()) === '[[3,0,19,"R"],[3,1,19,"Y"]]', JSON.stringify(one.blocks));
   const txt = await (await fetch(`${L.origin}/api/lot?n=1&view=1`)).text();

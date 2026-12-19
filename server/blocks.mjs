@@ -58,6 +58,7 @@ const CODES = Object.keys(COLOUR_NAMES);
 export const SHOP_SPOT = { lx: -3.4, lz: 5.45 };
 export const SPOT_Y = 0.3;          // the pavement's top (PAVE_H in public/js/roads.js)
 export const HIGHEST_N = 3;         // the highest logo blocks the city lists (Robin, 2026-12-18)
+export const MOST_N = 3;            // and the shops with the most on the lots (Robin, 2026-12-19)
 export const RESTOCK_MS = 10 * 60e3;
 const RESTOCK_EVERY_MS = 15e3;
 export const isLogo = (c) => typeof c === 'string' && /^@[a-z0-9][a-z0-9-]{0,79}$/.test(c);
@@ -505,6 +506,32 @@ export function createBuilding({ dir = '', now = () => Date.now(), log = console
       .map((b) => ({ ...b, name: shopName(b.slug), m: (b.y + 1) * BLOCK_M, since: b.since ? new Date(b.since).toISOString() : null }));
   }
 
+  // The shops with the most logo blocks on the lots (Robin, 2026-12-19: "the
+  // top three with the highest number of logo blocks, because it's possible
+  // to place multiple logo blocks"): each shop once, by how many of its
+  // blocks stand on the shared lots, all lots together; a block being
+  // carried, on a pile or back at its shop is not on a lot. At the same
+  // count, the one that had that many first: its blocks there now were all
+  // put by `since`, the time the last of them went where it is.
+  function most(n = MOST_N) {
+    const by = new Map();
+    for (const lot of lots.values()) {
+      for (const [k, c] of lot.blocks) {
+        if (!isLogo(c)) continue;
+        const slug = shopOf(c);
+        const b = by.get(slug) || by.set(slug, { slug, count: 0, lots: new Set(), since: 0 }).get(slug);
+        b.count += 1;
+        b.lots.add(lot.n);
+        b.since = Math.max(b.since, lot.since.get(k) ?? 0);
+      }
+    }
+    return [...by.values()]
+      .sort((a, b) => b.count - a.count || a.since - b.since || (a.slug < b.slug ? -1 : 1))
+      .slice(0, n)
+      .map((b) => ({ slug: b.slug, name: shopName(b.slug), count: b.count, lots: [...b.lots].sort((x, y) => x - y),
+        since: b.since ? new Date(b.since).toISOString() : null }));
+  }
+
   // Everything as it stands, for a page arriving in the city and for the
   // read-only HTTP view.
   function snapshot() {
@@ -517,11 +544,12 @@ export function createBuilding({ dir = '', now = () => Date.now(), log = console
       shops: [...shops.values()].map((sh) => ({ slug: sh.slug, name: sh.name, ...(sh.place || { x: null, z: null, yaw: 0 }),
         blocks: [...sh.blocks].map(([k, c]) => [...unkey(k), c]), restock_at: sh.due ? new Date(sh.due).toISOString() : null })),
       highest: highest(),
+      most: most(),
     };
   }
 
   return {
-    setPlaces, take, put, letGo, snapshot, refill, restock, highest,
+    setPlaces, take, put, letGo, snapshot, refill, restock, highest, most,
     onRefill: (fn) => { onRefill = fn; },
     flush() { if (dirty) write(); },
     stop() { clearInterval(refilling); clearInterval(restocking); clearTimeout(dirty); },
