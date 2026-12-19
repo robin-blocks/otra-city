@@ -23,6 +23,10 @@ createServer((req, res) => {
   if (url.pathname.startsWith('/api/pages')) return pages(req, res);
   // pending listings: run with PENDING_DIR=<dir> to have somewhere to hold them
   if (url.pathname === '/api/pending') return pending(req, res);
+  if (['/meetup', '/meetup.ics', '/api/events'].includes(url.pathname)) {
+    req.url = '/api/pages?page=' + url.pathname.split('/').pop().replace('.', '-');
+    return pages(req, res);
+  }
   let m;
   // the shared lots: run with CITY_STORE_DIR=<dir> to have somewhere to keep them
   if (url.pathname === '/api/lot') return lot(req, res);

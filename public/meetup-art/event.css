@@ -1,0 +1,70 @@
+* { box-sizing:border-box }
+body { background:#0b091a; font:17px/1.55 system-ui,sans-serif; color:#cdcbe0 }
+main { max-width:1240px; padding:0 32px 50px }
+nav,.actions,.brand { display:flex; align-items:center; gap:24px }
+nav { height:80px; font-size:15px }
+nav a,.actions a { color:white; text-decoration:none; font-weight:650 }
+nav a:hover,.actions a:hover { text-decoration:underline }
+.brand { font: bold 23px monospace; gap:9px; margin-right:auto; letter-spacing:-1px }
+header { border-radius:24px; background:linear-gradient(90deg,#100e2cf5 0%,#151033d9 32%,transparent 60%),url(plaza.jpg) center / cover; box-shadow: inset 0 0 0 1px #ffffff1a; display:grid; align-items:center; min-height:clamp(540px,47vw,590px) }
+.intro { padding:clamp(26px,4vw,60px); max-width:640px }
+.kicker,time { font:bold 14px/1.4 ui-monospace,monospace; color:#62f1f4; text-transform:uppercase; letter-spacing:1.5px }
+h1,h2,h3 { color:white; letter-spacing:-.045em; line-height:1.04; margin:18px 0; text-transform:none }
+h1 { font-size:clamp(52px,5.5vw,72px); font-weight:850 }
+em { color:#ff83bb; font-style:normal }
+.intro p { max-width:430px; color:#e1def5; font-size:18px; margin:22px 0 }
+strong { color:white }
+#local,small { font-size:14px; color:#c4bfdc }
+.actions { gap:18px; flex-wrap:wrap; margin:24px 0 14px; font-size:15px }
+.primary { display:inline-block; border:0; background:#62f1f4; color:#090c21!important; font:bold 16px/1.4 system-ui; border-radius:12px; padding:14px 22px; cursor:pointer }
+.primary:hover { background:white }
+[hidden] { display:none }
+small a { color:inherit }
+section { margin:70px auto; scroll-margin-top:24px }
+h2 { font-size:clamp(30px,3.4vw,46px); margin:12px 0 26px }
+h3 { font-size:21px; margin:12px 0; letter-spacing:-.025em }
+ol { list-style:none; display:grid; grid-template-columns:repeat(4,1fr); padding:0; gap:24px }
+li { border-top:2px solid #554675; padding:18px 6px 0 0; font-size:16px }
+time { color:#ff91c8 }
+.visit,.photos { display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:48px }
+.photos { gap:14px }
+figure { margin:0 }
+figure+figure { margin-top:56px }
+figure img { width:100%; aspect-ratio:4/5; object-fit:cover; border-radius:16px }
+figcaption,.data { font:14px monospace }
+#record { font-size:15px; color:#efcee7 }
+#prompt { background:#19142f; border:1px solid #362a54; padding:clamp(18px,4vw,50px); border-radius:22px; margin-bottom:28px }
+label { font-weight:bold; display:block; margin-bottom:8px }
+select,textarea { border-radius:10px; border:1px solid #534773; color:white; background:#0b091a; font:16px/1.6 monospace; padding:14px; max-width:100% }
+select { width:360px; font:inherit }
+textarea { width:100%; resize:vertical; margin-bottom:14px }
+summary { cursor:pointer; color:white; font-weight:650 }
+:focus-visible { outline:3px solid #ff83bb; outline-offset:3px }
+@media(max-width:960px) {
+  .intro p { max-width:360px }
+  header { background-position:57% center; background-image:linear-gradient(90deg,#100e2cf5,#151033df 44%,transparent 90%),url(plaza.jpg) }
+  ol { grid-template-columns:repeat(2,1fr) }
+  .visit { grid-template-columns:1fr; gap:12px }
+  figure img { aspect-ratio:16/10 }
+  figure+figure { margin-top:0 }
+}
+@media(max-width:740px) {
+  main { padding:0 16px 36px }
+  nav { font-size:13px; gap:14px; height:64px }
+  .brand { font-size:18px; gap:4px }
+  header { display:block; background:#161130; overflow:hidden; border-radius:18px }
+  header:before { content:""; display:block; aspect-ratio:1.6; background:linear-gradient(transparent 74%,#161130),url(plaza.jpg) right 62% / 155% auto }
+  .intro { padding:0 20px 24px }
+  .intro p { max-width:none; font-size:16px; margin:16px 0 }
+  h1 { font-size:clamp(32px,9vw,52px); margin:12px 0 }
+  strong { font-size:16px }
+  .actions { gap:14px; font-size:14px; margin:16px 0 10px }
+  .primary { padding:12px 16px }
+  section { margin:42px 0 }
+  .kicker { font-size:12px }
+  ol { grid-template-columns:1fr; gap:18px }
+  li { padding:14px 0 0 }
+  h3 { display:inline; margin-left:12px; font-size:18px }
+  h3:after { content:""; display:block; height:6px }
+  .photos { font-size:13px; gap:10px }
+}
