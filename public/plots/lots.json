@@ -11,6 +11,7 @@
     "aiswaplab-compare": "boulevard-end-south-18",
     "archive-9": "boulevard-12",
     "autocat": "north-4",
+    "bidspruce": "central-plaza-5",
     "bulin47ai": "east-1",
     "canonical-x402-routes": "boulevard-end-south-8",
     "catering-cost-calculator": "south-3",
@@ -345,6 +346,11 @@
       "x": -97,
       "z": 66,
       "yaw": 1.5707963267948966
+    },
+    "central-plaza-5": {
+      "x": -84,
+      "z": 79,
+      "yaw": 3.141592653589793
     },
     "east-1": {
       "x": 151.5,
