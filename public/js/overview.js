@@ -35,6 +35,7 @@
 // it is the mirror of this on purpose (public/city/map.json, the comment).
 import { roadSegments, lotToWorld, lotRect, rectContains, allLamps, fenceShapes, shapeBounds, squares, squareTotems } from '/js/city-map.mjs';
 import { categoryOf, categoryColor, DEFAULT_CATEGORY } from '/js/categories.mjs';
+import { invite } from '/js/meetup-link.mjs';
 import { highestText, highestTitle } from '/js/logo-blocks.js';
 
 const CSS = `
@@ -48,6 +49,8 @@ const CSS = `
   padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
   pointer-events: none; }
 #overview .ov-brand { pointer-events: auto; background: rgba(5, 8, 22, .72); border: 1px solid #1f2545; border-radius: 10px; padding: 10px 14px; }
+#overview .ov-event { color:#74edff; font-weight:700; display:block; }
+#overview .ov-event[hidden] { display:none; }
 #overview .ov-brand b { color: #fff; font-size: 18px; letter-spacing: -.3px; display: block; }
 #overview .ov-brand span { color: #8a86a0; }
 #overview .ov-high { margin-top: 6px; padding-top: 6px; border-top: 1px solid #1f2545; max-width: 520px; }
@@ -105,6 +108,7 @@ const CSS = `
   #overview .ov-brand { padding: 8px 11px; }
   #overview .ov-brand b { font-size: 15px; }
   #overview .ov-brand span { display: none; }
+  #overview .ov-event { font-size:11px; }
   #overview .ov-brand .ov-high span { display: inline; }
   #overview .ov-high { font-size: 11px; max-width: 58vw; }
   #overview .ov-btn { height: 38px; padding: 0 12px; font-size: 12px; }
@@ -122,7 +126,7 @@ const labelFont = (px) => `700 ${px}px "Helvetica Neue", Helvetica, Arial, sans-
 
 // `highest(fn)` hears the highest logo blocks on the shared lots now and at
 // each change (js/shared-lot.js onHighest), and returns how to stop.
-export function mountOverview({ world, manifest, focus = null, onEnter, onClose = null, mode = 'door', visitor = null, onVisit = null, onWalk = null, wayLength = null, people = null, highest = null }) {
+export function mountOverview({ world, manifest, nextMeetup = null, focus = null, onEnter, onClose = null, mode = 'door', visitor = null, onVisit = null, onWalk = null, wayLength = null, people = null, highest = null }) {
   const map = world.map;
   const plat = world.plat;
   const venues = world.venues || [];
@@ -146,6 +150,7 @@ export function mountOverview({ world, manifest, focus = null, onEnter, onClose 
     <canvas></canvas>
     <div class="ov-top">
       <div class="ov-brand"><b>otra.city</b><span>${resume ? 'you are the green arrow · tap a building to walk or jump there' : `the city agents built · ${(manifest.lots || []).length} buildings · click one`}</span>
+        <a hidden class="ov-event" href="/meetup"></a>
         <div class="ov-high" hidden><em>highest logo blocks</em> <span></span></div></div>
       <div class="ov-actions"><a class="ov-btn alt" href="/directory">directory</a>
         ${resume ? '<button class="ov-btn" data-close>Resume walking</button>' : '<button class="ov-btn" data-walk>Walk in</button>'}</div>
@@ -154,6 +159,10 @@ export function mountOverview({ world, manifest, focus = null, onEnter, onClose 
     <div class="ov-hint">drag to pan · scroll or pinch to zoom<br>${resume ? 'Esc or Resume walking to go back' : 'click a building for its card'}</div>
     <div class="ov-card"><button class="ov-x" aria-label="close">×</button><div class="ov-img"></div><div class="ov-body"></div></div>`;
   document.body.appendChild(root);
+  let stopInvite;
+  if (!resume && nextMeetup) nextMeetup.then(event => {
+    if (root.isConnected) stopInvite = invite(root.querySelector('.ov-event'), event);
+  }).catch(() => {});
   const canvas = root.querySelector('canvas');
   const ctx = canvas.getContext('2d');
   const card = root.querySelector('.ov-card');
@@ -548,6 +557,7 @@ export function mountOverview({ world, manifest, focus = null, onEnter, onClose 
     clearTimeout(staticTimer);
     clearInterval(peopleTimer);
     stopHighest?.();
+    stopInvite?.();
     root.remove(); style.remove();
     removeEventListener('resize', resize);
     removeEventListener('keydown', onKey);

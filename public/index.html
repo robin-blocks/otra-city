@@ -890,7 +890,7 @@ if (lot) {
 // The next meet-up, in the "?" panel, linking to its page. Read from the
 // city's API (lib/events.mjs), so the line goes by itself once the event is
 // over; a page that can't reach it (offline, the harness) just doesn't say.
-if (!embed && !headless) (async () => {
+const nextMeetup = embed || headless ? null : (async () => {
   try {
     const ctl = new AbortController();
     const t = setTimeout(() => ctl.abort(), 3000);
@@ -908,6 +908,7 @@ if (!embed && !headless) (async () => {
     go.textContent = 'Central Plaza';
     line.append(go);
     line.hidden = false;
+    return e;
   } catch { /* no line */ }
 })();
 
@@ -970,7 +971,7 @@ function openMap({ focus = null, mode = 'door' } = {}) {
   mapBtn.hidden = true;
   renderer.setAnimationLoop(null);
   const back = () => { mapOpen = false; mapBtn.hidden = false; renderer.setAnimationLoop(frame); };
-  mountOverview({ world, manifest: street.manifest, focus, mode,
+  mountOverview({ world, manifest: street.manifest, focus, mode, nextMeetup,
     visitor: () => ({ x: player.pos.x, z: player.pos.z, yaw: player.yaw }),
     onVisit: (slug, kind) => footfall.note(slug, kind),
     wayLength: (l) => wayToLot(l)?.length ?? null,

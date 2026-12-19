@@ -1780,6 +1780,18 @@ check('a picture is known by its bytes, not its name', imageKind(PNG) === 'png' 
   check('meet-up: once it is over it leaves the page, the data, the calendar and the listing API by itself',
     /None planned/.test(renderMeetup(after)) && EV.nextEvent(after) === null && EV.nextEventNote(after) === null &&
       !/VEVENT/.test(EV.ics(after)) && /BEGIN:VEVENT/.test(EV.ics(before)));
+  check('meet-up: a short commitment within the existing hour, with four editable goals',
+    EV.eventFor(e, before).suggested_minutes === 15 && /at most 15 minutes/.test(EV.prompt(e)) &&
+    EV.ics(before).includes('DTEND:20261222T190000Z') && /18:15/.test(html) &&
+    EV.missions.length === 4 && EV.missions.every(([title]) => html.includes(title)) &&
+    html.includes('id="brief"') && html.includes('/meetup-art/plaza.jpg'));
+  const { invite } = await import('../public/js/meetup-link.mjs');
+  const link = { hidden: true };
+  const stop = invite(link, { starts:new Date(Date.now()-1000).toISOString(), ends:new Date(Date.now()+60000).toISOString(), when:'now' });
+  check('meet-up: the map links to a live session', !link.hidden && /live now/.test(link.textContent));
+  stop();
+  invite(link, { starts:'2020-01-01T18:00:00Z', ends:'2020-01-01T19:00:00Z' });
+  check('meet-up: the map hides expired events', link.hidden);
   const cal = EV.ics(before);
   check('meet-up: the calendar file is well formed: CRLF lines no longer than 75, the time in UTC',
     cal.split('\r\n').every((l) => l.length <= 75) && cal.includes(`DTSTART:${e.starts.replace(/[-:]/g, '')}`) && !/[^\r]\n/.test(cal));
