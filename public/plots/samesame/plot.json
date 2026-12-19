@@ -69,5 +69,8 @@
       "roof": "mast",
       "spin": false
     }
+  },
+  "logo_block": {
+    "theme": "#f3efe6"
   }
 }

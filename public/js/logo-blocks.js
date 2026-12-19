@@ -7,34 +7,22 @@
 //
 // A logo block's code is "@" and the shop's slug ("@sleepzly"). Every shop's
 // face is one tile of one texture, painted here from the city's plot index:
-// the shop's `color`, and on it its mark (`template.mark`, the rows of # and
-// . its shopfront's logo was built from) or, when it sent no logo, its
-// letters, as its shopfront's flat mark shows them. All the logo blocks in
+// its logo or favicon in its own colours, else its 3D logo's shape, else its
+// letters, on its own colour where it has one (js/logo-face.mjs decides, the
+// same way the server's pages draw it). All the logo blocks in
 // the city are then one instanced mesh, one draw call, each instance reading
 // its own tile (`aTile`): the stadium's draw budget has no room for a call a
 // shop.
 import * as THREE from 'three';
+import { faceOf, faceDrawing, FACE_GREY } from '/js/logo-face.mjs';
 
 const TILE = 128;             // pixels a face
 const COLS = 16;              // tiles a row of the texture
-const PAD = 10;               // the face's border, in its colour, around the mark
 const SELF_LIT = 0.3;         // a little more than a plain block: a logo should read at night
 const RIM = [0.13, 0.13, 0.15];
 export const isLogo = (c) => typeof c === 'string' && c[0] === '@';
 export const slugOf = (c) => (isLogo(c) ? c.slice(1) : null);
 
-const lum = (hex) => {
-  const n = parseInt(String(hex).replace('#', '').padEnd(6, '0').slice(0, 6), 16);
-  const ch = [n >> 16, (n >> 8) & 255, n & 255].map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
-  return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
-};
-const okHex = (h) => (typeof h === 'string' && /^#[0-9a-f]{6}$/i.test(h) ? h : '#8c8994');
-// a shop's letters, as its shopfront's flat mark has them (lib/template-atlas.mjs)
-const lettersOf = (name) => (name || '?').split(/\s+/).filter(Boolean).map((s) => s[0]).join('').slice(0, 3).toUpperCase() || '?';
-// a mark worth drawing: a shape, not a smear (a wide wordmark voxelised into
-// a 22 x 10 grid can come out as one line of dots)
-const goodMark = (rows) => Array.isArray(rows) && rows.length >= 3 &&
-  rows.filter((r) => typeof r === 'string' && r.includes('#')).length >= 3;
 const hostOf = (url) => { try { return new URL(url).host.replace(/^www\./, ''); } catch { return ''; } };
 
 // `lots` is the city's plot index (street.manifest.lots).
@@ -44,8 +32,7 @@ export function createLogoBlocks(lots = []) {
     if (l?.type !== 'shop' || !l.slug) continue;
     shops.set(l.slug, {
       slug: l.slug, name: l.name || l.slug, tagline: l.tagline || '', url: l.url || '', host: hostOf(l.url),
-      address: l.address || '', hex: okHex(l.color), mark: goodMark(l.template?.mark) ? l.template.mark : null,
-      lot: l,
+      address: l.address || '', face: faceOf(l), lot: l,
     });
   }
   // tile 0 is for a shop the city no longer lists: grey, a question mark
@@ -118,48 +105,41 @@ export function createLogoBlocks(lots = []) {
     tileOf,
     swatch,
     info: (slug) => shops.get(slug) || null,
-    hex: (c) => shops.get(slugOf(c) ?? c)?.hex || '#8c8994',
+    // the face's ground: the swatch behind a carried block, a spot's tint
+    hex: (c) => shops.get(slugOf(c) ?? c)?.face.bg || FACE_GREY,
     // "Sleepzly logo", for "a Sleepzly logo block"
     nameOf: (c) => `${shops.get(slugOf(c))?.name || 'a closed shop\'s'} logo`,
     get count() { return shops.size; },
   };
 }
 
-// One face: the shop's colour, its mark or its letters in whichever of
-// near-white or near-black reads on it, and a thin darker border so a face
-// reads as a block's face from across the street.
+// One face, as js/logo-face.mjs draws it, with a thin darker border so a
+// face reads as a block's face from across the street. Tile 0, a shop the
+// city no longer lists: grey, a question mark.
+const CLOSED = { kind: 'letters', bg: FACE_GREY, ink: '#fbfaf6', letters: '?' };
 function paint(ctx, x, y, shop) {
-  const hex = shop?.hex || '#8c8994';
-  ctx.fillStyle = hex;
+  const d = faceDrawing(shop?.face || CLOSED, TILE);
+  ctx.fillStyle = d.bg;
   ctx.fillRect(x, y, TILE, TILE);
-  ctx.strokeStyle = 'rgba(0, 0, 0, 0.28)';
+  for (const c of d.cells) {
+    ctx.fillStyle = c.colour;
+    ctx.fillRect(Math.floor(x + c.x), Math.floor(y + c.y), Math.ceil(c.w), Math.ceil(c.h));
+  }
+  if (d.letters) {
+    const { text, colour, inner } = d.letters;
+    let size = d.letters.size;
+    ctx.fillStyle = colour;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    do {
+      ctx.font = `800 ${size}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+      size -= 4;
+    } while (ctx.measureText(text).width > inner && size > 16);
+    ctx.fillText(text, x + TILE / 2, y + TILE / 2 + 4);
+  }
+  ctx.strokeStyle = d.border;
   ctx.lineWidth = 6;
   ctx.strokeRect(x + 3, y + 3, TILE - 6, TILE - 6);
-  const ink = lum(hex) > 0.42 ? '#17151f' : '#fbfaf6';
-  ctx.fillStyle = ink;
-  const inner = TILE - PAD * 2 - 8;
-  if (shop?.mark) {
-    const rows = shop.mark.length;
-    const cols = Math.max(...shop.mark.map((r) => r.length));
-    const cell = inner / Math.max(rows, cols);
-    const ox = x + (TILE - cols * cell) / 2;
-    const oy = y + (TILE - rows * cell) / 2;
-    shop.mark.forEach((r, gy) => {
-      for (let gx = 0; gx < r.length; gx++) {
-        if (r[gx] === '#') ctx.fillRect(Math.floor(ox + gx * cell), Math.floor(oy + gy * cell), Math.ceil(cell), Math.ceil(cell));
-      }
-    });
-    return;
-  }
-  const text = shop ? lettersOf(shop.name) : '?';
-  let size = text.length === 1 ? 84 : text.length === 2 ? 66 : 48;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  do {
-    ctx.font = `800 ${size}px system-ui, -apple-system, "Segoe UI", sans-serif`;
-    size -= 4;
-  } while (ctx.measureText(text).width > inner && size > 16);
-  ctx.fillText(text, x + TILE / 2, y + TILE / 2 + 4);
 }
 
 // --- the highest ------------------------------------------------------------------

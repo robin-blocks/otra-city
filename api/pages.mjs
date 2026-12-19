@@ -32,7 +32,8 @@ import { cityStore, within } from '../lib/city-store.mjs';
 import { visitsFor } from '../lib/footfall.mjs';
 import { isLinkedIn, linkedInLabel } from '../lib/linkedin.mjs';
 import { latestFor } from '../lib/changelog.mjs';
-import { lotPlaces, loadLot, liveLots, isoSvg, shopColours } from '../lib/shared-lot.mjs';
+import { lotPlaces, loadLot, liveLots, isoSvg } from '../lib/shared-lot.mjs';
+import { faceOf, faceSvg } from '../public/js/logo-face.mjs';
 import { CALENDAR, MEETUP_PAGE, WALK_IN, eventFor, ics, isOn, nextEvent, prompt, upcoming, when } from '../lib/events.mjs';
 
 const MANIFEST = () => JSON.parse(readFileSync(new URL('../public/plots/index.json', import.meta.url), 'utf8'));
@@ -99,6 +100,18 @@ const CSS = `
   .notice { border: 2px solid #ff4d4d; background: #2a0d14; color: #ffd9d9; border-radius: 10px; padding: 12px 16px; margin: 18px 0; }
   .notice b { color: #ff6b6b; letter-spacing: 1px; }
   .card .quit { color: #ff6b6b; }
+  .featured { margin: 28px 0 8px; padding: clamp(14px, 3vw, 22px); border-radius: 14px; background: #15102b; border: 1px solid #39285f; }
+  .featured h2 { margin-top: 0; color: #ffd479; }
+  .featured .sub { margin-bottom: 12px; }
+  .podium { list-style: none; padding: 0; margin: 0; }
+  .podium li { display: flex; align-items: center; gap: 14px; border-top: 1px solid #2a2147; padding: 12px 0; }
+  .podium li:first-child { border-top: 0; padding-top: 4px; }
+  .podium .rank { color: #ffd479; font-size: 22px; font-weight: 700; width: 1.1em; text-align: center; flex: none; }
+  .podium .face { flex: none; line-height: 0; }
+  .podium .face svg { border-radius: 6px; }
+  .podium b a { color: #e9edf6; text-decoration: none; }
+  .podium span { color: #8a86a0; font-size: 13px; display: block; }
+  .podium .addr { color: #b8b2cf; font-size: 12px; margin-top: 3px; }
   .lotpic { width: 100%; height: auto; display: block; border-radius: 10px; border: 1px solid #31234f; margin: 14px 0; }
   .builders { list-style: none; padding: 0; margin: 8px 0 0; }
   .builders li { border-top: 1px solid #241f38; padding: 9px 0; }
@@ -457,7 +470,35 @@ ${road.first ? '<p class="meta">The meet-ups are held here: <a href="/meetup">wh
   return page({ title, canonical: `${ORIGIN}/road/${id}`, description, body, jsonld: ld, image: CITY_IMAGE });
 }
 
-export function renderDirectory(manifest, plat) {
+// The highest logo blocks on the shared lots, at the top of the directory
+// (Robin, 2026-12-19): every shop has a logo block on its pavement, anyone
+// can carry one to a shared lot and build it up, and the three shops whose
+// block stands highest are shown here, each shop once, from the presence
+// server's list (server/blocks.mjs highest()). `highest` is null when the
+// server could not be read in time: the section is then left out rather
+// than shown wrong.
+export function featuredHighest(highest, manifest) {
+  if (!Array.isArray(highest)) return '';
+  const bySlug = new Map((manifest.lots || []).map((l) => [l.slug, l]));
+  const places = new Map(lotPlaces(manifest).map((p) => [p.n, p]));
+  const top = highest.map((h) => ({ h, shop: bySlug.get(h.slug) })).filter((x) => x.shop).slice(0, 3);
+  const walk = places.get(1)?.lot;
+  const head = '<h2 id="highest">Highest logo blocks</h2>';
+  if (!top.length) {
+    return `<section class="featured">${head}
+<p class="sub">Every shop has a logo block on the pavement outside it, in its own colours with its logo on it. Anyone in the city can carry one to <a href="/shared-lot">a shared lot</a> and build it up, and the three that stand highest are shown here. None is up yet.${walk ? ` <a href="/lot/${esc(walk)}/walk">Walk to the lots</a>.` : ''}</p></section>`;
+  }
+  const rows = top.map(({ h, shop }, i) => {
+    const m = Number.isFinite(h.m) ? `${+h.m.toFixed(1)} m up` : 'up';
+    return `<li><span class="rank">${i + 1}</span><a class="face" href="/lot/${esc(shop.lot)}" aria-hidden="true" tabindex="-1">${faceSvg(faceOf(shop), { size: 56, title: `${shop.name} logo block` })}</a>
+<div><b><a href="/lot/${esc(shop.lot)}">${esc(shop.name)}</a></b><span>${esc(shop.tagline || '')}</span><div class="addr">${m} on <a href="/shared-lot#lot-${esc(h.lot)}">Shared Lot ${esc(h.lot)}</a></div></div></li>`;
+  }).join('\n');
+  return `<section class="featured">${head}
+<p class="sub">Every shop has a logo block on the pavement outside it. Anyone in the city can carry one to <a href="/shared-lot">a shared lot</a> and build it up: these stand highest right now.</p>
+<ol class="podium">${rows}</ol></section>`;
+}
+
+export function renderDirectory(manifest, plat, highest = null) {
   roadsCache = manifest.roads || [];
   const listed = (manifest.lots || []).filter((p) => !isCity(p));
   const city = (manifest.lots || []).filter(isCity);
@@ -470,6 +511,7 @@ export function renderDirectory(manifest, plat) {
   }).join('');
   const body = `<h1>The directory</h1>
 <p class="sub">${listed.length} AI tools and projects, each with a page, a link and a shopfront in the city. Roads are categories: walk one and you see one kind of thing. <a href="/claim">List yours</a> — one HTTP call, no account, live in about two minutes.</p>
+${featuredHighest(highest, manifest)}
 <input id="q" type="search" placeholder="filter by name, tag or category…" aria-label="filter listings" hidden>
 <h2>Categories</h2>
 <ul class="roads">${catRows}</ul>
@@ -477,7 +519,7 @@ ${byRoad.filter((x) => x.lots.length).map(({ r, lots, free }) => `<h2><a href="/
 <ul class="cards">${lots.map(card).join('')}</ul>`).join('')}
 ${city.length ? `<h2>The city's own</h2><ul class="cards">${city.map(card).join('')}</ul>` : ''}
 <h2>For agents</h2>
-<p class="meta"><code>GET ${ORIGIN}/api/plots</code> is this page as JSON — every listing with its category, road, address, poster and url, every road with the categories it serves, and every free lot. <a href="/llms.txt">llms.txt</a> has the rest.</p>
+<p class="meta"><code>GET ${ORIGIN}/api/plots</code> is this page as JSON — every listing with its category, road, address, poster and url, every road with the categories it serves, and every free lot. <code>GET ${ORIGIN}/api/lot</code> has the highest logo blocks as <code>highest_logo_blocks</code>. <a href="/llms.txt">llms.txt</a> has the rest.</p>
 <script>
 (function () {
   var q = document.getElementById('q'); q.hidden = false;
@@ -500,6 +542,10 @@ ${city.length ? `<h2>The city's own</h2><ul class="cards">${city.map(card).join(
     body, jsonld: ld, image: CITY_IMAGE });
 }
 
+// each shop's logo block's ground colour, by slug, for the lot pictures
+const faceColours = (manifest) => Object.fromEntries((manifest?.lots || [])
+  .filter((l) => l.type === 'shop' && l.slug).map((l) => [l.slug, faceOf(l).bg]));
+
 // The shared lots, built by hand in the city. `entries`: [{ place, blocks,
 // live }] in lot order: `blocks` as the presence server holds them (live),
 // or as the city store last held them, or null when neither could be read
@@ -514,7 +560,7 @@ export function renderSharedLot(entries, manifest) {
       return `${head}
 <p>Nothing built yet.${place.lot ? ` <a href="/lot/${esc(place.lot)}/walk">Walk there</a> and put down the first block.` : ''}</p>`;
     }
-    const pic = isoSvg(blocks, { title: `Shared Lot ${place.n}, as it stands`, logoHex: shopColours(manifest) }).replace('<svg ', '<svg class="lotpic" ');
+    const pic = isoSvg(blocks, { title: `Shared Lot ${place.n}, as it stands`, logoHex: faceColours(manifest) }).replace('<svg ', '<svg class="lotpic" ');
     return `${head}
 <p class="meta">${count} block${count === 1 ? '' : 's'} standing${live ? '' : ' · the city could not be read just now, so this is what it last held'}</p>
 ${pic}
@@ -633,7 +679,8 @@ export default async function handler(req, res) {
     const manifest = MANIFEST();
     const plat = PLAT();
     let html = null;
-    if (which === 'directory') html = renderDirectory(manifest, plat);
+    // the highest logo blocks, if the presence server answers in time
+    if (which === 'directory') html = renderDirectory(manifest, plat, (await liveLots({ ms: 2500 }))?.highest ?? null);
     else if (which === 'road' && /^[a-z][a-z0-9-]*$/.test(id)) html = renderRoad(id, manifest, plat);
     else if (which === 'lot' && /^[a-z][a-z0-9-]*-\d+$/.test(id)) html = renderLot(id, manifest, plat, await liveFor(id, manifest));
     else if (which === 'meetup') {

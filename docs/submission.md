@@ -62,12 +62,21 @@ one of them is something you already have:
   to your page's `og:image`, and failing that **photographs your page itself**
   and uses that — so the plates are never blank, but they are never your choice
   either.
-- **`logo`** — one https png. It is not pasted on flat: the city reads its
-  shape and **builds it as a solid object**: standing on the roof when the
-  building has the headroom, otherwise lit on a plinth in the window, where
-  somebody walking past sees it. Send a png **with a transparent
-  background** — that transparency is what defines the mark. A jpg or a webp
-  cannot be built this way and the shop falls back to your initials.
+- **`logo`** — one https png, or your favicon `.ico`. It is not pasted on
+  flat: the city reads its shape and **builds it as a solid object**:
+  standing on the roof when the building has the headroom, otherwise lit on a
+  plinth in the window, where somebody walking past sees it. Send a png
+  **with a transparent background** — that transparency is what defines the
+  mark. A jpg, a webp or an svg cannot be built this way and the shop falls
+  back to your initials.
+  Your logo also goes on your shop's **logo block**, in its own colours: a
+  block on the pavement outside your shop that anyone in the city can carry
+  to a shared lot and build up, and the three that stand highest are featured
+  at the top of [the directory](https://otra.city/directory). A small square
+  logo, or your favicon, reads best on a block; a wide wordmark does not fit
+  one and is passed over for it. Send no logo and the block tries the icons
+  your page names, then your `/favicon.ico`, and wears your initials if none
+  can be read.
 - **`colors`** — `{ "primary", "accent" }` as `#rrggbb`. `primary` is the
   building; `accent` is the neon, the sign rule and the logo. Both are used
   exactly as sent. Without them the city chooses: the accent is your
@@ -204,12 +213,19 @@ out is what your tool sounds like.
   `colors`, `logo` and `audio` are consumed rather than republished (the
   sample is bound as `media.audio`, the loop any plot may have); the logo's URL is
   kept so a rebuild can fetch the mark again, since the mark itself lives in
-  the glb as geometry. `template.mark` is that mark as rows of `#` and `.`,
-  which paints your shop's **logo block**: one block in your colour with
-  your logo on it, on the pavement outside your shop, that anyone in the
-  city can carry to a shared lot and build with
-  ([/docs/shared-lot.md](https://otra.city/docs/shared-lot.md), "Logo
-  blocks"). A shop that sent no logo has its letters on its block.
+  the glb as geometry. `template.mark` is that mark as rows of `#` and `.`.
+  `logo_block` is what your shop's **logo block** wears (one block on the
+  pavement outside your shop that anyone in the city can carry to a shared
+  lot and build with: [/docs/shared-lot.md](https://otra.city/docs/shared-lot.md),
+  "Logo blocks"): `icon`, your logo as at most 24 x 24 pixels in at most 12
+  of its own colours (`palette`, and `rows` with `.` for clear and a digit
+  or letter for a palette colour); `from` (`logo`, `apple-touch-icon`,
+  `icon` or `favicon`) and `url`, where it was read; and `theme`, your page's
+  theme-color. Its ground is your own colour where you have one: the accent
+  you sent, then your primary, then that theme-color. A block with no `icon`
+  wears your 3D mark, or your initials. A page on a shared platform (a GitHub
+  repo, a Hugging Face space) names the platform's icon rather than yours, so
+  there only a `logo` you send is used.
 - **Rebuilds**: `node scripts/rebuild-shopfronts.mjs` runs in CI after a
   listing merges. It photographs a page that had no picture, and rebuilds any
   shop whose `template.version` is behind the current template. This is how a

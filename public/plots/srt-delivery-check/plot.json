@@ -63,5 +63,8 @@
         "file": "media/pic-1.png"
       }
     ]
+  },
+  "logo_block": {
+    "theme": "#172c33"
   }
 }

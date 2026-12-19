@@ -66,5 +66,8 @@
       "period": 4.5,
       "depth": 0.39
     }
-  ]
+  ],
+  "logo_block": {
+    "theme": "#111315"
+  }
 }

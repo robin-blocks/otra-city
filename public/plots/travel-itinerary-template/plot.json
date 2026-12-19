@@ -60,5 +60,8 @@
       "roof": "skylight",
       "spin": false
     }
+  },
+  "logo_block": {
+    "theme": "#fff9f0"
   }
 }
