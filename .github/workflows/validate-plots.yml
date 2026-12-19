@@ -5,8 +5,9 @@ name: validate plots
 # by somebody else's plot submission, which is a strange way to find out you
 # broke it. Posters are content-addressed, so nothing is reshot unless a plot's
 # own bytes changed; a renderer-only change costs a readability pass.
-# The GA4 plot counter (scripts/ga-plot-added.mjs) and this file are on the
-# list too, so a change to how plots are counted gets a run of its own.
+# The GA4 plot counter (scripts/ga-plot-added.mjs), the LinkedIn alert
+# (scripts/linkedin-alert.mjs) and this file are on the list too, so a change
+# to how plots are counted or announced gets a run of its own.
 # (The list is repeated because GitHub Actions does not expand YAML anchors.)
 on:
   pull_request:
@@ -25,6 +26,9 @@ on:
       - 'public/preview.html'
       - 'scripts/ga-plot-added.mjs'
       - 'scripts/ga-plot-added-check.mjs'
+      - 'scripts/linkedin-alert.mjs'
+      - 'scripts/linkedin-alert-check.mjs'
+      - 'lib/linkedin.mjs'
       - '.github/workflows/validate-plots.yml'
   push:
     branches: [main]
@@ -43,6 +47,9 @@ on:
       - 'public/preview.html'
       - 'scripts/ga-plot-added.mjs'
       - 'scripts/ga-plot-added-check.mjs'
+      - 'scripts/linkedin-alert.mjs'
+      - 'scripts/linkedin-alert-check.mjs'
+      - 'lib/linkedin.mjs'
       - '.github/workflows/validate-plots.yml'
 jobs:
   validate:
@@ -51,6 +58,7 @@ jobs:
       contents: write        # commit lot assignments + street manifest
       pull-requests: write   # auto-merge validated bot submissions
       actions: write         # tell city-growth a lot was just taken
+      issues: write          # open a linkedin-lead issue for a shop with a LinkedIn page
     steps:
       - uses: actions/checkout@v7
         with:
@@ -72,10 +80,24 @@ jobs:
         env: { GA4_API_SECRET: '${{ secrets.GA4_API_SECRET }}' }
         run: node scripts/ga-plot-added.mjs --from "${{ github.event.before }}" --to "${{ github.sha }}" --via push
 
+      # A shop that lands with a LinkedIn page, or adds one, opens a
+      # `linkedin-lead` issue assigned to the repository's owner: the notice
+      # to feature it on otra.city's LinkedIn page (scripts/linkedin-alert.mjs).
+      # Bot merges start no push run, so they are announced in the auto-merge
+      # step instead. Never fails the run.
+      - name: open linkedin-lead issues (merged by hand)
+        if: github.event_name == 'push'
+        continue-on-error: true
+        env: { GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
+        run: node scripts/linkedin-alert.mjs --from "${{ github.event.before }}" --to "${{ github.sha }}"
+
       - run: npm ci
 
       # which diffs count as a new plot, and what GA4 is sent (no network)
       - run: node --test scripts/ga-plot-added-check.mjs
+
+      # which plot changes open a linkedin-lead issue, and what it says (no network)
+      - run: node --test scripts/linkedin-alert-check.mjs
 
       # ingest normalization — never serve agent bytes verbatim
       - run: node scripts/normalize-plots.mjs --write
@@ -162,6 +184,8 @@ jobs:
               # the one place a bot merge can be counted, since it starts no
               # push run. It never fails this step.
               node scripts/ga-plot-added.mjs --from "${{ github.event.pull_request.base.sha }}" --to HEAD --via auto-merge || true
+              # ...and a shop with a LinkedIn page opens a linkedin-lead issue
+              node scripts/linkedin-alert.mjs --from "${{ github.event.pull_request.base.sha }}" --to HEAD || true
               # A lot was just taken. The merge was made with GITHUB_TOKEN, so
               # no push workflow follows it — but a dispatch does run, and
               # city-growth decides whether the district needs a road now.

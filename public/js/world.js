@@ -1,7 +1,7 @@
-// World layout — the one place that knows where the city is walkable and
+// World layout — the one place that knows where the city's ground is and
 // where its large structures stand. Reads the map (city/map.json), the plat
-// (city/lots.json) and the venue index; everything else (player bounds, road
-// renderer, lot furniture, venue streamer, spawn routes, fog presets) asks
+// (city/lots.json) and the venue index; everything else (road renderer, lot
+// furniture, venue streamer, spawn routes, fog presets) asks
 // this module rather than carrying its own numbers. The geometry itself —
 // fence shapes, lot frames, lamp positions — lives in js/city-map.mjs so
 // node's checks and the browser cannot disagree. See docs/map/ARCHITECTURE.md.
@@ -35,11 +35,13 @@ export async function loadWorld({ base = '' } = {}) {
   ]);
   const venues = venueIndex.venues || [];
 
-  // Walkable ground is a union of simple shapes; the player rejects any axis
-  // move that would leave it. Geometry inside a venue is handled by the
-  // venue's own colliders — this is only the outer fence. Without a map the
-  // city keeps the street it launched with, so a broken fetch is a dark road
-  // rather than a visitor who cannot move.
+  // The city's footprint: a union of simple shapes over the roads, lots,
+  // squares and venues, and the ground closed between them. It is where the
+  // city IS — what sizes the ground plane and the far plane, what the map's
+  // checks hold every arrival and every "Walk there" route to — and not a
+  // wall: since 2026-12-19 a visitor walks anywhere nothing solid stops
+  // them (Polydance OTRA-1), and `contains` is no longer the player's bound.
+  // Without a map the city keeps the street it launched with.
   const shapes = map
     ? fenceShapes(map, plat, venues)
     : [{ kind: 'box', id: 'fallback', min: [-40, -40], max: [40, 40] }];

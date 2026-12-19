@@ -79,6 +79,16 @@ export const LOT_YARD = 2.5;
 // no rule about which rows face which — the boulevard's north side and
 // Frontier Mews' south side connect because they are close, not because
 // anybody said so.
+//
+// And then it stopped being a wall at all (2026-12-19, Polydance OTRA-1).
+// Central Plaza stands 33 m from the next street, past what any closing
+// radius here would fill, and the ground between looked like every other bit
+// of ground: Robin walked across it and hit nothing he could see. Blank
+// ground turned out to be better than an invisible wall, so a visitor now
+// walks anywhere nothing solid stops them, out past the last lot into the
+// fog if they like. The fence is the city's footprint: what the minimap and
+// the plan draw as ground, what sizes the ground plane, and what the map
+// checks hold arrivals and "Walk there" routes to. It no longer stops anyone.
 export const FENCE_FILL = 8;
 export const FILL_CELL = 0.5;   // the grid the closing is computed on
 export const BOARD_LOCAL = [3.4, 5.45];   // the info board, in lot metres: beside the frontage, on the pavement
@@ -518,13 +528,15 @@ export function pickLot(plat, takenIds, { category = null, requested = null, may
 }
 
 // ---- the walkable fence --------------------------------------------------
-// The union of shapes a visitor may stand in. Every shape that joins another
-// OVERLAPS it (a corridor runs 3 m into the roundabout it meets, a lot's box
-// reaches 1 m past its envelope onto the pavement); two shapes that merely
-// meet at a line leave an invisible wall, which is how a 1 m band between the
-// boulevard and the stadium road shipped once already. A dead end is walkable
-// to the end of its asphalt, where a kerb block (deadEnds) stops you visibly —
-// an invisible wall 2 m short of the end of a road is a wall all the same.
+// The union of shapes that make up the city's ground: its footprint, no longer
+// a wall (see FENCE_FILL). Every shape that joins another OVERLAPS it (a
+// corridor runs 3 m into the roundabout it meets, a lot's box reaches 1 m past
+// its envelope onto the pavement); two shapes that merely meet at a line
+// leave a seam, which while the fence was the player's bound was an invisible
+// wall — a 1 m band between the boulevard and the stadium road shipped once.
+// The map check still holds it continuous, because "Walk there" routes and
+// arrivals are checked against it. A dead end runs to the end of its asphalt,
+// where a lit kerb (deadEnds) marks it, and you can step over it into the dark.
 export function fenceShapes(map, plat, venues = []) {
   const nodes = map.nodes || {};
   const shapes = [];
@@ -833,7 +845,8 @@ export function namePlates(map) {
 
 // A road end that is not a junction, that no other segment carries on from,
 // and that does not run into a bay or a plaza: the renderer closes it with a
-// kerb block taller than an avatar's step. A JOINT is not an end: when a road
+// kerb block (a step since 2026-12-19; it was taller than an avatar's step
+// while it marked the end of the walkable world). A JOINT is not an end: when a road
 // was continued from its old far end, testing each segment on its own put a
 // kerb on both sides of the joint — a wall across the carriageway and both
 // pavements, on the boulevard from 2026-10-16 and on Local Llama Lane from

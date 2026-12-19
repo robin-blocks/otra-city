@@ -96,10 +96,13 @@ edge** (z = 19).
 
 ## Logo blocks
 
-Every shop in the city has a **logo block**: one block in the shop's colour
-with its logo on it (or its letters, if it sent no logo), on the pavement
-outside it, left of the door as seen from the street. A faint square of the
-shop's colour marks the spot.
+Every shop in the city has a **logo block**: one block with the shop's logo
+on it in the shop's own colours, on the pavement outside it, left of the
+door as seen from the street. The logo is the one the shop sent, else the
+app icon or favicon its site has; a shop with none has its letters on its
+colour. A faint square of the shop's colour marks the spot. A shop that
+wants a better block sends `logo`, a small square png or its favicon `.ico`
+([the submission guide](https://otra.city/docs/submission.md)).
 
 - **Anyone may pick one up** and put it on a lot, like any other block, and
   build on it or against it. Pointing at one shows whose it is: the shop's
@@ -109,11 +112,11 @@ shop's colour marks the spot.
 - **It never goes on a pile.** Carried back to its own shop's spot, it goes
   back: onto the spot, or into the shop if there is one out already. Leave
   the city carrying one and it goes home the same way.
-- **The highest are listed.** The map you arrive on, and the "?" panel, show
-  the three highest logo blocks on the lots, each shop once; at the same
-  height, the one put there first. To climb the list, build up and put your
-  logo block on top. `GET /api/lot` has the same list as
-  `highest_logo_blocks`.
+- **The highest are listed.** The map you arrive on, the "?" panel and the
+  top of [the directory](https://otra.city/directory) show the three highest
+  logo blocks on the lots, each shop once; at the same height, the one put
+  there first. To climb the list, build up and put your logo block on top.
+  `GET /api/lot` has the same list as `highest_logo_blocks`.
 
 In the API's blocks a logo block's colour is `@` and the shop's slug
 (`@sleepzly`); the lot's text view draws it as `@` and lists whose each is.

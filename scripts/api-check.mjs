@@ -35,6 +35,7 @@ import pendingHandler from '../api/pending.mjs';
 import { pendingStore, fileClaim, readClaim, sweep, PENDING_DAYS, PENDING_PER_OWNER } from '../lib/pending.mjs';
 import { badgeSnippets, renderBadge } from '../lib/badge.mjs';
 import { upgradeFor } from '../lib/upgrade.mjs';
+import { normaliseLinkedIn, isLinkedIn, linkedInOnPage, LINKEDIN_MAX } from '../lib/linkedin.mjs';
 import { validateIdentity } from '../lib/validate-plot.mjs';
 import footfallHandler, { fromTheCity, overLimit } from '../api/footfall.mjs';
 import { record, rollup, visitsFor, countRaw, badgeLine, visitorKey, isBot, forgetCache, dayOf } from '../lib/footfall.mjs';
@@ -44,7 +45,10 @@ import { liveSection, ago } from '../api/pages.mjs';
 import { cityStore } from '../lib/city-store.mjs';
 import lotHandler from '../api/lot.mjs';
 import { findKeys, signedBy } from '../lib/site-key.mjs';
-import { renderSharedLot, renderMeetup } from '../api/pages.mjs';
+import { renderSharedLot, renderMeetup, featuredHighest } from '../api/pages.mjs';
+import { iconFrom, iconCandidates } from '../lib/logo-icon.mjs';
+import { decodeICO } from '../lib/logo-voxels.mjs';
+import { faceOf, faceSvg, contrast } from '../public/js/logo-face.mjs';
 import * as EV from '../lib/events.mjs';
 import * as LOT from '../lib/shared-lot.mjs';
 import { generateKeyPairSync, sign as edSign } from 'node:crypto';
@@ -149,6 +153,14 @@ check('a real domain passes', classifyUrl('https://4dgsx.com').ok);
   check('it hands the owner a line to post, ending in the permalink',
     json.share?.url === json.permalink && json.share.text.endsWith(json.permalink) && json.share.text.includes(bundle().plot.name));
   check('...and says nothing asks for it', /^Optional/.test(json.share?.note || '') && /owner/.test(json.share.note));
+  // the same for LinkedIn: it names otra.city's page as a tag to retype, and
+  // is just as plainly the owner's call
+  const li = json.share?.linkedin;
+  check('it hands the owner a LinkedIn post too, naming otra.city\'s page, with the same link',
+    li?.text.endsWith(json.permalink) && li.text.includes('@otra.city') && li.text.includes(bundle().plot.name) &&
+    li.tags?.[0]?.page === 'https://www.linkedin.com/company/otra-city/' && li.tags.length === 1);
+  check('...that says nothing asks for it, and how an @name becomes a tag',
+    /^Optional/.test(li?.note || '') && /owner/.test(li.note) && /typed and picked/.test(li.note));
 }
 // --- the wrapper and the wire format ----------------------------------------
 // The two shapes production saw fail with no explanation: listing fields sent
@@ -389,15 +401,116 @@ const listing = (over = {}) => ({
     flat.still_yours.some((s) => s.field === 'logo'));
   check('with nothing found there is no body, only what to send', flat.body === null && flat.still_yours.some((s) => s.field === 'changelog'));
   const done = await upgradeFor({ sent: { ...sent, logo: 'https://ex.example/l.png', colors: { primary: '#111111', accent: '#222222' },
-    about: 'All said.', changelog: false }, plot: {}, built: { source: 'images', logo: { boxes: 9 }, meta: null }, fetchImage: async () => PNG });
+    about: 'All said.', changelog: false, linkedin: 'https://www.linkedin.com/company/ex-tool/' }, plot: {}, built: { source: 'images', logo: { boxes: 9 }, meta: null }, fetchImage: async () => PNG });
   check('a listing that sent everything gets no upgrade', done === null);
   // over the wire: the fixture page is http, so nothing is found, but the
   // offer of what to send is there on an accepted listing and absent on a rejection
   const { json } = await post(listing());
   check('an accepted listing carries the upgrade', json.accepted === true && Array.isArray(json.upgrade?.still_yours) &&
     json.upgrade.still_yours.some((s) => s.field === 'images'), JSON.stringify(json.upgrade)?.slice(0, 120));
+  check('...and its report says what its logo block wears, why it matters, and how to choose',
+    /PASS {2}logo block {5}wears your letters/.test(json.report) && /featured at the top of https:\/\/otra\.city\/directory/.test(json.report) &&
+    /favicon \.ico/.test(json.report) && json.result.shopfront?.logo_block?.wears === 'your letters',
+    json.report.split('\n').find((l) => /logo block/.test(l)));
   const bad = await post(listing({ url: `${site.origin}/bare.html` }));
   check('a rejected one does not', bad.json.accepted === false && !bad.json.upgrade);
+}
+
+// --- the logo block: what it wears ---------------------------------------------
+// A .ico holding one bitmap, made here: `bits` 32 (its own alpha) or 8 (a
+// palette, and the mask for what is clear), `at(x, y)` -> [r, g, b, a] from
+// the top left. Real favicons are mostly one or the other, or a PNG inside.
+function icoBitmap(w, h, bits, at) {
+  const palette = [];
+  const index = (c) => {
+    let i = palette.findIndex((q) => q.join() === c.slice(0, 3).join());
+    if (i < 0) { palette.push(c.slice(0, 3)); i = palette.length - 1; }
+    return i;
+  };
+  const stride = Math.ceil((w * bits) / 32) * 4;
+  const maskStride = Math.ceil(w / 32) * 4;
+  const colours = Buffer.alloc(stride * h);
+  const mask = Buffer.alloc(maskStride * h);
+  for (let y = 0; y < h; y++) {
+    const row = h - 1 - y;   // bottom row first
+    for (let x = 0; x < w; x++) {
+      const c = at(x, y);
+      if (bits === 32) colours.set([c[2], c[1], c[0], c[3]], row * stride + x * 4);
+      else colours[row * stride + x] = index(c);
+      if (c[3] < 128) mask[row * maskStride + (x >> 3)] |= 0x80 >> (x & 7);
+    }
+  }
+  const pal = Buffer.alloc(bits === 8 ? 1024 : 0);
+  palette.forEach((q, i) => pal.set([q[2], q[1], q[0], 0], i * 4));
+  const head = Buffer.alloc(40);
+  head.writeUInt32LE(40, 0); head.writeInt32LE(w, 4); head.writeInt32LE(h * 2, 8); head.writeUInt16LE(1, 12); head.writeUInt16LE(bits, 14);
+  const img = Buffer.concat([head, pal, colours, mask]);
+  const dir = Buffer.alloc(22);
+  dir.writeUInt16LE(1, 2); dir.writeUInt16LE(1, 4);
+  dir[6] = w; dir[7] = h; dir.writeUInt16LE(1, 10); dir.writeUInt16LE(bits, 12); dir.writeUInt32LE(img.length, 14); dir.writeUInt32LE(22, 18);
+  return Buffer.concat([dir, img]);
+}
+{
+  // a red ring with a white middle, on clear
+  const ring = (x, y) => { const d = Math.hypot(x - 7.5, y - 7.5); return d < 2 ? [255, 255, 255, 255] : d < 7 ? [220, 30, 40, 255] : [0, 0, 0, 0]; };
+  for (const bits of [32, 8]) {
+    const img = decodeICO(icoBitmap(16, 16, bits, ring));
+    const icon = iconFrom(icoBitmap(16, 16, bits, ring));
+    check(`a ${bits}-bit bitmap favicon reads: its colours, and its corners clear`,
+      img?.width === 16 && img.px[3] === 0 && img.px[(8 * 16 + 8) * 4] === 255 &&
+      icon?.palette.join() === '#dc1e28,#ffffff' && icon.rows[0].startsWith('.') && icon.rows[5].includes('1'),
+      JSON.stringify(icon));
+  }
+  const favicon = readFileSync(join(root, 'public/favicon.ico'));    // PNGs inside
+  const touch = readFileSync(join(root, 'public/apple-touch-icon.png'));
+  const fromIco = iconFrom(favicon);
+  const fromPng = iconFrom(touch);
+  check('a favicon .ico with PNGs inside reads, from its biggest, at 24 px a side at most, in at most 12 colours',
+    fromIco?.rows.length === 24 && fromIco.palette.length >= 2 && fromIco.palette.length <= 12, JSON.stringify(fromIco?.palette));
+  check('...and so does a png app icon', fromPng && Math.max(fromPng.rows.length, fromPng.rows[0].length) <= 24);
+  check('a lone pixel is not a logo', iconFrom(PNG) === null);
+  const banner = icoBitmap(32, 12, 32, (x, y) => [x * 8, 90, 200 - y * 10, 255]);
+  check('a banner, wider than 1.8 to 1, is passed over: on a square face it cannot be read', iconFrom(banner) === null);
+
+  // where it comes from, best first
+  const page = parseSiteMeta(`<link rel="icon" href="/favicon.ico"><link rel="icon" type="image/svg+xml" href="/i.svg">
+    <link rel="apple-touch-icon" sizes="180x180" href="/touch.png"><meta name="theme-color" content="#123456">`, 'https://ex.example/x');
+  check('a page\'s icons are tried app icon first, then its .ico, never its svg, then /favicon.ico',
+    iconCandidates(page, 'https://ex.example/x').map((c) => `${c.from} ${c.url}`).join() ===
+      'apple-touch-icon https://ex.example/touch.png,favicon https://ex.example/favicon.ico', JSON.stringify(iconCandidates(page, 'https://ex.example/x')));
+  check('...and a page that names none still has its /favicon.ico',
+    iconCandidates(parseSiteMeta('<title>x</title>', 'https://ex.example/a/b'), 'https://ex.example/a/b').map((c) => c.url).join() === 'https://ex.example/favicon.ico');
+  const shop = (more = {}) => ({ slug: 'ico-shop', name: 'Ico Shop', url: 'https://ex.example/', builder: 'x', category: 'agents', description: 'd', ...more });
+  const sentIco = shop({ logo: 'https://ex.example/favicon.ico' });
+  const viaIco = await buildListing(sentIco, { fetchMeta: false, fetchImage: async () => favicon });
+  check('a logo sent as a favicon .ico is taken, and the logo block wears it',
+    sentIco.logo_block?.from === 'logo' && sentIco.logo_block.url === 'https://ex.example/favicon.ico' && sentIco.logo_block.icon?.rows.length === 24 &&
+    !viaIco.notes.some((n) => /not a png/.test(n)), JSON.stringify(viaIco.notes));
+  const plain = shop();
+  const asked = [];
+  await buildListing(plain, { fetchMeta: async () => page, fetchImage: async (u) => { asked.push(u); return u.endsWith('touch.png') ? touch : favicon; } });
+  check('with no logo sent, the block wears the page\'s app icon and keeps its theme-color',
+    plain.logo_block?.from === 'apple-touch-icon' && plain.logo_block.url === 'https://ex.example/touch.png' && plain.logo_block.theme === '#123456',
+    JSON.stringify({ ...plain.logo_block, icon: undefined, asked }));
+  const repo = shop({ url: 'https://github.com/alice/ico-shop' });
+  const askedRepo = [];
+  await buildListing(repo, { fetchMeta: async () => page, fetchImage: async (u) => { askedRepo.push(u); return touch; } });
+  check('a page on a shared platform lends neither its icon nor its theme-color: they are the platform\'s',
+    !repo.logo_block && !askedRepo.some((u) => /touch|favicon/.test(u)), JSON.stringify(askedRepo));
+  const forged = shop({ logo_block: { icon: { palette: ['#000000'], rows: ['######'] }, from: 'logo' } });
+  await buildListing(forged, { fetchMeta: false });
+  check('a logo_block sent with a listing is not taken: it is the city\'s to read', !forged.logo_block);
+
+  // the face: the logo in its own colours, on the shop's own colour
+  const own = { name: 'Ex Tool', slug: 'ex-tool', color: '#203040', template: { accent: 'city' } };
+  check('a block with an icon wears it', faceOf({ ...own, logo_block: { icon: fromPng } }).kind === 'icon');
+  check('a block with none wears its letters, on its page\'s theme colour before the city\'s',
+    (({ kind, bg, letters }) => kind === 'letters' && bg === '#ffcc00' && letters === 'ET')(faceOf({ ...own, logo_block: { theme: '#ffcc00' } })));
+  const white = { palette: ['#ffffff'], rows: ['..00..', '.0000.', '000000', '.0000.', '..00..'] };
+  const onWhite = faceOf({ ...own, color: '#ffffff', template: { accent: 'listing' }, logo_block: { icon: white } });
+  check('a clear-ground logo never sits on a colour that swallows it',
+    onWhite.kind === 'icon' && onWhite.bg !== '#ffffff' && contrast(onWhite.bg, '#ffffff') >= 2.2, `${onWhite.kind} ${onWhite.bg}`);
+  check('the face draws as an svg for the server\'s pages', /^<svg[^>]*viewBox="0 0 128 128"/.test(faceSvg(faceOf({ ...own, logo_block: { icon: fromPng } }))));
 }
 
 {
@@ -578,6 +691,17 @@ const listing = (over = {}) => ({
   const hr = renderRoad(road.id, manifest, plat);
   check('a road page lists what stands on it', hr.includes(road.name) && hr.includes(`/lot/${demo.lot}`) && hr.includes('ItemList'));
   const hd = renderDirectory(manifest, plat);
+  // the highest logo blocks, featured at the top (Robin, 2026-12-19)
+  const shops = manifest.lots.filter((l) => l.type === 'shop');
+  const top = [{ slug: shops[0].slug, lot: 1, y: 14, m: 7.5 }, { slug: 'no-such-shop', lot: 2, y: 9, m: 5 }, { slug: shops[1].slug, lot: 2, y: 3, m: 2 }];
+  const hf = renderDirectory(manifest, plat, top);
+  const at = (h, s) => h.indexOf(s);
+  check('the directory features the highest logo blocks at its top, with their faces, heights and lots',
+    at(hf, 'Highest logo blocks') > 0 && at(hf, 'Highest logo blocks') < at(hf, '<h2>Categories</h2>') &&
+    hf.includes(`/lot/${shops[0].lot}`) && hf.includes('7.5 m up') && hf.includes('/shared-lot#lot-1') &&
+    (featuredHighest(top, manifest).match(/<svg/g) || []).length === 2 && !hf.includes('no-such-shop'));
+  check('...says how to get on it while it is empty', /None is up yet/.test(renderDirectory(manifest, plat, [])));
+  check('...and is left out when the city could not be read in time', !/Highest logo blocks/.test(hd));
   check('the directory lists every road with a listing and every category',
     hd.includes(`/road/${demo.road}`) && hd.includes('image-generation') === false /* labels, not ids */ && hd.includes('Image generation'));
   // Titled the way someone searches, by category LABEL (an id like
@@ -1136,6 +1260,83 @@ check('a picture is known by its bytes, not its name', imageKind(PNG) === 'png' 
     /words you searched/.test(c.body.top_level.discovery_source) && /words you searched/.test(c.example.discovery_source) &&
     c.example.discovery_source.length <= 120 &&
     o.paths['/api/plots/submit'].post.requestBody.content['application/json'].example.discovery_source === c.example.discovery_source);
+}
+// --- `linkedin`: the page otra.city tags when it features a shop -------------
+// The one social link a listing carries (lib/linkedin.mjs). Pasted in whatever
+// form the address bar gave, stored in one; anything that is not a LinkedIn
+// page fails the field, because the listing page would mislabel the link.
+{
+  const want = 'https://www.linkedin.com/company/acme-tools/';
+  check('a LinkedIn url is stored in one form, whatever was pasted',
+    ['https://www.linkedin.com/company/acme-tools/', 'linkedin.com/company/acme-tools', 'http://uk.linkedin.com/company/acme-tools/about/?trk=x',
+      ' https://www.linkedin.com/company/acme-tools#top '].every((v) => normaliseLinkedIn(v) === want),
+    ['linkedin.com/company/acme-tools', 'http://uk.linkedin.com/company/acme-tools/about/?trk=x'].map(normaliseLinkedIn).join(' '));
+  check('...a profile and a showcase page are LinkedIn pages too',
+    normaliseLinkedIn('https://www.linkedin.com/in/jane-doe-123') === 'https://www.linkedin.com/in/jane-doe-123/' &&
+    normaliseLinkedIn('linkedin.com/showcase/acme-labs/') === 'https://www.linkedin.com/showcase/acme-labs/');
+  check('...and anything else is left as sent for the validator to name',
+    ['https://x.com/acme', 'https://www.linkedin.com/feed/', 'https://evil.example/linkedin.com/company/acme', 'javascript:alert(1)']
+      .every((v) => normaliseLinkedIn(v) === v && !isLinkedIn(v)));
+  check('a page\'s own company page is found, before any person it links',
+    linkedInOnPage('<a href="https://www.linkedin.com/in/founder">me</a><a href="https://uk.linkedin.com/company/acme-tools?trk=f">us</a>') === want);
+  check('...one profile is the project\'s, several are a team, LinkedIn\'s own is nobody\'s',
+    linkedInOnPage('<a href="https://www.linkedin.com/in/solo-maker/">') === 'https://www.linkedin.com/in/solo-maker/' &&
+    linkedInOnPage('<a href="https://linkedin.com/in/a1">a</a> <a href="https://linkedin.com/in/b2">b</a>') === null &&
+    linkedInOnPage('<a href="https://www.linkedin.com/company/linkedin/">') === null &&
+    linkedInOnPage('<a href="https://www.linkedin.com/sharing/share-offsite/?url=x">share</a>') === null);
+  check('the page reader reports it with the rest of what a site says about itself',
+    parseSiteMeta('<html><a href="https://www.linkedin.com/company/acme-tools/">LinkedIn</a></html>', 'https://ex.example/').linkedin === want);
+
+  const sent = await post(listing({ linkedin: 'http://uk.linkedin.com/company/acme-tools/about/?trk=x' }));
+  check('a listing with `linkedin` is accepted, stored in one form, and the report says so',
+    sent.status === 200 && sent.json.accepted === true && sent.json.plot.linkedin === want &&
+    new RegExp(`PASS {2}linkedin {7}${want.replace(/[./]/g, '\\$&')}`).test(sent.json.report),
+    (sent.json.report || '').split('\n').find((l) => /linkedin/.test(l)));
+  check('...and the upgrade does not ask for it again',
+    !sent.json.upgrade?.found?.some((f) => f.field === 'linkedin') && !sent.json.upgrade?.still_yours?.some((s) => s.field === 'linkedin'));
+  const none = await post(listing());
+  check('a listing without `linkedin` is accepted, and the report says the field exists and what it is for',
+    none.json.accepted === true && !('linkedin' in none.json.plot) &&
+    /PASS {2}linkedin {7}none \(optional\).*tags if it features your shop/.test(none.json.report));
+  check('...and its upgrade asks for it, as the owner\'s to give',
+    none.json.upgrade?.still_yours?.some((s) => s.field === 'linkedin' && /company\/<name>/.test(s.why)));
+  const blank = await post(listing({ linkedin: '  ' }));
+  check('an empty `linkedin` is a field that was not sent', blank.json.accepted === true && !('linkedin' in blank.json.plot));
+  const wrong = await post(listing({ linkedin: 'https://x.com/acme' }));
+  check('a url that is not a LinkedIn page fails the field, and says what to send',
+    wrong.status === 422 && /FAIL {2}linkedin {7}https:\/\/x\.com\/acme is not a LinkedIn page/.test(wrong.json.report));
+  const num = await post(listing({ linkedin: 42 }));
+  check('...and so does a value that is not text', num.status === 422 && /FAIL {2}linkedin {7}must be a string/.test(num.json.report));
+
+  const meta = parseSiteMeta('<html><a href="https://www.linkedin.com/company/acme-tools/">LinkedIn</a></html>', 'https://ex.example/');
+  const up = await upgradeFor({ sent: { slug: 'ex-tool', name: 'Ex', url: 'https://ex.example/', builder: 'api-check' },
+    plot: {}, built: { source: 'images', logo: { boxes: 9 }, meta }, fetchImage: async () => PNG });
+  check('the upgrade offers the LinkedIn page the site links to, in its body',
+    up.found.some((f) => f.field === 'linkedin' && f.value === want) && up.body.plot.linkedin === want);
+
+  const manifest = JSON.parse(readFileSync(join(root, 'public/plots/index.json')));
+  const plat = JSON.parse(readFileSync(join(root, 'public/city/lots.json')));
+  const demo = manifest.lots.find((l) => l.slug === 'listing-demo');
+  const withLi = (linkedin) => ({ ...manifest, lots: manifest.lots.map((l) => (l.slug === 'listing-demo' ? { ...l, linkedin } : l)) });
+  const ld = (html) => JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)?.[1] || '{}');
+  const plain = renderLot(demo.lot, manifest, plat);
+  check('a listing page with no `linkedin` has no LinkedIn line', !/<b>LinkedIn<\/b>/.test(plain) && !ld(plain).sameAs);
+  const page = renderLot(demo.lot, withLi(want), plat);
+  check('`linkedin` is a link on the listing page, under the website, and `sameAs` in its JSON-LD',
+    page.includes(`<b>LinkedIn</b> <a href="${want}" rel="noopener">linkedin.com/company/acme-tools ↗</a>`) &&
+    page.indexOf('<b>Website</b>') < page.indexOf('<b>LinkedIn</b>') && JSON.stringify(ld(page).sameAs) === JSON.stringify([want]));
+  const bad = renderLot(demo.lot, withLi('javascript:alert(1)//linkedin.com/company/x/'), plat);
+  check('...and a value that is not a LinkedIn page is never put on the page', !/<b>LinkedIn<\/b>/.test(bad) && !bad.includes('javascript:alert'));
+
+  const c = submissionContract();
+  const o = JSON.parse(readFileSync(join(root, 'public/openapi.json')));
+  const spec = JSON.parse(readFileSync(join(root, 'public/docs/plot-spec.json')));
+  const docs = ['public/claim.html', 'public/llms.txt', 'docs/submission.md'].map((f) => readFileSync(join(root, f), 'utf8'));
+  check('the contract, openapi.json, plot-spec.json, /claim, llms.txt and the docs all name `linkedin`',
+    new RegExp(`\\b${LINKEDIN_MAX}\\b`).test(c.body.plot.optional.linkedin) && /tags if it features your shop/.test(c.body.plot.optional.linkedin) &&
+    o.components.schemas.Listing.properties.linkedin?.maxLength === LINKEDIN_MAX && /linkedin\.com\/company/.test(spec.identity.fields.linkedin || '') &&
+    docs.every((t) => /linkedin\.com\/company\//.test(t) && /\blinkedin\b/.test(t)));
+  check('...and none of them asks anyone to follow otra.city', [JSON.stringify(c), ...docs].every((t) => !/follow (us|otra)/i.test(t)));
 }
 // Three things in what comes back are written to the project's owner. Each
 // has to read as a person's call — an agent that takes one for a step would be
@@ -1780,6 +1981,18 @@ check('a picture is known by its bytes, not its name', imageKind(PNG) === 'png' 
   check('meet-up: once it is over it leaves the page, the data, the calendar and the listing API by itself',
     /None planned/.test(renderMeetup(after)) && EV.nextEvent(after) === null && EV.nextEventNote(after) === null &&
       !/VEVENT/.test(EV.ics(after)) && /BEGIN:VEVENT/.test(EV.ics(before)));
+  check('meet-up: a short commitment within the existing hour, with four editable goals',
+    EV.eventFor(e, before).suggested_minutes === 15 && /at most 15 minutes/.test(EV.prompt(e)) &&
+    EV.ics(before).includes('DTEND:20261222T190000Z') && /18:15/.test(html) &&
+    EV.missions.length === 4 && EV.missions.every(([title]) => html.includes(title)) &&
+    html.includes('id="brief"') && html.includes('/meetup-art/plaza.jpg'));
+  const { invite } = await import('../public/js/meetup-link.mjs');
+  const link = { hidden: true };
+  const stop = invite(link, { starts:new Date(Date.now()-1000).toISOString(), ends:new Date(Date.now()+60000).toISOString(), when:'now' });
+  check('meet-up: the map links to a live session', !link.hidden && /live now/.test(link.textContent));
+  stop();
+  invite(link, { starts:'2020-01-01T18:00:00Z', ends:'2020-01-01T19:00:00Z' });
+  check('meet-up: the map hides expired events', link.hidden);
   const cal = EV.ics(before);
   check('meet-up: the calendar file is well formed: CRLF lines no longer than 75, the time in UTC',
     cal.split('\r\n').every((l) => l.length <= 75) && cal.includes(`DTSTART:${e.starts.replace(/[-:]/g, '')}`) && !/[^\r]\n/.test(cal));

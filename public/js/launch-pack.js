@@ -36,7 +36,7 @@
         status.textContent = 'Text selected. Use your device’s Copy command.';
         return;
       }
-      status.textContent = field.readOnly ? 'Link copied.' : 'Announcement copied.';
+      status.textContent = button.dataset.copied || (field.readOnly ? 'Link copied.' : 'Announcement copied.');
       if (e.isTrusted) track('copy');
     });
   }

@@ -24,6 +24,9 @@ import { avoidFor } from '../lib/neighbours.mjs';
 import { badgeSnippets, SLUG_RE } from '../lib/badge.mjs';
 import { fetchSiteMeta, imageKind } from '../lib/site-meta.mjs';
 import { upgradeFor } from '../lib/upgrade.mjs';
+import { normaliseLinkedIn, linkedInPost, LINKEDIN_MAX } from '../lib/linkedin.mjs';
+import { iconFrom, findIcon, wornAs, themeOf } from '../lib/logo-icon.mjs';
+import { isIco } from '../lib/logo-voxels.mjs';
 import { pendingStore, fileClaim, dropClaims, publicView, INTERNAL, PENDING_DAYS, PENDING_PER_OWNER } from '../lib/pending.mjs';
 import { readFileSync } from 'node:fs';
 import { nextEventNote } from '../lib/events.mjs';
@@ -338,6 +341,11 @@ function prepareListing(plot, listing) {
   }
   if (plot.about === '' || plot.about === null) delete plot.about;
   if (plot.about === undefined) aboutTidied = 0;
+  // `linkedin` is pasted too, in whatever form the address bar gave: stored in
+  // one form (lib/linkedin.mjs), and anything that is not a LinkedIn page is
+  // left as sent for the validator to name.
+  if (plot.linkedin !== undefined) plot.linkedin = normaliseLinkedIn(plot.linkedin);
+  if (plot.linkedin === '' || plot.linkedin === null) delete plot.linkedin;
   if (plot.category === '' || plot.category === null) delete plot.category;
   let categorySent = null;
   const cat = plot.category === undefined ? null : resolveCategory(plot.category);
@@ -441,6 +449,7 @@ async function fetchSample(plot, fetchFile, notes) {
 // sample) without a public https host; the endpoint always uses fetchAsset.
 export async function buildListing(plot, { fetchMeta = true, fetchImage = fetchAsset, avoid = null } = {}) {
   const notes = [];
+  delete plot.logo_block;   // the city's to derive, below, never a listing's to send
   const wanted = (Array.isArray(plot.images) ? plot.images : [])
     .filter((u) => typeof u === 'string' && /^https:\/\//i.test(u)).slice(0, IMAGE_MAX);
   let source = wanted.length ? 'images' : 'none';
@@ -472,23 +481,37 @@ export async function buildListing(plot, { fetchMeta = true, fetchImage = fetchA
     }
   }
 
-  // The logo. A PNG is extruded into a solid mark — on the roof when the
-  // building has the headroom, else on the plinth in the window;
-  // anything else can only be read as a flat rectangle, which is not worth a
-  // sculpture, so the shop falls back to its monogram and the report says why.
-  // That note is the whole mechanism for teaching an agent to send the better
-  // asset next time, so it names the format rather than just declining.
+  // The logo. A PNG, or a favicon .ico, is extruded into a solid mark — on
+  // the roof when the building has the headroom, else on the plinth in the
+  // window; anything else can only be read as a flat rectangle, which is not
+  // worth a sculpture, so the shop falls back to its monogram and the report
+  // says why. That note is the whole mechanism for teaching an agent to send
+  // the better asset next time, so it names the format rather than just
+  // declining.
   const logoUrl = typeof plot.logo === 'string' && /^https:\/\//i.test(plot.logo) ? plot.logo : null;
   let logoBuf = null;
   if (logoUrl) {
     try {
       const buf = await fetchImage(logoUrl, { maxBytes: LOGO_MAX, label: 'logo' });
-      if (imageKind(buf) === 'png') logoBuf = buf;
-      else notes.push(`logo ${logoUrl} is not a png — the 3D mark is built from a png's transparency, so the shop is using its monogram instead`);
+      if (imageKind(buf) === 'png' || isIco(buf)) logoBuf = buf;
+      else notes.push(`logo ${logoUrl} is not a png or an .ico — the 3D mark and the logo block are read from a png's or a favicon's pixels, so the shop is using its monogram instead`);
     } catch (e) {
       notes.push(`could not fetch logo ${logoUrl}: ${String(e.message || e).slice(0, 80)} — skipped`);
     }
   }
+  // The logo block outside the shop wears the logo in its own colours: the
+  // one sent, else the first icon on the listing's page that reads, else its
+  // /favicon.ico (lib/logo-icon.mjs). The page's theme-color is kept too: the
+  // block's ground when the listing sent no colours (public/js/logo-face.mjs).
+  let block = null;
+  if (logoBuf) {
+    const icon = iconFrom(logoBuf);
+    if (icon) block = { icon, from: 'logo', url: logoUrl };
+    else notes.push(`the logo ${logoUrl} could not be read as pixels for your logo block — too few, or one flat colour`);
+  }
+  if (!block && fetchMeta && plot.url) block = await findIcon({ meta, url: plot.url, fetchImage });
+  const theme = themeOf(meta, plot.url);
+  const logoBlock = { ...(block || {}), ...(theme ? { theme } : {}) };
 
   const sample = await fetchSample(plot, fetchImage, notes);
   if (sample) media[sample.name] = sample.buf.toString('base64');
@@ -524,6 +547,7 @@ export async function buildListing(plot, { fetchMeta = true, fetchImage = fetchA
   if (!Object.keys(plot.media).length) delete plot.media;
   plot.anims = t.anims;
   if (!plot.color) plot.color = t.color;
+  if (Object.keys(logoBlock).length) plot.logo_block = logoBlock;
   // What the city derived, so a later version of the template can rebuild this
   // exact shop: the sources it used, the logo url it read (the mark itself is
   // baked into the glb, not stored), every choice the design was drawn from,
@@ -1000,6 +1024,9 @@ export function shareLine(plot, lotId) {
     text: `${plot.name} now stands at ${address ? `${address} in ` : ''}otra.city, the AI tools directory you can walk around: ${url}`,
     note: 'Optional, and the owner\'s call rather than yours: a line to post if they want to tell people the project is listed. ' +
       'Once the listing is live the link previews with its own name, sentence and shopfront. Posting it changes nothing here, and neither does not posting it.',
+    // the same, written for LinkedIn: it names otra.city's page, and the
+    // shop's own when `linkedin` is a company page (lib/linkedin.mjs)
+    linkedin: linkedInPost({ name: plot.name, address, url, linkedin: plot.linkedin }),
   };
 }
 
@@ -1062,12 +1089,18 @@ export function submissionContract(ref = null) {
           description: '<= 200 chars; a tagline (<= 80) is derived from it',
           about: `<= ${ABOUT_MAX} chars of plain text, blank line between paragraphs: what it does, who it is for, how to start. ` +
             'Shown on your listing page under the description; never on the building',
+          linkedin: `<= ${LINKEDIN_MAX} chars: your LinkedIn company page, https://www.linkedin.com/company/<name>/ ` +
+            '(or /showcase/<name>/, or your profile /in/<name>/ for a one-person project). Send it whenever the project has one: ' +
+            'your listing page links it, and it is the page otra.city tags if it features your shop on LinkedIn. ' +
+            'Unset, the city offers the one your page links to, if any, in upgrade.body',
           category: CATEGORY_IDS,
           category_note: 'anything else is read as the nearest id, with a WARN in the report; unset means "other"',
           pricing: ['free', 'freemium', 'paid', 'subscription'],
           tags: 'up to 5, lowercase-hyphen, <= 24 chars each',
           images: 'up to 6 https png/jpg/webp — screenshots go on the billboard and the wall inside',
-          logo: 'https png, ideally transparent — built as a solid mark in the window',
+          logo: 'https png (ideally transparent) or your favicon .ico — built as a solid mark on your shop, and worn on your shop\'s logo block, ' +
+            'which visitors carry to the shared lots (the three highest are featured at the top of /directory). ' +
+            'Unsent, the city tries the icons your page names, then /favicon.ico',
           colors: '{ "primary": "#rrggbb", "accent": "#rrggbb" }',
           changelog: 'https url of your RSS or Atom feed, or your GitHub repo (for its releases), <= 300 chars; false turns it off. ' +
             'Its newest entry goes on your board, map card and listing page, read every 3 hours. Unset, the city uses the feed your page links, if any',
@@ -1089,7 +1122,7 @@ export function submissionContract(ref = null) {
     next_event: nextEventNote(),
     responses: {
       200: '{ accepted: true, pr_url, permalink, lot, lot_url, badge, share, other_projects, shared_lot, next_event, upgrade, report, … } — ' +
-        '`upgrade.body`, when present, is your next submission with what the city found on your page (logo, colours, about) filled in',
+        '`upgrade.body`, when present, is your next submission with what the city found on your page (logo, colours, about, LinkedIn) filled in',
       202: '{ accepted: false, pending: true, pending_listing, badge, upgrade, report, … } — everything passes except the permalink on your page; a real hold has pending_listing. A dry run only reports what would happen.',
       422: '{ accepted: false, report, result } — every check, PASS/FAIL/WARN, with what to change',
       415: 'the body was not sent as application/json',
@@ -1355,7 +1388,8 @@ export default async function handler(req, res) {
     if (built) {
       result.shopfront = { ok: true, template: `${TEMPLATE_ID}/${built.variant}`, version: TEMPLATE_VERSION,
         design: built.design,
-        pictures: built.pictures, source: built.source, logo: built.logo, audio: built.audio, notes: built.notes };
+        pictures: built.pictures, source: built.source, logo: built.logo, audio: built.audio, notes: built.notes,
+        logo_block: { wears: wornAs(plot.logo_block), from: plot.logo_block?.from || null, url: plot.logo_block?.url || null } };
       const dz = built.design;
       lines.push(`PASS  shopfront      built by the city: ${TEMPLATE_ID}/${built.variant} v${TEMPLATE_VERSION} ` +
         `(${dz.windows} windows, ${dz.neon === 'none' ? 'no' : dz.neon} neon, ${dz.scheme === 'custom' ? 'your colours' : `${dz.scheme} scheme`}` +
@@ -1364,7 +1398,15 @@ export default async function handler(req, res) {
         ` — the sign on the building says "${plot.name}"`);
       lines.push(`PASS  logo           ${built.logo
         ? `built as a solid mark ${built.logo.at === 'roof' ? 'on the roof' : 'on the plinth in the window'} (${built.logo.boxes} blocks)`
-        : 'none — the shop is using its monogram; send `logo` (an https png, ideally with a transparent background) and the city builds it in 3D'}`);
+        : 'none — the shop is using its monogram; send `logo` (an https png, ideally with a transparent background, or your favicon .ico) and the city builds it in 3D'}`);
+      // The logo block: a reason to send a logo that an agent can see. It
+      // wears the logo in its own colours, and people carry it about.
+      const lb = plot.logo_block;
+      lines.push(`PASS  logo block     wears ${wornAs(lb)}` +
+        (lb?.icon ? ` (${lb.icon.rows[0].length}x${lb.icon.rows.length} px, ${lb.icon.palette.length} colour${lb.icon.palette.length === 1 ? '' : 's'}, from ${lb.url})` : '') +
+        ` — your block on the pavement outside your shop, which anyone in the city can carry to a shared lot and build up; the three highest are featured at the top of ${ORIGIN}/directory` +
+        (lb?.from === 'logo' ? '' : lb?.icon ? '. Send `logo` (a png, or your favicon .ico) to choose what it wears'
+          : '. Nothing on your page could be read (an svg icon cannot): send `logo`, a png or your favicon .ico, and it wears that'));
       // Said only where it applies: a shop on a road of tools that make sound
       // is told what its sample is doing, or that it could have one. Nobody
       // else is offered audio, so nobody else goes looking for some.
@@ -1379,7 +1421,7 @@ export default async function handler(req, res) {
       // The one thing worth saying twice: everything above is a floor, and
       // three optional fields raise it. A listing that reads its own report is
       // the only place this can be taught.
-      lines.push('PASS  make it better  send `images` (screenshots), `logo` (png) and `colors` '
+      lines.push('PASS  make it better  send `images` (screenshots), `logo` (a png, or your favicon .ico) and `colors` '
         + '{primary, accent} on your next submission — same slug, same host — and the city rebuilds the shop around them'
         + (upgrade?.body
           ? `. \`upgrade.body\` in this response is that submission, ready to send, with ${upgrade.found.map((f) => `\`${f.field}\``).join(', ')} from your page filled in`

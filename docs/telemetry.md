@@ -189,7 +189,10 @@ last rollup enter the action counts. Daily totals cover the publication UTC
 date and six subsequent dates. The first day may be partial.
 
 Each metric counts distinct shops. `download` means a click, `copy` a
-successful clipboard write for either field and `used` their union.
+successful clipboard write for any field and `used` their union. From
+2026-12-19 the pack has a third field, a post for LinkedIn, whose copies
+count as `copy` too; its link is the same `share_url`, so its visits count
+as `referred`.
 `referred` counts visible visits via ?launch=<current-slug>. `launchfollow`
 counts website clicks on those tagged pages. `usedAndReferred` requires
 both signals at the same shop in any order. `followedDays2to7` includes
