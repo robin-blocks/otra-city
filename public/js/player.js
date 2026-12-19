@@ -78,6 +78,12 @@ export const CAM = {
 // short of the line a routed walk takes round it, (island + outer) / 2.
 const ISLAND_STEER = 1.2;
 
+// How near the point a stuck Walk there leg was heading for must be for the
+// walk to plan its way round (PlayerController.wayRound): from the back wall
+// of a shop to the middle of the road in front of it is about 18 m.
+const ROUND_MAX = 40;
+const ROUND_TRIES = 6;   // ways round one walk may plan before it is blocked
+
 // Shut the planning grid's cells round everything solid at body height: the
 // colliders' own triangles, so a door recess or a gap between two posts is
 // as open as it really is (js/clearpath.mjs). A door is left open: it slides
@@ -179,12 +185,13 @@ export class PlayerController {
     // scratch, so the per-frame camera work allocates nothing. 0..3 belong to
     // probeCamera; 4 is everyone else's, so no caller has to know.
     this._v = [0, 1, 2, 3, 4].map(() => new THREE.Vector3());
-    // How far a visitor may wander: a { x, z } box, or an (x, z) => boolean
-    // for a world that is no longer a rectangle — the city passes
-    // world.contains once roads and venues are in, and that predicate is
-    // built from the street's own extent. The default is the street
-    // otra.city launched with, so this module stands alone.
-    this.bounds = { x: 40, z: 40 };
+    // How far a visitor may wander: null for anywhere (the city's own page:
+    // solid things stop you, and nothing else does), a { x, z } box, or an
+    // (x, z) => boolean. The city used to pass its walkable fence here, and
+    // the ground past the fence looked exactly like the ground inside it, so
+    // a visitor walking across open ground met a wall they could not see
+    // (Robin, Polydance OTRA-1, 2026-12-19: "I don't like invisible walls").
+    this.bounds = null;
 
     // OrbitControls runs its own update() from inside its pointer, wheel and
     // touch handlers, between our frames. Between frames the camera is where
@@ -293,6 +300,37 @@ export class PlayerController {
     const d = Math.hypot(pts[0].x - this.pos.x, pts[0].z - this.pos.z);
     this.goal = { x: pts[0].x, z: pts[0].z, run, best: d, stall: 0, look: true, path: pts, i: 0, face, turned: 0 };
     this.lastWalk = null;
+    return true;
+  }
+
+  // A leg of a walk along a way (walkPath) that has stopped getting closer:
+  // plan round whatever stopped it to the point the leg was heading for, as
+  // a click walk does, and walk that in the leg's place. The road legs of
+  // "Walk there" are clear by construction; the leg from where you stand onto
+  // the nearest road is a straight line, and since a visitor can stand
+  // anywhere (Polydance OTRA-1, 2026-12-19) it can start out in the dark
+  // behind a row of shops and run into the back of one. Again only from
+  // somewhere new: the plan's body is round and the walking one has square
+  // shoulders, so a way through the 2 m between two shops can catch a corner
+  // and need a second look from there; a walk stuck where it last looked is
+  // blocked. Returns whether it found a way.
+  wayRound(g) {
+    if (!g.path || (g.rounds ?? 0) >= ROUND_TRIES) return false;
+    if (g.roundAt && Math.hypot(this.pos.x - g.roundAt.x, this.pos.z - g.roundAt.z) < 1) return false;
+    if (Math.hypot(g.x - this.pos.x, g.z - this.pos.z) > ROUND_MAX) return false;
+    const way = this.clearWay(g.x, g.z);
+    const end = way?.[way.length - 1];
+    if (!way || way.length < 2 || Math.hypot(end.x - g.x, end.z - g.z) > 0.01) return false;
+    // the corners of the way round are walked as a click walk's are, close:
+    // cutting one by the 0.8 m a road's points allow puts the body back on
+    // the corner of the shop it was going round
+    const round = way.slice(0, -1).map((q) => ({ x: q.x, z: q.z, near: 0.35 }));
+    g.path = [...g.path.slice(0, g.i), ...round, ...g.path.slice(g.i)];
+    g.rounds = (g.rounds ?? 0) + 1;
+    g.roundAt = { x: this.pos.x, z: this.pos.z };
+    g.x = g.path[g.i].x; g.z = g.path[g.i].z;
+    g.best = Math.hypot(g.x - this.pos.x, g.z - this.pos.z);
+    g.stall = 0;
     return true;
   }
 
@@ -493,6 +531,7 @@ export class PlayerController {
 
   inBounds(x, z) {
     const b = this.bounds;
+    if (!b) return true;
     return typeof b === 'function' ? b(x, z) : Math.abs(x) <= b.x && Math.abs(z) <= b.z;
   }
 
@@ -677,7 +716,7 @@ export class PlayerController {
       let dist = Math.hypot(dx, dz);
       // a point on the way, not the end of it: walked through, not stopped at
       const last = !g.path || g.i >= g.path.length - 1;
-      if (!last && dist < (g.near ?? 0.8)) {
+      if (!last && dist < (g.path[g.i].near ?? g.near ?? 0.8)) {
         g.i++;
         g.x = g.path[g.i].x; g.z = g.path[g.i].z;
         dx = g.x - this.pos.x; dz = g.z - this.pos.z;
@@ -714,10 +753,12 @@ export class PlayerController {
         // seeing that you stopped short is part of the walk.
         // A click walk looks for a way once more first: what stopped it may
         // have moved, or be something the plan could not see.
+        // A walk along a way (Walk there) plans its way round to the point it
+        // was heading for, unless it is stuck where it last did (wayRound).
         if (dist < g.best - 0.05) { g.best = dist; g.stall = 0; }
         else if ((g.stall += dt) > 0.8) {
           if (g.aim && !g.replanned) this.setWay(g.aim.x, g.aim.z, g.run, true);
-          else this.stopWalk('blocked');
+          else if (g.aim || !this.wayRound(g)) this.stopWalk('blocked');
         }
       }
     }
@@ -732,8 +773,8 @@ export class PlayerController {
     const mx = this.vel.x * dt;
     const mz = this.vel.z * dt;
     const x0 = this.pos.x, z0 = this.pos.z;
-    // an axis move that would leave the walkable world is dropped, which
-    // slides you along its edge exactly like a wall
+    // an axis move that would leave the bounds (if the page set any) is
+    // dropped, which slides you along their edge exactly like a wall
     if (mx) {
       const nx = this.pos.x + Math.sign(mx) * this.castAxis(new THREE.Vector3(Math.sign(mx), 0, 0), Math.abs(mx));
       if (this.inBounds(nx, this.pos.z)) this.pos.x = nx;

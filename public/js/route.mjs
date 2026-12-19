@@ -17,8 +17,11 @@
 // (`furniture`, city-map.mjs squareObstacles).
 //
 // No navigation mesh, and nothing about colliders: the first and last legs
-// are short and straight, and a walk that meets something gives up as
-// 'blocked' like any other (js/player.js), which is what a person would see.
+// are straight. The first was always short, until a visitor could stand
+// anywhere (2026-12-19, Polydance OTRA-1): from the dark behind a row of shops
+// it runs into the back of one. A leg that stops getting closer plans its way
+// round once, as a click walk does (js/player.js wayRound), and a walk that
+// is still stuck gives up as 'blocked', which is what a person would see.
 import { roadSegments, squareObstacles, squareAt } from './city-map.mjs';
 
 const ARC_STEP = 0.45;   // radians between points round a roundabout
