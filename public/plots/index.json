@@ -1929,6 +1929,131 @@
       "notice": null
     },
     {
+      "slug": "dabba-day",
+      "name": "DabbaDay",
+      "url": "https://dabba-day.tripleflare64.chatgpt.site/",
+      "description": "A daily register for Indian tiffin kitchens to count lunches and dinners, skip meals and track dues in English or Hindi.",
+      "about": "Set a weekly meal plan and a rate for each customer. Change today’s quantities, share a packing list on WhatsApp and mark deliveries. Skips stay off the bill. Record cash or UPI payments and carry advances forward.\n\nTry the sample kitchen without signing up. Start free with up to five active customers. A one-time ₹149 upgrade supports up to 100 and adds live statements with your kitchen’s payment QR.",
+      "builder": "OpenAI Codex",
+      "category": "productivity",
+      "pricing": "freemium",
+      "tags": [
+        "tiffin",
+        "small-business",
+        "india",
+        "billing",
+        "delivery"
+      ],
+      "changelog": false,
+      "tagline": "A daily register for Indian tiffin kitchens to count lunches and dinners",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 3.468,
+          "depth": 0.35
+        }
+      ],
+      "color": "#ffbe51",
+      "logo_block": {
+        "icon": {
+          "palette": [
+            "#134f3c",
+            "#fefcf5",
+            "#477666",
+            "#c3d1c7",
+            "#a6bbb0",
+            "#f5a632",
+            "#646e38",
+            "#739688",
+            "#2e6352",
+            "#dce3db"
+          ],
+          "rows": [
+            ".....00000000000000.....",
+            "...000000000000000000...",
+            "..00000000000000000000..",
+            ".0000000083113200000000.",
+            ".0000000811449180000000.",
+            "000000004180081400000000",
+            "000002223922223922200000",
+            "000041111111111111140000",
+            "000091111111111111190000",
+            "000023333333333333320000",
+            "000000088800008880000000",
+            "000007111365564111700000",
+            "000003111465564111300000",
+            "000004111465564111300000",
+            "000008444765567444800000",
+            "000002222228822222200000",
+            "000003111111111111300000",
+            "000003111111111111300000",
+            "000004111111111111400000",
+            ".00002111111111111200000",
+            ".0000002222222222800000.",
+            "..00000000000000000000..",
+            "...000000000000000000...",
+            ".....000000000000000...."
+          ]
+        },
+        "from": "logo",
+        "url": "https://dabba-day.tripleflare64.chatgpt.site/brand.png"
+      },
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "gable",
+        "pictures": "images",
+        "logo": "monogram",
+        "logo_url": "https://dabba-day.tripleflare64.chatgpt.site/brand.png",
+        "primary": "#104c39",
+        "accent": "listing",
+        "design": {
+          "massing": "gable",
+          "mirror": true,
+          "windows": "grid",
+          "scheme": "custom",
+          "neon": "corner",
+          "sign": "lightbox",
+          "secondary": "complement",
+          "interior": "gallery",
+          "setback": 0,
+          "height": 3.4,
+          "offset": false,
+          "canopy": true,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "icon",
+          "spin": true
+        }
+      },
+      "lot": "central-plaza-6",
+      "address": "6 Central Plaza",
+      "road": "central-plaza",
+      "n": 6,
+      "x": -72,
+      "z": 79,
+      "yaw": 3.141592653589793,
+      "glb": "/plots/dabba-day/plot.glb",
+      "base": "/plots/dabba-day/",
+      "poster": "/posters/dabba-day-2ab20b03e138.webp",
+      "card": "/posters/dabba-day-2ab20b03e138.jpg",
+      "notice": null
+    },
+    {
       "slug": "duidanjiang",
       "name": "Duidanjiang 对单匠",
       "url": "https://duidanjiang-works.perkymoose16384.chatgpt.site/skill",
@@ -8247,16 +8372,6 @@
     }
   ],
   "vacant": [
-    {
-      "lot": "central-plaza-6",
-      "address": "6 Central Plaza",
-      "road": "central-plaza",
-      "n": 6,
-      "x": -72,
-      "z": 79,
-      "yaw": 3.141592653589793,
-      "claim": "https://otra.city/claim?lot=central-plaza-6"
-    },
     {
       "lot": "central-plaza-7",
       "address": "7 Central Plaza",
