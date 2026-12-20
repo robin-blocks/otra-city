@@ -7127,7 +7127,12 @@
       "base": "/plots/soar-agent/",
       "poster": "/posters/soar-agent-9df0406afebe.webp",
       "card": "/posters/soar-agent-9df0406afebe.jpg",
-      "notice": null
+      "notice": {
+        "posted": "2026-12-20T12:36:07.409Z",
+        "since": "2026-12-17T13:25:54.836Z",
+        "evict_on": "2027-01-03",
+        "reason": "HTTP 404"
+      }
     },
     {
       "slug": "songluna-ai",

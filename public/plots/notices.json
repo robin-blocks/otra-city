@@ -12,14 +12,14 @@
       "evict_on": "2026-12-29"
     },
     "soar-agent": {
-      "state": "failing",
+      "state": "notice",
       "name": "Soar Agent",
       "url": "https://soarag.com/whitepaper",
       "lot": "north-1",
       "failing_since": "2026-12-17T13:25:54.836Z",
       "reason": "HTTP 404",
-      "noticed": null,
-      "evict_on": null
+      "noticed": "2026-12-20T12:36:07.409Z",
+      "evict_on": "2027-01-03"
     }
   }
 }
