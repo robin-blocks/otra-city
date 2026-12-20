@@ -53,6 +53,7 @@
     "next-interview-forged": "sw-west-8",
     "night-shift-client-desk": "boulevard-end-west-8",
     "outreach-index": "boulevard-end-west-10",
+    "pa-automation-payback": "central-plaza-7",
     "pagepep": "boulevard-end-south-12",
     "pasteguard": "boulevard-2",
     "photogenerai": "east-4",
@@ -355,6 +356,11 @@
     },
     "central-plaza-6": {
       "x": -72,
+      "z": 79,
+      "yaw": 3.141592653589793
+    },
+    "central-plaza-7": {
+      "x": -60,
       "z": 79,
       "yaw": 3.141592653589793
     },
