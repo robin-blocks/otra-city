@@ -5,6 +5,7 @@
     "a100-cards": "central-plaza-10",
     "agent-cost-guard": "north-2",
     "agent-hallway": "boulevard-end-south-6",
+    "ai-community": "ne-north-11",
     "ai-fruit-video": "east-5",
     "ai-room-makeover": "east-2",
     "ai-tool-lab": "boulevard-end-south-1",
@@ -437,6 +438,11 @@
       "x": 180,
       "z": 34.5,
       "yaw": 0
+    },
+    "ne-north-11": {
+      "x": 128.5,
+      "z": 118,
+      "yaw": 1.5707963267948966
     },
     "ne-north-3": {
       "x": 128.5,
