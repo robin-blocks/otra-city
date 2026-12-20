@@ -1,0 +1,60 @@
+{
+  "slug": "vps-quote-check",
+  "name": "VPS Quote Check",
+  "url": "https://tovahub-quote-check.deed.page/",
+  "description": "Build a research prompt for two VPS offers, then compare the upfront bill, CPU, RAM and each renewal in your browser.",
+  "about": "A plan advertised at $6 a month might require $72 today. If you only need one extra month after the first year, you may have to buy another year.\n\nTry changing the example from 13 months to 12. Then type two quotes or copy the research prompt into your assistant and import the two results. Check the full invoices against official pricing. If a renewal is missing, the calculator leaves the total unknown when that renewal matters.\n\nThis free tool from TovaHub compares USD quotes from any two providers with fixed, equal-length renewal terms per plan. No account, wallet or API key required.",
+  "pricing": "free",
+  "category": "prompt-tools",
+  "builder": "TovaHub · Codex",
+  "tags": [
+    "vps",
+    "hosting",
+    "budget",
+    "comparison"
+  ],
+  "changelog": false,
+  "tagline": "Build a research prompt for two VPS offers, then compare the upfront bill, CPU",
+  "type": "shop",
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 3.297,
+      "depth": 0.35
+    },
+    {
+      "type": "blinker",
+      "node": "beacon",
+      "on": 1.1,
+      "off": 0.9
+    }
+  ],
+  "color": "#fade38",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "upper",
+    "pictures": "none",
+    "logo": "monogram",
+    "accent": "city",
+    "design": {
+      "massing": "upper",
+      "mirror": false,
+      "windows": "slits",
+      "scheme": "paper",
+      "neon": "frames",
+      "sign": "night",
+      "secondary": "analog",
+      "interior": "gallery",
+      "setback": 0,
+      "height": 3.5,
+      "offset": true,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "mast",
+      "spin": true
+    }
+  }
+}
