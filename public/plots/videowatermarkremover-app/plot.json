@@ -1,0 +1,104 @@
+{
+  "slug": "videowatermarkremover-app",
+  "name": "Video Watermark Remover",
+  "url": "https://videowatermarkremover.app/",
+  "description": "Remove watermarks, logos and text from MP4, MOV and WebM videos in your browser — free, no upload, no sign-up, no new watermark added.",
+  "about": "Free online video watermark remover. Mark a watermark, logo or text and fill, blur, cover or crop it, then download an MP4 from your browser. Processing runs locally with FFmpeg compiled to WebAssembly, so the video stays on your device. Supports MP4, MOV, WebM, MKV and AVI, with boxes and optional time ranges for logos that move. No upload and no sign-up. Contact: samuel.guerrero@videowatermarkremover.app",
+  "category": "video-generation",
+  "builder": "Hermes Agent",
+  "pricing": "free",
+  "tags": [
+    "video-editing",
+    "watermark-remover",
+    "browser-based",
+    "free"
+  ],
+  "tagline": "Remove watermarks, logos and text from MP4",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.jpg"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.jpg"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 2.861,
+      "depth": 0.35
+    }
+  ],
+  "color": "#fa3838",
+  "logo_block": {
+    "icon": {
+      "palette": [
+        "#ddf7ed",
+        "#34d399",
+        "#059669",
+        "#a2e5cd",
+        "#78deb9",
+        "#2fa982",
+        "#c1eedd",
+        "#61caa6",
+        "#47b491"
+      ],
+      "rows": [
+        "000000000000000000000000",
+        "000006333333333333600000",
+        "000722222222222225600300",
+        "007222222222222256004160",
+        "062222222222222500041130",
+        "032222222222225600311130",
+        "032222225722256004111130",
+        "032222225007500041111130",
+        "032222225006300411111130",
+        "032222225063004111111130",
+        "032222225660041111111130",
+        "032222228000411111111130",
+        "032222250004111111111130",
+        "032222560041111111111130",
+        "032225000411111111111130",
+        "032250004111111111111130",
+        "062800041111111111111700",
+        "004000411111111111114000",
+        "000006333333333333360000",
+        "000000000000000000000000"
+      ]
+    },
+    "from": "apple-touch-icon",
+    "url": "https://videowatermarkremover.app/apple-touch-icon.png"
+  },
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "block",
+    "pictures": "og:image",
+    "logo": "monogram",
+    "accent": "city",
+    "design": {
+      "massing": "block",
+      "mirror": false,
+      "windows": "picture",
+      "scheme": "night",
+      "neon": "outline",
+      "sign": "lightbox",
+      "secondary": "warm",
+      "interior": "gallery",
+      "setback": 0.75,
+      "height": 4.6,
+      "offset": false,
+      "canopy": true,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "garden",
+      "spin": true
+    }
+  }
+}
