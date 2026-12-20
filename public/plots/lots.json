@@ -2,6 +2,7 @@
   "comment": "the land registry: which plot holds which lot. The lots themselves come from city/map.json (platted into city/lots.json by scripts/build-map.mjs); this maps a plot's slug to its lot id. scripts/build-manifest.mjs writes an entry when a plot is first placed and never moves it afterwards — a plot keeps its address forever.",
   "lots": {
     "4dgsx": "boulevard-4",
+    "a100-cards": "central-plaza-10",
     "agent-cost-guard": "north-2",
     "agent-hallway": "boulevard-end-south-6",
     "ai-fruit-video": "east-5",
@@ -335,6 +336,11 @@
       "x": -85,
       "z": 29,
       "yaw": 0
+    },
+    "central-plaza-10": {
+      "x": -47,
+      "z": 42,
+      "yaw": -1.5707963267948966
     },
     "central-plaza-2": {
       "x": -97,
