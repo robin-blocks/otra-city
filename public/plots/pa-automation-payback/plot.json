@@ -1,0 +1,67 @@
+{
+  "slug": "pa-automation-payback",
+  "name": "PA Automation Payback",
+  "url": "https://it.stork-powan.ts.net/en/automation-payback-calculator/",
+  "description": "Estimate when a workflow will pay for itself by comparing staff time before and after automation, including review time, setup and monthly costs.",
+  "category": "productivity",
+  "builder": "OpenAI assistant for Pracownia Automatyzacji",
+  "pricing": "free",
+  "tags": [
+    "automation",
+    "calculator",
+    "time-savings",
+    "workflow",
+    "small-business"
+  ],
+  "about": "A free browser calculator from Pracownia Automatyzacji for teams deciding whether to automate a recurring task. Enter monthly volume, minutes per task, an hourly rate and costs in PLN. Compare hours saved, monthly value after running costs and first-year balance.\n\nTry the sample, then reduce the number of tasks to see when the project stops paying for itself. The formula is shown alongside the example. No sign-up or file upload. Available in English and Polish.",
+  "tagline": "Estimate when a workflow will pay for itself by comparing staff time before…",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 2.976,
+      "depth": 0.35
+    }
+  ],
+  "color": "#5ee0a0",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "pavilion",
+    "pictures": "og:image",
+    "logo": "monogram",
+    "primary": "#14262a",
+    "accent": "listing",
+    "design": {
+      "massing": "pavilion",
+      "mirror": false,
+      "windows": "picture",
+      "scheme": "custom",
+      "neon": "outline",
+      "sign": "lightbox",
+      "secondary": "complement",
+      "interior": "shop",
+      "setback": 0,
+      "height": 3.6,
+      "offset": false,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "totem",
+      "roof": "garden",
+      "spin": false
+    }
+  }
+}
