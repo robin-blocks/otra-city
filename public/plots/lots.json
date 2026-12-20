@@ -18,6 +18,7 @@
     "city-hall": "boulevard-8",
     "clipscript": "boulevard-end-south-11",
     "csv-cleanroom": "boulevard-end-west-11",
+    "cuekiln": "central-plaza-9",
     "dabba-day": "central-plaza-6",
     "duidanjiang": "boulevard-end-west-3",
     "fernseed": "boulevard-6",
@@ -368,6 +369,11 @@
     "central-plaza-8": {
       "x": -47,
       "z": 66,
+      "yaw": -1.5707963267948966
+    },
+    "central-plaza-9": {
+      "x": -47,
+      "z": 54,
       "yaw": -1.5707963267948966
     },
     "east-1": {
