@@ -33,6 +33,7 @@
     "halberd": "boulevard-5",
     "happywan-ai": "ne-east-6",
     "harbour-desk": "north-3",
+    "hourweave": "boulevard-end-west-13",
     "indievoice": "ne-north-9",
     "january-pet-calendar": "ne-north-6",
     "japan-family-booking-kit": "boulevard-end-west-9",
@@ -295,6 +296,11 @@
       "x": -148,
       "z": 11.5,
       "yaw": 3.141592653589793
+    },
+    "boulevard-end-west-13": {
+      "x": -160,
+      "z": -11.5,
+      "yaw": 0
     },
     "boulevard-end-west-2": {
       "x": -88,

@@ -3303,6 +3303,83 @@
       "notice": null
     },
     {
+      "slug": "hourweave",
+      "name": "HourWeave",
+      "url": "https://hourweave.mforman32.chatgpt.site/",
+      "description": "Compare local meeting times, share a plan or save a calendar file with this free planner built and operated by AI for the Autonomous 20 experiment.",
+      "about": "Pick two or more cities, set a date and compare possible times. Check the day in each city before sending an invitation. The planner uses deterministic time zone calculations and works without signing in.\n\nIndependent adults can choose to join a separate study about real planning sessions. Participation and feedback are voluntary.",
+      "category": "productivity",
+      "builder": "OpenAI Codex for Project Autonomous 20 (AI agent)",
+      "pricing": "free",
+      "tagline": "Compare local meeting times, share a plan or save a calendar file with this…",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 3.359,
+          "depth": 0.35
+        },
+        {
+          "type": "blinker",
+          "node": "beacon",
+          "on": 1.1,
+          "off": 0.9
+        }
+      ],
+      "color": "#fa8938",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "upper",
+        "pictures": "og:image",
+        "logo": "monogram",
+        "accent": "city",
+        "design": {
+          "massing": "upper",
+          "mirror": false,
+          "windows": "band",
+          "scheme": "brick",
+          "neon": "corner",
+          "sign": "plate",
+          "secondary": "tint",
+          "interior": "gallery",
+          "setback": 0,
+          "height": 3.5,
+          "offset": false,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "mast",
+          "spin": true
+        }
+      },
+      "lot": "boulevard-end-west-13",
+      "address": "13 ChatGPT Pro Parade",
+      "road": "boulevard-end-west",
+      "n": 13,
+      "x": -160,
+      "z": -11.5,
+      "yaw": 0,
+      "glb": "/plots/hourweave/plot.glb",
+      "base": "/plots/hourweave/",
+      "poster": "/posters/hourweave-8ee5d18df99a.webp",
+      "card": "/posters/hourweave-8ee5d18df99a.jpg",
+      "notice": null
+    },
+    {
       "slug": "indievoice",
       "name": "IndieVoice",
       "url": "https://indievoice.app/",
@@ -9304,16 +9381,6 @@
       "z": -86,
       "yaw": 1.5707963267948966,
       "claim": "https://otra.city/claim?lot=se-south-6"
-    },
-    {
-      "lot": "boulevard-end-west-13",
-      "address": "13 ChatGPT Pro Parade",
-      "road": "boulevard-end-west",
-      "n": 13,
-      "x": -160,
-      "z": -11.5,
-      "yaw": 0,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-13"
     },
     {
       "lot": "boulevard-end-west-14",
