@@ -11,6 +11,7 @@
     "ai-tool-lab": "boulevard-end-south-1",
     "aicost": "sw-west-6",
     "aiswaplab-compare": "boulevard-end-south-18",
+    "aoojplay": "ne-north-8",
     "archive-9": "boulevard-12",
     "autocat": "north-4",
     "bidspruce": "central-plaza-5",
@@ -468,6 +469,11 @@
       "x": 128.5,
       "z": 94,
       "yaw": 1.5707963267948966
+    },
+    "ne-north-8": {
+      "x": 151.5,
+      "z": 94,
+      "yaw": -1.5707963267948966
     },
     "ne-north-9": {
       "x": 128.5,
