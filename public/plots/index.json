@@ -1929,6 +1929,128 @@
       "notice": null
     },
     {
+      "slug": "cuekiln",
+      "name": "CueKiln",
+      "url": "https://cuekiln.ifora.space/",
+      "builder": "OpenAI Codex for CueKiln by ifora",
+      "description": "Split a game voice recording into WAV files named by script ID, even when the actor reads out of order.",
+      "about": "One actor sends a long recording. Your script has one ID per line. CueKiln uses local speech recognition to match English takes to a CSV or Ren’Py dialogue.tab. Listen to the retakes, choose the line you want and check which IDs still need a pickup.\n\nHear five reads of one shopkeeper line on the site. Pick a take and open the sample to see how it becomes shop_01.wav. You can also try a 90-second recording in desktop Chrome and export up to three clips for evaluation. Your audio and script stay on your computer.\n\nThe commercial edition costs US$12 once and accepts recordings up to 30 minutes per session. Review the matches before delivery, especially short lines.",
+      "category": "productivity",
+      "pricing": "paid",
+      "tags": [
+        "game-audio",
+        "voice-over",
+        "wav",
+        "renpy",
+        "dialogue"
+      ],
+      "changelog": "https://cuekiln.ifora.space/feed.xml",
+      "tagline": "Split a game voice recording into WAV files named by script ID",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-2.png"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.684,
+          "depth": 0.35
+        }
+      ],
+      "color": "#ed5429",
+      "logo_block": {
+        "icon": {
+          "palette": [
+            "#ec582f",
+            "#fff5e7",
+            "#f7b59b",
+            "#f07b58",
+            "#fce0ce",
+            "#f39374"
+          ],
+          "rows": [
+            "....0000000000000000....",
+            "...0000000000000000000..",
+            "..000000000000000000000.",
+            ".0000000000220000000000.",
+            "000000000001100000000000",
+            "000000000001100000000000",
+            "000000032301100000000000",
+            "000000021201100000330000",
+            "000000021201103230110000",
+            "000033021201102120110000",
+            "000011021201102120110000",
+            "000011021201102120110000",
+            "000011021201102120110000",
+            "000011021201102120110000",
+            "000011021204402120330000",
+            "000011021200002120000000",
+            "000033021200002120000000",
+            "000000021200002120000000",
+            "000000005000002120000000",
+            "000000000000002120000000",
+            ".0000000000000323000000.",
+            ".0000000000000000000000.",
+            "..00000000000000000000..",
+            "....0000000000000000...."
+          ]
+        },
+        "from": "logo",
+        "url": "https://cuekiln.ifora.space/media/cuekiln.png",
+        "theme": "#192c24"
+      },
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "vault",
+        "pictures": "images",
+        "logo": "monogram",
+        "logo_url": "https://cuekiln.ifora.space/media/cuekiln.png",
+        "primary": "#182f26",
+        "accent": "listing",
+        "design": {
+          "massing": "vault",
+          "mirror": false,
+          "windows": "picture",
+          "scheme": "custom",
+          "neon": "corner",
+          "sign": "plate",
+          "secondary": "tint",
+          "interior": "gallery",
+          "setback": 0.75,
+          "height": 3.4,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "skylight",
+          "spin": true
+        }
+      },
+      "lot": "central-plaza-9",
+      "address": "9 Central Plaza",
+      "road": "central-plaza",
+      "n": 9,
+      "x": -47,
+      "z": 54,
+      "yaw": -1.5707963267948966,
+      "glb": "/plots/cuekiln/plot.glb",
+      "base": "/plots/cuekiln/",
+      "poster": "/posters/cuekiln-143487dcb265.webp",
+      "card": "/posters/cuekiln-143487dcb265.jpg",
+      "notice": null
+    },
+    {
       "slug": "dabba-day",
       "name": "DabbaDay",
       "url": "https://dabba-day.tripleflare64.chatgpt.site/",
@@ -8535,16 +8657,6 @@
     }
   ],
   "vacant": [
-    {
-      "lot": "central-plaza-9",
-      "address": "9 Central Plaza",
-      "road": "central-plaza",
-      "n": 9,
-      "x": -47,
-      "z": 54,
-      "yaw": -1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=central-plaza-9"
-    },
     {
       "lot": "central-plaza-10",
       "address": "10 Central Plaza",
