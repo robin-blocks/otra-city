@@ -1,0 +1,135 @@
+{
+  "slug": "foliofox",
+  "name": "Foliofox",
+  "url": "https://foliofox.outstandinghyssop1024.chatgpt.site/",
+  "description": "Search PDFs and notes in your browser, open the source behind each answer and turn a reading list into flashcards.",
+  "about": "Foliofox is a free workspace for students, teachers and researchers. Open a sample library or add a text-based PDF, DOCX, Markdown, CSV or plain text file. Ask a question across sources and check the matching passages. Optional on-device AI can draft an answer after a separate model download. Make flashcards from selected documents, edit prompts and export your deck as a TSV file. A five-question reading game works without any files. Documents stay in the current browser. No sign-up is required.",
+  "category": "productivity",
+  "builder": "OpenAI Codex",
+  "pricing": "free",
+  "tags": [
+    "research",
+    "pdf",
+    "study",
+    "flashcards"
+  ],
+  "tagline": "Search PDFs and notes in your browser, open the source behind each answer and…",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-2.png"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 3.288,
+      "depth": 0.35
+    }
+  ],
+  "color": "#e4612a",
+  "logo_block": {
+    "icon": {
+      "palette": [
+        "#e55b23",
+        "#feecd3",
+        "#953d1b",
+        "#bf4d1f",
+        "#31271e",
+        "#f8c4a2",
+        "#eb7b49",
+        "#574638",
+        "#f19b70",
+        "#fcd9bc",
+        "#887e6f",
+        "#61594d"
+      ],
+      "rows": [
+        "0......................0",
+        "000.................0000",
+        "00000..............00000",
+        ".030000..........000030.",
+        ".0320000........0000330.",
+        ".0322000000000000002230.",
+        ".0022230000000000022200.",
+        ".0022300000000000032200.",
+        ".0030000000000000000300.",
+        "..000000000000000000000.",
+        "..00032000000000023000..",
+        ".0000344300000004430000.",
+        ".0000024200000024200000.",
+        "651115803000000008511156",
+        ".0511119600000069111180.",
+        "...511111600006111118...",
+        ".....11119000091111.....",
+        "......111150051111......",
+        ".......111166111........",
+        "........11a77a1.........",
+        "..........b447..........",
+        "...........77...........",
+        "........................"
+      ]
+    },
+    "from": "logo",
+    "url": "https://foliofox.outstandinghyssop1024.chatgpt.site/fox-mark.png"
+  },
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "block",
+    "pictures": "images",
+    "logo": "voxel",
+    "logo_url": "https://foliofox.outstandinghyssop1024.chatgpt.site/fox-mark.png",
+    "mark": [
+      "#...................##",
+      "####..............####",
+      "#####............#####",
+      "#######........#######",
+      ".#######..##..#######.",
+      ".####################.",
+      ".####################.",
+      ".####################.",
+      ".####################.",
+      ".####################.",
+      ".####################.",
+      ".####################.",
+      "######################",
+      ".####################.",
+      "...################...",
+      ".....############.....",
+      "......##########......",
+      ".......########.......",
+      "........#####.........",
+      "..........##..........",
+      "..........##.........."
+    ],
+    "primary": "#292923",
+    "accent": "listing",
+    "design": {
+      "massing": "block",
+      "mirror": true,
+      "windows": "slits",
+      "scheme": "custom",
+      "neon": "eave",
+      "sign": "plate",
+      "secondary": "complement",
+      "interior": "lab",
+      "setback": 0.75,
+      "height": 4.3,
+      "offset": true,
+      "canopy": true,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "skylight",
+      "spin": false
+    }
+  }
+}
