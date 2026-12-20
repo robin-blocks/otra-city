@@ -25,6 +25,7 @@
     "fernseed": "boulevard-6",
     "fintant-payout-worksheet": "boulevard-end-south-13",
     "fixux": "boulevard-end-south-9",
+    "foliofox": "central-plaza-11",
     "freeai-go": "boulevard-end-south-14",
     "glow-garden": "boulevard-11",
     "halberd": "boulevard-5",
@@ -341,6 +342,11 @@
       "x": -47,
       "z": 42,
       "yaw": -1.5707963267948966
+    },
+    "central-plaza-11": {
+      "x": -59,
+      "z": 29,
+      "yaw": 0
     },
     "central-plaza-2": {
       "x": -97,
