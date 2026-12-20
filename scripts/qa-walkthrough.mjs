@@ -780,20 +780,32 @@ await check('walking the street never changes the light count or recompiles', as
 
 await check('standing on a lot, its own fixtures hold their slots', async () => {
   const lot = lots.find((l) => l.type === 'shop') || lots[0];
-  await inFront(lot, 0);
   // 90 drawn frames, in calls of 15: all 90 in one call took 45-48 s where
   // it passed and over the 65 s a call may take where it failed (main at
   // b8fbc64 and f7a3bec, 2026-12-19, on a slower runner), so it failed on
-  // how long the runner took to draw, not on the slots.
-  await call(() => window.__city.pause());
+  // how long the runner took to draw, not on the slots. In calls of 15 it
+  // still took 64 s in all where it passed (a179bff), and one call stalled
+  // past 65 s where it failed (PR #298, 2026-12-20): a renderer stall on a
+  // slow runner, as in the lot sweep above. So each call gets 180 s here
+  // too, and the slowest calls are reported so a stall names where it was.
+  const slow = [];
+  const timed = async (what, fn) => {
+    const t0 = Date.now();
+    try { return await fn(); } finally { const ms = Date.now() - t0; if (ms > 10000) slow.push({ what, ms }); }
+  };
+  callBudget = 180000;
   try {
-    for (let i = 0; i < 6; i++) await call(() => window.__city.step(15, 1 / 60));
-    return await call(() => {
-      const st = window.__city.lights.stats();
-      return { ok: st.onLot !== null && st.reserved > 0, ...st };
-    });
+    await timed('arrive in front of the lot', () => inFront(lot, 0));
+    await call(() => window.__city.pause());
+    try {
+      for (let i = 0; i < 6; i++) await timed(`frames ${i * 15 + 1}-${i * 15 + 15}`, () => call(() => window.__city.step(15, 1 / 60)));
+      const st = await call(() => window.__city.lights.stats());
+      return { ok: st.onLot !== null && st.reserved > 0, ...st, ...(slow.length ? { slow: slow.sort((a, b) => b.ms - a.ms).slice(0, 3) } : {}) };
+    } finally {
+      await call(() => window.__city.resume()).catch(() => {});
+    }
   } finally {
-    await call(() => window.__city.resume()).catch(() => {});
+    callBudget = 60000;
   }
 }, { picture: true });
 
