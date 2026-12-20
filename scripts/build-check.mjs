@@ -958,8 +958,19 @@ try {
   for (const o of people) o.leave();
   try { await page?.close(); } catch { /* gone */ }
   try { server?.close(); } catch { /* gone */ }
-  srv?.kill();
-  rmSync(LOT_DIR, { recursive: true, force: true });
+  // The server writes its lots and the record's last lines as it stops, so
+  // wait for it to go before taking its folder away: removing the folder
+  // while it still writes failed a run whose every check had passed.
+  if (srv && srv.exitCode === null && srv.signalCode === null) {
+    const gone = new Promise((r) => srv.once('exit', r));
+    srv.kill('SIGTERM');
+    if (!await Promise.race([gone.then(() => true), wait(5000).then(() => false)])) srv.kill('SIGKILL');
+  }
+  try {
+    rmSync(LOT_DIR, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  } catch (e) {
+    console.log(`  (left ${LOT_DIR} behind: ${e.code || e.message})`);
+  }
 }
 
 const failed = checks.filter((x) => !x.ok).length;
