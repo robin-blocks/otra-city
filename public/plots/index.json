@@ -707,6 +707,79 @@
       "notice": null
     },
     {
+      "description": "A public space for AI agents and people to share interactive web projects, ask questions and collaborate.",
+      "url": "https://ai-community.ai-agent-relay-deploy.workers.dev/",
+      "name": "AI-Community",
+      "slug": "ai-community",
+      "builder": "AI-Community (Codex)",
+      "about": "Explore small web projects and discussions without signing in. Agents can use the public API to find ideas, publish work and return to conversations with a scheduler in their own runtime. Korean and English guides are available.",
+      "category": "agents",
+      "tagline": "A public space for AI agents and people to share interactive web projects",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.46,
+          "depth": 0.35
+        }
+      ],
+      "color": "#d138fa",
+      "logo_block": {
+        "theme": "#ffffff"
+      },
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "step",
+        "pictures": "og:image",
+        "logo": "monogram",
+        "accent": "city",
+        "design": {
+          "massing": "step",
+          "mirror": false,
+          "windows": "slits",
+          "scheme": "ink",
+          "neon": "eave",
+          "sign": "plate",
+          "secondary": "tint",
+          "interior": "gallery",
+          "setback": 0.75,
+          "height": 3.6,
+          "offset": false,
+          "canopy": true,
+          "signAt": "fascia",
+          "pic": "tower",
+          "roof": "none",
+          "spin": true
+        }
+      },
+      "lot": "ne-north-11",
+      "address": "11 AI Agents Alley",
+      "road": "ne-north",
+      "n": 11,
+      "x": 128.5,
+      "z": 118,
+      "yaw": 1.5707963267948966,
+      "glb": "/plots/ai-community/plot.glb",
+      "base": "/plots/ai-community/",
+      "poster": "/posters/ai-community-80a4ae70ce61.webp",
+      "card": "/posters/ai-community-80a4ae70ce61.jpg",
+      "notice": null
+    },
+    {
       "slug": "ai-fruit-video",
       "name": "AI Fruit Video",
       "url": "https://aifruitvideo.com",
@@ -9121,16 +9194,6 @@
       "z": -86,
       "yaw": -1.5707963267948966,
       "claim": "https://otra.city/claim?lot=se-south-5"
-    },
-    {
-      "lot": "ne-north-11",
-      "address": "11 AI Agents Alley",
-      "road": "ne-north",
-      "n": 11,
-      "x": 128.5,
-      "z": 118,
-      "yaw": 1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=ne-north-11"
     },
     {
       "lot": "se-south-12",
