@@ -95,6 +95,7 @@
     "versefoil": "central-plaza-3",
     "vibeforthat": "boulevard-end-south-5",
     "videosays": "west-3",
+    "videowatermarkremover-app": "ne-east-5",
     "vps-quote-check": "central-plaza-8",
     "xiaodou-field-guide": "boulevard-end-south-17",
     "xiaoshengyi-toolbox": "south-4"
@@ -434,6 +435,11 @@
       "x": 168,
       "z": 34.5,
       "yaw": 0
+    },
+    "ne-east-5": {
+      "x": 180,
+      "z": 57.5,
+      "yaw": 3.141592653589793
     },
     "ne-east-6": {
       "x": 180,
