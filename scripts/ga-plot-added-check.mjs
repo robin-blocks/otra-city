@@ -61,3 +61,43 @@ test('no usable --from is a no-op, not an error', async () => {
   assert.equal(await main(['--to', 'HEAD'], {}), 0);
   assert.equal(await main(['--from', '0'.repeat(40), '--to', 'HEAD'], {}), 0);
 });
+
+// --- backfill ---------------------------------------------------------------
+import { parseAddLog, backfillWindow, backfillPayload, MAX_AGE_MS } from './ga-plot-added.mjs';
+
+test('the add log gives each new plot.json with its commit time, oldest first', () => {
+  const a = 'a'.repeat(40), b = 'b'.repeat(40);
+  const log = [
+    `@@${b} 1766361263`, '', 'public/plots/agentscan/plot.json', 'public/plots/agentscan/plot.glb',
+    `@@${a} 1766108347`, '', 'public/plots/versefoil/plot.json', 'public/plots/index.json',
+  ].join('\n');
+  assert.deepEqual(parseAddLog(log), [
+    { sha: a, atMs: 1766108347000, slug: 'versefoil' },
+    { sha: b, atMs: 1766361263000, slug: 'agentscan' },
+  ]);
+  assert.deepEqual(parseAddLog(''), []);
+});
+
+test('a backfill window never reaches past GA4\'s 72 hours, or into the future', () => {
+  const now = Date.parse('2026-12-21T20:00:00Z');
+  const w = backfillWindow('2026-12-19T00:00:00Z', '2026-12-21T19:28:15Z', now);
+  assert.equal(w.clamped, false);
+  assert.equal(w.sinceMs, Date.parse('2026-12-19T00:00:00Z'));
+  // a day later, the 19th's early hours are out of reach: moved up, and said so
+  const later = backfillWindow('2026-12-19T00:00:00Z', '2026-12-21T19:28:15Z', now + 24 * 3600e3);
+  assert.equal(later.clamped, true);
+  assert.equal(later.sinceMs, now + 24 * 3600e3 - MAX_AGE_MS);
+  assert.ok(MAX_AGE_MS < 72 * 3600e3, 'past 72 h GA4 re-dates the event to the wrong day');
+  assert.throws(() => backfillWindow('2026-12-19T00:00:00Z', '2026-12-22T00:00:00Z', now), /future/);
+  assert.throws(() => backfillWindow('2026-12-01T00:00:00Z', '2026-12-02T00:00:00Z', now), /nothing left/);
+  assert.throws(() => backfillWindow('yesterday', '2026-12-21T19:28:15Z', now), /ISO/);
+});
+
+test('a backdated event carries its own time and no session', () => {
+  const body = backfillPayload(plotEvent('versefoil', { category: 'audio-generation' }, 'backfill'), 1766108347000);
+  assert.equal(body.timestamp_micros, 1766108347000000);
+  assert.equal(body.client_id, CLIENT_ID);
+  assert.equal(body.events.length, 1);
+  assert.equal(body.events[0].params.landed_via, 'backfill');
+  assert.ok(!('session_id' in body.events[0].params));
+});
