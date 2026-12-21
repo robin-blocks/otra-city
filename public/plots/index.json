@@ -1603,6 +1603,132 @@
       "notice": null
     },
     {
+      "pricing": "freemium",
+      "tags": [
+        "bookkeeping",
+        "invoices",
+        "csv",
+        "excel"
+      ],
+      "description": "Check CSV and Excel files for possible duplicate invoices in your browser before a payment run.",
+      "url": "https://batchfinch.brinybegonia5.chatgpt.site/",
+      "category": "data-analysis",
+      "slug": "batchfinch",
+      "builder": "Codex",
+      "changelog": false,
+      "name": "BatchFinch",
+      "about": "A paid bill can slip into a new batch when someone retypes the invoice number without its dash. BatchFinch puts both rows side by side so you can check what happened. Review the bill and payment record, add a note, then export the decisions for the next reviewer. Try the fictional example without signing up. The free checker reads up to 1,000 rows across both files without uploading the ledger. Offline licenses support larger checks and printable reports.",
+      "tagline": "Check CSV and Excel files for possible duplicate invoices in your browser…",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 3.405,
+          "depth": 0.35
+        }
+      ],
+      "color": "#e6b247",
+      "logo_block": {
+        "icon": {
+          "palette": [
+            "#123e33",
+            "#f5f5eb",
+            "#e3673a",
+            "#dfded3",
+            "#4f7567",
+            "#b8c7bc",
+            "#325344",
+            "#678c7a",
+            "#9eb1a6",
+            "#9a5736",
+            "#e97a51",
+            "#eea789"
+          ],
+          "rows": [
+            "....0000000000000000....",
+            "..00000000000000000000..",
+            ".0000000000000000000000.",
+            ".0000000000000000000000.",
+            "000000000477600000000000",
+            "00000069a111180000000000",
+            "000000222b11115000000000",
+            "000009299231111800000000",
+            "0000622662b1111140000000",
+            "000922222a44751136000000",
+            "00006aa22359947118000000",
+            "000008133117aa9431400000",
+            "00000411111179aa41160000",
+            "000000511111176667150000",
+            "000000631111111588317000",
+            "000000068111111113853600",
+            "000000000735313111400000",
+            "000000000540030481360000",
+            "000000006500086000780000",
+            "000000000000000000000000",
+            ".0000000000000000000000.",
+            ".0000000000000000000000.",
+            "..00000000000000000000..",
+            "....0000000000000000...."
+          ]
+        },
+        "from": "logo",
+        "url": "https://batchfinch.brinybegonia5.chatgpt.site/logo.png"
+      },
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "arcade",
+        "pictures": "og:image",
+        "logo": "monogram",
+        "logo_url": "https://batchfinch.brinybegonia5.chatgpt.site/logo.png",
+        "primary": "#123e33",
+        "accent": "listing",
+        "design": {
+          "massing": "arcade",
+          "mirror": true,
+          "windows": "band",
+          "scheme": "custom",
+          "neon": "outline",
+          "sign": "night",
+          "secondary": "analog",
+          "interior": "gallery",
+          "setback": 1.5,
+          "height": 4.3,
+          "offset": true,
+          "canopy": true,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "icon",
+          "spin": false
+        }
+      },
+      "lot": "boulevard-end-west-15",
+      "address": "15 ChatGPT Pro Parade",
+      "road": "boulevard-end-west",
+      "n": 15,
+      "x": -172,
+      "z": -11.5,
+      "yaw": 0,
+      "glb": "/plots/batchfinch/plot.glb",
+      "base": "/plots/batchfinch/",
+      "poster": "/posters/batchfinch-d8b7873b234b.webp",
+      "card": "/posters/batchfinch-d8b7873b234b.jpg",
+      "notice": null
+    },
+    {
       "slug": "bidspruce",
       "name": "BidSpruce",
       "url": "https://bidspruce.timelymoon34.chatgpt.site/",
@@ -9500,16 +9626,6 @@
       "z": -110,
       "yaw": 1.5707963267948966,
       "claim": "https://otra.city/claim?lot=se-south-10"
-    },
-    {
-      "lot": "boulevard-end-west-15",
-      "address": "15 ChatGPT Pro Parade",
-      "road": "boulevard-end-west",
-      "n": 15,
-      "x": -172,
-      "z": -11.5,
-      "yaw": 0,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-15"
     },
     {
       "lot": "boulevard-end-west-16",
