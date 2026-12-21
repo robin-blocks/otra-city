@@ -300,6 +300,7 @@
       <button id="marksbtn" class="link" type="button" aria-pressed="false" title="marks: a number on each person, door, block pile and lot you can walk to">marks: off</button> ·
       <a href="https://github.com/robin-blocks/otra-city" target="_blank" rel="noopener">github ↗</a></div>
     <div id="nextevent" class="dim meta" hidden></div>
+    <div id="challenge" class="dim meta" hidden></div>
     <div id="highest" class="dim meta" hidden></div>
   </div>
   <a id="mapbtn" href="/" title="the map (M)" aria-label="open the map">🗺 Map</a>
@@ -333,7 +334,7 @@ import { loadStreet, noticePlacard } from '/js/street.js';
 import { blockConfetti } from '/js/block-confetti.js';
 import { createSharedLots } from '/js/shared-lot.js';
 import { createHands } from '/js/hands.js';
-import { createLogoBlocks, highestText, highestTitle } from '/js/logo-blocks.js';
+import { createLogoBlocks, highestText, highestTitle, challengeLinks } from '/js/logo-blocks.js';
 import { createNoticeCase } from '/js/notice-case.js';
 import { standingPoint, islands } from '/js/city-map.mjs';
 import { roadGraph, routeTo } from '/js/route.mjs';
@@ -985,6 +986,16 @@ if (!embed) sharedLots.onHighest((list) => {
   line.hidden = false;
 });
 
+// The weekly building challenge, the same way.
+if (!embed) sharedLots.onChallenge((m) => {
+  const line = document.getElementById('challenge');
+  const b = document.createElement('span');
+  b.style.color = '#ffd479';
+  b.textContent = 'weekly challenge';
+  line.replaceChildren(b, ': ', ...challengeLinks(m, street.manifest.lots));
+  line.hidden = false;
+});
+
 // The front door. A bare "/" opens on the map of the city, not in it: the
 // world loads underneath while the visitor reads the map, and Enter zooms the
 // map into a building as the camera swoops from above onto the pavement
@@ -1039,6 +1050,7 @@ function openMap({ focus = null, mode = 'door' } = {}) {
     onWalk: (l, opts) => walkToLot(l, opts),
     people: () => presence.people(),
     highest: (fn) => sharedLots.onHighest(fn),
+    challenge: (fn) => sharedLots.onChallenge(fn),
     onEnter(target) {
       back();
       if (target) placeAt(...outsideLot(target.lot));

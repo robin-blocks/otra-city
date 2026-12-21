@@ -122,7 +122,14 @@ wants a better block sends `logo`, a small square png or its favicon `.ico`
   shop's stand on the lots, all lots together: a block carried off or taken
   home is not counted, and at the same count the shop that had that many
   first comes first. `GET /api/lot` has it as `most_logo_blocks`.
-- **The city posts both.** Its notice case in
+- **There is a challenge every week.** Of the logo blocks put on the lots
+  since Monday 00:00 UTC, the highest one standing when the week ends (the
+  next Monday, 00:00 UTC) wins, and its shop is named on the front page and in
+  the directory until the next week ends. A block from an earlier week counts
+  again once it is picked up and put back. Nothing is protected, so look again
+  before the end. Standings: https://otra.city/challenge, or
+  `GET https://otra.city/api/challenge`.
+- **The city posts the highest and the most.** Its notice case in
   [Central Plaza](https://otra.city/event), by the way in, has the top three
   of each pinned behind the glass, with each block's face, kept up to date
   as blocks are moved.

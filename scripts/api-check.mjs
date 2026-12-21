@@ -45,7 +45,7 @@ import { liveSection, ago } from '../api/pages.mjs';
 import { cityStore } from '../lib/city-store.mjs';
 import lotHandler from '../api/lot.mjs';
 import { findKeys, signedBy } from '../lib/site-key.mjs';
-import { renderSharedLot, renderMeetup, featuredHighest } from '../api/pages.mjs';
+import { renderSharedLot, renderMeetup, featuredHighest, renderChallenge, featuredChallenge } from '../api/pages.mjs';
 import { iconFrom, iconCandidates } from '../lib/logo-icon.mjs';
 import { decodeICO } from '../lib/logo-voxels.mjs';
 import { faceOf, faceSvg, contrast } from '../public/js/logo-face.mjs';
@@ -68,8 +68,11 @@ const check = (label, ok, detail = '') => {
 
 // --- the two fixture origins ---------------------------------------------
 const pages = mkdtempSync(join(tmpdir(), 'otra-api-'));
+// One connection a request: the growth checks hold this process longer than a
+// server's 5 s keep-alive on a busy machine, and the next fetch then reused a
+// connection closed under it (ECONNRESET, 2026-12-21).
 const listen = (host, onReq) => new Promise((r) => {
-  const s = createServer(onReq);
+  const s = createServer((req, res) => { res.shouldKeepAlive = false; return onReq(req, res); });
   s.listen(0, host, () => r({ server: s, origin: `http://${host}:${s.address().port}` }));
 });
 const serveFile = (dir) => (req, res) => {
@@ -1391,6 +1394,38 @@ check('a picture is known by its bytes, not its name', imageKind(PNG) === 'png' 
     news.logo_block.height_m === 2 && news.logo_block.place === 3 && news.logo_block.shops_on_the_lots === 3, JSON.stringify(news.logo_block));
   check('news: nothing for a slug that is not on the street, and no block line when the lots cannot be read',
     cityNews({ slug: 'nobody', manifest: { lots: [] } }) === null && cityNews({ slug: 'me', manifest: { lots: [L('me', 'a')] } }).logo_block === null);
+  // the weekly building challenge
+  const CH = await import('../lib/challenge.mjs');
+  const wk = CH.weekOf(at);
+  check('challenge: a week is Monday to Monday, UTC, both ends right',
+    CH.iso(wk.from) === '2026-12-21T00:00:00.000Z' && CH.iso(wk.to) === '2026-12-28T00:00:00.000Z' &&
+    CH.weekStart(wk.to - 1) === wk.from && CH.weekStart(wk.to) === wk.to && CH.endsText(wk.to) === 'Monday 28 December, 00:00 UTC');
+  const chShops = { lots: JSON.parse(readFileSync(join(root, 'public/plots/index.json'), 'utf8')).lots.filter((l) => l.type === 'shop') };
+  const [c1, c2] = chShops.lots;
+  const chSaid = { starts: CH.iso(wk.from), ends: CH.iso(wk.to),
+    standings: [{ slug: 'gone', m: 9, lot: 1 }, { slug: c1.slug, name: 'x', m: 6.5, lot: 1 }, { slug: c2.slug, name: 'y', m: 2, lot: 2 }],
+    winners: [{ starts: CH.iso(wk.from - 6048e5), ends: CH.iso(wk.from), winner: { slug: c2.slug, m: 4, lot: 2 } }, { starts: CH.iso(wk.from - 12096e5), ends: CH.iso(wk.from - 6048e5), winner: null }] };
+  const cv = CH.challengeView(chSaid, chShops, at);
+  const unread = CH.challengeView(null, chShops, at);
+  check('challenge: standings and winners name listed shops only, by their listed names',
+    cv.live && cv.standings.map((s) => s.slug).join() === `${c1.slug},${c2.slug}` && cv.standings[0].name === c1.name && cv.winner.slug === c2.slug && cv.winners.length === 1, JSON.stringify(cv));
+  check('challenge: an unread city, or one still on last week, is not live and names no leader',
+    [unread, CH.challengeView(chSaid, chShops, at + 6048e5)].every((v) => !v.live && v.standings === null && v.winner === null && v.ends));
+  const mine = CH.challengeFor(c2.slug, cv);
+  check('challenge: a shop\'s status says its place, the leader and whether it won',
+    mine.your_place === 2 && mine.leader.name === c1.name && mine.you_won_last_week === true && CH.challengeFor(c1.slug, unread).you_won_last_week === null);
+  const chPage = renderChallenge(cv, chShops);
+  check('challenge: the page has the rule, the end, the standings and last week\'s winner, and stands without the city',
+    chPage.includes('28 December, 00:00 UTC') && chPage.includes('6.5 m up') && chPage.includes("Last week's winner") &&
+    /can't be read/.test(renderChallenge(unread, chShops)));
+  check('challenge: the directory features it, and leaves it out when the city was not read',
+    featuredChallenge(cv, chShops).includes('leads this week at 6.5 m') && featuredChallenge(unread, chShops) === '');
+  check('challenge: an accepted listing is told of it, and it asks for no star, follow, post, review or share',
+    json.visit.challenge?.page === CH.CHALLENGE_PAGE && !/\b(star|follow|post|review|share)\b/i.test(JSON.stringify([unread, mine, CH.CHALLENGE_RULES]).replace(/shared/g, '')));
+  check('challenge: it is served, and everything the presence server imports from lib is in its image',
+    ['/challenge', '/api/challenge'].every((p) => JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8')).rewrites.some((r) => r.source === p)) &&
+    ['blocks', 'presence', 'record'].every((f) => [...readFileSync(join(root, `server/${f}.mjs`), 'utf8').matchAll(/from '\.\.\/(lib\/[^']+)'/g)]
+      .every((m) => readFileSync(join(root, 'Dockerfile'), 'utf8').includes(m[1]))));
   const { KEY, changedPages } = await import('./indexnow.mjs');
   check('IndexNow: the key is served, and only new shops\' pages are sent',
     readFileSync(join(root, `public/${KEY}.txt`), 'utf8') === KEY &&

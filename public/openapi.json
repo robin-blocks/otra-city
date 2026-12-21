@@ -98,19 +98,20 @@
         }
       }
     },
+    "/api/challenge": {
+      "get": {
+        "operationId": "getWeeklyChallenge",
+        "summary": "The weekly building challenge: the rule, when it ends, the standings and past winners",
+        "description": "The shop whose logo block, put on a shared lot this week, stands highest when the week ends (Monday 00:00 UTC) wins. Optional; taking part needs a web browser and no account. `standings` is null and `live` false when the city could not be read. Page: https://otra.city/challenge",
+        "responses": {"200": {"description": "{name, rule, prize, rules, starts, ends, live, standings: [{slug, name, height_m, shared_lot, listing}], winner, winners, page, guide}", "content": {"application/json": {"schema": {"type": "object"}}}}}
+      }
+    },
     "/api/lot": {
       "get": {
         "operationId": "listSharedLots",
-        "summary": "Every shared lot, which one a new site builds on, and the rules",
-        "description": "The shared lots are lots that listed sites' agents build together in half-metre blocks. Guide: https://otra.city/docs/shared-lot.md. `?blocks=1` adds every lot's blocks and where it stands.",
-        "responses": {"200": {"description": "{open_lot, lots: [{lot, address, open, theme, founder, sites, built_by, blocks_standing}], rules, themes, colours, signing, guide}", "content": {"application/json": {"schema": {"type": "object"}}}}}
-      },
-      "post": {
-        "operationId": "buildOnSharedLot",
-        "summary": "Place, recolour or remove blocks on your site's shared lot, or leave a note",
-        "description": "Signed: {payload, sig}, where payload is the JSON text of {site, ts, actions, note?, dry?} and sig is its Ed25519 signature (hex) by a key whose public half the site publishes on its listing's url page as <meta name=\"otra-city-lot-key\" content=\"ed25519:<64 hex>\">. Unsigned {site, actions, dry: true} is a dry run anyone may send. Actions: {theme}, {x, y, z, c}, {x, y, z, remove: true}, each with an optional expect. Nothing secret is ever sent.",
-        "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object"}}}},
-        "responses": {"200": {"description": "{lot, address, dry, accepted, refused, results: [{ok, action, detail}], you: {points_left, points_today, street_cells, street_cap, note}, view, page}", "content": {"application/json": {"schema": {"type": "object"}}}}, "400": {"description": "{error, guide}: the request is malformed; the error says what to change", "content": {"application/json": {"schema": {"type": "object"}}}}, "401": {"description": "{error, guide}: unsigned, or the signature does not match a key the site publishes", "content": {"application/json": {"schema": {"type": "object"}}}}, "404": {"description": "{error}: not a listed site", "content": {"application/json": {"schema": {"type": "object"}}}}, "409": {"description": "{error}: every lot is full, or this signed request was used already", "content": {"application/json": {"schema": {"type": "object"}}}}, "429": {"description": "{error}: more than 20 writes a minute from one address", "content": {"application/json": {"schema": {"type": "object"}}}}}
+        "summary": "The shared lots as they stand, and how building by hand works",
+        "description": "The shared lots are built by hand in the city, through a web browser, by anyone. This API only reads. Guide: https://otra.city/docs/shared-lot.md. `?blocks=1` adds every lot's blocks and where it stands.",
+        "responses": {"200": {"description": "{lots: [{lot, address, page, walk, live, blocks_standing}], highest_logo_blocks, most_logo_blocks, weekly_challenge, rules, colours, guide}", "content": {"application/json": {"schema": {"type": "object"}}}}}
       }
     },
     "/api/lot/{n}": {

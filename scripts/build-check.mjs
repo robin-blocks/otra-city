@@ -347,6 +347,49 @@ try {
   }
   // the most logo blocks on the lots: a shop that has put out two, and two
   // with one each, the earlier first; one carried off is not counted
+  // the weekly challenge (lib/challenge.mjs), over weeks and a sleep
+  {
+    const dir = mkdtempSync(join(tmpdir(), 'otra-week-'));
+    let t = Date.parse('2026-12-20T23:00:00Z');   // the last hour of a week
+    const start = () => { const q = createBuilding({ dir, now: () => t, log: () => {} }); q.setPlaces(manifest.lots); return q; };
+    let bld = start();
+    const me = { id: 'x', placed: true, p: [0, 0, 0, 0] };
+    const reach = (c) => { me.p = [c[0], Math.max(0, c[1] - 1), c[2] + 1.5, 0]; t += 1000; };
+    const carry = (sh, x, y) => {
+      reach(cellCentre('shop', bld.snapshot().shops.find((q) => q.slug === sh.slug), 0, 0, 0));
+      const got = bld.take(me, { at: { shop: sh.slug }, x: 0, y: 0, z: 0 });
+      reach(cellCentre('lot', LOT2, x, y, 19));
+      const put = bld.put(me, { at: { lot: 2 }, x, y, z: 19 }, [me]);
+      return got.ok && put.ok;
+    };
+    const ok = [carry(SA, 5, 0), carry(SB, 5, 1)];
+    const w1 = bld.challenge();
+    check('challenge: this week\'s logo blocks are ranked, highest first, and there is no winner before a week ends',
+      ok.every(Boolean) && w1.standings.map((h) => h.slug).join() === `${SB.slug},${SA.slug}` && w1.ends === '2026-12-21T00:00:00.000Z' && !w1.winners.length, JSON.stringify([ok, w1]));
+    t = Date.parse('2026-12-21T00:00:01Z');
+    const w2 = bld.challenge();
+    check('challenge: when the week ends the highest wins, and the next week starts level with the tower still up',
+      w2.winners.length === 1 && w2.winners[0].winner.slug === SB.slug && w2.winners[0].ends === w2.starts && !w2.standings.length && bld.highest()[0].slug === SB.slug, JSON.stringify(w2));
+    const low = carry(SC, 7, 0);
+    check('challenge: a block put up this week leads it, below last week\'s',
+      low && bld.challenge().standings.map((h) => h.slug).join() === SC.slug && bld.highest()[0].slug === SB.slug);
+    // asleep over two week ends, then the first thing anyone does is take the leader down
+    bld.flush(); bld.stop();
+    t = Date.parse('2027-01-06T12:00:00Z');
+    bld = start();
+    reach(cellCentre('lot', LOT2, 7, 0, 19));
+    const down = bld.take(me, { at: { lot: 2 }, x: 7, y: 0, z: 19 });
+    const w4 = bld.challenge();
+    check('challenge: weeks that end while the server sleeps are settled as they stood, a quiet week with no winner',
+      down.ok && w4.winners.length === 3 && w4.winners[0].winner === null && w4.winners[1].winner?.slug === SC.slug && w4.winners[2].winner.slug === SB.slug &&
+      w4.starts === '2027-01-04T00:00:00.000Z' && !w4.standings.length, JSON.stringify(w4));
+    bld.flush(); bld.stop();
+    bld = start();
+    check('challenge: a restart keeps the winners and settles nothing twice', bld.challenge().winners.length === 3);
+    bld.stop();
+    rmSync(dir, { recursive: true, force: true });
+  }
+
   {
     const dir = mkdtempSync(join(tmpdir(), 'otra-most-'));
     let t = Date.parse('2026-12-19T12:00:00Z');

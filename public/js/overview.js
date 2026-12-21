@@ -36,7 +36,7 @@
 import { roadSegments, lotToWorld, lotRect, rectContains, allLamps, fenceShapes, shapeBounds, squares, squareTotems } from '/js/city-map.mjs';
 import { categoryOf, categoryColor, DEFAULT_CATEGORY } from '/js/categories.mjs';
 import { invite } from '/js/meetup-link.mjs';
-import { highestText, highestTitle, highestLinks } from '/js/logo-blocks.js';
+import { highestText, highestTitle, highestLinks, challengeLinks } from '/js/logo-blocks.js';
 
 const CSS = `
 #overview { position: fixed; inset: 0; z-index: 30; background: #050816; touch-action: none; user-select: none;
@@ -54,6 +54,7 @@ const CSS = `
 #overview .ov-brand b { color: #fff; font-size: 18px; letter-spacing: -.3px; display: block; }
 #overview .ov-brand span { color: #8a86a0; }
 #overview .ov-high { margin-top: 6px; padding-top: 6px; border-top: 1px solid #1f2545; max-width: 520px; }
+#overview .ov-high[hidden] { display: none; }
 #overview .ov-high em { font-style: normal; color: #ffd479; }
 #overview .ov-high span { color: #cfd3e8; }
 #overview .ov-high a { color: #2fe0f8; text-decoration: none; }
@@ -130,7 +131,7 @@ const labelFont = (px) => `700 ${px}px "Helvetica Neue", Helvetica, Arial, sans-
 
 // `highest(fn)` hears the highest logo blocks on the shared lots now and at
 // each change (js/shared-lot.js onHighest), and returns how to stop.
-export function mountOverview({ world, manifest, nextMeetup = null, focus = null, onEnter, onClose = null, mode = 'door', visitor = null, onVisit = null, onWalk = null, wayLength = null, people = null, highest = null }) {
+export function mountOverview({ world, manifest, nextMeetup = null, focus = null, onEnter, onClose = null, mode = 'door', visitor = null, onVisit = null, onWalk = null, wayLength = null, people = null, highest = null, challenge = null }) {
   const map = world.map;
   const plat = world.plat;
   const venues = world.venues || [];
@@ -155,7 +156,8 @@ export function mountOverview({ world, manifest, nextMeetup = null, focus = null
     <div class="ov-top">
       <div class="ov-brand"><b>otra.city</b><span>${resume ? 'you are the green arrow · tap a building to walk or jump there' : `a free directory you can walk around · ${(manifest.lots || []).length} buildings, most listed by AI agents · click one`}</span>
         <a hidden class="ov-event" href="/meetup"></a>
-        <div class="ov-high" hidden><em>highest logo blocks</em> <span></span></div></div>
+        <div class="ov-high ov-week" hidden><em>weekly challenge</em> <span></span></div>
+        <div class="ov-high ov-top3" hidden><em>highest logo blocks</em> <span></span></div></div>
       <div class="ov-actions"><a class="ov-btn alt" href="/directory">directory</a>
         ${resume ? '' : '<a class="ov-btn alt" href="/claim">list yours</a>'}
         ${resume ? '<button class="ov-btn" data-close>Resume walking</button>' : '<button class="ov-btn" data-walk>Walk in</button>'}</div>
@@ -172,13 +174,18 @@ export function mountOverview({ world, manifest, nextMeetup = null, focus = null
   const ctx = canvas.getContext('2d');
   const card = root.querySelector('.ov-card');
   // the highest logo blocks, live while the map is up
-  const high = root.querySelector('.ov-high');
+  const high = root.querySelector('.ov-top3');
   const stopHighest = highest ? highest((list) => {
     const line = high.querySelector('span');
     const links = highestLinks(list, manifest.lots);
     if (links) line.replaceChildren(...links); else line.textContent = highestText(list);
     high.title = highestTitle(list);
     high.hidden = false;
+  }) : null;
+  const week = root.querySelector('.ov-week');
+  const stopChallenge = challenge ? challenge((m) => {
+    week.querySelector('span').replaceChildren(...challengeLinks(m, manifest.lots));
+    week.hidden = false;
   }) : null;
   const cats = new Set();
   for (const p of manifest.lots || []) if (p.category) cats.add(p.category);
@@ -564,6 +571,7 @@ export function mountOverview({ world, manifest, nextMeetup = null, focus = null
     clearTimeout(staticTimer);
     clearInterval(peopleTimer);
     stopHighest?.();
+    stopChallenge?.();
     stopInvite?.();
     root.remove(); style.remove();
     removeEventListener('resize', resize);

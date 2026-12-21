@@ -61,6 +61,9 @@
 // and in {t:'block'} when it changes. Beside it, the shops with the most
 // logo blocks on the lots (Robin 2026-12-19), for the notice in Central
 // Plaza: `most: [{slug, name, count, lots, since}]`, sent the same way.
+// The weekly challenge (lib/challenge.mjs) goes the same way: `challenge:
+// {starts, ends, standings, winners}`, standings as `highest`, this week's
+// blocks only.
 // Logo blocks (Robin 2026-12-18): every shop's logo block on the pavement
 // outside it is in the same messages, at {shop: slug}, cell (0, 0, 0), code
 // "@slug"; {t:'blocks'} carries `shops: [{slug, name, x, z, yaw, blocks,
@@ -306,10 +309,11 @@ const wss = new WebSocketServer({ server: http });
 http.listen(PORT);
 
 // Everyone in the city is told what changed on a lot or a pile, and the
-// rankings of logo blocks (the highest, the most) when they have changed with it.
-const ranked = { highest: JSON.stringify(building.highest()), most: JSON.stringify(building.most()) };
+// rankings of logo blocks (the highest, the most, the week's challenge) when they have changed with it.
+const ranked = { highest: JSON.stringify(building.highest()), most: JSON.stringify(building.most()),
+  challenge: JSON.stringify(building.challenge()) };
 function rankings() {
-  const now = { highest: building.highest(), most: building.most() };
+  const now = { highest: building.highest(), most: building.most(), challenge: building.challenge() };
   const out = {};
   for (const k of Object.keys(now)) {
     const said = JSON.stringify(now[k]);
@@ -324,6 +328,14 @@ function tellAll(changes, by) {
   for (const [ows] of clients) if (ows.readyState === 1) ows.send(out);
 }
 building.onRefill((changes) => tellAll(changes));
+// A week of the challenge ends whether or not anyone moves a block: everyone
+// here is told within the minute.
+setInterval(() => {
+  const out = rankings();
+  if (!Object.keys(out).length) return;
+  const said = JSON.stringify({ t: 'block', changes: [], ...out });
+  for (const [ows] of clients) if (ows.readyState === 1) ows.send(said);
+}, 30e3).unref();
 // Everything again, to every page: places came or moved.
 function tellEveryone() {
   const out = JSON.stringify({ t: 'blocks', ...building.snapshot() });

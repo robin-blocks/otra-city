@@ -155,9 +155,12 @@ export function createSharedLots(scene, { live = null, logos = null } = {}) {
   const onHighest = new Set();
   let most = null;        // the shops with the most logo blocks on the lots, the same way
   const onMost = new Set();
+  let challenge = null;   // the weekly building challenge, the same way
+  const onChallenge = new Set();
   const heard = (m) => {
     if (Array.isArray(m.highest)) { highest = m.highest; for (const fn of onHighest) fn(highest); }
     if (Array.isArray(m.most)) { most = m.most; for (const fn of onMost) fn(most); }
+    if (Array.isArray(m.challenge?.standings)) { challenge = m.challenge; for (const fn of onChallenge) fn(challenge); }
   };
   let changed = null;     // the page's: new colliders after a change
   let heardLive = false;  // once the presence server has spoken, the API is not asked
@@ -388,6 +391,10 @@ export function createSharedLots(scene, { live = null, logos = null } = {}) {
     // `onMost(fn)` as `onHighest`.
     get most() { return most; },
     onMost(fn) { onMost.add(fn); if (most) fn(most); return () => onMost.delete(fn); },
+    // The weekly building challenge: {starts, ends, standings, winners}, or
+    // null until the server has said; `onChallenge(fn)` as `onHighest`.
+    get challenge() { return challenge; },
+    onChallenge(fn) { onChallenge.add(fn); if (challenge) fn(challenge); return () => onChallenge.delete(fn); },
     // The lots, piles and shops' spots: [{kind, at, name?, place, blocks}].
     get things() { return [...things.values()]; },
     thing: (at) => things.get(id(at)) || null,
