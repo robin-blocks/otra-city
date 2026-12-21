@@ -60,9 +60,8 @@ export const CAM = {
   eye: 0.06,        // first-person eye above the follow target (the visor)
   // In first person the orbit angle IS the pitch, and it runs the other way —
   // a rig above the head looks DOWN. The third-person limits keep the rig out
-  // of the pavement; these are +-64 degrees of look, and are swapped in and
-  // out with the mode.
-  fpPolar: [0.45, 2.7],
+  // of the pavement. At eye level you can look almost straight up or down.
+  fpPolar: [0.05, Math.PI - 0.05],
   // While the body walks by itself (a click on the ground, "Walk there" on the
   // map) the camera eases round to look along the way, at this rate per
   // second: about 90% of a turn in a second. Walk test 2 saw only ~8 m of
@@ -394,6 +393,8 @@ export class PlayerController {
   // is honest — radius camWant, direction camDir — and because the pair is
   // rebuilt from camDir every frame, orbiting it turns the visitor in place.
   eyeRig() {
+    // Keep the eyes over the feet even while sprinting or stepping up.
+    this.followPos.copy(this.pos).addScaledVector(UP, 1.15);
     this.camera.position.copy(this.followPos).addScaledVector(UP, CAM.eye);
     this.controls.target.copy(this.camera.position).addScaledVector(this.camDir, -this.camWant);
     this.camera.lookAt(this.controls.target);
@@ -443,17 +444,13 @@ export class PlayerController {
     this.setFirstPerson(this.camWant <= CAM.fpEnter);
   }
 
-  // First person is the bottom of the zoom range, not a mode with controls of
-  // its own: the visitor scrolls in past CAM.fpEnter and the camera becomes
-  // their eyes, keeping the orbit as the look direction. The head goes with
-  // it — at the visor you would otherwise be inside your own skull — and the
-  // body stays, because looking down at it is most of what makes the view
-  // feel like standing somewhere.
+  // Keep the orbit direction as the look direction at minimum zoom.
   setFirstPerson(on) {
     if (on === this.firstPerson) return;
     this.firstPerson = on;
     if (this.avatar.setFirstPerson) this.avatar.setFirstPerson(on);
     const c = this.controls;
+    c.domElement?.classList.toggle('first-person', on);
     if (on) {
       this.orbitPolar = [c.minPolarAngle, c.maxPolarAngle];
       [c.minPolarAngle, c.maxPolarAngle] = CAM.fpPolar;
@@ -816,10 +813,10 @@ export class PlayerController {
     // the look turn asked for above, applied to the rig now that it has been
     // read back: the visitor's own drags are in it, and this goes on top
     if (this.look) { this.turnRig(this.look); this.look = null; }
-    this.followPos.lerp(this._v[4].set(this.pos.x, this.pos.y + 1.15, this.pos.z), 1 - Math.exp(-10 * dt));
     if (this.firstPerson) {
       this.eyeRig();
     } else {
+      this.followPos.lerp(this._v[4].set(this.pos.x, this.pos.y + 1.15, this.pos.z), 1 - Math.exp(-10 * dt));
       this.controls.target.copy(this.followPos);
       this.camera.position.copy(this.controls.target).addScaledVector(this.camDir, this.camWant);
     }

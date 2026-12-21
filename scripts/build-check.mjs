@@ -517,6 +517,25 @@ try {
   const carried = await call(() => { window.__hands.update(); return !!window.__player.avatar.group.getObjectByName('carried_block'); });
   check('the block you carry is in your hands', carried);
 
+  const zoom = await call(() => {
+    const p = window.__player, city = window.__city, el = city.controls.domElement;
+    const wheel = (deltaY) => {
+      el.dispatchEvent(new WheelEvent('wheel', { deltaY, cancelable: true }));
+      city.step(1, 1 / 60, false);
+      window.__hands.update();
+    };
+    const block = p.avatar.group.getObjectByName('carried_block');
+    for (let i = 0; i < 80 && !p.firstPerson; i++) wheel(-100);
+    const slot = document.querySelector('#hands.inventory .swatch');
+    const inside = p.firstPerson && !p.avatar.group.visible && block?.userData.c === window.__presence.holding &&
+      slot?.getBoundingClientRect().width >= 32 && slot.getAttribute('aria-label').startsWith('Holding ');
+    wheel(1);
+    const outside = !p.firstPerson && p.avatar.group.visible && block?.visible &&
+      block.parent === p.avatar.group && !document.querySelector('#hands.inventory');
+    return { inside, outside };
+  });
+  check('minimum zoom shows only the inventory for your block, zooming out restores it', zoom.inside && zoom.outside, JSON.stringify(zoom));
+
   // to the lot's street edge, aim at the ground, put it down (the third row
   // in: from the pavement, its raised edge hides the first row's ground)
   const spot = lotCell(6, 0, 17);
@@ -732,7 +751,13 @@ try {
       window.__city.step(1, 1 / 60, false);
       window.__hands.update();
       const g = window.__presence.avatarOf(q);
-      if (g?.getObjectByName('carried_block')) return true;
+      if (g?.getObjectByName('carried_block')?.visible) {
+        window.__player.setFirstPerson(true);
+        window.__hands.update();
+        const visible = g.visible && g.getObjectByName('carried_block').visible && !document.querySelector('#hands.inventory');
+        window.__player.setFirstPerson(false);
+        return visible;
+      }
       await new Promise((r) => setTimeout(r, 60));
     }
     return false;

@@ -30,9 +30,9 @@
 //
 // The presence server decides (server/blocks.mjs) and says what happened, in
 // a line above the say box: "put a red block against a white block, on
-// Shared Lot 1", or why not. Everyone sees what anyone carries, in front of
-// them. All of it is the same for people and agents: an agent clicks the face
-// it sees in its screenshot, and reads the line.
+// Shared Lot 1", or why not. In first person your own block appears in a slot.
+// Other visitors still see it in your hands. An agent clicks the face it
+// sees in its screenshot and reads the same line.
 //
 // Logo blocks (js/logo-blocks.js; Robin, 2026-12-18) are blocks like any
 // other, with three differences: one never goes on a pile; carried to its
@@ -66,6 +66,12 @@ const CSS = `
 #hands[hidden] { display: none; }
 #hands .swatch { flex: none; width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(255,255,255,.5); }
 #hands .swatch[hidden] { display: none; }
+#hands.inventory { padding: 6px 12px 6px 6px; gap: 12px; }
+#hands.inventory .swatch {
+  width: 32px; height: 32px; margin: 3px; border: 3px solid #151126;
+  border-radius: 2px; outline: 2px solid #2fe0f8;
+  box-shadow: inset 0 3px rgba(255,255,255,.24), inset -4px -5px rgba(0,0,0,.23);
+}
 #hands.no { border-color: #ff2e88; }
 `;
 
@@ -130,18 +136,28 @@ export function createHands({ scene, camera, player, presence, blocks, walk = nu
     // walked to: in the third tree run, pointing at a block that couldn't
     // be picked up still said "close enough: click the outlined block", about
     // another block, and read as the line lagging behind the pointer.
+    const inventory = !!c && player.firstPerson;
     const pointedSince = hovered && said && movedAt - said.at > SAID_FIRST_MS;
     if (said && !pointedSince) ({ text: msg, no } = said);
     else if (hovered) msg = hovered;
     else if (reaching?.text) ({ text: msg, no } = reaching);
+    else if (inventory) msg = `${nameOf(c)} block`;
     else if (c && isLogo(c)) msg = `carrying ${aName(c)} block: click a block's face or a lot's ground within ${reach} m to put it down, or its shop's spot to put it back; shift-click to walk`;
     else if (c) msg = `carrying a ${NAMES[c]} block: click a block's face or a lot's ground within ${reach} m to put it down, or shift-click to walk`;
-    const next = `${c || ''}|${msg}|${no ? 1 : 0}`;
+    const next = `${inventory}|${c || ''}|${msg}|${no ? 1 : 0}`;
     if (line.dataset.k === next) return;
     line.dataset.k = next;
     line.hidden = !msg;
     text.textContent = msg;
+    line.classList.toggle('inventory', inventory);
     swatch.hidden = !c;
+    if (inventory) {
+      swatch.setAttribute('role', 'img');
+      swatch.setAttribute('aria-label', `Holding ${aName(c)} block`);
+    } else {
+      swatch.removeAttribute('role');
+      swatch.removeAttribute('aria-label');
+    }
     if (c) swatch.style.background = isLogo(c) && logos ? `${hexOf(c)} center / cover url(${logos.swatch(slugOf(c))})` : hexOf(c);
     line.classList.toggle('no', !!no);
   }

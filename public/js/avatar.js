@@ -81,14 +81,10 @@ export function createAvatar(accent = null) {
   return {
     group,
     update,
-    // The broadcast sees the complete citizen even when their own eyes do not.
-    firstPersonParts: [head, visor, antenna],
-    // First person puts the camera where the visor is, so the head has to go
-    // — otherwise the visitor is inside their own skull looking at the back
-    // of it. The body stays: glancing down at your own torso and boots is
-    // most of what makes the view feel like standing somewhere.
+    // The local camera looks through the whole avatar, including anything
+    // attached later (the carried block). The broadcast restores this group.
     setFirstPerson(on) {
-      for (const p of [head, visor, antenna]) p.visible = !on;
+      group.visible = !on;
     },
   };
 }
