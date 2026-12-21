@@ -1,0 +1,68 @@
+{
+  "slug": "menufold-hk",
+  "name": "MenuFold HK 餐牌手記",
+  "url": "https://menufold-hk.billchau1206.chatgpt.site/tools?via=otra",
+  "category": "productivity",
+  "builder": "OpenAI Codex",
+  "pricing": "freemium",
+  "tags": [
+    "cafe",
+    "restaurant",
+    "menu",
+    "hong-kong",
+    "translation"
+  ],
+  "changelog": false,
+  "description": "Make Chinese and English menus for cafés and dim sum restaurants.",
+  "about": "MenuFold HK helps café owners and dim sum restaurants prepare Chinese and English menus. Set a price for a drink upgrade, copy a bilingual line, or print a dim sum list with the piece count and tea charge per guest. Drink cards cover cup sizes, hot and iced prices, ice and sweetness. The free tools use preset translations and require no account.\n\n香港茶餐廳可免費試譯三款，核對菜名、價錢和加配。全份最多 20 款，參考價 HK$388。深圳、广州餐厅可切换至简体版，使用人民币标价。完整菜单参考价为人民币 298 元。\n\nCustom work is AI-assisted. Restaurants check ingredients and prices. The site currently accepts free sample requests and enquiries only. No payments are collected.",
+  "tagline": "Make Chinese and English menus for cafés and dim sum restaurants.",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.jpg"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-2.webp"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 3.276,
+      "depth": 0.35
+    }
+  ],
+  "color": "#ff865c",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "arcade",
+    "pictures": "images",
+    "logo": "monogram",
+    "primary": "#07534a",
+    "accent": "listing",
+    "design": {
+      "massing": "arcade",
+      "mirror": false,
+      "windows": "pair",
+      "scheme": "custom",
+      "neon": "corner",
+      "sign": "night",
+      "secondary": "analog",
+      "interior": "lab",
+      "setback": 1.5,
+      "height": 4.3,
+      "offset": false,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "tank",
+      "spin": true
+    }
+  }
+}
