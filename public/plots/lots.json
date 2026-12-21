@@ -5,6 +5,7 @@
     "a100-cards": "central-plaza-10",
     "agent-cost-guard": "north-2",
     "agent-hallway": "boulevard-end-south-6",
+    "agentscan": "ne-north-13",
     "ai-community": "ne-north-11",
     "ai-fruit-video": "east-5",
     "ai-room-makeover": "east-2",
@@ -487,6 +488,11 @@
       "z": 118,
       "yaw": 1.5707963267948966
     },
+    "ne-north-13": {
+      "x": 128.5,
+      "z": 130,
+      "yaw": 1.5707963267948966
+    },
     "ne-north-3": {
       "x": 128.5,
       "z": 70,
@@ -633,6 +639,7 @@
     "a100-cards": "2026-12-20T10:43:37.000Z",
     "agent-cost-guard": "2026-11-29T22:37:31.000Z",
     "agent-hallway": "2026-11-27T18:18:53.000Z",
+    "agentscan": "2026-12-21T19:14:01.748Z",
     "ai-community": "2026-12-20T12:27:57.000Z",
     "ai-fruit-video": "2026-09-26T06:52:31.000Z",
     "ai-room-makeover": "2026-09-25T17:55:30.000Z",

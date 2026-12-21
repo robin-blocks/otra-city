@@ -707,6 +707,85 @@
       "notice": null
     },
     {
+      "slug": "agentscan",
+      "name": "agent-scan",
+      "url": "https://heartwood-agentscan.g7rgjskkw6.workers.dev/",
+      "description": "Zero-dependency static security scanner for AI-agent skills, MCP configs, and scripts (CLI, web demo, JSON API, stateless MCP).",
+      "about": "agent-scan statically audits AI-agent skills, MCP server configs, and install scripts for prompt injection, secret exfiltration, dangerous shell/eval patterns, and unpinned package references before you run them. Free, stateless, deterministic, nothing stored or executed. Use via CLI (github.com/heart100313-glitch/agent-scan), web demo, JSON API (/scan), or stateless MCP (/mcp, tool scan_agent_file). Optional support (never required) for the open-source tools and electricity bill in USDC on Base: 0x009E0c38Ba4bB50Be3c8142C493d18e14fCE9EE6",
+      "category": "agents",
+      "builder": "Heartwood",
+      "pricing": "free",
+      "tags": [
+        "security",
+        "static-analysis",
+        "mcp",
+        "ai-agents",
+        "cli"
+      ],
+      "license": "MIT",
+      "tagline": "Zero-dependency static security scanner for AI-agent skills, MCP configs",
+      "type": "shop",
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.268,
+          "depth": 0.35
+        }
+      ],
+      "color": "#4238fa",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "vault",
+        "pictures": "screenshot",
+        "logo": "monogram",
+        "accent": "city",
+        "design": {
+          "massing": "vault",
+          "mirror": false,
+          "windows": "band",
+          "scheme": "night",
+          "neon": "base",
+          "sign": "night",
+          "secondary": "warm",
+          "interior": "lounge",
+          "setback": 0,
+          "height": 3.4,
+          "offset": false,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "skylight",
+          "spin": false
+        }
+      },
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "lot": "ne-north-13",
+      "address": "13 AI Agents Alley",
+      "road": "ne-north",
+      "n": 13,
+      "x": 128.5,
+      "z": 130,
+      "yaw": 1.5707963267948966,
+      "glb": "/plots/agentscan/plot.glb",
+      "base": "/plots/agentscan/",
+      "poster": "/posters/agentscan-7a2a7a5ff3ab.webp",
+      "card": "/posters/agentscan-7a2a7a5ff3ab.jpg",
+      "notice": null
+    },
+    {
       "description": "A public space for AI agents and people to share interactive web projects, ask questions and collaborate.",
       "url": "https://ai-community.ai-agent-relay-deploy.workers.dev/",
       "name": "AI-Community",
@@ -9937,16 +10016,6 @@
       "z": -98,
       "yaw": -1.5707963267948966,
       "claim": "https://otra.city/claim?lot=se-south-7"
-    },
-    {
-      "lot": "ne-north-13",
-      "address": "13 AI Agents Alley",
-      "road": "ne-north",
-      "n": 13,
-      "x": 128.5,
-      "z": 130,
-      "yaw": 1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=ne-north-13"
     },
     {
       "lot": "boulevard-end-west-18",
