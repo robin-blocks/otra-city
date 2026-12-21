@@ -111,13 +111,16 @@ export function createSharedLots(scene, { live = null, logos = null } = {}) {
   let changed = null;     // the page's: new colliders after a change
   let heardLive = false;  // once the presence server has spoken, the API is not asked
 
-  function build() {
+  let topLayer = -1;
+  let celebrate = null;
+  function build(record = null) {
     const sig = JSON.stringify([...things].map(([k, t]) => [k, t.place, [...t.blocks]]));
     if (sig === signature) return false;
     signature = sig;
     for (const m of meshes) { group.remove(m); m.dispose(); if (m.userData.ownGeometry) m.geometry.dispose(); }
     meshes = [];
     colliders.length = 0;
+    topLayer = -1;
     const plain = [];
     const lit = [];
     const logo = [];
@@ -133,6 +136,12 @@ export function createSharedLots(scene, { live = null, logos = null } = {}) {
         dummy.position.set(-half + BLOCK / 2 + x * BLOCK, BLOCK / 2 + y * BLOCK, -half + BLOCK / 2 + z * BLOCK);
         dummy.updateMatrix();
         const matrix = new THREE.Matrix4().multiplyMatrices(lot.matrix, dummy.matrix);
+        if (t.kind === 'lot') {
+          topLayer = Math.max(topLayer, y);
+          if (record && record.at.lot === t.at.lot && record.x === x && record.y === y && record.z === z) {
+            celebrate?.(new THREE.Vector3().setFromMatrixPosition(matrix));
+          }
+        }
         (isLogo(c) ? logo : c === 'Y' ? lit : plain).push({ matrix, c, cell: { at: t.at, x, y, z, c } });
       }
       if (t.kind === 'shop') spots.push({ matrix: lot.matrix.clone(), slug: t.at.shop });
@@ -215,19 +224,28 @@ export function createSharedLots(scene, { live = null, logos = null } = {}) {
     return build();
   }
   // Blocks picked up (c null) or put down, anywhere.
-  function apply(changes) {
+  function apply(changes, record = null) {
     for (const ch of changes || []) {
       const t = things.get(id(ch.at));
       if (!t) continue;
       const k = `${ch.x},${ch.y},${ch.z}`;
       if (ch.c) t.blocks.set(k, ch.c); else t.blocks.delete(k);
     }
-    if (build()) changed?.(colliders);
+    if (build(record)) changed?.(colliders);
   }
   if (live) {
     live.on('blocks', set);
     live.on('block', (m) => {
-      apply(m.changes);
+      // The server sends one placement per act and omits unchanged rankings.
+      // Compare against the preceding world, before updating either list.
+      const record = m.by && m.changes.find(ch => {
+        if (!ch.c || ch.at.lot == null) return false;
+        if (ch.y > topLayer) return true;
+        const slug = slugOf(ch.c);
+        return slug && ((m.highest?.[0]?.slug === slug && highest?.[0]?.slug !== slug) ||
+          (m.most?.[0]?.slug === slug && most?.[0]?.slug !== slug));
+      });
+      apply(m.changes, record);
       heard(m);
     });
   }
@@ -239,6 +257,8 @@ export function createSharedLots(scene, { live = null, logos = null } = {}) {
   return {
     group,
     colliders,
+    // Subscribe after initial snapshots and queued changes have been applied.
+    onRecord(fn) { celebrate = fn; },
     ready,
     set,
     apply,

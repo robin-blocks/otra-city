@@ -496,6 +496,40 @@ try {
     ready.things.filter(([k]) => k === 'pile').length === 2 && ready.things.some(([k, n]) => k === 'lot' && n === 2) &&
     ready.meshes.includes('shared_lot_blocks'), JSON.stringify(ready));
 
+  // Replay ranking updates in an isolated pair of lots. No network writes.
+  const records = await call(async () => {
+    const { createSharedLots } = await import('/js/shared-lot.js');
+    const { blockConfetti } = await import('/js/block-confetti.js');
+    const scene = new window.__city.scene.constructor();
+    const events = {};
+    const lots = createSharedLots(scene, { live: { on: (type, fn) => { events[type] = fn; } } });
+    const effect = blockConfetti(scene);
+    const bursts = [];
+    lots.onRecord(point => { bursts.push(point.toArray()); effect.burst(point); });
+    const rank = slug => [{ slug }];
+    events.blocks({ lots: [
+      { n: 1, place: { x: 0, z: 0 }, blocks: [[0, 3, 0, 'R']] },
+      { n: 2, place: { x: 10, z: 20, yaw: Math.PI }, blocks: [] },
+    ], highest: rank('a'), most: rank('a') });
+    const put = (x, y, c, ranks = {}) => {
+      events.block({ by: 'builder', changes: [{ at: { lot: 2 }, x, y, z: 0, c }], ...ranks });
+      return bursts.length;
+    };
+    const counts = [bursts.length, put(0, 3, 'R'), put(0, 4, 'W'), put(1, 0, '@b', { highest: rank('b') }),
+      put(2, 0, '@b', { most: rank('b') }), put(3, 0, '@b', { most: rank('b') }),
+      put(0, 5, '@c', { most: rank('c'), highest: rank('c') }), put(0, 5, null, { highest: rank('b') })];
+    const mesh = scene.getObjectByName('block_confetti');
+    effect.update(0.2);
+    const active = mesh?.visible && mesh.count > 0 && mesh.instanceMatrix.array.every(Number.isFinite);
+    effect.update(2);
+    return { counts, origin: bursts[0], animated: matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? !mesh : active && !mesh.visible && mesh.count === 0 };
+  });
+  check('one burst per new world height or logo leader, none for ties, snapshots, holds or removals',
+    records.counts.join() === '0,0,1,2,3,3,4,4', JSON.stringify(records));
+  check('confetti starts on the rotated block, animates and clears',
+    records.animated && records.origin?.every((v, i) => Math.abs(v - [14.75, 2.25, 24.75][i]) < 0.001));
+
   // pick up from pile 1, from in front of it
   await place(PILE1.x, PILE1.z - 2.4, 0);
   const face = cellCentre('pile', PILE1, 1, 0, 0);
@@ -588,10 +622,66 @@ try {
   const every = read.length > 1 && read.every((z, i) => i === 0 || z === read[i - 1] - 1);
   check('carrying, a pointer moved up the lot from the street reads every cell in turn',
     every && read[0] >= 17 && read[read.length - 1] <= 12, read.join(' '));
-  got = await clickAt(s);
-  const placed = await call(() => window.__lots.has({ lot: 1 }, 6, 0, 17));
-  check('a click on the lot\'s ground within reach puts it down there', !got.holding && placed && /put a .* block on the ground/.test(got.line), JSON.stringify(got));
+  // The OS cursor stays off centre. Only the reticle points at this cell.
+  const mouseButton = async (button) => {
+    for (const type of ['mousePressed', 'mouseReleased']) {
+      await page.send('Input.dispatchMouseEvent', { type, x: 820, y: 342, button, clickCount: 1 });
+    }
+  };
+  await call(() => {
+    const p = window.__player;
+    p.camWant = p.camRigLast = 0.7;
+    p.setFirstPerson(true);
+    p.eyeRig();
+    window.__city.step(1, 1 / 60, false);
+  });
+  await mouseButton('left');
+  const locked = await call(async () => {
+    for (let i = 0; i < 40 && !document.pointerLockElement; i++) await new Promise(r => setTimeout(r, 25));
+    const rect = document.querySelector('#crosshair').getBoundingClientRect();
+    return !!document.pointerLockElement && !!window.__presence.holding && !window.__player.goal &&
+      rect.x + rect.width / 2 === innerWidth / 2 && rect.y + rect.height / 2 === innerHeight / 2;
+  });
+  check('first click captures without placing, crosshair is centred', locked);
+  const aimAt = (point) => call((q) => {
+    const p = window.__player;
+    const before = p.camDir.clone();
+    document.dispatchEvent(new MouseEvent('mousemove', { movementX: 50, movementY: 20 }));
+    const turned = before.distanceTo(p.camDir) > 0.05;
+    p.camDir.copy(p.camera.position).sub(p.pos.clone().fromArray(q)).normalize();
+    p.eyeRig();
+    p.camera.updateMatrixWorld();
+    return turned;
+  }, point);
+  const groundPoint = [spot[0], 0, spot[2]];
+  check('mouse motion turns the view without a held button', await aimAt(groundPoint));
+  const build = async (button) => {
+    await mouseButton(button);
+    await wait(650);
+    return call(() => {
+      window.__city.step(4, 1 / 60, false);
+      window.__hands.update();
+      return { holding: window.__presence.holding, line: window.__hands.line,
+        fp: window.__player.firstPerson, locked: !!document.pointerLockElement,
+        placed: window.__lots.has({ lot: 1 }, 6, 0, 17) };
+    });
+  };
+  got = await build('right');
+  check('right click places at the crosshair and keeps first person captured',
+    got.fp && got.locked && !got.holding && got.placed && /put a .* block on the ground/.test(got.line), JSON.stringify(got));
   check('and the line says the cell it landed in', /, on Shared Lot 1, at x 6, y 0, z 17$/.test(got.line), got.line);
+  await aimAt(spot);
+  got = await build('left');
+  check('pick up without losing capture', got.fp && got.locked && got.holding && !got.placed, JSON.stringify(got));
+  await aimAt(groundPoint);
+  got = await build('left');
+  check('place again without losing capture', got.fp && got.locked && !got.holding && got.placed, JSON.stringify(got));
+  await call(() => {
+    window.__city.controls.domElement.dispatchEvent(new WheelEvent('wheel', { deltaY: 100, cancelable: true }));
+    window.__city.step(1, 1 / 60, false);
+  });
+  await wait(100);
+  check('zoom out releases the mouse', await call(() => !window.__player.firstPerson && !document.pointerLockElement));
 
   // Out of reach: a click on a block walks you within reach of it, a step short
   // and to one side, never up on top of it (walk test 5). The top of the two

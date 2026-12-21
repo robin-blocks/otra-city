@@ -402,8 +402,8 @@ export function createHands({ scene, camera, player, presence, blocks, walk = nu
   // an ordinary move also waits for the next frame.) At most every HOVER_MS,
   // and the last move always counts.
   let aimSoon = null;
-  function hover(cx, cy) {
-    if (!pointer || Math.hypot(cx - pointer.x, cy - pointer.y) > 2) { pointerFresh = true; movedAt = performance.now(); }
+  function hover(cx, cy, turned = false) {
+    if (turned || !pointer || Math.hypot(cx - pointer.x, cy - pointer.y) > 2) { pointerFresh = true; movedAt = performance.now(); }
     pointer = { x: cx, y: cy };
     if (aimSoon || !presence.connected) return;
     const wait = HOVER_MS - (performance.now() - aimed);

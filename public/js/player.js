@@ -374,10 +374,26 @@ export class PlayerController {
   setColliders(list) {
     this.colliders = list;
     this.all = [...this.colliders, ...this.extra];
+    // Block edits refresh the colliders for everyone. Only initial loading
+    // should set the camera target and infer a zoom distance from it.
+    if (this.enabled) return;
     this.enabled = true;
     this.followPos.set(this.pos.x, this.pos.y + 1.15, this.pos.z);
     this.controls.target.copy(this.followPos);
     this.aimCamera();
+  }
+
+  // Relative mouse motion turns the view in place. Read any wheel input
+  // first, and update the ray immediately for clicks between drawn frames.
+  mouseLook(dx, dy) {
+    if (this.goal) this.goal.look = false;
+    this.readRig();
+    const sensitivity = 0.0025;
+    const yaw = Math.atan2(this.camDir.x, this.camDir.z) - dx * sensitivity;
+    const polar = THREE.MathUtils.clamp(Math.acos(this.camDir.y) - dy * sensitivity, ...CAM.fpPolar);
+    this.camDir.setFromSphericalCoords(1, polar, yaw);
+    this.eyeRig();
+    this.camera.updateMatrixWorld();
   }
 
   // First person, as an orbit rig: the camera sits at the visitor's eyes and
