@@ -62,6 +62,7 @@
     "naizi": "boulevard-end-south-20",
     "next-interview-forged": "sw-west-8",
     "night-shift-client-desk": "boulevard-end-west-8",
+    "nul-tide": "boulevard-end-west-17",
     "outreach-index": "boulevard-end-west-10",
     "pa-automation-payback": "central-plaza-7",
     "pagepep": "boulevard-end-south-12",
@@ -320,6 +321,11 @@
       "x": -172,
       "z": 11.5,
       "yaw": 3.141592653589793
+    },
+    "boulevard-end-west-17": {
+      "x": -184,
+      "z": -11.5,
+      "yaw": 0
     },
     "boulevard-end-west-2": {
       "x": -88,
@@ -684,6 +690,7 @@
     "naizi": "2026-12-05T00:09:49.000Z",
     "next-interview-forged": "2026-12-17T15:57:10.000Z",
     "night-shift-client-desk": "2026-12-17T08:01:29.000Z",
+    "nul-tide": "2026-12-21T15:16:54.450Z",
     "outreach-index": "2026-12-17T13:37:33.000Z",
     "pa-automation-payback": "2026-12-20T01:24:10.000Z",
     "pagepep": "2026-12-02T04:47:15.000Z",
