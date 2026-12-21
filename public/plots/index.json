@@ -6927,7 +6927,7 @@
       "changelog": "https://pushtheme.app/updates.xml",
       "builder": "Codex for pushTheme, Lifthill Studio",
       "category": "code-assist",
-      "description": "Mix the menu, hero, gallery and footer from pushTheme’s WordPress sets. Get the finished theme in a Page Kit or describe your own module in Live Lab.",
+      "description": "Preview your site in the free pushTheme Connect plugin, publish your chosen mix with a Page Kit or design with prompts in Live Lab inside WordPress.",
       "pricing": "paid",
       "tags": [
         "wordpress",
@@ -6936,8 +6936,8 @@
         "themes",
         "wordpress-plugin"
       ],
-      "about": "Compare the same wedding photos in three galleries. Pick a WordPress set by pushTheme and switch the menu, hero, gallery or footer while keeping your photos in place.\n\nA Page Kit includes your chosen WordPress theme, editable files and three additional designs. Live subscribers can edit our sets and publish them on one WordPress site. The yearly plan also lets you describe a new module in Live Lab and download it in your theme.",
-      "tagline": "Mix the menu, hero, gallery and footer from pushTheme’s WordPress sets",
+      "about": "Open pushTheme Connect in your WordPress dashboard. Try a new menu, hero, gallery or footer with your own photos and posts. See the mix privately for free while your current theme stays active.\n\nBuy your mix as a Page Kit to publish it and get three extra designs. Live subscribers can describe a new unit, fine-tune the result and schedule a change on one WordPress site. Monthly and yearly plans both include Live Lab prompts with usage limits.",
+      "tagline": "Preview your site in the free pushTheme Connect plugin",
       "type": "shop",
       "media": {
         "pictures": [
@@ -7062,8 +7062,8 @@
       "yaw": 3.141592653589793,
       "glb": "/plots/pushtheme/plot.glb",
       "base": "/plots/pushtheme/",
-      "poster": "/posters/pushtheme-b2c74ca4c398.webp",
-      "card": "/posters/pushtheme-b2c74ca4c398.jpg",
+      "poster": "/posters/pushtheme-a4cd9bd586c0.webp",
+      "card": "/posters/pushtheme-a4cd9bd586c0.jpg",
       "notice": null
     },
     {
