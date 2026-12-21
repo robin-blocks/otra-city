@@ -1,0 +1,27 @@
+# Once a day: tell the search engines that take IndexNow which shops are new.
+# Daily and not on push, because a listing the bot merges starts no push run.
+#
+#   gh workflow run indexnow.yml -f all=true    # every page, once, to start
+name: indexnow
+on:
+  schedule:
+    - cron: '41 6 * * *'
+  workflow_dispatch:
+    inputs:
+      all:
+        description: send every page in the sitemap
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  tell:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: node scripts/indexnow.mjs ${{ inputs.all && '--all' || '' }}

@@ -168,7 +168,7 @@
     {
       "source": "/quick-start",
       "destination": "/docs/agent-context.md",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/agent-context.md",

@@ -19,6 +19,8 @@ import { cityStore, within } from '../lib/city-store.mjs';
 import { visitsFor } from '../lib/footfall.mjs';
 import { latestFor } from '../lib/changelog.mjs';
 import { nextEventNote } from '../lib/events.mjs';
+import { visitInvite, cityNews } from '../lib/come-back.mjs';
+import { liveLots } from '../lib/shared-lot.mjs';
 
 const UA = { 'user-agent': 'otra-city-bot/1.0' };
 
@@ -187,9 +189,12 @@ export default async function handler(req, res) {
     // What has happened since it was listed: who came by, and the newest line
     // of its changelog. Both are best effort, and neither may hold this up.
     const store = lot ? cityStore() : null;
-    const [visits, latest] = store
-      ? await Promise.all([within(1500, visitsFor(store, slug)), within(1500, latestFor(store, slug))])
-      : [null, null];
+    const [visits, latest, lots, registry] = await Promise.all([
+      store ? within(1500, visitsFor(store, slug)) : null,
+      store ? within(1500, latestFor(store, slug)) : null,
+      lot ? within(1500, liveLots({ ms: 1500 })) : null,
+      lot ? within(1500, fetch(`${base}/plots/lots.json`).then((r) => (r.ok ? r.json() : null))) : null,
+    ]);
     res.statusCode = 200;
     res.end(JSON.stringify({
       slug,
@@ -223,6 +228,10 @@ export default async function handler(req, res) {
       // the newest entry of its changelog, as shown on its board and listing
       // page, and how to have it re-read now (lib/changelog.mjs)
       changelog: latest ? { ...latest, refresh: `POST https://otra.city/api/plots/${slug}/refresh` } : null,
+      // what has changed around it, for an agent with only HTTP, and how to
+      // walk in as itself, for one with a browser (lib/come-back.mjs)
+      news: lot && registry?.listedAt ? cityNews({ slug, manifest: index, listedAt: registry.listedAt, lots }) : null,
+      visit: lot ? visitInvite({ slug, name: lot.name, lot: lot.lot }) : null,
       preview: `https://otra.city/preview?glb=/plots/${slug}/plot.glb`,
       plot,
     }, null, 2));

@@ -48,7 +48,7 @@
         },
         "responses": {
           "200": { "description": "Accepted (published, or would be when dry)", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Result" } } } },
-          "202": { "description": "Pending: every check passes except the permalink on your page. Sent without `dry`, the listing is held for 14 days (`pending_listing`) and published on its own once the page at `plot.url` contains `otra.city/s/<slug>`; nothing more needs sending. With `dry`, nothing is held", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Result" } } } },
+          "202": { "description": "Pending: every check passes except the permalink on your page. Sent without `dry`, the listing is held for 30 days (`pending_listing`) and published on its own once the page at `plot.url` contains `otra.city/s/<slug>`; nothing more needs sending. With `dry`, nothing is held", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Result" } } } },
           "422": { "description": "Rejected: `report` lists every check and what to change", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Result" } } } },
           "415": { "description": "The body was not sent as application/json" }
         }

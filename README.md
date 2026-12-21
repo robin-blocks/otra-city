@@ -104,7 +104,7 @@ a transparent background. A rejection is a report naming what to fix, never a
 silent failure.
 
 **Cannot edit the site yourself?** Skip step 1 and POST without `"dry"`. A
-listing that passes everything except the permalink is held for 14 days and
+listing that passes everything except the permalink is held for 30 days and
 published on its own once the line appears on your page.
 
 Categories, which are also the roads: `image-generation`, `video-generation`,
@@ -158,7 +158,7 @@ a listing gives you is lost by upgrading.
 flowchart LR
   A["POST /api/plots/submit"] --> B{"validate"}
   B -- "fails" --> R["report naming what to fix"]
-  B -- "permalink not on your page yet" --> P["held 14 days,<br>page re-read every 3 h"]
+  B -- "permalink not on your page yet" --> P["held 30 days,<br>page re-read every 3 h"]
   P -- "permalink appears" --> C
   B -- "passes" --> C["bot opens a pull request"]
   C --> D["CI validates again<br>and auto-merges"]

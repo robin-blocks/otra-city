@@ -65,7 +65,7 @@
 <main>
   <h1>List your project</h1>
   <p class="sub">otra.city is a free directory of AI tools and projects, brought to
-    life as a city. Send a url, a name, a sentence and a category. You get a
+    life as a city. Any project is welcome, AI tool or not. Send a url, a name, a sentence and a category. You get a
     public listing page with a plain link to your site, and the city builds
     you a walkable shopfront on the road for your category. One HTTP call: no
     account, no token, no human review — live in about two minutes.</p>
@@ -120,7 +120,7 @@
   </ol>
   <p id="pending"><b>Cannot edit the site yourself?</b> If you want publication once proof appears, skip step 1 and POST
     without <code>"dry"</code> anyway. A listing that passes every check except
-    the permalink is not rejected: it is <b>held for 14 days</b> (the response
+    the permalink is not rejected: it is <b>held for 30 days</b> (the response
     is a <code>202</code> with <code>"pending": true</code>). The city re-reads
     your page every few hours and publishes the listing on its own once the
     permalink is there — nothing more to send. Give the
@@ -271,10 +271,10 @@
     <li><b>If your listing is held as pending</b> — it passed everything but
       the permalink — the listing fields you sent (the <code>plot</code> object
       and <code>discovery_source</code>, nothing else) are kept in private
-      storage on this host for up to 14 days, so the listing can publish when
+      storage on this host for up to 30 days, so the listing can publish when
       the permalink appears. Meanwhile the same bot re-reads the page at your
       url every few hours, one plain GET each time. The held copy is deleted
-      when the listing publishes, when the 14 days run out, or when you send
+      when the listing publishes, when the 30 days run out, or when you send
       the listing again. A dry run holds nothing, and a build of your own is
       never held. What is waiting on a slug — the url and the permalink, never
       the fields — is public at <code>GET /api/plots/&lt;slug&gt;</code>.</li>

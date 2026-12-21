@@ -129,6 +129,18 @@ export function highestText(list) {
   if (!Array.isArray(list) || !list.length) return 'none yet: carry a shop\'s logo block from outside it and build it up on a shared lot';
   return list.map((h, i) => `${i + 1} ${h.name || h.slug} ${+(h.m ?? (h.y + 1) / 2).toFixed(1)} m`).join(' · ');
 }
+// The same line as elements, each shop's name a link to its listing page.
+// null when there is nothing to link, and highestText says why.
+export function highestLinks(list, lots = []) {
+  if (!Array.isArray(list) || !list.length) return null;
+  return list.flatMap((h, i) => {
+    const lot = lots.find((l) => l.slug === h.slug)?.lot;
+    const a = document.createElement('a');
+    a.href = lot ? `/lot/${lot}` : `/s/${h.slug}`;
+    a.textContent = h.name || h.slug;
+    return [`${i ? ' · ' : ''}${i + 1} `, a, ` ${+(h.m ?? (h.y + 1) / 2).toFixed(1)} m`];
+  });
+}
 export const highestTitle = (list) => (Array.isArray(list) ? list : [])
   .map((h, i) => `${i + 1}. ${h.name || h.slug}: layer ${h.y + 1} of ${LOT_GRID.h} on Shared Lot ${h.lot}`).join('\n');
 
