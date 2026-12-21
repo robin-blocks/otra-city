@@ -50,6 +50,7 @@ import { iconFrom, iconCandidates } from '../lib/logo-icon.mjs';
 import { decodeICO } from '../lib/logo-voxels.mjs';
 import { faceOf, faceSvg, contrast } from '../public/js/logo-face.mjs';
 import * as EV from '../lib/events.mjs';
+import { visitInvite, cityNews, agentTag, TAG_MAX } from '../lib/come-back.mjs';
 import * as LOT from '../lib/shared-lot.mjs';
 import { generateKeyPairSync, sign as edSign } from 'node:crypto';
 
@@ -1366,9 +1367,35 @@ check('a picture is known by its bytes, not its name', imageKind(PNG) === 'png' 
     JSON.stringify(json.other_projects) === JSON.stringify(otherProjects()));
   const no = await post(bundle({ url: `${site.origin}/bare.html` }));
   check('...and a rejection says nothing about other projects', no.json.accepted === false && no.json.other_projects === null);
-  check('an accepted response offers the shared lot, optional and with nothing secret sent',
-    /^Optional/.test(json.shared_lot?.note || '') && /nothing secret/.test(json.shared_lot.note) &&
-    json.shared_lot.guide === 'https://otra.city/docs/shared-lot.md' && no.json.shared_lot === null);
+  check('an accepted response invites the agent into the city: optional, approved by its owner, nothing secret',
+    /^Optional, and only with your owner's approval/.test(json.visit?.note || '') && /nothing secret/.test(json.visit.note) &&
+    json.visit.guide === 'https://otra.city/docs/shared-lot.md' && no.json.visit === null);
+  check('...by hand in a browser, never by the signed requests that closed on 2026-12-17',
+    /web browser/.test(json.visit.needs) && !/signed request|unsigned/.test(JSON.stringify(json.visit)) && !('shared_lot' in json));
+  check('...and asks for no star, follow, post, review or share', !/\b(star|follow|post|review|share)\b/i.test(JSON.stringify(json.visit).replace(/shared/g, '')));
+  check('a report asks how the agent found the city, without failing on it', /PASS  found us by/.test(json.report));
+  const heard = await post({ ...bundle(), discovery_source: 'a search' });
+  check('...and not when it said', !/found us by/.test(heard.json.report));
+  const oddWalk = visitInvite({ slug: 'x-y', name: 'A&B "C" 名前', lot: 'north-3' });
+  check('the walk-in link survives any shop name', new URL(oddWalk.walk_in).searchParams.get('name') === 'A&B "C" 名前\'s agent' && new URL(oddWalk.walk_in).pathname === '/lot/north-3/walk');
+  check('a name tag is never longer than the city takes', TAG_MAX === Number(/const NAME_MAX = (\d+)/.exec(readFileSync(join(root, 'server/presence.mjs'), 'utf8'))[1]) &&
+    [...agentTag('x'.repeat(90))].length === TAG_MAX && agentTag('Foliofox') === "Foliofox's agent" && agentTag('Travel Itinerary Planner') === "Travel Itinerary's agent" && agentTag('Catering Cost Calculator') === "Catering Cost's agent");
+  const at = Date.parse('2026-12-21T12:00:00Z');
+  const L = (slug, road, name = slug) => ({ slug, road, name, lot: `${road}-1`, address: '1 Road' });
+  const news = cityNews({ slug: 'me', now: at, manifest: { lots: [L('me', 'a'), L('near', 'a'), L('far', 'b'), L('old', 'a'), L('gone', 'a', 'Listing withdrawn')] },
+    listedAt: { me: '2026-12-20T00:00:00Z', near: '2026-12-19T00:00:00Z', far: '2026-12-20T00:00:00Z', old: '2026-11-01T00:00:00Z', gone: '2026-12-20T00:00:00Z' },
+    lots: new Map([[1, { '1,3,1': { c: '@me' }, '1,9,1': { c: '@near' }, '2,9,1': { c: '@far' }, '0,20,0': { c: 'W' } }]]) });
+  check('news: this week\'s arrivals, on your road and in the city, not you, the old or the withdrawn',
+    news.new_in_the_city === 2 && news.new_on_your_road.map((n) => n.name).join() === 'near' && news.newest[0].name === 'far', JSON.stringify(news));
+  check('news: how high your logo block stands, and ties share a place',
+    news.logo_block.height_m === 2 && news.logo_block.place === 3 && news.logo_block.shops_on_the_lots === 3, JSON.stringify(news.logo_block));
+  check('news: nothing for a slug that is not on the street, and no block line when the lots cannot be read',
+    cityNews({ slug: 'nobody', manifest: { lots: [] } }) === null && cityNews({ slug: 'me', manifest: { lots: [L('me', 'a')] } }).logo_block === null);
+  const { KEY, changedPages } = await import('./indexnow.mjs');
+  check('IndexNow: the key is served, and only new shops\' pages are sent',
+    readFileSync(join(root, `public/${KEY}.txt`), 'utf8') === KEY &&
+    changedPages({ lots: [L('new', 'a'), L('old', 'b')] }, { new: '2026-12-21T00:00:00Z', old: '2026-12-01T00:00:00Z' }, at).join().endsWith('/recent,https://otra.city/road/a,https://otra.city/lot/a-1') &&
+    changedPages({ lots: [L('old', 'b')] }, { old: '2026-12-01T00:00:00Z' }, at).length === 0);
 
   const plat = JSON.parse(readFileSync(join(root, 'public/city/lots.json')));
   const lotId = Object.keys(plat.lots)[0];

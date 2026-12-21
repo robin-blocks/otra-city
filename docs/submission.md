@@ -447,7 +447,7 @@ the permalink, the media system, and the animation system.
     not as what we would like to happen: if your link comes down afterwards,
     nothing notices, and nothing ever will. (Before you are listed is the one
     time the page is read more than once: a pending listing's page is re-read
-    until it publishes or its 14 days run out.) The city inspector's daily knock
+    until it publishes or its 30 days run out.) The city inspector's daily knock
     (see [When your site stops answering](#when-your-site-stops-answering))
     is a different question — does the site answer at all — and never reads
     the page for the permalink or the badge.
@@ -478,7 +478,7 @@ operator would have had to do never reaches them. So a listing that fails
   own glb are the rejections they always were.
 - **What you get back**: `202`, `"accepted": false`, `"pending": true`, a
   report ending `VERDICT: PENDING`, and `pending_listing` — `since`, `expires`
-  (14 days after the first time it was held), `waiting_for: {url, text}`, and
+  (30 days after the first time it was held), `waiting_for: {url, text}`, and
   a `note` written for whoever can edit the site. The `badge` snippets are in
   the same response.
 - **What happens next**: the city re-reads the page every few hours
@@ -615,7 +615,7 @@ runs nothing. Its answer is one of three:
    (`null` when there is none), the map card says so, and in the city the
    shop goes dark — lights out, screens off — with a NOTICE TO QUIT pasted on
    its door and on its information board. `evict_on` is the notice date plus
-   **14 days**.
+   **30 days**.
 3. **Eviction.** If the knock on or after `evict_on` is still dead, the plot
    is evicted: its directory and poster are removed, its lot is released in
    the land registry and goes back on the market (`vacant[]`), the manifest
@@ -1029,7 +1029,7 @@ day: a listing was made once and then stood still. Three changes, all in
 
 ### Added 2026-11-27 — pending listings
 
-- A new listing that fails only the backlink is **held for 14 days** and
+- A new listing that fails only the backlink is **held for 30 days** and
   published when the permalink appears on its page: `202`, `"pending": true`,
   `pending_listing`, `VERDICT: PENDING`. Before this it was a `422`. See
   [Pending listings](#pending-listings).

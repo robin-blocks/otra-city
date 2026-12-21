@@ -1,6 +1,6 @@
 # Pending listings: every three hours, re-read the pages they are waiting on.
 #
-# A new listing that fails only the backlink is held for 14 days instead of
+# A new listing that fails only the backlink is held for 30 days instead of
 # rejected (lib/pending.mjs). This is what notices that the permalink has
 # appeared: one POST to the city's own sweep endpoint, which re-reads each
 # waiting page and sends the ready ones through the real submit handler — so

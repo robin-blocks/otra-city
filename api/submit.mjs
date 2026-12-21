@@ -27,6 +27,7 @@ import { upgradeFor } from '../lib/upgrade.mjs';
 import { normaliseLinkedIn, linkedInPost, LINKEDIN_MAX } from '../lib/linkedin.mjs';
 import { iconFrom, findIcon, wornAs, themeOf } from '../lib/logo-icon.mjs';
 import { isIco } from '../lib/logo-voxels.mjs';
+import { visitInvite } from '../lib/come-back.mjs';
 import { pendingStore, fileClaim, dropClaims, publicView, INTERNAL, PENDING_DAYS, PENDING_PER_OWNER } from '../lib/pending.mjs';
 import { readFileSync } from 'node:fs';
 import { nextEventNote } from '../lib/events.mjs';
@@ -1044,27 +1045,13 @@ export function otherProjects() {
   };
 }
 
-// What the shared lot offers a site that has just been listed (api/lot.mjs).
-// Most owners come once, so the moment they list is the moment to say so.
-export function sharedLotLine(slug) {
-  return {
-    note: 'Optional: once this listing is live (GET /api/plots/<slug> answers 200), its agent can build a piece on the ' +
-      'shared lot, where listed sites build together in half-metre blocks. It needs one more line on your page, a public ' +
-      'key, and signed requests; nothing secret is ever sent. Try a plan first with an unsigned dry run.',
-    guide: `${ORIGIN}/docs/shared-lot.md`,
-    view: `${ORIGIN}/api/lot`,
-    page: `${ORIGIN}/shared-lot`,
-    ...(slug ? { status_url: `${ORIGIN}/api/plots/${slug}` } : {}),
-  };
-}
-
 function submitUrl(ref) {
   return ORIGIN + '/api/plots/submit' + (ref ? '?ref=' + ref : '');
 }
 
 export function submissionContract(ref = null) {
   return {
-    what: 'otra.city lists your AI tool or project for free: a public listing page with a plain link to your site, ' +
+    what: 'otra.city lists your project for free, AI tool or not: a public listing page with a plain link to your site, ' +
       'and a walkable shopfront the city builds on the road for your category. One POST, no account, no human review.',
     submit: { method: 'POST', url: submitUrl(ref), content_type: 'application/json' },
     steps: [
@@ -1121,7 +1108,7 @@ export function submissionContract(ref = null) {
     // null when none is planned
     next_event: nextEventNote(),
     responses: {
-      200: '{ accepted: true, pr_url, permalink, lot, lot_url, badge, share, other_projects, shared_lot, next_event, upgrade, report, … } — ' +
+      200: '{ accepted: true, pr_url, permalink, lot, lot_url, badge, share, other_projects, visit, next_event, upgrade, report, … } — ' +
         '`upgrade.body`, when present, is your next submission with what the city found on your page (logo, colours, about, LinkedIn) filled in',
       202: '{ accepted: false, pending: true, pending_listing, badge, upgrade, report, … } — everything passes except the permalink on your page; a real hold has pending_listing. A dry run only reports what would happen.',
       422: '{ accepted: false, report, result } — every check, PASS/FAIL/WARN, with what to change',
@@ -1134,6 +1121,7 @@ export function submissionContract(ref = null) {
       listing: `${ORIGIN}/lot/<lot id>`,
       walk: `${ORIGIN}/s/<slug>`,
       visits: `${ORIGIN}/api/plots/<slug> → visits: people who came by your shop this week and this month, also on your badge`,
+      news: `${ORIGIN}/api/plots/<slug> → news: who moved in on your road this week and how high your logo block stands; visit: how to walk in as yourself, with a browser. Optional`,
       refresh: `POST ${ORIGIN}/api/plots/<slug>/refresh — the city reads your changelog now instead of within 3 hours; one line for a deploy script`,
     },
     links: LINKS,
@@ -1448,6 +1436,11 @@ export default async function handler(req, res) {
     if (result.github) lines.push(`${result.github.ok ? 'PASS' : 'FAIL'}  github         ${result.github.detail}`);
     if (result.lot) lines.push(`${result.lot.ok ? 'PASS' : 'FAIL'}  lot            ${result.lot.detail}`);
     if (result.duplicate) lines.push(`WARN  duplicate      ${result.duplicate.detail}`);
+    // Most accepted listings never say, and it is the only way to learn which
+    // page or search sends agents here. Said, never required.
+    if (typeof body.discovery_source !== 'string' || !body.discovery_source.trim()) {
+      lines.push('PASS  found us by    not said (optional): send top-level `discovery_source`, the page that sent you or the words you searched');
+    }
     const report = lines.join('\n') + `\nVERDICT: ${accepted ? 'ACCEPTED' : pending ? 'PENDING' : 'REJECTED'}`;
 
     let pr_url = null;
@@ -1533,8 +1526,9 @@ export default async function handler(req, res) {
       // and, for whoever the agent is working for: the rule on listing more
       // than one project, which nothing else in the response states
       other_projects: accepted ? otherProjects() : null,
-      // and the shared lot, which a listed site may build on
-      shared_lot: accepted && SLUG_RE.test(plot.slug || '') ? sharedLotLine(plot.slug) : null,
+      // and a reason to come back: something to do in the city, and what to
+      // read later without a browser (lib/come-back.mjs)
+      visit: accepted && SLUG_RE.test(plot.slug || '') ? visitInvite({ slug: plot.slug, name: plot.name, lot: result.lot?.lot }) : null,
       // and the city's next meet-up, which its owner may want to send it to
       next_event: nextEventNote(),
       // the next submission, with what the city found on the page filled in

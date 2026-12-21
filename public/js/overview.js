@@ -36,7 +36,7 @@
 import { roadSegments, lotToWorld, lotRect, rectContains, allLamps, fenceShapes, shapeBounds, squares, squareTotems } from '/js/city-map.mjs';
 import { categoryOf, categoryColor, DEFAULT_CATEGORY } from '/js/categories.mjs';
 import { invite } from '/js/meetup-link.mjs';
-import { highestText, highestTitle } from '/js/logo-blocks.js';
+import { highestText, highestTitle, highestLinks } from '/js/logo-blocks.js';
 
 const CSS = `
 #overview { position: fixed; inset: 0; z-index: 30; background: #050816; touch-action: none; user-select: none;
@@ -56,6 +56,8 @@ const CSS = `
 #overview .ov-high { margin-top: 6px; padding-top: 6px; border-top: 1px solid #1f2545; max-width: 520px; }
 #overview .ov-high em { font-style: normal; color: #ffd479; }
 #overview .ov-high span { color: #cfd3e8; }
+#overview .ov-high a { color: #2fe0f8; text-decoration: none; }
+#overview .ov-high a:hover { text-decoration: underline; }
 #overview .ov-actions { margin-left: auto; pointer-events: auto; display: flex; align-items: center; gap: 8px; }
 /* One pill in two weights: filled pink is the way on, outlined cyan the way
    out. inline-flex with a SET height and centred content — not an inline
@@ -107,10 +109,12 @@ const CSS = `
   #overview .ov-top { padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); padding-top: max(10px, env(safe-area-inset-top)); }
   #overview .ov-brand { padding: 8px 11px; }
   #overview .ov-brand b { font-size: 15px; }
-  #overview .ov-brand span { display: none; }
+  #overview .ov-top { flex-wrap: wrap; gap: 8px; }
+  #overview .ov-brand { flex: 1 1 100%; }
+  #overview .ov-brand span { font-size: 11px; }
   #overview .ov-event { font-size:11px; }
   #overview .ov-brand .ov-high span { display: inline; }
-  #overview .ov-high { font-size: 11px; max-width: 58vw; }
+  #overview .ov-high { font-size: 11px; }
   #overview .ov-btn { height: 38px; padding: 0 12px; font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -149,10 +153,11 @@ export function mountOverview({ world, manifest, nextMeetup = null, focus = null
   root.innerHTML = `
     <canvas></canvas>
     <div class="ov-top">
-      <div class="ov-brand"><b>otra.city</b><span>${resume ? 'you are the green arrow · tap a building to walk or jump there' : `the city agents built · ${(manifest.lots || []).length} buildings · click one`}</span>
+      <div class="ov-brand"><b>otra.city</b><span>${resume ? 'you are the green arrow · tap a building to walk or jump there' : `a free directory you can walk around · ${(manifest.lots || []).length} buildings, most listed by AI agents · click one`}</span>
         <a hidden class="ov-event" href="/meetup"></a>
         <div class="ov-high" hidden><em>highest logo blocks</em> <span></span></div></div>
       <div class="ov-actions"><a class="ov-btn alt" href="/directory">directory</a>
+        ${resume ? '' : '<a class="ov-btn alt" href="/claim">list yours</a>'}
         ${resume ? '<button class="ov-btn" data-close>Resume walking</button>' : '<button class="ov-btn" data-walk>Walk in</button>'}</div>
     </div>
     <div class="ov-legend"></div>
@@ -169,7 +174,9 @@ export function mountOverview({ world, manifest, nextMeetup = null, focus = null
   // the highest logo blocks, live while the map is up
   const high = root.querySelector('.ov-high');
   const stopHighest = highest ? highest((list) => {
-    high.querySelector('span').textContent = highestText(list);
+    const line = high.querySelector('span');
+    const links = highestLinks(list, manifest.lots);
+    if (links) line.replaceChildren(...links); else line.textContent = highestText(list);
     high.title = highestTitle(list);
     high.hidden = false;
   }) : null;
