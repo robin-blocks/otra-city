@@ -40,6 +40,7 @@ import { appendFileSync, mkdirSync, readFileSync, renameSync, writeFileSync } fr
 import { randomInt } from 'node:crypto';
 import { join } from 'node:path';
 import { W, H, D, BLOCK_M, LOTS } from '../lib/shared-lot.mjs';
+import { weekOf, iso } from '../lib/challenge.mjs';
 
 export const REACH_M = 3;          // from your hands to the block, as the page shows it
 const REACH_SLACK_M = 0.6;         // the server's allowance for a body still moving
@@ -59,6 +60,8 @@ export const SHOP_SPOT = { lx: -3.4, lz: 5.45 };
 export const SPOT_Y = 0.3;          // the pavement's top (PAVE_H in public/js/roads.js)
 export const HIGHEST_N = 3;         // the highest logo blocks the city lists (Robin, 2026-12-18)
 export const MOST_N = 3;            // and the shops with the most on the lots (Robin, 2026-12-19)
+export const STANDINGS_N = 10;      // the weekly challenge's standings (lib/challenge.mjs)
+const WINNERS_KEPT = 52, WINNERS_SENT = 8;
 export const RESTOCK_MS = 10 * 60e3;
 const RESTOCK_EVERY_MS = 15e3;
 export const isLogo = (c) => typeof c === 'string' && /^@[a-z0-9][a-z0-9-]{0,79}$/.test(c);
@@ -119,6 +122,10 @@ export function createBuilding({ dir = '', now = () => Date.now(), log = console
   // city's plot index is read, blocks: its one cell, due: when it puts out
   // another (ms) or null }
   const shops = new Map();
+  // the weekly challenge: when the week being played began (ms), and the
+  // weeks that are over, newest first: {starts, ends, winner, top}
+  let week = null;
+  let winners = [];
   const shopName = (slug) => shops.get(slug)?.name || slug;
   // what a block is called: "red", "Sleepzly logo"; with its article
   const nameOf = (c) => (isLogo(c) ? `${shopName(shopOf(c))} logo` : COLOUR_NAMES[c] || 'odd');
@@ -151,6 +158,8 @@ export function createBuilding({ dir = '', now = () => Date.now(), log = console
         shops.set(slug, { slug, name: sh.name || slug, place: null, blocks,
           due: Number.isFinite(sh.due) ? sh.due : blocks.size ? null : now() + RESTOCK_MS });
       }
+      if (Number.isFinite(s.challenge?.week)) week = s.challenge.week;
+      if (Array.isArray(s.challenge?.winners)) winners = s.challenge.winners.filter((w) => w?.starts && w?.ends);
       return true;
     } catch (e) {
       if (e.code !== 'ENOENT') log(`building state not read: ${e.message}`);
@@ -166,6 +175,7 @@ export function createBuilding({ dir = '', now = () => Date.now(), log = console
         lots: Object.fromEntries([...lots].map(([n, l]) => [n, { blocks: Object.fromEntries(l.blocks), since: Object.fromEntries(l.since) }])),
         piles: Object.fromEntries([...piles].map(([id, p]) => [id, { blocks: Object.fromEntries(p.blocks) }])),
         shops: Object.fromEntries([...shops].map(([slug, sh]) => [slug, { name: sh.name, blocks: Object.fromEntries(sh.blocks), due: sh.due }])),
+        challenge: { week, winners },
       };
       try {
         mkdirSync(dir, { recursive: true });
@@ -268,6 +278,7 @@ export function createBuilding({ dir = '', now = () => Date.now(), log = console
   // that came or went.
   const samePlace = (a, b) => !!a && !!b && a.x === b.x && a.z === b.z && a.yaw === b.yaw;
   function setPlaces(manifestLots) {
+    roll();
     let moved = false;
     const changes = [];
     for (const { n, plot } of LOTS) {
@@ -355,6 +366,7 @@ export function createBuilding({ dir = '', now = () => Date.now(), log = console
     return { id: me.id, ...(me.tag?.name ? { name: me.tag.name } : {}), ...(me.tag?.site ? { site: me.tag.site } : {}) };
   }
   function check(me, msg) {
+    roll();
     if (!me || me.observe) return { why: 'a camera has no hands' };
     if (!me.placed) return { why: 'not in the city yet' };
     const s = spot(msg?.at);
@@ -490,13 +502,16 @@ export function createBuilding({ dir = '', now = () => Date.now(), log = console
   // each shop once, at its highest block, highest first; at the same
   // height, the one put there first. y is the layer, 0 on the ground; `m`
   // is the height of its top in metres.
-  function highest(n = HIGHEST_N) {
+  function highest(n = HIGHEST_N) { return tallest(n); }
+  // `from` and `to` (ms) keep only the blocks put where they are in between.
+  function tallest(n, from = -Infinity, to = Infinity) {
     const best = new Map();
     for (const lot of lots.values()) {
       for (const [k, c] of lot.blocks) {
         if (!isLogo(c)) continue;
         const [x, y, z] = unkey(k);
         const since = lot.since.get(k) ?? 0;
+        if (since < from || since >= to) continue;
         const slug = shopOf(c);
         const b = best.get(slug);
         if (!b || y > b.y || (y === b.y && since < b.since)) best.set(slug, { slug, lot: lot.n, x, y, z, since });
@@ -534,6 +549,31 @@ export function createBuilding({ dir = '', now = () => Date.now(), log = console
         since: b.since ? new Date(b.since).toISOString() : null }));
   }
 
+  // The weekly challenge (lib/challenge.mjs). When a week is over, who won it
+  // is settled before anything else moves: every take, put and look calls this
+  // first. The server sleeps while the city is empty, and nothing moves then
+  // either, so a week that ended in its sleep is settled just as exactly when
+  // it wakes; so is each of several.
+  function roll() {
+    const { from } = weekOf(now());
+    if (week === null) { week = from; save(); return; }
+    while (week < from) {
+      const { from: starts, to: ends } = weekOf(week);
+      const top = tallest(HIGHEST_N, starts, ends);
+      const over = { starts: iso(starts), ends: iso(ends), winner: top[0] || null, top };
+      week = ends;
+      winners = [over, ...winners].slice(0, WINNERS_KEPT);
+      keep({ at: iso(now()), act: 'week', ...over });
+      save();
+    }
+  }
+  function challenge() {
+    roll();
+    const { from, to } = weekOf(week);
+    return { starts: iso(from), ends: iso(to), standings: tallest(STANDINGS_N, from, to),
+      winners: winners.slice(0, WINNERS_SENT).map(({ starts, ends, winner }) => ({ starts, ends, winner })) };
+  }
+
   // Everything as it stands, for a page arriving in the city and for the
   // read-only HTTP view.
   function snapshot() {
@@ -547,11 +587,12 @@ export function createBuilding({ dir = '', now = () => Date.now(), log = console
         blocks: [...sh.blocks].map(([k, c]) => [...unkey(k), c]), restock_at: sh.due ? new Date(sh.due).toISOString() : null })),
       highest: highest(),
       most: most(),
+      challenge: challenge(),
     };
   }
 
   return {
-    setPlaces, take, put, letGo, snapshot, refill, restock, highest, most,
+    setPlaces, take, put, letGo, snapshot, refill, restock, highest, most, challenge,
     onRefill: (fn) => { onRefill = fn; },
     flush() { if (dirty) write(); },
     stop() { clearInterval(refilling); clearInterval(restocking); clearTimeout(dirty); },

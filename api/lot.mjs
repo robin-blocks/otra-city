@@ -20,6 +20,7 @@
 // (`live: false`) and shows what the city store last held for the lot.
 import { cityStore } from '../lib/city-store.mjs';
 import { LOTS, COLOURS, W, H, D, BLOCK_M, unkey, streetView, handView, loadLot, lotPlaces, liveLots } from '../lib/shared-lot.mjs';
+import { challengeView } from '../lib/challenge.mjs';
 import { readFileSync } from 'node:fs';
 
 const MANIFEST = () => JSON.parse(readFileSync(new URL('../public/plots/index.json', import.meta.url), 'utf8'));
@@ -116,6 +117,7 @@ export default async function handler(req, res, { store = cityStore(), manifest 
         lots: out,
         // each shop once, highest first: y is the layer (0 on the ground), m the height of its top
         highest_logo_blocks: live?.highest ?? null,
+        weekly_challenge: challengeView(live?.challenge, manifest || MANIFEST(), now),
         // each shop once, most first: count on the lots now, and which lots
         most_logo_blocks: live?.most ?? null,
         ...RULES,

@@ -10,7 +10,7 @@ WORKDIR /app
 COPY server/package.json ./server/package.json
 RUN cd server && npm install --omit=dev --no-audit --no-fund
 
-COPY lib/site-key.mjs lib/submitter-host.mjs lib/shared-lot.mjs lib/record.mjs ./lib/
+COPY lib/site-key.mjs lib/submitter-host.mjs lib/shared-lot.mjs lib/record.mjs lib/challenge.mjs ./lib/
 COPY server/presence.mjs server/blocks.mjs server/record.mjs ./server/
 
 ENV PORT=8787

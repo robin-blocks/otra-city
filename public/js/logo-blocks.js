@@ -141,6 +141,29 @@ export function highestLinks(list, lots = []) {
     return [`${i ? ' · ' : ''}${i + 1} `, a, ` ${+(h.m ?? (h.y + 1) / 2).toFixed(1)} m`];
   });
 }
+// The weekly building challenge (lib/challenge.mjs, scored by the presence
+// server) as elements: last week's winner, who leads, and when it ends, with
+// the shops and the challenge's page linked. `m` is that server's `challenge`.
+export function challengeLinks(m, lots = []) {
+  const link = (h) => {
+    const shop = lots.find((l) => l.slug === h?.slug);
+    if (!shop) return null;
+    const a = document.createElement('a');
+    a.href = `/lot/${shop.lot}`;
+    a.textContent = shop.name;
+    return a;
+  };
+  const how = document.createElement('a');
+  how.href = '/challenge';
+  how.textContent = 'how to take part';
+  const ends = new Date(m.ends).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const top = m.standings.find((h) => lots.some((l) => l.slug === h.slug));
+  const lead = link(top);
+  const won = link(m.winners?.find((w) => w.ends === m.starts)?.winner);
+  return [...(won ? ['★ ', won, ' won last week · '] : []),
+    ...(lead ? [lead, ` leads at ${+top.m.toFixed(1)} m`] : ['put up the highest logo block']),
+    `, ends ${ends} 00:00 UTC · `, how];
+}
 export const highestTitle = (list) => (Array.isArray(list) ? list : [])
   .map((h, i) => `${i + 1}. ${h.name || h.slug}: layer ${h.y + 1} of ${LOT_GRID.h} on Shared Lot ${h.lot}`).join('\n');
 

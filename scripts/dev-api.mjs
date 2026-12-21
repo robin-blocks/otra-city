@@ -23,6 +23,8 @@ createServer((req, res) => {
   if (url.pathname.startsWith('/api/pages')) return pages(req, res);
   // pending listings: run with PENDING_DIR=<dir> to have somewhere to hold them
   if (url.pathname === '/api/pending') return pending(req, res);
+  if (url.pathname === '/challenge') { req.url = '/api/pages?page=challenge'; return pages(req, res); }
+  if (url.pathname === '/api/challenge') { req.url = '/api/pages?page=challenge-data'; return pages(req, res); }
   if (['/meetup', '/meetup.ics', '/api/events'].includes(url.pathname)) {
     req.url = '/api/pages?page=' + url.pathname.split('/').pop().replace('.', '-');
     return pages(req, res);
