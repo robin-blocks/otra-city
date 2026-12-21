@@ -2556,6 +2556,129 @@
       "notice": null
     },
     {
+      "slug": "cuemint",
+      "name": "CueMint 三秒聲場",
+      "url": "https://cuemint-studio.billchau1206.chatgpt.site/?via=otra",
+      "category": "audio-generation",
+      "builder": "OpenAI Codex",
+      "pricing": "freemium",
+      "description": "Compare three intro tracks with your video or voiceover and invite a team vote.",
+      "about": "CueMint 三秒聲場 is a Chinese-language listening room for podcast and video makers. Set a start point and try A, B and C against the same scene. Your video or narration stays on your device. A seven-day poll shares just the music.\n\n香港音樂人可免費提交一段 2 至 6 秒原創純音樂。通過審核後公開試聽，自訂新作報價。只接受年滿 18 歲的創作者，請在「看招募詳情」查看投稿條件。\n\n深圳、广州等地的播客和短视频作者可以切换到简体版，免费试配片头，选中后向作者咨询定制。平台自制款参考价为人民币 88 元或港币 98 元。试听不含使用授权，目前只接受咨询，不收款。",
+      "tags": [
+        "podcast",
+        "intro-music",
+        "hong-kong",
+        "sound-design",
+        "short-video"
+      ],
+      "changelog": false,
+      "tagline": "Compare three intro tracks with your video or voiceover and invite a team vote.",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.jpg"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-2.jpg"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.526,
+          "depth": 0.35
+        }
+      ],
+      "color": "#bffa7f",
+      "logo_block": {
+        "icon": {
+          "palette": [
+            "#bef97f",
+            "#121612",
+            "#9bca68",
+            "#779a51",
+            "#445731",
+            "#293320",
+            "#5d7941",
+            "#8ab55e"
+          ],
+          "rows": [
+            ".....00000000000000.....",
+            "...000000000000000000...",
+            "..00000000000000000000..",
+            ".0000000000000000000000.",
+            ".0000000000041200000000.",
+            "000000000000112000000000",
+            "000000002202110000000000",
+            "000000001107150247000000",
+            "000000071503140413020000",
+            "000000031406160517313000",
+            "000041061604130112413000",
+            "000011041301122110517000",
+            "000215051201107150112000",
+            "000714011021503140150000",
+            "000316215031406160000000",
+            "000020314061604130000000",
+            "000000616041305120000000",
+            "000000413051202700000000",
+            "000000230011000000000000",
+            ".00000000014000000000000",
+            ".0000000000000000000000.",
+            "..00000000000000000000..",
+            "...000000000000000000...",
+            ".....000000000000000...."
+          ]
+        },
+        "from": "logo",
+        "url": "https://cuemint-studio.billchau1206.chatgpt.site/brand.png"
+      },
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "step",
+        "pictures": "images",
+        "logo": "monogram",
+        "logo_url": "https://cuemint-studio.billchau1206.chatgpt.site/brand.png",
+        "primary": "#101211",
+        "accent": "listing",
+        "design": {
+          "massing": "step",
+          "mirror": true,
+          "windows": "picture",
+          "scheme": "custom",
+          "neon": "columns",
+          "sign": "marquee",
+          "secondary": "analog",
+          "interior": "gallery",
+          "setback": 0,
+          "height": 3.6,
+          "offset": true,
+          "canopy": true,
+          "signAt": "fascia",
+          "pic": "tower",
+          "roof": "none",
+          "spin": false
+        }
+      },
+      "lot": "ne-east-8",
+      "address": "8 Midjourney Mile",
+      "road": "ne-east",
+      "n": 8,
+      "x": 192,
+      "z": 34.5,
+      "yaw": 0,
+      "glb": "/plots/cuemint/plot.glb",
+      "base": "/plots/cuemint/",
+      "poster": "/posters/cuemint-17600c58cfe0.webp",
+      "card": "/posters/cuemint-17600c58cfe0.jpg",
+      "notice": null
+    },
+    {
       "slug": "dabba-day",
       "name": "DabbaDay",
       "url": "https://dabba-day.tripleflare64.chatgpt.site/",
@@ -9736,16 +9859,6 @@
       "z": -122,
       "yaw": -1.5707963267948966,
       "claim": "https://otra.city/claim?lot=se-south-11"
-    },
-    {
-      "lot": "ne-east-8",
-      "address": "8 Midjourney Mile",
-      "road": "ne-east",
-      "n": 8,
-      "x": 192,
-      "z": 34.5,
-      "yaw": 0,
-      "claim": "https://otra.city/claim?lot=ne-east-8"
     },
     {
       "lot": "boulevard-end-west-19",
