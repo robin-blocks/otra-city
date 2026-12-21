@@ -55,6 +55,41 @@ async function fetchLots(timeoutMs) {
   } catch { return []; }
 }
 
+// One shared strip of spinner frames for all waiting shops. Changing the UV
+// offset advances the animation without repainting or uploading a new canvas.
+const FRAMES = 12;
+function respawnMaterial() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 320;
+  canvas.height = 80 * FRAMES;
+  const ctx = canvas.getContext('2d');
+  ctx.font = 'bold 34px system-ui, sans-serif';
+  ctx.textBaseline = 'middle';
+  for (let frame = 0; frame < FRAMES; frame++) {
+    ctx.fillStyle = '#100d24';
+    ctx.strokeStyle = '#49dcec';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(3, 5, 314, 70, 24);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#f2f6ff';
+    ctx.fillText('Respawning', 77, 40, 220);
+    for (let i = 0; i < FRAMES; i++) {
+      const a = (frame - i) * 2 * Math.PI / FRAMES;
+      ctx.fillStyle = `rgba(73, 220, 236, ${1 - i / FRAMES})`;
+      ctx.beginPath();
+      ctx.arc(42 + 19 * Math.cos(a), 40 + 19 * Math.sin(a), 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.translate(0, 80);
+  }
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.repeat.y = 1 / FRAMES;
+  return new THREE.SpriteMaterial({ map, depthWrite: false, toneMapped: false });
+}
+
 export function createSharedLots(scene, { live = null, logos = null } = {}) {
   const group = new THREE.Group();
   group.name = 'shared_lots';
@@ -111,15 +146,30 @@ export function createSharedLots(scene, { live = null, logos = null } = {}) {
   let changed = null;     // the page's: new colliders after a change
   let heardLive = false;  // once the presence server has spoken, the API is not asked
 
+  const waiting = new THREE.Group();
+  waiting.name = 'logo_respawns';
+  group.add(waiting);
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let badgeMaterial;
+  function updateRespawns(camera, time) {
+    if (!waiting.children.length) return;
+    for (const badge of waiting.children) {
+      badge.visible = badge.position.distanceToSquared(camera.position) < 100;
+    }
+    const frame = reducedMotion.matches ? 0 : Math.floor(time * FRAMES) % FRAMES;
+    badgeMaterial.map.offset.y = (FRAMES - 1 - frame) / FRAMES;
+  }
+
   let topLayer = -1;
   let celebrate = null;
   function build(record = null) {
-    const sig = JSON.stringify([...things].map(([k, t]) => [k, t.place, [...t.blocks]]));
+    const sig = JSON.stringify([...things].map(([k, t]) => [k, t.place, t.respawning, [...t.blocks]]));
     if (sig === signature) return false;
     signature = sig;
     for (const m of meshes) { group.remove(m); m.dispose(); if (m.userData.ownGeometry) m.geometry.dispose(); }
     meshes = [];
     colliders.length = 0;
+    waiting.clear();
     topLayer = -1;
     const plain = [];
     const lit = [];
@@ -143,6 +193,15 @@ export function createSharedLots(scene, { live = null, logos = null } = {}) {
           }
         }
         (isLogo(c) ? logo : c === 'Y' ? lit : plain).push({ matrix, c, cell: { at: t.at, x, y, z, c } });
+      }
+      if (t.respawning && !t.blocks.size) {
+        badgeMaterial ??= respawnMaterial();
+        const badge = new THREE.Sprite(badgeMaterial);
+        badge.position.copy(lot.position);
+        badge.position.y += BLOCK / 2;
+        badge.scale.set(0.88, 0.22, 1);
+        badge.raycast = () => {}; // the empty spot can still take its logo back
+        waiting.add(badge);
       }
       if (t.kind === 'shop') spots.push({ matrix: lot.matrix.clone(), slug: t.at.shop });
     }
@@ -207,7 +266,7 @@ export function createSharedLots(scene, { live = null, logos = null } = {}) {
     for (const sh of snapshot.shops || []) {
       if (sh.x == null || sh.z == null) continue;
       const at = { shop: sh.slug };
-      things.set(id(at), { kind: 'shop', at, name: sh.name, restockAt: sh.restock_at || null,
+      things.set(id(at), { kind: 'shop', at, name: sh.name, restockAt: sh.restock_at || null, respawning: !!sh.restock_at,
         place: { x: sh.x, z: sh.z, yaw: sh.yaw || 0 }, blocks: new Map(sh.blocks.map(([x, y, z, c]) => [`${x},${y},${z}`, c])) });
     }
     heard(snapshot);
@@ -230,6 +289,15 @@ export function createSharedLots(scene, { live = null, logos = null } = {}) {
       if (!t) continue;
       const k = `${ch.x},${ch.y},${ch.z}`;
       if (ch.c) t.blocks.set(k, ch.c); else t.blocks.delete(k);
+      // Live deltas omit restock_at. A lot placement starts the wait if the
+      // shop is empty. Only a return or server refill ends it.
+      if (t.kind === 'lot' && isLogo(ch.c)) {
+        const shop = things.get(id({ shop: slugOf(ch.c) }));
+        if (shop && !shop.blocks.size) shop.respawning = true;
+      } else if (t.kind === 'shop' && ch.c) {
+        t.respawning = false;
+        t.restockAt = null;
+      }
     }
     if (build(record)) changed?.(colliders);
   }
@@ -260,6 +328,7 @@ export function createSharedLots(scene, { live = null, logos = null } = {}) {
     // Subscribe after initial snapshots and queued changes have been applied.
     onRecord(fn) { celebrate = fn; },
     ready,
+    updateRespawns,
     set,
     apply,
     // The highest logo blocks on the lots, each shop once: [{slug, name, lot,

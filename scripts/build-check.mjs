@@ -530,6 +530,42 @@ try {
   check('confetti starts on the rotated block, animates and clears',
     records.animated && records.origin?.every((v, i) => Math.abs(v - [14.75, 2.25, 24.75][i]) < 0.001));
 
+  const respawns = await call(async () => {
+    const { createSharedLots } = await import('/js/shared-lot.js');
+    const lots = createSharedLots(new window.__city.scene.constructor());
+    const badges = lots.group.getObjectByName('logo_respawns').children;
+    const shop = { shop: 'test' }, lot = { lot: 1 };
+    const snapshot = restock_at => lots.set({ lots: [{ n: 1, place: { x: 10, z: 10 }, blocks: [] }],
+      shops: [{ slug: 'test', x: 2, z: 3, blocks: [], restock_at }] });
+    const change = (at, c) => lots.apply([{ at, x: 0, y: 0, z: 0, c }]);
+    snapshot(null);
+    const counts = [badges.length];
+    snapshot(new Date(Date.now() + 60000).toISOString());
+    counts.push(badges.length);
+    const badge = badges[0];
+    const camera = { position: badge.position.clone() };
+    lots.updateRespawns(camera, 0);
+    const offset = badge.material.map.offset.y;
+    lots.updateRespawns(camera, 0.5);
+    const animation = (offset === badge.material.map.offset.y) === matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const near = badge.visible && badge.position.x === 2 && badge.position.z === 3 && !lots.colliders.includes(badge);
+    camera.position.z += 20;
+    lots.updateRespawns(camera, 1);
+    change(shop, '@test');
+    counts.push(badges.length);
+    change(shop, null);
+    counts.push(badges.length);
+    change(lot, '@test');
+    counts.push(badges.length);
+    change(lot, null);
+    counts.push(badges.length);
+    change(shop, '@test');
+    counts.push(badges.length);
+    return { counts, animation, near, far: badge.visible };
+  });
+  check('only shops waiting for a respawn show a nearby loading badge until restock or return',
+    respawns.counts.join() === '0,1,0,0,1,1,0' && respawns.animation && respawns.near && !respawns.far, JSON.stringify(respawns));
+
   // pick up from pile 1, from in front of it
   await place(PILE1.x, PILE1.z - 2.4, 0);
   const face = cellCentre('pile', PILE1, 1, 0, 0);
