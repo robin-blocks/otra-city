@@ -1,0 +1,60 @@
+name: GA4 backfill — plots GA4 missed
+# Sends GA4 a backdated `plot_added` event for every plot added to main in a
+# window when no event went out: before GA4_API_SECRET existed, or while it was
+# broken. Each event carries its own merge time, so the chart shows the right
+# day. GA4 backdates at most 72 hours, so the script moves --since up to 71
+# hours ago and says so; anything older stays in git only
+# (docs/telemetry.md#new-plots-a-day-in-google-analytics).
+#
+# `until` MUST be when sending started working (for the first run, when the
+# secret was set: 2026-12-21T19:28:15Z), or plots after it are counted twice.
+# Dry by default: the first run lists what would be sent.
+#
+#   gh workflow run ga-backfill.yml -f since=2026-12-19T00:00:00Z -f until=2026-12-21T19:28:15Z
+#   gh workflow run ga-backfill.yml -f since=... -f until=... -f dry=false
+on:
+  workflow_dispatch:
+    inputs:
+      since:
+        description: 'first merge time to send (ISO, UTC); moved up to 71 h ago if older'
+        required: true
+      until:
+        description: 'when sending started working (ISO, UTC); merges from then on are not sent'
+        required: true
+      dry:
+        description: 'list only, send nothing'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ga-backfill
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # whole history, no file contents: git log needs the commits and trees,
+      # and the few plot.json blobs it reads are fetched on demand
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - name: backfill
+        env:
+          GA4_API_SECRET: '${{ secrets.GA4_API_SECRET }}'
+          SINCE: '${{ inputs.since }}'
+          UNTIL: '${{ inputs.until }}'
+          DRY: '${{ inputs.dry }}'
+        run: |
+          set -o pipefail   # a failed backfill must not read green through tee
+          node scripts/ga-plot-added.mjs --backfill --since "$SINCE" --until "$UNTIL" \
+            $([ "$DRY" = "true" ] && echo --dry) | tee "$RUNNER_TEMP/backfill.txt"
+          { echo '### GA4 backfill'; echo '```'; cat "$RUNNER_TEMP/backfill.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

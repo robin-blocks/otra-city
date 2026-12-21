@@ -7,6 +7,15 @@
 //       [--dry]        print the events, send nothing
 //       [--validate]   send them to GA's validation endpoint instead (records nothing)
 //
+//   node scripts/ga-plot-added.mjs --backfill --since <iso> --until <iso> [--dry|--validate]
+//       every plot whose plot.json was added on main (HEAD) in that window, each
+//       sent with its own merge time, so the days GA4 missed still chart. Run by
+//       hand from .github/workflows/ga-backfill.yml, for a stretch when no event
+//       went out (before the secret existed, or while it was broken). GA4 would
+//       re-date anything older than 72 hours to 72 hours ago (the wrong day), so
+//       --since is moved up to 71 hours ago if it is older, and says so. --until must be when sending started working, or
+//       those plots are counted twice. A backfill that cannot send fails loudly.
+//
 // validate-plots.yml runs it at the two places a plot can reach main:
 //   - the bot's auto-merge, after the PR reads MERGED (--via auto-merge). A
 //     merge made with GITHUB_TOKEN starts no push run, so this is the only
@@ -90,6 +99,91 @@ export function plotsAddedBetween(from, to) {
   });
 }
 
+// `git log --name-only --diff-filter=A --format=@@%H %ct` → one entry per
+// plot.json added, with its commit's committer time (the merge, for a squash)
+export function parseAddLog(text) {
+  const out = [];
+  let sha = null;
+  let atMs = null;
+  for (const raw of String(text).split('\n')) {
+    const line = raw.trim();
+    const head = /^@@([0-9a-f]{40}) (\d+)$/.exec(line);
+    if (head) { sha = head[1]; atMs = Number(head[2]) * 1000; continue; }
+    const m = PLOT_JSON.exec(line);
+    if (m && sha) out.push({ sha, atMs, slug: m[1] });
+  }
+  return out.sort((a, b) => a.atMs - b.atMs || a.slug.localeCompare(b.slug));
+}
+
+// GA4 backdates at most 72 hours. An older event is not refused: by default it
+// is re-dated to exactly 72 hours ago, which puts it on the wrong day. So a
+// backfill sends nothing older than 71 hours (an hour of margin) instead.
+export const MAX_AGE_MS = 71 * 3600 * 1000;
+
+// The window a backfill may send: --since is pulled up to GA4's limit, and a
+// window that is empty or reaches into the future is refused.
+export function backfillWindow(since, until, nowMs = Date.now()) {
+  const sinceMs = Date.parse(since);
+  const untilMs = Date.parse(until);
+  if (!Number.isFinite(sinceMs) || !Number.isFinite(untilMs)) throw new Error('--since and --until must be ISO times');
+  if (untilMs > nowMs) throw new Error('--until is in the future');
+  const floor = nowMs - MAX_AGE_MS;
+  const from = Math.max(sinceMs, floor);
+  if (from >= untilMs) throw new Error(`nothing left to send: GA4 takes nothing before ${new Date(floor).toISOString()}`);
+  return { sinceMs: from, untilMs, clamped: from > sinceMs };
+}
+
+export function plotsAddedOnMain(sinceMs, untilMs) {
+  const log = git('log', 'HEAD', `--since=${Math.floor(sinceMs / 1000)}`, `--until=${Math.floor(untilMs / 1000)}`,
+    '--diff-filter=A', '--name-only', '--format=@@%H %ct', '--', 'public/plots');
+  return parseAddLog(log).filter((a) => a.atMs >= sinceMs && a.atMs < untilMs).map((a) => {
+    let plot = null;
+    try { plot = JSON.parse(git('show', `${a.sha}:public/plots/${a.slug}/plot.json`)); } catch { /* (none) */ }
+    return { ...a, plot };
+  });
+}
+
+// One request per plot: the request-level timestamp_micros is what places an
+// event on the day it happened.
+export function backfillPayload(event, atMs) {
+  return { client_id: CLIENT_ID, non_personalized_ads: true, timestamp_micros: atMs * 1000, events: [event] };
+}
+
+async function backfill(argv, env) {
+  const dry = argv.includes('--dry');
+  const validate = argv.includes('--validate');
+  const { sinceMs, untilMs, clamped } = backfillWindow(arg(argv, '--since'), arg(argv, '--until'));
+  const iso = (ms) => new Date(ms).toISOString();
+  if (clamped) console.log(`ga-plot-added: --since moved up to ${iso(sinceMs)}, GA4's 72-hour limit; anything earlier stays in git only`);
+  const added = plotsAddedOnMain(sinceMs, untilMs);
+  console.log(`ga-plot-added: backfill ${iso(sinceMs)} .. ${iso(untilMs)}: ${added.length} new plot(s)`);
+  const perDay = {};
+  for (const a of added) {
+    perDay[iso(a.atMs).slice(0, 10)] = (perDay[iso(a.atMs).slice(0, 10)] || 0) + 1;
+    console.log(`ga-plot-added:   ${iso(a.atMs)}  ${a.slug}  (${a.plot?.category ?? '(none)'})`);
+  }
+  for (const [day, n] of Object.entries(perDay)) console.log(`ga-plot-added:   ${day}: ${n}`);
+  if (!added.length || dry) {
+    if (dry) console.log('ga-plot-added: --dry, nothing sent');
+    return added.length;
+  }
+  const secret = env.GA4_API_SECRET || (validate ? 'validation-only' : '');
+  if (!secret) throw new Error('GA4_API_SECRET is not set; nothing was sent');
+  let sent = 0;
+  for (const a of added) {
+    const body = backfillPayload(plotEvent(a.slug, a.plot, 'backfill'), a.atMs);
+    const r = await send(body, { secret, validate });
+    if (validate) {
+      if (r.body?.validationMessages?.length) throw new Error(`GA4 rejected ${a.slug}: ${JSON.stringify(r.body.validationMessages)}`);
+    } else if (r.status >= 300) {
+      throw new Error(`GA4 answered ${r.status} for ${a.slug}, after ${sent} sent`);
+    }
+    sent += 1;
+  }
+  console.log(`ga-plot-added: ${validate ? 'validated' : 'sent'} ${sent} backdated plot_added event(s) to ${MEASUREMENT_ID}`);
+  return sent;
+}
+
 export async function send(body, { secret, validate = false, fetchImpl = fetch } = {}) {
   const host = 'https://www.google-analytics.com';
   const url = `${host}/${validate ? 'debug/mp' : 'mp'}/collect?measurement_id=${encodeURIComponent(MEASUREMENT_ID)}` +
@@ -112,6 +206,7 @@ function arg(argv, name) {
 }
 
 export async function main(argv = process.argv.slice(2), env = process.env) {
+  if (argv.includes('--backfill')) return backfill(argv, env);
   const from = arg(argv, '--from');
   const to = arg(argv, '--to') || 'HEAD';
   const via = arg(argv, '--via') || 'unknown';
@@ -148,7 +243,11 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
+  // From CI after a merge it never fails (counting must not fail a merge); a
+  // backfill is run by hand, so it fails red when it could not do its job.
+  const backfilling = process.argv.includes('--backfill');
   main().catch((e) => {
-    console.log(`::warning::ga-plot-added failed: ${e.message}`);
-  }).finally(() => process.exit(0));
+    console.log(`::${backfilling ? 'error' : 'warning'}::ga-plot-added failed: ${e.message}`);
+    if (backfilling) process.exitCode = 1;
+  }).finally(() => process.exit(process.exitCode ?? 0));
 }

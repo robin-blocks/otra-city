@@ -220,8 +220,9 @@ A separate, much smaller thing, and the one record in this document that
 does go to an analytics product (the pages' own Google Analytics tag is
 another matter, [/about](https://otra.city/about)): when a **new** plot
 reaches main, CI sends the site's GA4 property (`G-ZTVR4HWLHL`) one
-`plot_added` event through the Measurement Protocol, with `plot_slug`, `plot_category`, `plot_type` and `landed_via`
-(`auto-merge` or `push`). Everything in it is public in the repo by then,
+`plot_added` event through the Measurement Protocol, with `plot_slug`,
+`plot_category`, `plot_type` and `landed_via` (`auto-merge`, `push`, or
+`backfill`, below). Everything in it is public in the repo by then,
 nothing about the submitter's request goes with it, and `/claim#safety` says
 so. A resubmission of a slug already on main is not new and is not counted.
 
@@ -240,13 +241,34 @@ they never show as a visitor, an active user or a session.
 secret: GA4 → Admin → Data streams → the otra.city stream → Measurement
 Protocol API secrets → Create, then `gh secret set GA4_API_SECRET`. Without it
 the step prints the events it would have sent, with a notice, and sends
-nothing. It never fails a merge either way.
+nothing. It never fails a merge either way. The secret was set on
+2026-12-21 at 19:28:15 UTC; every new plot before that was missed until the
+backfill below.
 
 Reading it: GA4 → Reports → Engagement → Events → `plot_added` is the count by
 day. To see which plots, register `plot_slug` and `plot_category` as
 event-scoped custom dimensions (Admin → Custom definitions); a dimension
-only applies to events that arrive after it is registered. GA4 accepts nothing
-older than 72 hours, so days before the secret was set exist only in git:
+only applies to events that arrive after it is registered.
+
+### Filling in days GA4 missed
+
+When no event went out for a while — before the secret existed, or while it
+was broken — `.github/workflows/ga-backfill.yml` sends a backdated
+`plot_added` (with `landed_via: backfill`) for every plot.json added to main
+in a window, each with its own merge time, so it charts on the right day. It
+is dispatched by hand and is dry unless told otherwise:
+
+```
+gh workflow run ga-backfill.yml -f since=2026-12-19T00:00:00Z -f until=2026-12-21T19:28:15Z
+gh workflow run ga-backfill.yml -f since=2026-12-19T00:00:00Z -f until=2026-12-21T19:28:15Z -f dry=false
+```
+
+`until` is the moment sending started working again, so nothing is counted
+twice. **GA4 backdates at most 72 hours**, and an older event is not refused
+but re-dated to exactly 72 hours ago — the wrong day — so the script moves
+`since` up to 71 hours ago and says so. GA's validation endpoint does not
+check the age, so that cap is the only guard. Anything older exists only in
+git:
 
 ```
 git log --diff-filter=A --format=%cd --date=short -- 'public/plots/*/plot.json' | sort | uniq -c
