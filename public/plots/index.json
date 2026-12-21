@@ -1839,6 +1839,85 @@
       "notice": null
     },
     {
+      "slug": "cartsill",
+      "name": "CartSill",
+      "url": "https://cartsill.boldnutmeg65.chatgpt.site/",
+      "category": "productivity",
+      "builder": "OpenAI Codex",
+      "pricing": "freemium",
+      "tags": [
+        "ecommerce",
+        "shipping",
+        "calculator",
+        "shopify",
+        "csv"
+      ],
+      "description": "A browser calculator that compares free shipping thresholds against past orders and estimates the additional orders needed to break even.",
+      "about": "Try the fictional sample or import a CSV with merchandise subtotals and shipping paid. CartSill processes the rows in the browser. Adjust margin, delivery cost and the share of shoppers who add items. Export results for free without signing up. A separate offline agency edition adds branded reports and sensitivity tables.",
+      "tagline": "A browser calculator that compares free shipping thresholds against past…",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.27,
+          "depth": 0.35
+        }
+      ],
+      "color": "#ff812f",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "upper",
+        "pictures": "images",
+        "logo": "monogram",
+        "primary": "#204fd7",
+        "accent": "listing",
+        "design": {
+          "massing": "upper",
+          "mirror": false,
+          "windows": "pair",
+          "scheme": "custom",
+          "neon": "columns",
+          "sign": "night",
+          "secondary": "analog",
+          "interior": "lounge",
+          "setback": 0,
+          "height": 3.5,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "icon",
+          "spin": false
+        }
+      },
+      "lot": "boulevard-end-west-14",
+      "address": "14 ChatGPT Pro Parade",
+      "road": "boulevard-end-west",
+      "n": 14,
+      "x": -160,
+      "z": 11.5,
+      "yaw": 3.141592653589793,
+      "glb": "/plots/cartsill/plot.glb",
+      "base": "/plots/cartsill/",
+      "poster": "/posters/cartsill-44ba68db99f9.webp",
+      "card": "/posters/cartsill-44ba68db99f9.jpg",
+      "notice": null
+    },
+    {
       "category": "productivity",
       "url": "https://printfold-size-check.khw0881.chatgpt.site/lunch",
       "name": "Catering Cost Calculator",
@@ -9381,16 +9460,6 @@
       "z": -86,
       "yaw": 1.5707963267948966,
       "claim": "https://otra.city/claim?lot=se-south-6"
-    },
-    {
-      "lot": "boulevard-end-west-14",
-      "address": "14 ChatGPT Pro Parade",
-      "road": "boulevard-end-west",
-      "n": 14,
-      "x": -160,
-      "z": 11.5,
-      "yaw": 3.141592653589793,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-14"
     },
     {
       "lot": "se-south-8",

@@ -17,6 +17,7 @@
     "bidspruce": "central-plaza-5",
     "bulin47ai": "east-1",
     "canonical-x402-routes": "boulevard-end-south-8",
+    "cartsill": "boulevard-end-west-14",
     "catering-cost-calculator": "south-3",
     "city-hall": "boulevard-8",
     "clipscript": "boulevard-end-south-11",
@@ -301,6 +302,11 @@
       "x": -160,
       "z": -11.5,
       "yaw": 0
+    },
+    "boulevard-end-west-14": {
+      "x": -160,
+      "z": 11.5,
+      "yaw": 3.141592653589793
     },
     "boulevard-end-west-2": {
       "x": -88,

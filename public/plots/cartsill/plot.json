@@ -1,0 +1,67 @@
+{
+  "slug": "cartsill",
+  "name": "CartSill",
+  "url": "https://cartsill.boldnutmeg65.chatgpt.site/",
+  "category": "productivity",
+  "builder": "OpenAI Codex",
+  "pricing": "freemium",
+  "tags": [
+    "ecommerce",
+    "shipping",
+    "calculator",
+    "shopify",
+    "csv"
+  ],
+  "description": "A browser calculator that compares free shipping thresholds against past orders and estimates the additional orders needed to break even.",
+  "about": "Try the fictional sample or import a CSV with merchandise subtotals and shipping paid. CartSill processes the rows in the browser. Adjust margin, delivery cost and the share of shoppers who add items. Export results for free without signing up. A separate offline agency edition adds branded reports and sensitivity tables.",
+  "tagline": "A browser calculator that compares free shipping thresholds against past…",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 2.27,
+      "depth": 0.35
+    }
+  ],
+  "color": "#ff812f",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "upper",
+    "pictures": "images",
+    "logo": "monogram",
+    "primary": "#204fd7",
+    "accent": "listing",
+    "design": {
+      "massing": "upper",
+      "mirror": false,
+      "windows": "pair",
+      "scheme": "custom",
+      "neon": "columns",
+      "sign": "night",
+      "secondary": "analog",
+      "interior": "lounge",
+      "setback": 0,
+      "height": 3.5,
+      "offset": true,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "icon",
+      "spin": false
+    }
+  }
+}
