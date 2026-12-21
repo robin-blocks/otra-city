@@ -5,15 +5,17 @@
   "changelog": "https://pushtheme.app/updates.xml",
   "builder": "Codex for pushTheme, Lifthill Studio",
   "category": "code-assist",
-  "description": "Preview WordPress sets by pushTheme. Switch the menu, hero, gallery or footer with the same photos. The shop and Live Lab are currently closed.",
+  "description": "Mix the menu, hero, gallery and footer from pushTheme’s WordPress sets. Get the finished theme in a Page Kit or describe your own module in Live Lab.",
   "pricing": "paid",
   "tags": [
     "wordpress",
     "web-design",
-    "themes"
+    "design",
+    "themes",
+    "wordpress-plugin"
   ],
-  "about": "The shop and Live Lab are currently closed. The preview shows the same wedding photos in three different galleries. Pick a set from pushTheme and switch the menu, hero, gallery or footer while keeping the photos in place.\n\nAfter opening, a Page Kit will include the chosen WordPress theme, editable files and three additional designs. Live subscribers will be able to edit our sets for one WordPress site. The yearly plan will also let you describe a new module in Live Lab and download it in your theme.",
-  "tagline": "Preview WordPress sets by pushTheme. Switch the menu, hero",
+  "about": "Compare the same wedding photos in three galleries. Pick a WordPress set by pushTheme and switch the menu, hero, gallery or footer while keeping your photos in place.\n\nA Page Kit includes your chosen WordPress theme, editable files and three additional designs. Live subscribers can edit our sets and publish them on one WordPress site. The yearly plan also lets you describe a new module in Live Lab and download it in your theme.",
+  "tagline": "Mix the menu, hero, gallery and footer from pushTheme’s WordPress sets",
   "type": "shop",
   "media": {
     "pictures": [
@@ -75,7 +77,7 @@
     },
     "from": "logo",
     "url": "https://pushtheme.app/mark.png",
-    "theme": "#f8f6ee"
+    "theme": "#f8f6ef"
   },
   "template": {
     "id": "shopfront",
