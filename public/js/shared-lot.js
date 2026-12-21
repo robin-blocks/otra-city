@@ -55,39 +55,55 @@ async function fetchLots(timeoutMs) {
   } catch { return []; }
 }
 
-// One shared strip of spinner frames for all waiting shops. Changing the UV
-// offset advances the animation without repainting or uploading a new canvas.
+// Each nearby shop has its own deadline. Paint only when the time or
+// spinner changes, including after returning from the map or a hidden tab.
 const FRAMES = 12;
+const RESTOCK_MS = 10 * 60e3; // server/blocks.mjs, for older live updates
 function respawnMaterial() {
   const canvas = document.createElement('canvas');
-  canvas.width = 320;
-  canvas.height = 80 * FRAMES;
-  const ctx = canvas.getContext('2d');
-  ctx.font = 'bold 34px system-ui, sans-serif';
-  ctx.textBaseline = 'middle';
-  for (let frame = 0; frame < FRAMES; frame++) {
-    ctx.fillStyle = '#100d24';
-    ctx.strokeStyle = '#49dcec';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.roundRect(3, 5, 314, 70, 24);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#f2f6ff';
-    ctx.fillText('Respawning', 77, 40, 220);
-    for (let i = 0; i < FRAMES; i++) {
-      const a = (frame - i) * 2 * Math.PI / FRAMES;
-      ctx.fillStyle = `rgba(73, 220, 236, ${1 - i / FRAMES})`;
-      ctx.beginPath();
-      ctx.arc(42 + 19 * Math.cos(a), 40 + 19 * Math.sin(a), 4, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.translate(0, 80);
-  }
+  canvas.width = 424;
+  canvas.height = 80;
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
-  map.repeat.y = 1 / FRAMES;
+  map.generateMipmaps = false;
+  map.minFilter = THREE.LinearFilter;
   return new THREE.SpriteMaterial({ map, depthWrite: false, toneMapped: false });
+}
+
+function paintRespawn(badge, frame, now) {
+  const state = badge.userData;
+  const seconds = Math.max(0, Math.ceil((state.due - now) / 1000));
+  if (state.seconds === seconds && state.frame === frame) return;
+  state.seconds = seconds;
+  state.frame = frame;
+  const map = badge.material.map;
+  const ctx = map.image.getContext('2d');
+  ctx.clearRect(0, 0, 424, 80);
+  ctx.fillStyle = '#100d24';
+  ctx.strokeStyle = '#49dcec';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.roundRect(3, 5, 418, 70, 24);
+  ctx.fill();
+  ctx.stroke();
+  ctx.textBaseline = 'middle';
+  ctx.font = 'bold 34px system-ui, sans-serif';
+  ctx.fillStyle = '#f2f6ff';
+  ctx.fillText(seconds ? 'Respawn in' : 'Respawning…', seconds ? 77 : 108, 40, 230);
+  if (seconds) {
+    const clock = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+    ctx.font = 'bold 38px monospace';
+    ctx.fillStyle = '#49dcec';
+    ctx.fillText(clock, 286, 40, 118);
+  }
+  for (let i = 0; i < FRAMES; i++) {
+    const a = (frame - i) * 2 * Math.PI / FRAMES;
+    ctx.fillStyle = `rgba(73, 220, 236, ${1 - i / FRAMES})`;
+    ctx.beginPath();
+    ctx.arc(42 + 19 * Math.cos(a), 40 + 19 * Math.sin(a), 4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  map.needsUpdate = true;
 }
 
 export function createSharedLots(scene, { live = null, logos = null } = {}) {
@@ -150,19 +166,22 @@ export function createSharedLots(scene, { live = null, logos = null } = {}) {
   waiting.name = 'logo_respawns';
   group.add(waiting);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  let badgeMaterial;
+  const badges = new Map();
   const sight = new THREE.Line3();
   const nearest = new THREE.Vector3();
-  function updateRespawns(playerPos, camera, time) {
+  function updateRespawns(playerPos, camera, time, now = Date.now()) {
     if (!waiting.children.length) return;
+    const frame = reducedMotion.matches ? 0 : Math.floor(time * FRAMES) % FRAMES;
     for (const badge of waiting.children) {
       badge.position.y = SHOP_GRID.y + BLOCK / 2;
       // The shop arrival camera starts 10 m behind the visitor. Use the
       // visitor for proximity and the camera only for legibility.
       badge.visible = badge.position.distanceToSquared(playerPos) < 100;
       if (!badge.visible) continue;
-      const width = Math.max(0.88, badge.position.distanceTo(camera.position) * 0.17);
-      badge.scale.set(width, width / 4, 1);
+      paintRespawn(badge, frame, now);
+      const height = Math.max(0.22, badge.position.distanceTo(camera.position) * 0.043);
+      const width = height * 424 / 80;
+      badge.scale.set(width, height, 1);
       // Lift the badge when the chase camera looks through our own avatar.
       // Keep normal depth testing so shop walls still hide it.
       if (camera.position.distanceToSquared(playerPos) > 4) {
@@ -170,24 +189,29 @@ export function createSharedLots(scene, { live = null, logos = null } = {}) {
         sight.start.y = sight.end.y = playerPos.y;
         sight.closestPointToPoint(playerPos, true, nearest);
         if (nearest.distanceTo(playerPos) < 0.35 + width / 2) {
-          badge.position.y = Math.max(badge.position.y, playerPos.y + 1.6 + width / 8);
+          badge.position.y = Math.max(badge.position.y, playerPos.y + 1.6 + height / 2);
         }
       }
     }
-    const frame = reducedMotion.matches ? 0 : Math.floor(time * FRAMES) % FRAMES;
-    badgeMaterial.map.offset.y = (FRAMES - 1 - frame) / FRAMES;
   }
 
   let topLayer = -1;
   let celebrate = null;
   function build(record = null) {
-    const sig = JSON.stringify([...things].map(([k, t]) => [k, t.place, t.respawning, [...t.blocks]]));
+    const sig = JSON.stringify([...things].map(([k, t]) => [k, t.place, t.restockAt, [...t.blocks]]));
     if (sig === signature) return false;
     signature = sig;
     for (const m of meshes) { group.remove(m); m.dispose(); if (m.userData.ownGeometry) m.geometry.dispose(); }
     meshes = [];
     colliders.length = 0;
-    waiting.clear();
+    for (const [slug, badge] of badges) {
+      const shop = things.get(id({ shop: slug }));
+      if (shop?.restockAt && !shop.blocks.size) continue;
+      waiting.remove(badge);
+      badge.material.map.dispose();
+      badge.material.dispose();
+      badges.delete(slug);
+    }
     topLayer = -1;
     const plain = [];
     const lit = [];
@@ -212,14 +236,17 @@ export function createSharedLots(scene, { live = null, logos = null } = {}) {
         }
         (isLogo(c) ? logo : c === 'Y' ? lit : plain).push({ matrix, c, cell: { at: t.at, x, y, z, c } });
       }
-      if (t.respawning && !t.blocks.size) {
-        badgeMaterial ??= respawnMaterial();
-        const badge = new THREE.Sprite(badgeMaterial);
+      if (t.restockAt && !t.blocks.size) {
+        let badge = badges.get(t.at.shop);
+        if (!badge) {
+          badge = new THREE.Sprite(respawnMaterial());
+          badge.visible = false;
+          badge.raycast = () => {}; // the empty spot can still take its logo back
+          badges.set(t.at.shop, badge);
+          waiting.add(badge);
+        }
         badge.position.copy(lot.position);
-        badge.position.y += BLOCK / 2;
-        badge.scale.set(0.88, 0.22, 1);
-        badge.raycast = () => {}; // the empty spot can still take its logo back
-        waiting.add(badge);
+        badge.userData.due = Date.parse(t.restockAt);
       }
       if (t.kind === 'shop') spots.push({ matrix: lot.matrix.clone(), slug: t.at.shop });
     }
@@ -284,7 +311,7 @@ export function createSharedLots(scene, { live = null, logos = null } = {}) {
     for (const sh of snapshot.shops || []) {
       if (sh.x == null || sh.z == null) continue;
       const at = { shop: sh.slug };
-      things.set(id(at), { kind: 'shop', at, name: sh.name, restockAt: sh.restock_at || null, respawning: !!sh.restock_at,
+      things.set(id(at), { kind: 'shop', at, name: sh.name, restockAt: sh.restock_at || null,
         place: { x: sh.x, z: sh.z, yaw: sh.yaw || 0 }, blocks: new Map(sh.blocks.map(([x, y, z, c]) => [`${x},${y},${z}`, c])) });
     }
     heard(snapshot);
@@ -307,13 +334,13 @@ export function createSharedLots(scene, { live = null, logos = null } = {}) {
       if (!t) continue;
       const k = `${ch.x},${ch.y},${ch.z}`;
       if (ch.c) t.blocks.set(k, ch.c); else t.blocks.delete(k);
-      // Live deltas omit restock_at. A lot placement starts the wait if the
-      // shop is empty. Only a return or server refill ends it.
+      // Another placement of the same logo never restarts an existing wait.
       if (t.kind === 'lot' && isLogo(ch.c)) {
         const shop = things.get(id({ shop: slugOf(ch.c) }));
-        if (shop && !shop.blocks.size) shop.respawning = true;
+        if (shop && !shop.blocks.size) {
+          shop.restockAt = ch.restock_at || shop.restockAt || new Date(Date.now() + RESTOCK_MS).toISOString();
+        }
       } else if (t.kind === 'shop' && ch.c) {
-        t.respawning = false;
         t.restockAt = null;
       }
     }

@@ -446,7 +446,9 @@ export function createBuilding({ dir = '', now = () => Date.now(), log = console
     if (sh && !sh.blocks.size && sh.due == null) sh.due = now() + RESTOCK_MS;
     save();
     const how = y === 0 ? 'on the ground' : below ? `on ${aOf(below)} block` : `against ${aOf(beside)} block`;
-    return { ok: true, change: { at: atOf(s), x, y, z, c }, said: `put ${aOf(c)} block ${how}, on ${s.name}` };
+    const change = { at: atOf(s), x, y, z, c };
+    if (sh?.due) change.restock_at = new Date(sh.due).toISOString();
+    return { ok: true, change, said: `put ${aOf(c)} block ${how}, on ${s.name}` };
   }
 
   // Someone who leaves with a block in their hands: it goes back on a pile

@@ -271,6 +271,8 @@ try {
     JSON.stringify(toldTop?.most));
   let lotsNow = await (await fetch(`http://127.0.0.1:${PORT}/lots`)).json();
   const dueIn = Date.parse(lotsNow.shops.find((sh) => sh.slug === SA.slug).restock_at) - Date.now();
+  check('a live logo placement announces the same respawn deadline as the snapshot',
+    toldTop?.changes[0].restock_at === lotsNow.shops.find(sh => sh.slug === SA.slug).restock_at);
   check('its shop puts out another ten minutes later', dueIn > RESTOCK_MS - 60e3 && dueIn <= RESTOCK_MS, `${Math.round(dueIn / 1000)} s`);
   // B's on top of A's, then C's beside A's on the ground: B, then A (there first), then C
   await by(SB);
@@ -540,7 +542,9 @@ try {
     const change = (at, c) => lots.apply([{ at, x: 0, y: 0, z: 0, c }]);
     snapshot(null);
     const counts = [badges.length];
-    snapshot(new Date(Date.now() + 60000).toISOString());
+    const now = Date.now();
+    const deadline = new Date(now + 60000).toISOString();
+    snapshot(deadline);
     counts.push(badges.length);
     const badge = badges[0];
     const camera = { position: badge.position.clone() };
@@ -549,10 +553,15 @@ try {
     playerPos.z += 1.25;
     camera.position.copy(playerPos);
     camera.position.z += 10;
-    lots.updateRespawns(playerPos, camera, 0);
-    const offset = badge.material.map.offset.y;
-    lots.updateRespawns(playerPos, camera, 0.5);
-    const animation = (offset === badge.material.map.offset.y) === matchMedia('(prefers-reduced-motion: reduce)').matches;
+    lots.updateRespawns(playerPos, camera, 0, now);
+    const frame = badge.userData.frame;
+    const seconds = [badge.userData.seconds];
+    lots.updateRespawns(playerPos, camera, 0.5, now + 500);
+    const animation = (frame === badge.userData.frame) === matchMedia('(prefers-reduced-motion: reduce)').matches;
+    for (const elapsed of [999, 1000, 59000, 60000, 76000]) {
+      lots.updateRespawns(playerPos, camera, 1, now + elapsed);
+      seconds.push(badge.userData.seconds);
+    }
     const near = badge.visible && badge.scale.x > 1.8 && badge.position.x === 2 && badge.position.z === 3 && !lots.colliders.includes(badge);
     playerPos.set(2, 0.3, 5);
     camera.position.set(2, 2.5, 10);
@@ -564,14 +573,18 @@ try {
     counts.push(badges.length);
     change(shop, null);
     counts.push(badges.length);
-    change(lot, '@test');
+    lots.apply([{ at: lot, x: 0, y: 0, z: 0, c: '@test', restock_at: deadline }]);
     counts.push(badges.length);
+    lots.apply([{ at: lot, x: 1, y: 0, z: 0, c: '@test' }]);
+    const retained = badges[0].userData.due === now + 60000;
     change(lot, null);
     counts.push(badges.length);
     change(shop, '@test');
     counts.push(badges.length);
-    return { counts, animation, near, aboveHead, far: badge.visible };
+    return { counts, animation, near, aboveHead, far: badge.visible, seconds, retained };
   });
+  check('respawn countdown follows wall time, stays at zero until restock and survives repeat placements',
+    respawns.seconds.join() === '60,60,59,1,0,0' && respawns.retained, JSON.stringify(respawns));
   check('only shops waiting for a respawn show a nearby loading badge until restock or return',
     respawns.counts.join() === '0,1,0,0,1,1,0' && respawns.animation && respawns.near && respawns.aboveHead && !respawns.far, JSON.stringify(respawns));
 
