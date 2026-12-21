@@ -2,6 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://otra.city/</loc></url>
   <url><loc>https://otra.city/directory</loc></url>
+  <url><loc>https://otra.city/recent</loc></url>
   <url><loc>https://otra.city/claim</loc></url>
   <url><loc>https://otra.city/about</loc></url>
   <url><loc>https://otra.city/map</loc></url>

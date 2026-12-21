@@ -24,7 +24,7 @@ import { ABOUT_MAX, SPEC, validateMediaDecl, probeMediaFiles, validatePlaylist }
 import { playlistExampleGlb } from './playlist-example.mjs';
 import { CATEGORY_IDS } from '../public/js/categories.mjs';
 import { parseSiteMeta, imageKind } from '../lib/site-meta.mjs';
-import pagesHandler, { renderLot, renderRoad, renderDirectory, renderShare, esc } from '../api/pages.mjs';
+import pagesHandler, { renderLot, renderRoad, renderDirectory, renderRecent, renderShare, esc } from '../api/pages.mjs';
 import { pickLot, platLots, rankForCategory, rankFree, servingRoads, deadEnds, nodeDegrees, roadSegments, rectsOverlap, squares } from '../public/js/city-map.mjs';
 import { needs, plan, districts, settings, deadEndRun, candidates, applyCandidate, judge, squareFootprints } from '../lib/city-growth.mjs';
 import drain, { selectRecords, parseBatch } from '../api/log-drain.mjs';
@@ -691,6 +691,21 @@ function icoBitmap(w, h, bits, at) {
   const hr = renderRoad(road.id, manifest, plat);
   check('a road page lists what stands on it', hr.includes(road.name) && hr.includes(`/lot/${demo.lot}`) && hr.includes('ItemList'));
   const hd = renderDirectory(manifest, plat);
+  check('directory links to new plots', hd.includes('href="/recent"'));
+  const recentFixture = { lots: ['early', 'outside', 'late', 'boundary', 'gone'].map(slug =>
+    ({ ...demo, slug, lot: slug, name: slug === 'gone' ? 'Listing withdrawn' : slug })) };
+  const dates = { outside: '2026-12-14T23:59:59.000Z', boundary: '2026-12-15T00:00:00.000Z',
+    early: '2026-12-21T01:00:00.000Z', late: '2026-12-21T02:00:00.000Z', gone: '2026-12-21T03:00:00.000Z' };
+  const now = Date.parse('2026-12-21T04:00:00Z');
+  const recent = renderRecent(recentFixture, dates, { now });
+  const oldest = renderRecent(recentFixture, dates, { now, oldest: true });
+  const order = html => [...html.matchAll(/<b><a href="\/lot\/([^"]+)"/g)].map(m => m[1]).join(',');
+  check('recent counts seven UTC days including quiet days and skips withdrawn listings',
+    recent.includes('3 plots added in the last 7 days') && (recent.match(/<strong>0<\/strong>/g) || []).length === 5);
+  check('new plots group by day and sort within days in both directions',
+    recent.includes('href="#day-2026-12-21"') && recent.includes('id="day-2026-12-21"') &&
+    (recent.match(/<section id="day-/g) || []).length === 3 &&
+    order(recent) === 'late,early,boundary,outside' && order(oldest) === 'outside,boundary,early,late');
   // the highest logo blocks, featured at the top (Robin, 2026-12-19)
   const shops = manifest.lots.filter((l) => l.type === 'shop');
   const top = [{ slug: shops[0].slug, lot: 1, y: 14, m: 7.5 }, { slug: 'no-such-shop', lot: 2, y: 9, m: 5 }, { slug: shops[1].slug, lot: 2, y: 3, m: 2 }];

@@ -1,6 +1,7 @@
 // The directory's readable pages — server-rendered, so a crawler, a language
 // model or an agent verifying its listing sees the same thing a person does:
 //
+//   /recent         plots by date of first assignment
 //   /directory      every listing, grouped by road, with the categories
 //   /road/<id>      one road: the categories it serves and what stands on it
 //   /lot/<id>       one lot: the listing (or a vacant lot and how to take it)
@@ -91,6 +92,17 @@ const CSS = `
   .card b a { color: #e9edf6; text-decoration: none; }
   .card span { color: #8a86a0; font-size: 13px; display: block; }
   .card .addr { color: #6f6b85; font-size: 12px; margin-top: 6px; }
+  .week { display: grid; grid-template-columns: repeat(7, 1fr); margin: 16px 0 24px; border: 1px solid #31234f;
+    border-radius: 10px; background: #100d20; overflow: hidden; text-align: center; font-size: clamp(11px, 3vw, 14px); }
+  .week > * { padding: 10px 0; color: #9895ad; text-decoration: none; }
+  .week strong { display: block; font-size: 20px; }
+  .week a strong { color: #2fe0f8; }
+  .week a:hover, .week a:focus-visible, .week > :last-child { background: #241936; }
+  .week > :last-child strong { color: #ff69b4; }
+  .plot-order { display: flex; gap: 16px; font-size: 13px; }
+  .plot-order [aria-current] { color: white; text-decoration-color: #ff2d95; text-underline-offset: 6px; }
+  section[id^="day-"] { scroll-margin-top: 20px; overflow-wrap: anywhere; }
+  section[id^="day-"]:target h2 { color: #ff69b4; }
   .roads { list-style: none; padding: 0; margin: 0; }
   .roads li { border-top: 1px solid #241f38; padding: 10px 0; }
   .roads li:first-child { border-top: 0; }
@@ -150,7 +162,7 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(
 <main>
 ${body}
 <footer>
-  <a href="/">otra.city</a> · <a href="/directory">directory</a> · <a href="/map">map</a> ·
+  <a href="/">otra.city</a> · <a href="/directory">directory</a> · <a href="/recent">new plots</a> · <a href="/map">map</a> ·
   <a href="/claim">list your project</a> · <a href="/about">about</a>
 </footer>
 </main>
@@ -513,6 +525,7 @@ export function renderDirectory(manifest, plat, highest = null) {
     return `<li>${chip(c.id)} <span class="n">${n} listed${road ? ` · <a href="/road/${esc(road.id)}">${esc(road.name)}</a>` : ' · no road yet'}</span></li>`;
   }).join('');
   const body = `<h1>The directory</h1>
+<p><a href="/recent">New plots by day →</a></p>
 <p class="sub">${listed.length} AI tools and projects, each with a page, a link and a shopfront in the city. Roads are categories: walk one and you see one kind of thing. <a href="/claim">List yours</a> — one HTTP call, no account, live in about two minutes.</p>
 ${featuredHighest(highest, manifest)}
 <input id="q" type="search" placeholder="filter by name, tag or category…" aria-label="filter listings" hidden>
@@ -667,6 +680,47 @@ async function liveFor(id, manifest) {
   return { visits, latest };
 }
 
+const dayLabel = new Intl.DateTimeFormat('en-GB', {
+  weekday: 'long', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+});
+
+export function renderRecent(manifest, listedAt, { oldest = false, now = Date.now() } = {}) {
+  const plots = (manifest.lots || []).filter(p => p.name !== 'Listing withdrawn' && listedAt[p.slug]);
+  plots.sort((a, b) => (oldest ? 1 : -1) * listedAt[a.slug].localeCompare(listedAt[b.slug])
+    || a.slug.localeCompare(b.slug));
+  const days = new Map();
+  for (const plot of plots) {
+    const day = listedAt[plot.slug].slice(0, 10);
+    if (!days.has(day)) days.set(day, []);
+    days.get(day).push(plot);
+  }
+
+  const week = Array.from({ length: 7 }, (_, i) => new Date(now - (6 - i) * 86400000).toISOString().slice(0, 10));
+  const count = day => days.get(day)?.length || 0;
+  const total = week.reduce((sum, day) => sum + count(day), 0);
+  const plotCount = n => n + (n === 1 ? ' plot' : ' plots');
+  const summary = week.map(day => {
+    const label = day === week[6] ? 'Today' : new Date(day).toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' });
+    const content = `<time datetime="${day}">${label}</time><strong>${count(day)}</strong>`;
+    return count(day) ? `<a href="#day-${day}">${content}</a>` : `<span>${content}</span>`;
+  }).join('');
+  const sections = [...days].map(([day, group]) => `<section id="day-${day}">
+<h2><time datetime="${day}">${dayLabel.format(new Date(day))}</time> · ${plotCount(group.length)}</h2>
+<ul class="cards">${group.map(card).join('')}</ul>
+</section>`).join('');
+  const body = `<div class="crumbs"><a href="/directory">directory</a> › new plots</div>
+<h1>New plots</h1>
+<p class="meta">${plotCount(total)} added in the last 7 days · UTC</p>
+<nav class="week" aria-label="Jump to a day">${summary}</nav>
+<nav class="plot-order" aria-label="Sort plots">
+  <a href="/recent"${oldest ? '' : ' aria-current="page"'}>Newest first</a>
+  <a href="/recent?sort=oldest"${oldest ? ' aria-current="page"' : ''}>Oldest first</a>
+</nav>
+${sections || '<p>No plots have been added yet.</p>'}`;
+  return page({ title: 'New plots · otra.city', canonical: ORIGIN + '/recent',
+    description: 'See the last seven days at a glance and browse plots by the day they joined otra.city.', body });
+}
+
 function notFound(what) {
   return page({ title: 'Not here · otra.city', canonical: `${ORIGIN}/directory`, description: 'No such page in otra.city.',
     body: `<h1>Not here</h1><p class="sub">${esc(what)} is not on the map. <a href="/directory">The directory</a> has everything that is.</p>` });
@@ -703,6 +757,11 @@ export default async function handler(req, res) {
     let html = null;
     // the highest logo blocks, if the presence server answers in time
     if (which === 'directory') html = renderDirectory(manifest, plat, (await liveLots({ ms: 2500 }))?.highest ?? null);
+    else if (which === 'recent') {
+      const { listedAt } = JSON.parse(readFileSync(new URL('../public/plots/lots.json', import.meta.url), 'utf8'));
+      html = renderRecent(manifest, listedAt, { oldest: url.searchParams.get('sort') === 'oldest' });
+      res.setHeader('cache-control', 'public, s-maxage=60');
+    }
     else if (which === 'road' && /^[a-z][a-z0-9-]*$/.test(id)) html = renderRoad(id, manifest, plat);
     else if (which === 'lot' && /^[a-z][a-z0-9-]*-\d+$/.test(id)) html = renderLot(id, manifest, plat, await liveFor(id, manifest));
     else if (which === 'meetup') {

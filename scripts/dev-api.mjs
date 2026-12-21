@@ -40,6 +40,11 @@ createServer((req, res) => {
   if ((m = /^\/s\/([^/]+)$/.exec(url.pathname))) { req.url = `/api/pages?page=share&id=${m[1]}`; return pages(req, res); }
   if (url.pathname === '/badge.svg') { req.url = '/api/badge'; return badge(req, res); }
   if ((m = /^\/badge\/([^/]+)$/.exec(url.pathname))) { req.url = `/api/badge?file=${m[1]}`; return badge(req, res); }
+  if (url.pathname === '/recent') {
+    url.searchParams.set('page', 'recent');
+    req.url = '/api/pages?' + url.searchParams;
+    return pages(req, res);
+  }
   if (url.pathname === '/directory') { req.url = '/api/pages?page=directory'; return pages(req, res); }
   const file = join(root, normalize(decodeURIComponent(url.pathname)).replace(/^(\.\.[/\\])+/, ''));
   if (req.method === 'GET' && file.startsWith(root) && existsSync(file) && !statSync(file).isDirectory()) {

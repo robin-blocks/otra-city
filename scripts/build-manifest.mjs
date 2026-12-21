@@ -147,10 +147,14 @@ for (const id of Object.values(assigned)) {
   frozen[id] = { x: L.x, z: L.z, yaw: L.yaw };
 }
 for (const id of Object.keys(frozen)) if (!holder.has(id)) delete frozen[id];   // a freed lot may move again
+// Keep the original assignment time across edits and moves. Existing plots
+// were seeded from git log --first-parent --diff-filter=A on their plot.json.
+const now = new Date().toISOString();
 writeFileSync(registryPath, JSON.stringify({
   comment: registry.comment,
   lots: Object.fromEntries(Object.keys(assigned).sort().map((s) => [s, assigned[s]])),
   placed: Object.fromEntries(Object.keys(frozen).sort().map((id) => [id, frozen[id]])),
+  listedAt: Object.fromEntries(slugs.map((slug) => [slug, registry.listedAt?.[slug] ?? now])),
 }, null, 2) + '\n');
 
 writeFileSync(join(root, 'index.json'), JSON.stringify({
@@ -169,7 +173,7 @@ writeFileSync(join(root, 'index.json'), JSON.stringify({
 // and every claimed lot. Vacant lots are not listed (thin pages, and a listing
 // is what makes one worth finding). Regenerated with the manifest, so it
 // cannot drift from what stands.
-const pages = ['/', '/directory', '/claim', '/about', '/map', '/houses',
+const pages = ['/', '/directory', '/recent', '/claim', '/about', '/map', '/houses',
   ...Object.keys(plat.roads).map((id) => `/road/${id}`),
   ...lots.map((l) => `/lot/${l.lot}`)];
 writeFileSync(join(base, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n' +

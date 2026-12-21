@@ -44,6 +44,10 @@
       "destination": "/api/pages?page=road&id=:id"
     },
     {
+      "source": "/recent",
+      "destination": "/api/pages?page=recent"
+    },
+    {
       "source": "/directory",
       "destination": "/api/pages?page=directory"
     },
