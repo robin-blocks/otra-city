@@ -151,10 +151,28 @@ export function createSharedLots(scene, { live = null, logos = null } = {}) {
   group.add(waiting);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let badgeMaterial;
-  function updateRespawns(camera, time) {
+  const sight = new THREE.Line3();
+  const nearest = new THREE.Vector3();
+  function updateRespawns(playerPos, camera, time) {
     if (!waiting.children.length) return;
     for (const badge of waiting.children) {
-      badge.visible = badge.position.distanceToSquared(camera.position) < 100;
+      badge.position.y = SHOP_GRID.y + BLOCK / 2;
+      // The shop arrival camera starts 10 m behind the visitor. Use the
+      // visitor for proximity and the camera only for legibility.
+      badge.visible = badge.position.distanceToSquared(playerPos) < 100;
+      if (!badge.visible) continue;
+      const width = Math.max(0.88, badge.position.distanceTo(camera.position) * 0.17);
+      badge.scale.set(width, width / 4, 1);
+      // Lift the badge when the chase camera looks through our own avatar.
+      // Keep normal depth testing so shop walls still hide it.
+      if (camera.position.distanceToSquared(playerPos) > 4) {
+        sight.set(camera.position, badge.position);
+        sight.start.y = sight.end.y = playerPos.y;
+        sight.closestPointToPoint(playerPos, true, nearest);
+        if (nearest.distanceTo(playerPos) < 0.35 + width / 2) {
+          badge.position.y = Math.max(badge.position.y, playerPos.y + 1.6 + width / 8);
+        }
+      }
     }
     const frame = reducedMotion.matches ? 0 : Math.floor(time * FRAMES) % FRAMES;
     badgeMaterial.map.offset.y = (FRAMES - 1 - frame) / FRAMES;

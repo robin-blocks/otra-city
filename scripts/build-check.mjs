@@ -544,13 +544,22 @@ try {
     counts.push(badges.length);
     const badge = badges[0];
     const camera = { position: badge.position.clone() };
-    lots.updateRespawns(camera, 0);
+    const playerPos = badge.position.clone();
+    playerPos.x += 3.4;
+    playerPos.z += 1.25;
+    camera.position.copy(playerPos);
+    camera.position.z += 10;
+    lots.updateRespawns(playerPos, camera, 0);
     const offset = badge.material.map.offset.y;
-    lots.updateRespawns(camera, 0.5);
+    lots.updateRespawns(playerPos, camera, 0.5);
     const animation = (offset === badge.material.map.offset.y) === matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const near = badge.visible && badge.position.x === 2 && badge.position.z === 3 && !lots.colliders.includes(badge);
-    camera.position.z += 20;
-    lots.updateRespawns(camera, 1);
+    const near = badge.visible && badge.scale.x > 1.8 && badge.position.x === 2 && badge.position.z === 3 && !lots.colliders.includes(badge);
+    playerPos.set(2, 0.3, 5);
+    camera.position.set(2, 2.5, 10);
+    lots.updateRespawns(playerPos, camera, 0.75);
+    const aboveHead = badge.position.y > 1.9;
+    playerPos.z += 20;
+    lots.updateRespawns(playerPos, camera, 1);
     change(shop, '@test');
     counts.push(badges.length);
     change(shop, null);
@@ -561,10 +570,10 @@ try {
     counts.push(badges.length);
     change(shop, '@test');
     counts.push(badges.length);
-    return { counts, animation, near, far: badge.visible };
+    return { counts, animation, near, aboveHead, far: badge.visible };
   });
   check('only shops waiting for a respawn show a nearby loading badge until restock or return',
-    respawns.counts.join() === '0,1,0,0,1,1,0' && respawns.animation && respawns.near && !respawns.far, JSON.stringify(respawns));
+    respawns.counts.join() === '0,1,0,0,1,1,0' && respawns.animation && respawns.near && respawns.aboveHead && !respawns.far, JSON.stringify(respawns));
 
   // pick up from pile 1, from in front of it
   await place(PILE1.x, PILE1.z - 2.4, 0);

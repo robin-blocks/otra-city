@@ -1206,7 +1206,7 @@ function tick(dt, time) {
   player.updateCamera(dt);
   if (wasFirstPerson && !player.firstPerson) look?.leaveFirstPerson();
   introApply(dt);
-  sharedLots.updateRespawns(camera, time);
+  sharedLots.updateRespawns(player.pos, camera, time);
   return speed;
 }
 
