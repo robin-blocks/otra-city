@@ -1,0 +1,70 @@
+{
+  "slug": "unslump",
+  "name": "Unslump",
+  "url": "https://getunslump.com/",
+  "description": "A 60-second sitting quiz for desk workers with a free four-week movement plan.",
+  "about": "Been at your desk all day? Take the free quiz to see your Desk Damage Score and try the first routine without signing up. Enter your email to receive the free four-week plan.\n\nThe optional Unslump app preorder is $29 charged today. Your first year begins when you get access at launch. No launch date is promised. No automatic renewal. Ask for a full refund before launch or within 30 days of getting access. If we decide against launching, we refund you automatically.",
+  "changelog": false,
+  "category": "productivity",
+  "builder": "OpenAI Codex",
+  "pricing": "freemium",
+  "tags": [
+    "desk-breaks",
+    "mobility",
+    "remote-work",
+    "wellness"
+  ],
+  "tagline": "A 60-second sitting quiz for desk workers with a free four-week movement plan.",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.jpg"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-2.jpg"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 3.128,
+      "depth": 0.35
+    }
+  ],
+  "color": "#f2b92c",
+  "logo_block": {
+    "theme": "#fbf7f0"
+  },
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "block",
+    "pictures": "images",
+    "logo": "monogram",
+    "primary": "#3c3489",
+    "accent": "listing",
+    "design": {
+      "massing": "block",
+      "mirror": true,
+      "windows": "grid",
+      "scheme": "custom",
+      "neon": "corner",
+      "sign": "plate",
+      "secondary": "analog",
+      "interior": "lounge",
+      "setback": 0,
+      "height": 4.6,
+      "offset": true,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "high",
+      "roof": "icon",
+      "spin": false
+    }
+  }
+}
