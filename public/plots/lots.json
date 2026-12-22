@@ -99,6 +99,7 @@
     "tmps-fyi": "boulevard-end-south-10",
     "travel-itinerary-template": "west-1",
     "twinkle-trail": "boulevard-end-south-16",
+    "unslump": "boulevard-end-west-19",
     "vero-homework": "boulevard-end-south-15",
     "versefoil": "central-plaza-3",
     "vibeforthat": "boulevard-end-south-5",
@@ -333,6 +334,11 @@
       "x": -184,
       "z": 11.5,
       "yaw": 3.141592653589793
+    },
+    "boulevard-end-west-19": {
+      "x": -196,
+      "z": -11.5,
+      "yaw": 0
     },
     "boulevard-end-west-2": {
       "x": -88,
@@ -739,6 +745,7 @@
     "tmps-fyi": "2026-11-29T14:21:45.000Z",
     "travel-itinerary-template": "2026-12-07T14:04:53.000Z",
     "twinkle-trail": "2026-12-04T15:30:50.000Z",
+    "unslump": "2026-12-22T10:52:32.511Z",
     "vero-homework": "2026-12-02T07:25:46.000Z",
     "versefoil": "2026-12-19T01:39:07.000Z",
     "vibeforthat": "2026-11-20T02:29:00.000Z",
