@@ -92,6 +92,7 @@
     "srt-delivery-check": "central-plaza-1",
     "stand-atlas-jojo": "ne-east-4",
     "subtext-phrasebook": "boulevard-end-south-7",
+    "supplier-statement-review-csv": "boulevard-end-west-18",
     "tambola-press": "central-plaza-4",
     "thread-index": "boulevard-end-west-4",
     "tiny-stream": "east-6",
@@ -327,6 +328,11 @@
       "x": -184,
       "z": -11.5,
       "yaw": 0
+    },
+    "boulevard-end-west-18": {
+      "x": -184,
+      "z": 11.5,
+      "yaw": 3.141592653589793
     },
     "boulevard-end-west-2": {
       "x": -88,
@@ -726,6 +732,7 @@
     "srt-delivery-check": "2026-12-18T05:59:08.000Z",
     "stand-atlas-jojo": "2026-12-04T05:25:14.000Z",
     "subtext-phrasebook": "2026-11-23T03:59:24.000Z",
+    "supplier-statement-review-csv": "2026-12-22T08:37:29.015Z",
     "tambola-press": "2026-12-19T10:55:46.000Z",
     "thread-index": "2026-12-16T18:04:28.000Z",
     "tiny-stream": "2026-11-30T22:11:05.000Z",
