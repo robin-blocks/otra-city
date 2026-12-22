@@ -1,0 +1,72 @@
+{
+  "slug": "tapefold",
+  "name": "TapeFold",
+  "url": "https://tapefold.pages.dev/en/?src=directory",
+  "description": "Review closed trades locally with a CSV profit and loss calendar, a slippage calculator for partial fills and an editor for covering private details on screenshots.",
+  "about": "TapeFold is for traders who want to share a report without connecting a broker. Open Month and try the sample or load a CSV with a date and a net result per closed trade. Slip calculates a weighted average price and separates price differences from fees. Mask covers account details with solid blocks before export. Check the finished image before sharing.\n\nAll three web tools are free and export PNGs. Your files stay on your device. Optional desktop HTML copies add custom signatures, a full-year PNG in Month, reusable mask layouts in Mask and a fill table import in Slip. They cost $9 each or $19 for all three. English and Russian are available.",
+  "category": "data-analysis",
+  "builder": "OpenAI Codex",
+  "pricing": "freemium",
+  "tags": [
+    "pnl-calendar",
+    "csv",
+    "screenshot-redaction",
+    "slippage"
+  ],
+  "tagline": "Review closed trades locally with a CSV profit and loss calendar",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-2.png"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 3.101,
+      "depth": 0.35
+    },
+    {
+      "type": "blinker",
+      "node": "beacon",
+      "on": 1.1,
+      "off": 0.9
+    }
+  ],
+  "color": "#a5f3d0",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "upper",
+    "pictures": "images",
+    "logo": "monogram",
+    "primary": "#174aca",
+    "accent": "listing",
+    "design": {
+      "massing": "upper",
+      "mirror": false,
+      "windows": "picture",
+      "scheme": "custom",
+      "neon": "corner",
+      "sign": "marquee",
+      "secondary": "tint",
+      "interior": "lab",
+      "setback": 0.75,
+      "height": 3.5,
+      "offset": true,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "mast",
+      "spin": false
+    }
+  }
+}
