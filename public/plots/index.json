@@ -7598,6 +7598,69 @@
       "notice": null
     },
     {
+      "slug": "simplebasket",
+      "name": "SimpleBasket",
+      "url": "https://simplebasket.jrsoft.fi/#via=city",
+      "tagline": "One grocery list for the phone at home and the one at the shop",
+      "description": "A shared grocery list for iPhone and Android. Dictate what just ran out, turn recipe screenshots into ingredients and adjust quantities for the people eating tonight.",
+      "about": "Someone is already at the shop when the last milk goes into your coffee. Add it at home and it appears on the other phone. One family can share the free list, type groceries and keep a recipe book across iPhone and Android.\n\nTry a recipe on the website without an account. Change the servings, open the shopping list or send the recipe card to the person cooking. The QR code brings up the right quantities.\n\nIn the app, optional AI features include dictation, importing recipes from screenshots or links and finding meals for the ingredients you have. New families can try these for 14 days. The trial ends automatically. The app is available in Finland, the UK, Sweden, Denmark, Norway, Estonia, Germany, France, the Netherlands, Italy, Spain and Portugal.",
+      "category": "productivity",
+      "builder": "SimpleBasket · OpenAI Codex",
+      "pricing": "freemium",
+      "tags": [
+        "grocery-list",
+        "recipes",
+        "family",
+        "meal-planning",
+        "voice-input"
+      ],
+      "changelog": false,
+      "type": "freeform",
+      "color": "#e5f495",
+      "media": {
+        "screens": [
+          {
+            "node": "screen_1",
+            "file": "media/demo.mp4"
+          }
+        ],
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/wrap.jpg"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/salmon.jpg"
+          },
+          {
+            "node": "pic_3",
+            "file": "media/stew.jpg"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "Basket_mark",
+          "period": 4.7,
+          "depth": 0.23
+        }
+      ],
+      "lot": "boulevard-end-west-20",
+      "address": "20 ChatGPT Pro Parade",
+      "road": "boulevard-end-west",
+      "n": 20,
+      "x": -196,
+      "z": 11.5,
+      "yaw": 3.141592653589793,
+      "glb": "/plots/simplebasket/plot.glb",
+      "base": "/plots/simplebasket/",
+      "poster": "/posters/simplebasket-80afb59d739a.webp",
+      "card": "/posters/simplebasket-80afb59d739a.jpg",
+      "notice": null
+    },
+    {
       "slug": "six-lines-up",
       "name": "Six Lines Up",
       "url": "https://six-lines-up.daaakx.chatgpt.site/iching-love-reading?via=otracity",
@@ -10213,16 +10276,6 @@
       "z": -122,
       "yaw": -1.5707963267948966,
       "claim": "https://otra.city/claim?lot=se-south-11"
-    },
-    {
-      "lot": "boulevard-end-west-20",
-      "address": "20 ChatGPT Pro Parade",
-      "road": "boulevard-end-west",
-      "n": 20,
-      "x": -196,
-      "z": 11.5,
-      "yaw": 3.141592653589793,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-20"
     },
     {
       "lot": "ne-north-14",
