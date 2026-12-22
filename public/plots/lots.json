@@ -84,6 +84,7 @@
     "shellwire": "boulevard-14",
     "si-inspo": "ne-north-4",
     "signal": "boulevard-3",
+    "simplebasket": "boulevard-end-west-20",
     "six-lines-up": "boulevard-end-west-6",
     "sleepzly": "boulevard-end-west-5",
     "soar-agent": "north-1",
@@ -342,6 +343,11 @@
     },
     "boulevard-end-west-2": {
       "x": -88,
+      "z": 11.5,
+      "yaw": 3.141592653589793
+    },
+    "boulevard-end-west-20": {
+      "x": -196,
       "z": 11.5,
       "yaw": 3.141592653589793
     },
@@ -730,6 +736,7 @@
     "shellwire": "2026-10-15T23:36:35.000Z",
     "si-inspo": "2026-12-12T08:15:12.000Z",
     "signal": "2026-09-01T10:56:00.000Z",
+    "simplebasket": "2026-12-22T15:46:54.019Z",
     "six-lines-up": "2026-12-17T03:48:13.000Z",
     "sleepzly": "2026-12-16T20:10:46.000Z",
     "soar-agent": "2026-11-28T08:27:14.000Z",
