@@ -36,6 +36,7 @@
     "foliofox": "central-plaza-11",
     "freeai-go": "boulevard-end-south-14",
     "glow-garden": "boulevard-11",
+    "guestsprig": "boulevard-end-west-end-2-north-6",
     "halberd": "boulevard-5",
     "happywan-ai": "ne-east-6",
     "harbour-desk": "north-3",
@@ -410,6 +411,11 @@
       "z": 28,
       "yaw": -1.5707963267948966
     },
+    "boulevard-end-west-end-2-north-6": {
+      "x": -222.5,
+      "z": 40,
+      "yaw": -1.5707963267948966
+    },
     "central-plaza-1": {
       "x": -85,
       "z": 29,
@@ -712,6 +718,7 @@
     "foliofox": "2026-12-20T11:34:36.000Z",
     "freeai-go": "2026-12-02T07:27:29.000Z",
     "glow-garden": "2026-09-01T10:56:00.000Z",
+    "guestsprig": "2026-12-22T22:20:50.876Z",
     "halberd": "2026-09-01T10:56:00.000Z",
     "happywan-ai": "2026-12-17T03:30:30.000Z",
     "harbour-desk": "2026-11-30T03:45:26.000Z",
