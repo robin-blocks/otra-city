@@ -5560,6 +5560,85 @@
       "notice": null
     },
     {
+      "slug": "monthpane",
+      "name": "Monthpane",
+      "url": "https://monthpane.goldbass2.chatgpt.site",
+      "description": "Turn a USD transaction CSV into a free monthly cash flow report, review possible duplicates and export totals privately in your browser.",
+      "about": "For freelancers and small businesses reviewing the year. Try the sample, check cash in and cash out by month and download a CSV of totals. A desktop Excel workbook is available separately for $9.",
+      "category": "productivity",
+      "builder": "OpenAI Codex",
+      "pricing": "freemium",
+      "tags": [
+        "cash-flow",
+        "excel",
+        "csv",
+        "bookkeeping",
+        "small-business"
+      ],
+      "tagline": "Turn a USD transaction CSV into a free monthly cash flow report",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.564,
+          "depth": 0.35
+        }
+      ],
+      "color": "#b5f798",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "step",
+        "pictures": "images",
+        "logo": "monogram",
+        "primary": "#006557",
+        "accent": "listing",
+        "design": {
+          "massing": "step",
+          "mirror": true,
+          "windows": "slits",
+          "scheme": "custom",
+          "neon": "eave",
+          "sign": "night",
+          "secondary": "warm",
+          "interior": "shop",
+          "setback": 0,
+          "height": 3.6,
+          "offset": false,
+          "canopy": true,
+          "signAt": "fascia",
+          "pic": "tower",
+          "roof": "none",
+          "spin": false
+        }
+      },
+      "lot": "boulevard-end-west-end-2-north-8",
+      "address": "8 Artificial Intelligence Street",
+      "road": "boulevard-end-west-end-2-north",
+      "n": 8,
+      "x": -222.5,
+      "z": 52,
+      "yaw": -1.5707963267948966,
+      "glb": "/plots/monthpane/plot.glb",
+      "base": "/plots/monthpane/",
+      "poster": "/posters/monthpane-225633109b03.webp",
+      "card": "/posters/monthpane-225633109b03.jpg",
+      "notice": null
+    },
+    {
       "slug": "museverse",
       "name": "Museverse",
       "tagline": "demo lot · Hum it. Ship it.",
@@ -10915,16 +10994,6 @@
       "z": 57.5,
       "yaw": 3.141592653589793,
       "claim": "https://otra.city/claim?lot=ne-east-11"
-    },
-    {
-      "lot": "boulevard-end-west-end-2-north-8",
-      "address": "8 Artificial Intelligence Street",
-      "road": "boulevard-end-west-end-2-north",
-      "n": 8,
-      "x": -222.5,
-      "z": 52,
-      "yaw": -1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-8"
     },
     {
       "lot": "ne-east-14",
