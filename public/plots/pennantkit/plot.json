@@ -15,117 +15,46 @@
     "social-media"
   ],
   "changelog": false,
-  "tagline": "Create baseball and softball game day graphics in your browser with team…",
   "type": "shop",
+  "color": "#ed3e2c",
+  "tagline": "Make a free baseball or softball game day graphic.",
   "media": {
+    "screens": [
+      {
+        "node": "screen_1",
+        "file": "media/photo.mp4"
+      },
+      {
+        "node": "screen_2",
+        "file": "media/softball.mp4"
+      }
+    ],
     "pictures": [
       {
         "node": "pic_1",
-        "file": "media/pic-1.jpg"
+        "file": "media/crest.jpg"
       },
       {
         "node": "pic_2",
-        "file": "media/pic-2.jpg"
+        "file": "media/colors.jpg"
+      },
+      {
+        "node": "pic_3",
+        "file": "media/PennantKit-Baseball.jpg"
+      },
+      {
+        "node": "pic_4",
+        "file": "media/double.jpg"
+      },
+      {
+        "node": "pic_5",
+        "file": "media/caption.jpg"
+      },
+      {
+        "node": "pic_6",
+        "file": "media/PennantKit-Softball.jpg"
       }
     ]
   },
-  "anims": [
-    {
-      "type": "pulse",
-      "node": "lintel",
-      "period": 2.72,
-      "depth": 0.35
-    }
-  ],
-  "color": "#ed3e2c",
-  "logo_block": {
-    "icon": {
-      "palette": [
-        "#e33227",
-        "#fff6e6",
-        "#f7bfb0",
-        "#f19588",
-        "#eb695c",
-        "#fbdacb",
-        "#e74e42"
-      ],
-      "rows": [
-        "00......................",
-        "0000....................",
-        "0000000.................",
-        "000000000...............",
-        "00006000000.............",
-        "0000152346000...........",
-        "000011111126000.........",
-        "000011551115000000......",
-        "00001130041140000000....",
-        "0000113006116000000000..",
-        "000011522112000000000000",
-        "00001111113000000000000.",
-        "000011246000000000000...",
-        "000011300000000000......",
-        "0000113000000000........",
-        "00002400000000..........",
-        "000000000000............",
-        "0000000000..............",
-        "00000000................",
-        "000000..................",
-        "0000....................",
-        "00......................"
-      ]
-    },
-    "from": "logo",
-    "url": "https://pennantkit.ovoidparrot32.chatgpt.site/images/pennant.png",
-    "theme": "#121c2e"
-  },
-  "template": {
-    "id": "shopfront",
-    "version": 3,
-    "variant": "arcade",
-    "pictures": "images",
-    "logo": "voxel",
-    "logo_url": "https://pennantkit.ovoidparrot32.chatgpt.site/images/pennant.png",
-    "mark": [
-      "##....................",
-      "####..................",
-      "#######...............",
-      "#########.............",
-      "###########...........",
-      "##############........",
-      "################......",
-      "##################....",
-      "####################..",
-      "######################",
-      "#####################.",
-      "###################...",
-      "################......",
-      "##############........",
-      "############..........",
-      "##########............",
-      "########..............",
-      "######................",
-      "####..................",
-      "##...................."
-    ],
-    "primary": "#121c2e",
-    "accent": "listing",
-    "design": {
-      "massing": "arcade",
-      "mirror": true,
-      "windows": "grid",
-      "scheme": "custom",
-      "neon": "frames",
-      "sign": "lightbox",
-      "secondary": "warm",
-      "interior": "shop",
-      "setback": 1.5,
-      "height": 4.3,
-      "offset": true,
-      "canopy": false,
-      "signAt": "fascia",
-      "pic": "case",
-      "roof": "logo",
-      "spin": true
-    }
-  }
+  "anims": []
 }
