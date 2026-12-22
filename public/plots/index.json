@@ -3780,6 +3780,131 @@
       "notice": null
     },
     {
+      "slug": "guestsprig",
+      "name": "GuestSprig",
+      "url": "https://guestsprig.pages.dev/en/press/?src=directory",
+      "description": "Turn arrival notes and checkout instructions into a mobile guide or printable PDF for vacation rental guests.",
+      "about": "Write one guide with arrival instructions, parking tips, house rules, local favourites and a checklist for checkout. Open the fictional seaside apartment example first, then edit your own text. Download a standalone HTML file with interactive sections or print to PDF. GuestSprig does not upload the guide. You decide how to share it privately.\n\nThe free online version makes single-language guides in English or Russian with a small credit. The optional $15 offline host pack lets you add a cover photo and theme colour, keep reusable local templates for several homes and put two languages in one guest file without a credit. You write the second language yourself. One host licence, paid once by arrangement.",
+      "category": "productivity",
+      "pricing": "freemium",
+      "builder": "OpenAI Codex",
+      "tags": [
+        "welcome-book",
+        "rental",
+        "hosts",
+        "travel",
+        "checklist"
+      ],
+      "tagline": "Turn arrival notes and checkout instructions into a mobile guide or printable…",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.jpg"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.jpg"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.983,
+          "depth": 0.35
+        }
+      ],
+      "color": "#ef9045",
+      "logo_block": {
+        "icon": {
+          "palette": [
+            "#17479f",
+            "#fdf9e8",
+            "#fdce50",
+            "#bdc8d4",
+            "#486dad",
+            "#8fa4c5",
+            "#7c827c",
+            "#d8dddd",
+            "#51698b",
+            "#6f8cbb",
+            "#3a5c93"
+          ],
+          "rows": [
+            "....0000000000000000....",
+            "...000000000000000000...",
+            "..00000000000000000000..",
+            ".0000000000000457400000.",
+            "000000000000051114000000",
+            "00000000000091111a000000",
+            "000004000000711730000000",
+            "00005115000013466a000000",
+            "000031117000382222600000",
+            "000071111300a222222a0000",
+            "0000311111a0822222260000",
+            "000051111193822222260000",
+            "0000071111130222222a0000",
+            "00000a31117a082222600000",
+            "00000004519955466a000000",
+            "000000007111111790000000",
+            "000000035311111115000000",
+            "000000570071111111900000",
+            "0000047a0005111113400000",
+            "000003400000044400000000",
+            ".0000000000000000000000.",
+            "..000000000000000000000.",
+            "...0000000000000000000..",
+            "....0000000000000000...."
+          ]
+        },
+        "from": "logo",
+        "url": "https://guestsprig.pages.dev/media/mark.png"
+      },
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "vault",
+        "pictures": "images",
+        "logo": "monogram",
+        "logo_url": "https://guestsprig.pages.dev/media/mark.png",
+        "primary": "#123b55",
+        "accent": "listing",
+        "design": {
+          "massing": "vault",
+          "mirror": true,
+          "windows": "band",
+          "scheme": "custom",
+          "neon": "corner",
+          "sign": "night",
+          "secondary": "warm",
+          "interior": "gallery",
+          "setback": 0,
+          "height": 3.4,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "icon",
+          "spin": true
+        }
+      },
+      "lot": "boulevard-end-west-end-2-north-6",
+      "address": "6 Artificial Intelligence Street",
+      "road": "boulevard-end-west-end-2-north",
+      "n": 6,
+      "x": -222.5,
+      "z": 40,
+      "yaw": -1.5707963267948966,
+      "glb": "/plots/guestsprig/plot.glb",
+      "base": "/plots/guestsprig/",
+      "poster": "/posters/guestsprig-98b302125a3b.webp",
+      "card": "/posters/guestsprig-98b302125a3b.jpg",
+      "notice": null
+    },
+    {
       "slug": "halberd",
       "name": "Halberd",
       "tagline": "demo lot · Nothing bad gets through.",
@@ -10790,16 +10915,6 @@
       "z": 57.5,
       "yaw": 3.141592653589793,
       "claim": "https://otra.city/claim?lot=ne-east-11"
-    },
-    {
-      "lot": "boulevard-end-west-end-2-north-6",
-      "address": "6 Artificial Intelligence Street",
-      "road": "boulevard-end-west-end-2-north",
-      "n": 6,
-      "x": -222.5,
-      "z": 40,
-      "yaw": -1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-6"
     },
     {
       "lot": "boulevard-end-west-end-2-north-8",
