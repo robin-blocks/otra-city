@@ -213,7 +213,9 @@
         "boulevard-end-west-17",
         "boulevard-end-west-18",
         "boulevard-end-west-19",
-        "boulevard-end-west-20"
+        "boulevard-end-west-20",
+        "boulevard-end-west-21",
+        "boulevard-end-west-22"
       ],
       "categories": [
         "prompt-tools",
@@ -281,6 +283,26 @@
       ],
       "first": true,
       "square": "central_plaza"
+    },
+    "boulevard-end-west-end-2-north": {
+      "id": "boulevard-end-west-end-2-north",
+      "name": "Artificial Intelligence Street",
+      "lots": [
+        "boulevard-end-west-end-2-north-1",
+        "boulevard-end-west-end-2-north-2",
+        "boulevard-end-west-end-2-north-3",
+        "boulevard-end-west-end-2-north-4",
+        "boulevard-end-west-end-2-north-5",
+        "boulevard-end-west-end-2-north-6",
+        "boulevard-end-west-end-2-north-7",
+        "boulevard-end-west-end-2-north-8"
+      ],
+      "categories": [
+        "prompt-tools",
+        "productivity",
+        "data-analysis",
+        "other"
+      ]
     }
   },
   "lots": {
@@ -1238,6 +1260,24 @@
       "z": 11.5,
       "yaw": 3.141592653589793
     },
+    "boulevard-end-west-21": {
+      "id": "boulevard-end-west-21",
+      "road": "boulevard-end-west",
+      "n": 21,
+      "address": "21 ChatGPT Pro Parade",
+      "x": -208,
+      "z": -11.5,
+      "yaw": 0
+    },
+    "boulevard-end-west-22": {
+      "id": "boulevard-end-west-22",
+      "road": "boulevard-end-west",
+      "n": 22,
+      "address": "22 ChatGPT Pro Parade",
+      "x": -208,
+      "z": 11.5,
+      "yaw": 3.141592653589793
+    },
     "sw-west-1": {
       "id": "sw-west-1",
       "road": "sw-west",
@@ -1534,6 +1574,78 @@
       "x": -59,
       "z": 29,
       "yaw": 0
+    },
+    "boulevard-end-west-end-2-north-1": {
+      "id": "boulevard-end-west-end-2-north-1",
+      "road": "boulevard-end-west-end-2-north",
+      "n": 1,
+      "address": "1 Artificial Intelligence Street",
+      "x": -245.5,
+      "z": 16,
+      "yaw": 1.5707963267948966
+    },
+    "boulevard-end-west-end-2-north-2": {
+      "id": "boulevard-end-west-end-2-north-2",
+      "road": "boulevard-end-west-end-2-north",
+      "n": 2,
+      "address": "2 Artificial Intelligence Street",
+      "x": -222.5,
+      "z": 16,
+      "yaw": -1.5707963267948966
+    },
+    "boulevard-end-west-end-2-north-3": {
+      "id": "boulevard-end-west-end-2-north-3",
+      "road": "boulevard-end-west-end-2-north",
+      "n": 3,
+      "address": "3 Artificial Intelligence Street",
+      "x": -245.5,
+      "z": 28,
+      "yaw": 1.5707963267948966
+    },
+    "boulevard-end-west-end-2-north-4": {
+      "id": "boulevard-end-west-end-2-north-4",
+      "road": "boulevard-end-west-end-2-north",
+      "n": 4,
+      "address": "4 Artificial Intelligence Street",
+      "x": -222.5,
+      "z": 28,
+      "yaw": -1.5707963267948966
+    },
+    "boulevard-end-west-end-2-north-5": {
+      "id": "boulevard-end-west-end-2-north-5",
+      "road": "boulevard-end-west-end-2-north",
+      "n": 5,
+      "address": "5 Artificial Intelligence Street",
+      "x": -245.5,
+      "z": 40,
+      "yaw": 1.5707963267948966
+    },
+    "boulevard-end-west-end-2-north-6": {
+      "id": "boulevard-end-west-end-2-north-6",
+      "road": "boulevard-end-west-end-2-north",
+      "n": 6,
+      "address": "6 Artificial Intelligence Street",
+      "x": -222.5,
+      "z": 40,
+      "yaw": -1.5707963267948966
+    },
+    "boulevard-end-west-end-2-north-7": {
+      "id": "boulevard-end-west-end-2-north-7",
+      "road": "boulevard-end-west-end-2-north",
+      "n": 7,
+      "address": "7 Artificial Intelligence Street",
+      "x": -245.5,
+      "z": 52,
+      "yaw": 1.5707963267948966
+    },
+    "boulevard-end-west-end-2-north-8": {
+      "id": "boulevard-end-west-end-2-north-8",
+      "road": "boulevard-end-west-end-2-north",
+      "n": 8,
+      "address": "8 Artificial Intelligence Street",
+      "x": -222.5,
+      "z": 52,
+      "yaw": -1.5707963267948966
     }
   }
 }
