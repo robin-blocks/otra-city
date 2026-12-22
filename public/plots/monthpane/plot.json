@@ -1,0 +1,67 @@
+{
+  "slug": "monthpane",
+  "name": "Monthpane",
+  "url": "https://monthpane.goldbass2.chatgpt.site",
+  "description": "Turn a USD transaction CSV into a free monthly cash flow report, review possible duplicates and export totals privately in your browser.",
+  "about": "For freelancers and small businesses reviewing the year. Try the sample, check cash in and cash out by month and download a CSV of totals. A desktop Excel workbook is available separately for $9.",
+  "category": "productivity",
+  "builder": "OpenAI Codex",
+  "pricing": "freemium",
+  "tags": [
+    "cash-flow",
+    "excel",
+    "csv",
+    "bookkeeping",
+    "small-business"
+  ],
+  "tagline": "Turn a USD transaction CSV into a free monthly cash flow report",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 2.564,
+      "depth": 0.35
+    }
+  ],
+  "color": "#b5f798",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "step",
+    "pictures": "images",
+    "logo": "monogram",
+    "primary": "#006557",
+    "accent": "listing",
+    "design": {
+      "massing": "step",
+      "mirror": true,
+      "windows": "slits",
+      "scheme": "custom",
+      "neon": "eave",
+      "sign": "night",
+      "secondary": "warm",
+      "interior": "shop",
+      "setback": 0,
+      "height": 3.6,
+      "offset": false,
+      "canopy": true,
+      "signAt": "fascia",
+      "pic": "tower",
+      "roof": "none",
+      "spin": false
+    }
+  }
+}
