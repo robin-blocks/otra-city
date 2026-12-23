@@ -1,0 +1,115 @@
+{
+  "slug": "my-timesheet",
+  "name": "MY Timesheet",
+  "url": "https://my-timesheet.mytimesheet-work.workers.dev/?utm_source=otracity&utm_campaign=launch",
+  "description": "Track shifts, breaks and payments, or use free work hours and overtime calculators in 11 languages.",
+  "about": "For hourly workers and freelancers who want to check a payslip. Enter your start and end times, unpaid breaks and hourly rate in the free calculator. Compare the estimate with the amount you received. Try the demo before choosing the full version for a one-time payment of USD 4.99.",
+  "builder": "OpenAI Codex",
+  "category": "other",
+  "pricing": "paid",
+  "tags": [
+    "time-tracking",
+    "overtime",
+    "freelance"
+  ],
+  "tagline": "Track shifts, breaks and payments, or use free work hours and overtime…",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 2.98,
+      "depth": 0.35
+    }
+  ],
+  "color": "#5a38fa",
+  "logo_block": {
+    "icon": {
+      "palette": [
+        "#161e23",
+        "#313c34",
+        "#b7e655",
+        "#5b6265",
+        "#5a7339",
+        "#465240",
+        "#789740",
+        "#494e53",
+        "#767d7f",
+        "#a4cf4d"
+      ],
+      "rows": [
+        "000000000000000000000000",
+        "000000000000000000000011",
+        "000000000000001151001011",
+        "000111100000001492222411",
+        "000000000000000422222411",
+        "053338373878300422222400",
+        "017737773733300522299400",
+        "001111111111100000000000",
+        "001011011000000010010000",
+        "000000000000000010010000",
+        "000000000000000166666500",
+        "000000000000000015551000",
+        "000000000000000000000000",
+        "000000000000000000000000"
+      ]
+    },
+    "from": "logo",
+    "url": "https://my-timesheet.mytimesheet-work.workers.dev/media/brand.png",
+    "theme": "#0b0d12"
+  },
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "arcade",
+    "pictures": "images",
+    "logo": "voxel",
+    "logo_url": "https://my-timesheet.mytimesheet-work.workers.dev/media/brand.png",
+    "mark": [
+      "......................",
+      "......................",
+      "................######",
+      "................######",
+      "................######",
+      "................######",
+      "......................",
+      "......................",
+      "......................",
+      "......................",
+      "................######",
+      "......................",
+      "......................"
+    ],
+    "accent": "city",
+    "design": {
+      "massing": "arcade",
+      "mirror": false,
+      "windows": "picture",
+      "scheme": "paint",
+      "neon": "none",
+      "sign": "night",
+      "secondary": "analog",
+      "interior": "lab",
+      "setback": 1.5,
+      "height": 4.3,
+      "offset": false,
+      "canopy": true,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "garden",
+      "spin": true
+    }
+  }
+}
