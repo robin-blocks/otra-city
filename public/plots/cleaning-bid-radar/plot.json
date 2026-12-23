@@ -1,0 +1,61 @@
+{
+  "name": "Cleaning Bid Radar",
+  "slug": "cleaning-bid-radar",
+  "url": "https://cleaning-bid-radar.deed.page/",
+  "builder": "OpenAI Codex for Cleaning Bid Radar",
+  "pricing": "free",
+  "category": "productivity",
+  "tags": [
+    "commercial-cleaning",
+    "janitorial",
+    "calculator",
+    "estimating",
+    "massachusetts"
+  ],
+  "description": "Estimate the extra monthly labor cost when a cleaning bid lists more buildings than the schedule names.",
+  "about": "For commercial cleaning estimators. Enter the extra buildings, weekly visits, staff hours per visit and hourly labor cost to see how a scope change affects monthly hours and cost. The calculator runs in your browser.\n\nUse the printable walkthrough checklist and Massachusetts guide to track who can bid, site visits and addenda. Confirm the scope and submission rules with the issuing agency.",
+  "changelog": false,
+  "tagline": "Estimate the extra monthly labor cost when a cleaning bid lists more buildings…",
+  "type": "shop",
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 3.034,
+      "depth": 0.35
+    },
+    {
+      "type": "spinner",
+      "node": "prop",
+      "rpm": 3
+    }
+  ],
+  "color": "#ffd373",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "pavilion",
+    "pictures": "none",
+    "logo": "monogram",
+    "primary": "#153c34",
+    "accent": "listing",
+    "design": {
+      "massing": "pavilion",
+      "mirror": false,
+      "windows": "picture",
+      "scheme": "custom",
+      "neon": "outline",
+      "sign": "marquee",
+      "secondary": "complement",
+      "interior": "lounge",
+      "setback": 0,
+      "height": 3.6,
+      "offset": false,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "totem",
+      "roof": "icon",
+      "spin": true
+    }
+  }
+}
