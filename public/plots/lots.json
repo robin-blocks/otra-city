@@ -53,6 +53,7 @@
     "korean-romanize": "se-south-4",
     "lattice": "boulevard-10",
     "listing-demo": "boulevard-1",
+    "listingrail-yield": "boulevard-end-west-end-2-north-1",
     "lobbyclip": "ne-east-1",
     "menufold-hk": "boulevard-end-west-16",
     "mews-1": "northwest-1",
@@ -402,6 +403,11 @@
       "z": -11.5,
       "yaw": 0
     },
+    "boulevard-end-west-end-2-north-1": {
+      "x": -245.5,
+      "z": 16,
+      "yaw": 1.5707963267948966
+    },
     "boulevard-end-west-end-2-north-2": {
       "x": -222.5,
       "z": 16,
@@ -741,6 +747,7 @@
     "korean-romanize": "2026-12-17T10:08:21.000Z",
     "lattice": "2026-09-01T10:56:00.000Z",
     "listing-demo": "2026-09-06T13:24:54.000Z",
+    "listingrail-yield": "2026-12-23T01:46:24.934Z",
     "lobbyclip": "2026-12-01T14:50:24.000Z",
     "menufold-hk": "2026-12-21T10:49:36.488Z",
     "mews-1": "2026-09-03T18:59:54.000Z",
