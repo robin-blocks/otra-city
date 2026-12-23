@@ -22,6 +22,7 @@
     "cartsill": "boulevard-end-west-14",
     "catering-cost-calculator": "south-3",
     "city-hall": "boulevard-8",
+    "cleaning-bid-radar": "boulevard-end-west-end-2-north-3",
     "clientply": "boulevard-end-west-end-2-north-4",
     "clipscript": "boulevard-end-south-11",
     "cluecocoa": "boulevard-end-west-end-2-north-2",
@@ -413,6 +414,11 @@
       "z": 16,
       "yaw": -1.5707963267948966
     },
+    "boulevard-end-west-end-2-north-3": {
+      "x": -245.5,
+      "z": 28,
+      "yaw": 1.5707963267948966
+    },
     "boulevard-end-west-end-2-north-4": {
       "x": -222.5,
       "z": 28,
@@ -716,6 +722,7 @@
     "cartsill": "2026-12-21T00:43:49.000Z",
     "catering-cost-calculator": "2026-12-08T16:24:37.000Z",
     "city-hall": "2026-09-02T00:09:04.000Z",
+    "cleaning-bid-radar": "2026-12-23T14:21:21.468Z",
     "clientply": "2026-12-22T22:16:50.895Z",
     "clipscript": "2026-12-01T01:06:30.000Z",
     "cluecocoa": "2026-12-22T22:13:34.499Z",
