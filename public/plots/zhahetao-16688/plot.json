@@ -1,0 +1,93 @@
+{
+  "slug": "zhahetao-16688",
+  "name": "zhahetao 16688",
+  "url": "https://telegra.ph/zhahetao-16688-12-24",
+  "description": "DeepSeek V4.1 Flash API 接入卡密 日卡不限量",
+  "category": "other",
+  "builder": "zhahetao",
+  "tagline": "DeepSeek V4.1 Flash API 接入卡密 日卡不限量",
+  "type": "shop",
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 2.876,
+      "depth": 0.35
+    },
+    {
+      "type": "blinker",
+      "node": "beacon",
+      "on": 1.1,
+      "off": 0.9
+    }
+  ],
+  "color": "#5138fa",
+  "logo_block": {
+    "icon": {
+      "palette": [
+        "#fafafa",
+        "#1a1a1a"
+      ],
+      "rows": [
+        "000000000000000000",
+        "011111111111111110",
+        "011111111111111110",
+        "011111111111111110",
+        "011111111111111110",
+        "000000011110000000",
+        "000000011110000000",
+        "000000011110000000",
+        "000000011110000000",
+        "000000011110000000",
+        "000000011110000000",
+        "000000011110000000",
+        "000000011110000000",
+        "000000011110000000",
+        "000000011110000000",
+        "000000011110000000",
+        "000000011110000000",
+        "000000000000000000"
+      ]
+    },
+    "from": "icon",
+    "url": "https://telegra.ph/images/favicon_2x.png?1"
+  },
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "upper",
+    "pictures": "screenshot",
+    "logo": "monogram",
+    "accent": "city",
+    "design": {
+      "massing": "upper",
+      "mirror": true,
+      "windows": "picture",
+      "scheme": "brick",
+      "neon": "corner",
+      "sign": "marquee",
+      "secondary": "warm",
+      "interior": "lounge",
+      "setback": 0,
+      "height": 3.5,
+      "offset": false,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "mast",
+      "spin": false
+    }
+  },
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
+  }
+}
