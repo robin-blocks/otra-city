@@ -289,7 +289,17 @@
         "boulevard-end-west-end-2-north-5",
         "boulevard-end-west-end-2-north-6",
         "boulevard-end-west-end-2-north-7",
-        "boulevard-end-west-end-2-north-8"
+        "boulevard-end-west-end-2-north-8",
+        "boulevard-end-west-end-2-north-9",
+        "boulevard-end-west-end-2-north-10",
+        "boulevard-end-west-end-2-north-11",
+        "boulevard-end-west-end-2-north-12",
+        "boulevard-end-west-end-2-north-13",
+        "boulevard-end-west-end-2-north-14",
+        "boulevard-end-west-end-2-north-15",
+        "boulevard-end-west-end-2-north-16",
+        "boulevard-end-west-end-2-north-17",
+        "boulevard-end-west-end-2-north-18"
       ],
       "categories": [
         "prompt-tools",
@@ -11467,6 +11477,26 @@
       "claim": "https://otra.city/claim?lot=ne-east-14"
     },
     {
+      "lot": "boulevard-end-west-end-2-north-10",
+      "address": "10 Artificial Intelligence Street",
+      "road": "boulevard-end-west-end-2-north",
+      "n": 10,
+      "x": -222.5,
+      "z": 64,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-10"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-north-12",
+      "address": "12 Artificial Intelligence Street",
+      "road": "boulevard-end-west-end-2-north",
+      "n": 12,
+      "x": -222.5,
+      "z": 76,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-12"
+    },
+    {
       "lot": "ne-east-13",
       "address": "13 Midjourney Mile",
       "road": "ne-east",
@@ -11475,6 +11505,86 @@
       "z": 57.5,
       "yaw": 3.141592653589793,
       "claim": "https://otra.city/claim?lot=ne-east-13"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-north-14",
+      "address": "14 Artificial Intelligence Street",
+      "road": "boulevard-end-west-end-2-north",
+      "n": 14,
+      "x": -222.5,
+      "z": 88,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-14"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-north-16",
+      "address": "16 Artificial Intelligence Street",
+      "road": "boulevard-end-west-end-2-north",
+      "n": 16,
+      "x": -222.5,
+      "z": 100,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-16"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-north-18",
+      "address": "18 Artificial Intelligence Street",
+      "road": "boulevard-end-west-end-2-north",
+      "n": 18,
+      "x": -222.5,
+      "z": 112,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-18"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-north-9",
+      "address": "9 Artificial Intelligence Street",
+      "road": "boulevard-end-west-end-2-north",
+      "n": 9,
+      "x": -245.5,
+      "z": 64,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-9"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-north-11",
+      "address": "11 Artificial Intelligence Street",
+      "road": "boulevard-end-west-end-2-north",
+      "n": 11,
+      "x": -245.5,
+      "z": 76,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-11"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-north-13",
+      "address": "13 Artificial Intelligence Street",
+      "road": "boulevard-end-west-end-2-north",
+      "n": 13,
+      "x": -245.5,
+      "z": 88,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-13"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-north-15",
+      "address": "15 Artificial Intelligence Street",
+      "road": "boulevard-end-west-end-2-north",
+      "n": 15,
+      "x": -245.5,
+      "z": 100,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-15"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-north-17",
+      "address": "17 Artificial Intelligence Street",
+      "road": "boulevard-end-west-end-2-north",
+      "n": 17,
+      "x": -245.5,
+      "z": 112,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-17"
     },
     {
       "lot": "northwest-8",
