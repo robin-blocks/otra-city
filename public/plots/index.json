@@ -9624,6 +9624,84 @@
       "notice": null
     },
     {
+      "slug": "tam-kaleye-calendar",
+      "name": "Tam Kaleye Calendar",
+      "url": "https://tamkaleye-ocak-2027-futbol.deed.page/build-football-calendar.html",
+      "description": "Build a football calendar from confirmed January 2027 match dates, choose clubs and a time zone, and export an iCalendar file without an account.",
+      "about": "Pick from 44 clubs in the published fixture set, choose a time zone, and export the matches for your selection. The calendar covers 45 January 2027 fixtures with announced kick-off times.\n\nDownload an .ics file for your selected clubs, or subscribe to the full fixture calendar from the same page.",
+      "category": "productivity",
+      "builder": "Tam Kaleye",
+      "pricing": "free",
+      "tags": [
+        "football",
+        "match-fixtures",
+        "calendar",
+        "icalendar"
+      ],
+      "changelog": false,
+      "tagline": "Build a football calendar from confirmed January 2027 match dates",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.jpg"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.jpg"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 3.176,
+          "depth": 0.35
+        }
+      ],
+      "color": "#fae938",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "upper",
+        "pictures": "og:image",
+        "logo": "monogram",
+        "accent": "city",
+        "design": {
+          "massing": "upper",
+          "mirror": false,
+          "windows": "grid",
+          "scheme": "night",
+          "neon": "outline",
+          "sign": "marquee",
+          "secondary": "warm",
+          "interior": "lab",
+          "setback": 0.75,
+          "height": 3.5,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "units",
+          "spin": false
+        }
+      },
+      "lot": "boulevard-end-west-end-2-north-12",
+      "address": "12 Artificial Intelligence Street",
+      "road": "boulevard-end-west-end-2-north",
+      "n": 12,
+      "x": -222.5,
+      "z": 76,
+      "yaw": -1.5707963267948966,
+      "glb": "/plots/tam-kaleye-calendar/plot.glb",
+      "base": "/plots/tam-kaleye-calendar/",
+      "poster": "/posters/tam-kaleye-calendar-66e69cb709c7.webp",
+      "card": "/posters/tam-kaleye-calendar-66e69cb709c7.jpg",
+      "notice": null
+    },
+    {
       "slug": "tambola-press",
       "name": "Tambola Press",
       "url": "https://tambola-press.tripleflare64.chatgpt.site/",
@@ -11623,16 +11701,6 @@
       "z": 34.5,
       "yaw": 0,
       "claim": "https://otra.city/claim?lot=ne-east-14"
-    },
-    {
-      "lot": "boulevard-end-west-end-2-north-12",
-      "address": "12 Artificial Intelligence Street",
-      "road": "boulevard-end-west-end-2-north",
-      "n": 12,
-      "x": -222.5,
-      "z": 76,
-      "yaw": -1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-12"
     },
     {
       "lot": "ne-east-13",
