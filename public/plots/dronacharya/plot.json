@@ -1,0 +1,108 @@
+{
+  "slug": "dronacharya",
+  "name": "Dronacharya",
+  "url": "https://dronacharya.ai",
+  "description": "Open jobs and internships in one search, with free interview processes, mock tests, coding practice and timed past papers.",
+  "about": "Dronacharya brings open jobs and internships into one search, with filters for city, remote work, internships and fresher roles.\n\nAlongside the search there are company interview processes, mock tests and coding practice, plus JEE, NEET, UPSC and other past papers as timed tests. A resume checker runs in your browser. Searching and preparing are free.",
+  "builder": "Claude Code",
+  "pricing": "freemium",
+  "tags": [
+    "jobs",
+    "internships",
+    "careers",
+    "education"
+  ],
+  "tagline": "Open jobs and internships in one search, with free interview processes",
+  "type": "shop",
+  "category": "other",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 2.563,
+      "depth": 0.35
+    }
+  ],
+  "color": "#3861fa",
+  "logo_block": {
+    "icon": {
+      "palette": [
+        "#3f5fcb",
+        "#f2f4fc",
+        "#bac6ec",
+        "#7990db",
+        "#5b76d3",
+        "#98a9e3",
+        "#d3daf3"
+      ],
+      "rows": [
+        "....0000000000000000....",
+        "..00000000000000000000..",
+        ".0000000000000000000000.",
+        ".0000000000000000000000.",
+        "000000000000000000000000",
+        "000000003254052300000000",
+        "000000021611116120000000",
+        "000000413001140314000000",
+        "000000314002200013000000",
+        "000000312402204213000000",
+        "000000112402204211000000",
+        "000005140002200001500000",
+        "000002600111111006200000",
+        "000003130321123031300000",
+        "000000211006600112000000",
+        "000000313002200313000000",
+        "000000413001100314000000",
+        "000000021611116120000000",
+        "000000003254052300000000",
+        "000000000000000000000000",
+        ".0000000000000000000000.",
+        ".0000000000000000000000.",
+        "..00000000000000000000..",
+        "....0000000000000000...."
+      ]
+    },
+    "from": "logo",
+    "url": "https://dronacharya.ai/icons/512.png",
+    "theme": "#fdfbfb"
+  },
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "step",
+    "pictures": "og:image",
+    "logo": "monogram",
+    "logo_url": "https://dronacharya.ai/icons/512.png",
+    "accent": "city",
+    "design": {
+      "massing": "step",
+      "mirror": false,
+      "windows": "slits",
+      "scheme": "brick",
+      "neon": "corner",
+      "sign": "lightbox",
+      "secondary": "tint",
+      "interior": "shop",
+      "setback": 0,
+      "height": 3.6,
+      "offset": false,
+      "canopy": true,
+      "signAt": "fascia",
+      "pic": "tower",
+      "roof": "none",
+      "spin": true
+    }
+  }
+}
