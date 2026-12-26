@@ -313,6 +313,28 @@
         "data-analysis",
         "other"
       ]
+    },
+    "boulevard-end-west-end-2-south": {
+      "id": "boulevard-end-west-end-2-south",
+      "name": "Data Science Drive",
+      "lots": [
+        "boulevard-end-west-end-2-south-1",
+        "boulevard-end-west-end-2-south-2",
+        "boulevard-end-west-end-2-south-3",
+        "boulevard-end-west-end-2-south-4",
+        "boulevard-end-west-end-2-south-5",
+        "boulevard-end-west-end-2-south-6",
+        "boulevard-end-west-end-2-south-7",
+        "boulevard-end-west-end-2-south-8",
+        "boulevard-end-west-end-2-south-9",
+        "boulevard-end-west-end-2-south-10"
+      ],
+      "categories": [
+        "prompt-tools",
+        "productivity",
+        "data-analysis",
+        "other"
+      ]
     }
   },
   "lots": {
@@ -1746,6 +1768,96 @@
       "x": -222.5,
       "z": 112,
       "yaw": -1.5707963267948966
+    },
+    "boulevard-end-west-end-2-south-1": {
+      "id": "boulevard-end-west-end-2-south-1",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 1,
+      "address": "1 Data Science Drive",
+      "x": -222.5,
+      "z": -16,
+      "yaw": -1.5707963267948966
+    },
+    "boulevard-end-west-end-2-south-2": {
+      "id": "boulevard-end-west-end-2-south-2",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 2,
+      "address": "2 Data Science Drive",
+      "x": -245.5,
+      "z": -16,
+      "yaw": 1.5707963267948966
+    },
+    "boulevard-end-west-end-2-south-3": {
+      "id": "boulevard-end-west-end-2-south-3",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 3,
+      "address": "3 Data Science Drive",
+      "x": -222.5,
+      "z": -28,
+      "yaw": -1.5707963267948966
+    },
+    "boulevard-end-west-end-2-south-4": {
+      "id": "boulevard-end-west-end-2-south-4",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 4,
+      "address": "4 Data Science Drive",
+      "x": -245.5,
+      "z": -28,
+      "yaw": 1.5707963267948966
+    },
+    "boulevard-end-west-end-2-south-5": {
+      "id": "boulevard-end-west-end-2-south-5",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 5,
+      "address": "5 Data Science Drive",
+      "x": -222.5,
+      "z": -40,
+      "yaw": -1.5707963267948966
+    },
+    "boulevard-end-west-end-2-south-6": {
+      "id": "boulevard-end-west-end-2-south-6",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 6,
+      "address": "6 Data Science Drive",
+      "x": -245.5,
+      "z": -40,
+      "yaw": 1.5707963267948966
+    },
+    "boulevard-end-west-end-2-south-7": {
+      "id": "boulevard-end-west-end-2-south-7",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 7,
+      "address": "7 Data Science Drive",
+      "x": -222.5,
+      "z": -52,
+      "yaw": -1.5707963267948966
+    },
+    "boulevard-end-west-end-2-south-8": {
+      "id": "boulevard-end-west-end-2-south-8",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 8,
+      "address": "8 Data Science Drive",
+      "x": -245.5,
+      "z": -52,
+      "yaw": 1.5707963267948966
+    },
+    "boulevard-end-west-end-2-south-9": {
+      "id": "boulevard-end-west-end-2-south-9",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 9,
+      "address": "9 Data Science Drive",
+      "x": -222.5,
+      "z": -64,
+      "yaw": -1.5707963267948966
+    },
+    "boulevard-end-west-end-2-south-10": {
+      "id": "boulevard-end-west-end-2-south-10",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 10,
+      "address": "10 Data Science Drive",
+      "x": -245.5,
+      "z": -64,
+      "yaw": 1.5707963267948966
     }
   }
 }
