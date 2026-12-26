@@ -78,6 +78,7 @@
     "outreach-index": "boulevard-end-west-10",
     "pa-automation-payback": "central-plaza-7",
     "pagepep": "boulevard-end-south-12",
+    "panelraft": "boulevard-end-west-end-2-north-15",
     "pasteguard": "boulevard-2",
     "pennantkit": "boulevard-end-west-22",
     "photogenerai": "east-4",
@@ -444,6 +445,11 @@
       "x": -222.5,
       "z": 88,
       "yaw": -1.5707963267948966
+    },
+    "boulevard-end-west-end-2-north-15": {
+      "x": -245.5,
+      "z": 100,
+      "yaw": 1.5707963267948966
     },
     "boulevard-end-west-end-2-north-16": {
       "x": -222.5,
@@ -844,6 +850,7 @@
     "outreach-index": "2026-12-17T13:37:33.000Z",
     "pa-automation-payback": "2026-12-20T01:24:10.000Z",
     "pagepep": "2026-12-02T04:47:15.000Z",
+    "panelraft": "2026-12-26T16:55:13.845Z",
     "pasteguard": "2026-09-07T14:02:00.000Z",
     "pennantkit": "2026-12-22T21:55:02.843Z",
     "photogenerai": "2026-09-25T16:24:19.000Z",
