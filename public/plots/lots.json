@@ -7,6 +7,7 @@
     "agent-hallway": "boulevard-end-south-6",
     "agentscan": "ne-north-13",
     "ai-community": "ne-north-11",
+    "ai-eve-a-com-ev": "boulevard-end-west-end-2-north-16",
     "ai-fruit-video": "east-5",
     "ai-room-makeover": "east-2",
     "ai-tool-lab": "boulevard-end-south-1",
@@ -429,6 +430,11 @@
       "z": 88,
       "yaw": -1.5707963267948966
     },
+    "boulevard-end-west-end-2-north-16": {
+      "x": -222.5,
+      "z": 100,
+      "yaw": -1.5707963267948966
+    },
     "boulevard-end-west-end-2-north-2": {
       "x": -222.5,
       "z": 16,
@@ -737,6 +743,7 @@
     "agent-hallway": "2026-11-27T18:18:53.000Z",
     "agentscan": "2026-12-21T19:14:01.748Z",
     "ai-community": "2026-12-20T12:27:57.000Z",
+    "ai-eve-a-com-ev": "2026-12-26T04:40:20.405Z",
     "ai-fruit-video": "2026-09-26T06:52:31.000Z",
     "ai-room-makeover": "2026-09-25T17:55:30.000Z",
     "ai-tool-lab": "2026-10-21T06:26:44.000Z",
