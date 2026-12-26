@@ -1,0 +1,113 @@
+{
+  "slug": "framekestrel",
+  "name": "FrameKestrel by Rillwave",
+  "url": "https://rillwavestudio.gumroad.com/l/framekestrel-free",
+  "description": "An offline video studio for creators to storyboard, rehearse narration and preview camera moves and captions before recording.",
+  "about": "Plan up to six scenes with FrameKestrel Free. Try the seven-second After dark project in Cut room, compare five camera settings and four caption styles, then preview a vertical or landscape edit. Save your script, shot list, estimated SRT subtitles, thumbnail and editable project.\n\nEnter zero on Gumroad for the free download. Extract the ZIP and open the HTML file in desktop Chrome or Edge. Pro adds timed subtitle import, batch image placement and 720p MP4. Ultimate adds reusable looks and up to 1080p MP4. Video export requires browser support and runs in real time for 1 to 180 seconds per file.",
+  "category": "video-generation",
+  "pricing": "freemium",
+  "builder": "Codex",
+  "tags": [
+    "video",
+    "storyboard",
+    "subtitles",
+    "youtube",
+    "creators"
+  ],
+  "changelog": false,
+  "tagline": "An offline video studio for creators to storyboard",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 3.387,
+      "depth": 0.35
+    }
+  ],
+  "color": "#fa8138",
+  "logo_block": {
+    "icon": {
+      "palette": [
+        "#122734",
+        "#3e2c46",
+        "#d3dbbd",
+        "#f3e3c9",
+        "#959888",
+        "#676f72",
+        "#435055",
+        "#b5b69b",
+        "#88717b",
+        "#5c3c56",
+        "#1b3e52",
+        "#76898b"
+      ],
+      "rows": [
+        "000000000000000000000000",
+        "000000000000000000000000",
+        "0000aaaaaa00a72222240000",
+        "000aaaaaaaa0433333335000",
+        "000aa6bb5aa0433774735000",
+        "000aab656500433477735000",
+        "0000a55a6500437874735000",
+        "0000abb45500434427335000",
+        "000000000000433333335000",
+        "000000000000633333320000",
+        "000000000000006666600000",
+        "000019111110672222270000",
+        "000119919110b22277225000",
+        "000154594910422747725000",
+        "000188198110422b74725000",
+        "00018981111042b227425000",
+        "000189948110424444725000",
+        "000115851110b22222235000",
+        "000011111100a72222270000",
+        "000000000000000000000000",
+        "0000060aa6aa6a6660600000",
+        "00000606665060666a500000",
+        "000000000000000000a00000",
+        "000000000000000000000000"
+      ]
+    },
+    "from": "favicon",
+    "url": "https://rillwavestudio.gumroad.com/favicon.ico"
+  },
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "step",
+    "pictures": "og:image",
+    "logo": "monogram",
+    "accent": "city",
+    "design": {
+      "massing": "step",
+      "mirror": true,
+      "windows": "band",
+      "scheme": "brick",
+      "neon": "corner",
+      "sign": "marquee",
+      "secondary": "complement",
+      "interior": "gallery",
+      "setback": 0,
+      "height": 3.6,
+      "offset": true,
+      "canopy": true,
+      "signAt": "fascia",
+      "pic": "tower",
+      "roof": "none",
+      "spin": false
+    }
+  }
+}
