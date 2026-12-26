@@ -30,7 +30,7 @@
     "id": "shopfront",
     "version": 3,
     "variant": "vault",
-    "pictures": "none",
+    "pictures": "screenshot",
     "logo": "monogram",
     "primary": "#155143",
     "accent": "listing",
@@ -52,5 +52,17 @@
       "roof": "skylight",
       "spin": false
     }
+  },
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
   }
 }
