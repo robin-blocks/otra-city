@@ -1,0 +1,127 @@
+{
+  "slug": "charim-menu",
+  "name": "Charim Menu · 차림한장",
+  "url": "https://charim-menu.wanderinginn16.chatgpt.site/?via=city",
+  "description": "A Korean restaurant can print a four-language menu from its price list and give visitors a QR code to build a Korean order note.",
+  "about": "For a cafe owner in Korea, start with a menu in Korean and prices in won. Check the English, Japanese and Simplified Chinese names drawn from a 300-item dictionary, edit them and save a printable sheet. AI-assisted names are drafts for the owner to review.\n\nFor a visitor, try the sample cafe QR. Pick a language and quantities to make a Korean order note with a running total. Show it to staff in person. The note sends no orders and takes no payments. Travelers can also make a Korean phrase card in English, Japanese or Chinese.\n\nThe web editor is free for up to six dishes without signing up. The separate PRO edition is designed for offline desktop editing of larger menus.",
+  "category": "productivity",
+  "builder": "OpenAI Codex",
+  "pricing": "freemium",
+  "tags": [
+    "korea",
+    "restaurants",
+    "print",
+    "qr",
+    "translation"
+  ],
+  "tagline": "A Korean restaurant can print a four-language menu from its price list and…",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.jpg"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-2.jpg"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 3.541,
+      "depth": 0.35
+    }
+  ],
+  "color": "#fff8e6",
+  "logo_block": {
+    "icon": {
+      "palette": [
+        "#1649c6"
+      ],
+      "rows": [
+        ".....00....00....0....",
+        ".....000...00....00...",
+        "......00...00....00...",
+        ".....00....00...000...",
+        "....000...000..000....",
+        "....00...000...00.....",
+        "....00...000...00.....",
+        "....00....00...000....",
+        "......................",
+        "......................",
+        "......................",
+        "0000000000000000000000",
+        "0000000000000000000000",
+        ".00000000000000000000.",
+        ".00000000000000000000.",
+        ".00000000000000000000.",
+        "..000000000000000000..",
+        "...0000000000000000...",
+        "....00000000000000....",
+        ".....000000000000.....",
+        "........000000........",
+        "......................",
+        ".....000000000000.....",
+        ".....000000000000....."
+      ]
+    },
+    "from": "logo",
+    "url": "https://charim-menu.wanderinginn16.chatgpt.site/charim-mark.png"
+  },
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "step",
+    "pictures": "images",
+    "logo": "voxel",
+    "logo_url": "https://charim-menu.wanderinginn16.chatgpt.site/charim-mark.png",
+    "mark": [
+      ".....#....##...##...",
+      ".....##...##...##...",
+      ".....##...##...##...",
+      "....###..###...##...",
+      "...###...##...##....",
+      "...##...##....##....",
+      "...###...##...##....",
+      "....#....##....#....",
+      "....................",
+      "....................",
+      "####################",
+      "####################",
+      ".###################",
+      ".##################.",
+      ".##################.",
+      "..################..",
+      "...##############...",
+      "....############....",
+      "......########......",
+      "....................",
+      ".....##########.....",
+      ".....##########....."
+    ],
+    "primary": "#1649c6",
+    "accent": "listing",
+    "design": {
+      "massing": "step",
+      "mirror": false,
+      "windows": "pair",
+      "scheme": "custom",
+      "neon": "frames",
+      "sign": "plate",
+      "secondary": "complement",
+      "interior": "lab",
+      "setback": 0,
+      "height": 3.6,
+      "offset": true,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "tower",
+      "roof": "none",
+      "spin": false
+    }
+  }
+}
