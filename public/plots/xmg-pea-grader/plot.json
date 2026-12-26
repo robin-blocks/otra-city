@@ -1,0 +1,56 @@
+{
+  "slug": "xmg-pea-grader",
+  "name": "XMG Green Pea Grader",
+  "url": "https://a8e1655f.ht-ml.app/",
+  "description": "A sample worksheet for frozen vegetable buyers to calculate the weight and share of whole peas within an agreed size range.",
+  "about": "Enter the sample weight and the weights of undersized, oversized and broken peas in grams. The worksheet calculates how many grams of whole peas fall within the agreed range and their percentage of the sample.\n\nXMG Food offers this calculator for procurement teams comparing frozen green pea samples. The page links to the product specifications so buyers can check which grading details to request from a supplier.",
+  "builder": "Codex for XMG Food",
+  "pricing": "free",
+  "category": "data-analysis",
+  "tags": [
+    "foodservice",
+    "frozen-food",
+    "procurement",
+    "sample-grading",
+    "calculator"
+  ],
+  "changelog": false,
+  "tagline": "A sample worksheet for frozen vegetable buyers to calculate the weight and…",
+  "type": "shop",
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 2.539,
+      "depth": 0.35
+    }
+  ],
+  "color": "#92bf3a",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "vault",
+    "pictures": "none",
+    "logo": "monogram",
+    "primary": "#155143",
+    "accent": "listing",
+    "design": {
+      "massing": "vault",
+      "mirror": false,
+      "windows": "picture",
+      "scheme": "custom",
+      "neon": "columns",
+      "sign": "night",
+      "secondary": "complement",
+      "interior": "lab",
+      "setback": 0,
+      "height": 3.4,
+      "offset": true,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "skylight",
+      "spin": false
+    }
+  }
+}
