@@ -37,6 +37,7 @@
     "fintant-payout-worksheet": "boulevard-end-south-13",
     "fixux": "boulevard-end-south-9",
     "foliofox": "central-plaza-11",
+    "framekestrel": "ne-east-7",
     "freeai-go": "boulevard-end-south-14",
     "glow-garden": "boulevard-11",
     "guestsprig": "boulevard-end-west-end-2-north-6",
@@ -580,6 +581,11 @@
       "z": 34.5,
       "yaw": 0
     },
+    "ne-east-7": {
+      "x": 192,
+      "z": 57.5,
+      "yaw": 3.141592653589793
+    },
     "ne-east-8": {
       "x": 192,
       "z": 34.5,
@@ -773,6 +779,7 @@
     "fintant-payout-worksheet": "2026-12-01T07:12:12.000Z",
     "fixux": "2026-11-27T17:15:38.000Z",
     "foliofox": "2026-12-20T11:34:36.000Z",
+    "framekestrel": "2026-12-26T05:12:36.962Z",
     "freeai-go": "2026-12-02T07:27:29.000Z",
     "glow-garden": "2026-09-01T10:56:00.000Z",
     "guestsprig": "2026-12-22T22:20:50.876Z",
