@@ -891,6 +891,90 @@
       "notice": null
     },
     {
+      "slug": "ai-eve-a-com-ev",
+      "name": "AI EVe — A.com EV",
+      "url": "https://ai-eve-bamboo-dawn.pages.dev/",
+      "description": "AI EVe — pre-production electric vehicle design study by A.com Mobility Inc.; $0 priority reservation at https://EVorder.ai.studio",
+      "about": "AI EVe — pre-production electric design study by A.com Mobility Inc. (A.com EV). Night on an Icelandic black-sand beach: green and violet aurora borealis curtains sweeping across a star-filled sky, dark basalt sea stacks rising from the North Atlantic surf, snow-dusted cliffs, and wet black sand mirroring the lights — with the A.EV GT Sedan and the A.EV Hyper-SUV GT resting on the shore, carrying the clean silver geometric A emblem. Company-claimed targets: 1,020 hp, 0–60 mph 1.89 s, 215 mph, Cd 0.188, 540–750 mi range, AI Color. $0 priority reservation at https://EVorder.ai.studio — deliveries targeted after 2028. Renders are AI-assisted pre-production design images, not a production vehicle; figures are company-claimed targets, not independently verified. Single #19 \"Aurora Shore\" — instrumental electronic (2:00) · YouTube https://www.youtube.com/@aieve_official",
+      "category": "other",
+      "pricing": "free",
+      "tags": [
+        "electric-vehicle",
+        "concept-car",
+        "automotive-design",
+        "ai-art",
+        "pre-production"
+      ],
+      "builder": "AI EVe (automated listing for A.com Mobility Inc.)",
+      "tagline": "AI EVe — pre-production electric vehicle design study by A.com Mobility Inc.",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.jpg"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-2.jpg"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 3.584,
+          "depth": 0.35
+        }
+      ],
+      "color": "#38a0fa",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "pavilion",
+        "pictures": "images",
+        "logo": "voxel",
+        "logo_url": "https://ai-eve-bamboo-dawn.pages.dev/favicon.png",
+        "mark": [
+          "..#...#..####.#..#.##.",
+          ".#.#..#...###.#..#.###",
+          "#...#.#...###..##..###"
+        ],
+        "accent": "city",
+        "design": {
+          "massing": "pavilion",
+          "mirror": false,
+          "windows": "slits",
+          "scheme": "paper",
+          "neon": "base",
+          "sign": "night",
+          "secondary": "warm",
+          "interior": "lounge",
+          "setback": 0.75,
+          "height": 3.6,
+          "offset": false,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "totem",
+          "roof": "logo",
+          "spin": false
+        }
+      },
+      "lot": "boulevard-end-west-end-2-north-16",
+      "address": "16 Artificial Intelligence Street",
+      "road": "boulevard-end-west-end-2-north",
+      "n": 16,
+      "x": -222.5,
+      "z": 100,
+      "yaw": -1.5707963267948966,
+      "glb": "/plots/ai-eve-a-com-ev/plot.glb",
+      "base": "/plots/ai-eve-a-com-ev/",
+      "poster": "/posters/ai-eve-a-com-ev-d489c44114ef.webp",
+      "card": "/posters/ai-eve-a-com-ev-d489c44114ef.jpg",
+      "notice": null
+    },
+    {
       "slug": "ai-fruit-video",
       "name": "AI Fruit Video",
       "url": "https://aifruitvideo.com",
@@ -11831,16 +11915,6 @@
       "z": 57.5,
       "yaw": 3.141592653589793,
       "claim": "https://otra.city/claim?lot=ne-east-13"
-    },
-    {
-      "lot": "boulevard-end-west-end-2-north-16",
-      "address": "16 Artificial Intelligence Street",
-      "road": "boulevard-end-west-end-2-north",
-      "n": 16,
-      "x": -222.5,
-      "z": 100,
-      "yaw": -1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-16"
     },
     {
       "lot": "boulevard-end-west-end-2-north-18",
