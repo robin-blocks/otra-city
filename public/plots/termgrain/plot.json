@@ -1,0 +1,135 @@
+{
+  "slug": "termgrain",
+  "name": "Termgrain",
+  "url": "https://termgrain.melodicnoodle32.chatgpt.site/bulk-negative-keyword-checker?utm_source=otra",
+  "tagline": "Test negative keywords against real searches before changing Google Ads.",
+  "description": "Check up to 500 negative keywords against a Google Ads search terms export. See which searches converted and how much historical spend overlaps across the list.",
+  "about": "For paid search analysts and agencies reviewing proposed exclusions. Open the four-line example and switch a proposal off. The table shows exactly which past searches, costs and conversions change. In the simulated report, adding all four totals gives $4,470.25. Counting each matching row once gives $2,373.02.\n\nTry your own CSV, TSV or XLSX report in English or Chinese. Up to 25,000 rows are processed in your browser. Export the evidence for review. The tool has no connection to your Google Ads account, and historical costs cannot predict future savings.\n\nThe web checker is free. Termgrain Offline adds campaign and ad group review, branded reports and client approvals. One-time version 1 licenses start at US$149 before tax. See the sample files or request an invoice on the pricing page.",
+  "category": "data-analysis",
+  "builder": "OpenAI Codex",
+  "pricing": "freemium",
+  "tags": [
+    "google-ads",
+    "negative-keywords",
+    "ppc",
+    "search-terms",
+    "analytics"
+  ],
+  "changelog": "https://termgrain.melodicnoodle32.chatgpt.site/updates.xml",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-2.png"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 3.175,
+      "depth": 0.35
+    }
+  ],
+  "color": "#9ef5d3",
+  "logo_block": {
+    "icon": {
+      "palette": [
+        "#6b51ed",
+        "#9781fe",
+        "#4c32c1",
+        "#fdfcff",
+        "#b0a3f6",
+        "#846ef1",
+        "#d0c7fa"
+      ],
+      "rows": [
+        "...........00...........",
+        ".........000000.........",
+        ".......0000000000.......",
+        "......000005100000......",
+        "....0000056336500000....",
+        "..00000043333334000000..",
+        ".00000043334433340000000",
+        "000000005450054500000000",
+        ".0000000000000000000000.",
+        "..00000000000000000000..",
+        "...200000000000000002...",
+        ".2222200000000000022222.",
+        "222222200000000002222222",
+        "222222222000000222222222",
+        ".2222222222002222222222.",
+        "..11022222222222222011..",
+        "111111022222222220111111",
+        "111111152222222251111111",
+        ".1111111152222511111111.",
+        "..11111111100111111111..",
+        "....1111111111111111....",
+        "......111111111111......",
+        "........11111111........",
+        "..........1111.........."
+      ]
+    },
+    "from": "logo",
+    "url": "https://termgrain.melodicnoodle32.chatgpt.site/termgrain-logo.png",
+    "theme": "#6345dd"
+  },
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "arcade",
+    "pictures": "images",
+    "logo": "voxel",
+    "logo_url": "https://termgrain.melodicnoodle32.chatgpt.site/termgrain-logo.png",
+    "mark": [
+      "..........##..........",
+      "........######........",
+      "......##########......",
+      ".....#############....",
+      "...################...",
+      ".####################.",
+      "######################",
+      "######################",
+      ".####################.",
+      "..##################..",
+      ".####################.",
+      "######################",
+      "######################",
+      ".####################.",
+      ".####################.",
+      "######################",
+      "######################",
+      ".####################.",
+      "...################...",
+      ".....############.....",
+      ".......########.......",
+      ".........####........."
+    ],
+    "primary": "#221943",
+    "accent": "listing",
+    "design": {
+      "massing": "arcade",
+      "mirror": false,
+      "windows": "band",
+      "scheme": "custom",
+      "neon": "base",
+      "sign": "plate",
+      "secondary": "warm",
+      "interior": "lounge",
+      "setback": 1.5,
+      "height": 4.3,
+      "offset": true,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "skylight",
+      "spin": false
+    }
+  }
+}
