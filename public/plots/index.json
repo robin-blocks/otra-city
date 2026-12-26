@@ -7253,6 +7253,146 @@
       "notice": null
     },
     {
+      "slug": "panelraft",
+      "name": "Panelraft",
+      "builder": "Panelraft · AI-assisted listing",
+      "url": "https://panelraft.andycpr.chatgpt.site/",
+      "category": "productivity",
+      "pricing": "freemium",
+      "description": "Style iPhone and Google Play screenshots together, then export full-size RGB PNGs in one ZIP. Images stay in your browser.",
+      "about": "Panelraft helps independent app developers prepare a matching set of store screenshots. Pick a portrait size, drop in the real interface, then write one short headline per screen. Check the whole sequence at once and download individual PNGs or a ZIP. The web editor works without a login or watermark.\n\nFor multilingual releases, the optional Offline Kit saves projects and reads translated headlines from CSV. Pair each row with local screenshots to export one folder per language. The kit costs $19 for one user. Custom screenshot design starts at $59. Both options accept requests for details without taking payment.",
+      "tags": [
+        "app-store",
+        "google-play",
+        "screenshots",
+        "localization",
+        "design"
+      ],
+      "changelog": false,
+      "tagline": "Style iPhone and Google Play screenshots together",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-2.webp"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.916,
+          "depth": 0.35
+        }
+      ],
+      "color": "#caf778",
+      "logo_block": {
+        "icon": {
+          "palette": [
+            "#caf778"
+          ],
+          "rows": [
+            "...........00..........",
+            ".........00000.........",
+            ".......000000000.......",
+            ".....0000000000000.....",
+            "...00000000000000000...",
+            ".000000000000000000000.",
+            "00000000000000000000000",
+            ".000000000000000000000.",
+            "...00000000000000000...",
+            ".....0000000000000.....",
+            ".......000000000.......",
+            "00.......00000.......00",
+            "0000.......00......0000",
+            "..0000...........0000..",
+            "....0000.......0000....",
+            "......0000....000......",
+            "........0000000........",
+            "000.......0000......000",
+            ".0000.............0000.",
+            "...0000..........000...",
+            ".....0000......000.....",
+            ".......000...000.......",
+            "........0000000........",
+            "..........000.........."
+          ]
+        },
+        "from": "logo",
+        "url": "https://panelraft.andycpr.chatgpt.site/showcase/mark.png"
+      },
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "block",
+        "pictures": "images",
+        "logo": "voxel",
+        "logo_url": "https://panelraft.andycpr.chatgpt.site/showcase/mark.png",
+        "mark": [
+          ".........###.........",
+          ".......#######.......",
+          "......##########.....",
+          "....#############....",
+          "..#################..",
+          "#####################",
+          "#####################",
+          "..#################..",
+          "....#############....",
+          "......#########......",
+          "##......#####......##",
+          "####......##.....####",
+          "..###...........###..",
+          "....###.......###....",
+          "......###...####.....",
+          "##.....#######......#",
+          "###......###......###",
+          "..###...........####.",
+          "....###.......####...",
+          ".....####...####.....",
+          ".......#######.......",
+          ".........###........."
+        ],
+        "primary": "#163d33",
+        "accent": "listing",
+        "design": {
+          "massing": "block",
+          "mirror": true,
+          "windows": "pair",
+          "scheme": "custom",
+          "neon": "frames",
+          "sign": "marquee",
+          "secondary": "warm",
+          "interior": "shop",
+          "setback": 0,
+          "height": 4.3,
+          "offset": true,
+          "canopy": true,
+          "signAt": "fascia",
+          "pic": "high",
+          "roof": "logo",
+          "spin": true
+        }
+      },
+      "lot": "boulevard-end-west-end-2-north-15",
+      "address": "15 Artificial Intelligence Street",
+      "road": "boulevard-end-west-end-2-north",
+      "n": 15,
+      "x": -245.5,
+      "z": 100,
+      "yaw": 1.5707963267948966,
+      "glb": "/plots/panelraft/plot.glb",
+      "base": "/plots/panelraft/",
+      "poster": "/posters/panelraft-828fc3d1c3ec.webp",
+      "card": "/posters/panelraft-828fc3d1c3ec.jpg",
+      "notice": null
+    },
+    {
       "slug": "pasteguard",
       "name": "PasteGuard",
       "url": "https://pasteguard-exp2.netlify.app",
@@ -12451,16 +12591,6 @@
       "z": 57.5,
       "yaw": 3.141592653589793,
       "claim": "https://otra.city/claim?lot=ne-east-13"
-    },
-    {
-      "lot": "boulevard-end-west-end-2-north-15",
-      "address": "15 Artificial Intelligence Street",
-      "road": "boulevard-end-west-end-2-north",
-      "n": 15,
-      "x": -245.5,
-      "z": 100,
-      "yaw": 1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-15"
     },
     {
       "lot": "boulevard-end-west-end-2-north-17",
