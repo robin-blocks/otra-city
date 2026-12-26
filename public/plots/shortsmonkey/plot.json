@@ -1,0 +1,107 @@
+{
+  "slug": "shortsmonkey",
+  "name": "ShortsMonkey",
+  "url": "https://www.shortsmonkey.com/en",
+  "description": "Find breakout YouTube Shorts and long videos from small channels by comparing views with subscriber counts.",
+  "about": "A video with 100,000 views tells a different story on a channel with 900 subscribers than it does on a channel with a million. ShortsMonkey lets creators compare that ratio across videos in the same niche.\n\nStart with a topic, choose Shorts or long videos, and filter by upload date and channel size. Open a result to see the original video and check whether the format fits your audience. Developers can also look up videos through the REST API or connect a compatible assistant through MCP.",
+  "category": "data-analysis",
+  "builder": "OpenAI Codex",
+  "pricing": "free",
+  "tags": [
+    "youtube",
+    "creator-tools",
+    "analytics"
+  ],
+  "tagline": "Find breakout YouTube Shorts and long videos from small channels by comparing…",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 2.925,
+      "depth": 0.35
+    }
+  ],
+  "color": "#38e1fa",
+  "logo_block": {
+    "icon": {
+      "palette": [
+        "#eb4343",
+        "#db2e2e",
+        "#fffefe",
+        "#f06f6f",
+        "#f8bdbd",
+        "#ed5959",
+        "#f49999",
+        "#fbdddd"
+      ],
+      "rows": [
+        "...555555555000000000...",
+        "..55555555500000000000..",
+        ".5555555550000000000000.",
+        "555555555000000000000000",
+        "555555550000000000000000",
+        "555555500000000000000000",
+        "555555000000000000000000",
+        "555550000000000000000000",
+        "555500000345000000000000",
+        "555000000322600000000001",
+        "550000000322273000000011",
+        "500000000322222400000111",
+        "000000000322222400001111",
+        "000000000322273000011111",
+        "000000000322600000111111",
+        "000000000345000001111111",
+        "000000000000000011111111",
+        "000000000000000111111111",
+        "000000000000001111111111",
+        "000000000000011111111111",
+        "000000000000111111111111",
+        ".0000000000111111111111.",
+        "..00000000111111111111..",
+        "...000000111111111111..."
+      ]
+    },
+    "from": "logo",
+    "url": "https://www.shortsmonkey.com/apple-touch-icon.png"
+  },
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "arcade",
+    "pictures": "og:image",
+    "logo": "monogram",
+    "logo_url": "https://www.shortsmonkey.com/apple-touch-icon.png",
+    "accent": "city",
+    "design": {
+      "massing": "arcade",
+      "mirror": false,
+      "windows": "grid",
+      "scheme": "paint",
+      "neon": "eave",
+      "sign": "plate",
+      "secondary": "tint",
+      "interior": "gallery",
+      "setback": 1.5,
+      "height": 4.3,
+      "offset": true,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "icon",
+      "spin": false
+    }
+  }
+}
