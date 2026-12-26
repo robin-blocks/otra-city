@@ -33,6 +33,7 @@
     "dabba-day": "central-plaza-6",
     "dronacharya": "boulevard-end-west-end-2-north-14",
     "duidanjiang": "boulevard-end-west-3",
+    "feed2json": "boulevard-end-west-end-2-north-13",
     "fernseed": "boulevard-6",
     "fintant-payout-worksheet": "boulevard-end-south-13",
     "fixux": "boulevard-end-south-9",
@@ -434,6 +435,11 @@
       "z": 76,
       "yaw": -1.5707963267948966
     },
+    "boulevard-end-west-end-2-north-13": {
+      "x": -245.5,
+      "z": 88,
+      "yaw": 1.5707963267948966
+    },
     "boulevard-end-west-end-2-north-14": {
       "x": -222.5,
       "z": 88,
@@ -793,6 +799,7 @@
     "dabba-day": "2026-12-19T23:02:12.000Z",
     "dronacharya": "2026-12-25T12:31:27.097Z",
     "duidanjiang": "2026-12-16T15:12:07.000Z",
+    "feed2json": "2026-12-26T16:03:39.281Z",
     "fernseed": "2026-09-01T10:56:00.000Z",
     "fintant-payout-worksheet": "2026-12-01T07:12:12.000Z",
     "fixux": "2026-11-27T17:15:38.000Z",
