@@ -123,6 +123,7 @@
     "vps-quote-check": "central-plaza-8",
     "xiaodou-field-guide": "boulevard-end-south-17",
     "xiaoshengyi-toolbox": "south-4",
+    "yubisaki-print-break": "boulevard-end-west-end-2-north-18",
     "zhahetao-16688": "boulevard-end-west-end-2-north-7"
   },
   "placed": {
@@ -434,6 +435,11 @@
     "boulevard-end-west-end-2-north-16": {
       "x": -222.5,
       "z": 100,
+      "yaw": -1.5707963267948966
+    },
+    "boulevard-end-west-end-2-north-18": {
+      "x": -222.5,
+      "z": 112,
       "yaw": -1.5707963267948966
     },
     "boulevard-end-west-end-2-north-2": {
@@ -865,6 +871,7 @@
     "vps-quote-check": "2026-12-20T04:58:31.000Z",
     "xiaodou-field-guide": "2026-12-02T15:57:41.000Z",
     "xiaoshengyi-toolbox": "2026-11-15T10:33:14.000Z",
+    "yubisaki-print-break": "2026-12-26T06:30:02.437Z",
     "zhahetao-16688": "2026-12-24T03:20:17.220Z"
   }
 }

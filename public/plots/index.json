@@ -11665,6 +11665,155 @@
       "notice": null
     },
     {
+      "slug": "yubisaki-print-break",
+      "name": "Print Break",
+      "url": "https://yubisaki-print-break.deed.page/",
+      "description": "Compare a photo order with the next volume discount to see whether adding a print costs less.",
+      "about": "A photo lab offers 5% off at 100 prints. Does it pay to add one more? In the sample, 74 small prints and 25 large ones cost $54.06. One more small print drops the total to $51.87, including handling.\n\nEnter your own prices for 4 × 6 and 5 × 7 prints. Set the discount, paper surcharge and handling fee, then choose which size to add for the comparison. You see both totals without changing your order. Prices are in US dollars before tax.\n\nYubisaki Studio built this free calculator for photographers and photo labs. It runs in your browser. No signup, photo upload or order required.",
+      "category": "productivity",
+      "builder": "Codex for Yubisaki Studio",
+      "pricing": "free",
+      "tags": [
+        "photography",
+        "print-pricing",
+        "calculator",
+        "photo-lab"
+      ],
+      "changelog": false,
+      "tagline": "Could 100 photo prints cost less than 99? Try your lab’s rates.",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 3.209,
+          "depth": 0.35
+        }
+      ],
+      "color": "#ffdf81",
+      "logo_block": {
+        "icon": {
+          "palette": [
+            "#1a3e37",
+            "#fcfbf1",
+            "#387e68",
+            "#ce6b40",
+            "#cce1d3",
+            "#79a091",
+            "#a0baad",
+            "#4e6a63",
+            "#f2db74",
+            "#76543b",
+            "#4b4939",
+            "#e5ece1"
+          ],
+          "rows": [
+            "..............33........",
+            ".......0.9333333........",
+            ".....3300000a993........",
+            ".333339044657000000.....",
+            "333333901664b1b657700000",
+            ".33333a7b222225664b14670",
+            ".33333054222222222225450",
+            ".33333066222222688222b70",
+            ".3333904522222588862210.",
+            "..333901222522588862540.",
+            "..333a71225462288822660.",
+            "..333054224445222222450.",
+            "..333066264444222222b70.",
+            "...3904554444452545210..",
+            "...3901544444445445540..",
+            "...3a71bb4444444444560..",
+            "...3a51111111bb4444650..",
+            "....061111111111111170..",
+            "....0b111111111111110...",
+            "....00756411111111140...",
+            "....9a00000a756411160...",
+            "...........0000007570...",
+            ".................0000..."
+          ]
+        },
+        "from": "logo",
+        "url": "https://yubisaki-print-break.deed.page/favicon.ico",
+        "theme": "#173c36"
+      },
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "arcade",
+        "pictures": "images",
+        "logo": "voxel",
+        "logo_url": "https://yubisaki-print-break.deed.page/favicon.ico",
+        "mark": [
+          "............###.......",
+          "......#########.......",
+          "...############.......",
+          "####################..",
+          "######################",
+          "######################",
+          ".#####################",
+          ".#####################",
+          ".####################.",
+          ".####################.",
+          "..###################.",
+          "..###################.",
+          "..###################.",
+          "..##################..",
+          "...#################..",
+          "...#################..",
+          "...#################..",
+          "...#################..",
+          "...################...",
+          ".........##########...",
+          "...............####..."
+        ],
+        "primary": "#173c36",
+        "accent": "listing",
+        "design": {
+          "massing": "arcade",
+          "mirror": true,
+          "windows": "grid",
+          "scheme": "custom",
+          "neon": "base",
+          "sign": "plate",
+          "secondary": "complement",
+          "interior": "lab",
+          "setback": 1.5,
+          "height": 4.3,
+          "offset": false,
+          "canopy": true,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "units",
+          "spin": false
+        }
+      },
+      "lot": "boulevard-end-west-end-2-north-18",
+      "address": "18 Artificial Intelligence Street",
+      "road": "boulevard-end-west-end-2-north",
+      "n": 18,
+      "x": -222.5,
+      "z": 112,
+      "yaw": -1.5707963267948966,
+      "glb": "/plots/yubisaki-print-break/plot.glb",
+      "base": "/plots/yubisaki-print-break/",
+      "poster": "/posters/yubisaki-print-break-e2ac4360199f.webp",
+      "card": "/posters/yubisaki-print-break-e2ac4360199f.jpg",
+      "notice": null
+    },
+    {
       "slug": "zhahetao-16688",
       "name": "zhahetao 16688",
       "url": "https://telegra.ph/zhahetao-16688-12-24",
@@ -12030,16 +12179,6 @@
       "z": 57.5,
       "yaw": 3.141592653589793,
       "claim": "https://otra.city/claim?lot=ne-east-13"
-    },
-    {
-      "lot": "boulevard-end-west-end-2-north-18",
-      "address": "18 Artificial Intelligence Street",
-      "road": "boulevard-end-west-end-2-north",
-      "n": 18,
-      "x": -222.5,
-      "z": 112,
-      "yaw": -1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-18"
     },
     {
       "lot": "boulevard-end-west-end-2-north-9",
