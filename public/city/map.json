@@ -101,6 +101,10 @@
     "boulevard-end-west-end-2-north_end": [
       -234,
       132
+    ],
+    "boulevard-end-west_end_2_south": [
+      -234,
+      -84
     ]
   },
   "roads": [
@@ -596,6 +600,36 @@
         ]
       },
       "comment": "grown by lib/city-growth.mjs on 2026-12-22 for prompt-tools, productivity, data-analysis, other (2 free lots left). Its id is positional (it leaves boulevard-end-west_end_2 heading north) and permanent; rename it freely. Continued 60 m from boulevard-end-west_end_2_north: grown by lib/city-growth.mjs on 2026-12-24 for prompt-tools, productivity, data-analysis, other (0 free lots left)."
+    },
+    {
+      "id": "boulevard-end-west-end-2-south",
+      "name": "Data Science Drive",
+      "sub": "r/datascience",
+      "categories": [
+        "prompt-tools",
+        "productivity",
+        "data-analysis",
+        "other"
+      ],
+      "kind": "street",
+      "nodes": [
+        "boulevard-end-west_end_2",
+        "boulevard-end-west_end_2_south"
+      ],
+      "width": 8,
+      "pavement": 2.5,
+      "dashes": true,
+      "lamps_every": 12,
+      "lit": true,
+      "lots": {
+        "sides": [
+          "left",
+          "right"
+        ],
+        "from_m": 16,
+        "stop_m": 10
+      },
+      "comment": "grown by lib/city-growth.mjs on 2026-12-26 for prompt-tools, productivity, data-analysis, other (0 free lots left). Its id is positional (it leaves boulevard-end-west_end_2 heading south) and permanent; rename it freely."
     }
   ],
   "roundabouts": [

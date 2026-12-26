@@ -307,6 +307,28 @@
         "data-analysis",
         "other"
       ]
+    },
+    {
+      "id": "boulevard-end-west-end-2-south",
+      "name": "Data Science Drive",
+      "lots": [
+        "boulevard-end-west-end-2-south-1",
+        "boulevard-end-west-end-2-south-2",
+        "boulevard-end-west-end-2-south-3",
+        "boulevard-end-west-end-2-south-4",
+        "boulevard-end-west-end-2-south-5",
+        "boulevard-end-west-end-2-south-6",
+        "boulevard-end-west-end-2-south-7",
+        "boulevard-end-west-end-2-south-8",
+        "boulevard-end-west-end-2-south-9",
+        "boulevard-end-west-end-2-south-10"
+      ],
+      "categories": [
+        "prompt-tools",
+        "productivity",
+        "data-analysis",
+        "other"
+      ]
     }
   ],
   "lots": [
@@ -12693,6 +12715,16 @@
       "claim": "https://otra.city/claim?lot=ne-east-12"
     },
     {
+      "lot": "boulevard-end-west-end-2-south-1",
+      "address": "1 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 1,
+      "x": -222.5,
+      "z": -16,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-1"
+    },
+    {
       "lot": "ne-east-11",
       "address": "11 Midjourney Mile",
       "road": "ne-east",
@@ -12701,6 +12733,36 @@
       "z": 57.5,
       "yaw": 3.141592653589793,
       "claim": "https://otra.city/claim?lot=ne-east-11"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-south-3",
+      "address": "3 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 3,
+      "x": -222.5,
+      "z": -28,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-3"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-south-5",
+      "address": "5 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 5,
+      "x": -222.5,
+      "z": -40,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-5"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-south-7",
+      "address": "7 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 7,
+      "x": -222.5,
+      "z": -52,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-7"
     },
     {
       "lot": "ne-east-14",
@@ -12713,6 +12775,16 @@
       "claim": "https://otra.city/claim?lot=ne-east-14"
     },
     {
+      "lot": "boulevard-end-west-end-2-south-9",
+      "address": "9 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 9,
+      "x": -222.5,
+      "z": -64,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-9"
+    },
+    {
       "lot": "ne-east-13",
       "address": "13 Midjourney Mile",
       "road": "ne-east",
@@ -12721,6 +12793,56 @@
       "z": 57.5,
       "yaw": 3.141592653589793,
       "claim": "https://otra.city/claim?lot=ne-east-13"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-south-2",
+      "address": "2 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 2,
+      "x": -245.5,
+      "z": -16,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-2"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-south-4",
+      "address": "4 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 4,
+      "x": -245.5,
+      "z": -28,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-4"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-south-6",
+      "address": "6 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 6,
+      "x": -245.5,
+      "z": -40,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-6"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-south-8",
+      "address": "8 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 8,
+      "x": -245.5,
+      "z": -52,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-8"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-south-10",
+      "address": "10 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 10,
+      "x": -245.5,
+      "z": -64,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-10"
     },
     {
       "lot": "northwest-8",
