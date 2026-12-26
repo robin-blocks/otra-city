@@ -1,6 +1,6 @@
 // Logo blocks (Robin, 2026-12-18): every shop has one block in its own
-// colour with its logo on it, on the pavement outside, left of the door as
-// seen from the street. Anyone can pick it up and put it on a shared lot like
+// colour with its logo on it, on the pavement outside, in front of its
+// public building space. Anyone can pick it up and put it on a shared lot like
 // any block; pointing at one shows the shop, with a link to its site and a
 // walk to its door. The presence server keeps where they are
 // (server/blocks.mjs); this draws them and says whose they are.
@@ -30,7 +30,7 @@ const hostOf = (url) => { try { return new URL(url).host.replace(/^www\./, ''); 
 export function createLogoBlocks(lots = []) {
   const shops = new Map();
   for (const l of lots) {
-    if (l?.type !== 'shop' || !l.slug) continue;
+    if (!l?.slug) continue;
     shops.set(l.slug, {
       slug: l.slug, name: l.name || l.slug, tagline: l.tagline || '', url: l.url || '', host: hostOf(l.url),
       address: l.address || '', face: faceOf(l), lot: l,

@@ -41,6 +41,7 @@
 // link to its site and a walk to its door. The line names it: "a Sleepzly
 // logo block: click to pick it up".
 import * as THREE from 'three';
+import { SIDE, sideCellOk } from './build-spaces.mjs';
 import { LOT_GRID, PILE_GRID, SHOP_GRID, lotCellOk, pileCellOk, shopCellOk } from './shared-lot.js';
 import { createLogoCard, isLogo, slugOf } from './logo-blocks.js';
 
@@ -56,7 +57,7 @@ const NAMES = { W: 'white', R: 'red', K: 'black', G: 'grey', S: 'brown', B: 'blu
 // as seen from the street, y up, z from the back to the street edge). The
 // Christmas tree run (docs/agent-presence/tree-run-1.md) had a plan in cells
 // and no way to tell, before a click or after it, which cell was meant.
-const cellWords = (at, x, y, z) => (at && at.lot != null ? `Shared Lot ${at.lot}, x ${x}, y ${y}, z ${z}` : '');
+const cellWords = (at, x, y, z) => (typeof at?.lot === 'string' ? `Building space ${at.lot.slice(5)}, x ${x}, y ${y}, z ${z}` : at && at.lot != null ? `Shared Lot ${at.lot}, x ${x}, y ${y}, z ${z}` : '');
 const inCell = (at, x, y, z) => { const w = cellWords(at, x, y, z); return w ? ` (${w})` : ''; };
 
 const CSS = `
@@ -142,7 +143,7 @@ export function createHands({ scene, camera, player, presence, blocks, walk = nu
     else if (hovered) msg = hovered;
     else if (reaching?.text) ({ text: msg, no } = reaching);
     else if (inventory) msg = `${nameOf(c)} block`;
-    else if (c && isLogo(c)) msg = `carrying ${aName(c)} block: click a block's face or a lot's ground within ${reach} m to put it down, or its shop's spot to put it back; shift-click to walk`;
+    else if (c && isLogo(c)) msg = `carrying ${aName(c)} block: build on its mint grid or a shared lot within ${reach} m, or click its spot to put it back; shift-click to walk`;
     else if (c) msg = `carrying a ${NAMES[c]} block: click a block's face or a lot's ground within ${reach} m to put it down, or shift-click to walk`;
     const next = `${inventory}|${c || ''}|${msg}|${no ? 1 : 0}`;
     if (line.dataset.k === next) return;
@@ -177,15 +178,15 @@ export function createHands({ scene, camera, player, presence, blocks, walk = nu
     const c = Math.cos(pl.yaw || 0), s = Math.sin(pl.yaw || 0);
     return new THREE.Vector3(pl.x + lx * c + lz * s, ly, pl.z - lx * s + lz * c);
   };
-  const grid = (t) => (t.kind === 'lot' ? LOT_GRID : t.kind === 'shop' ? SHOP_GRID : PILE_GRID);
+  const grid = (t) => (t.kind === 'side' ? SIDE : t.kind === 'lot' ? LOT_GRID : t.kind === 'shop' ? SHOP_GRID : PILE_GRID);
   // `t` is what a click from too far walked you to (reachFor), there now
   const isReach = (t) => !!(t && reaching?.act === t.act && !reaching.walking &&
     reaching.x === t.x && reaching.y === t.y && reaching.z === t.z &&
     reaching.at.lot === t.thing.at.lot && reaching.at.pile === t.thing.at.pile);
-  const okCell = (t, x, y, z) => (t.kind === 'lot' ? lotCellOk : t.kind === 'shop' ? shopCellOk : pileCellOk)(x, y, z);
+  const okCell = (t, x, y, z) => (t.kind === 'side' ? sideCellOk : t.kind === 'lot' ? lotCellOk : t.kind === 'shop' ? shopCellOk : pileCellOk)(x, y, z);
   function centreOf(t, x, y, z) {
     const g = grid(t);
-    return onPlace(t.place, -g.half + BLOCK / 2 + x * BLOCK, (g.y || 0) + BLOCK / 2 + y * BLOCK, -g.half + BLOCK / 2 + z * BLOCK);
+    return onPlace(t.place, -g.half + BLOCK / 2 + x * BLOCK, (g.y || 0) + BLOCK / 2 + y * BLOCK, -(g.halfDepth ?? g.half) + BLOCK / 2 + z * BLOCK);
   }
   // from your hands to the nearest point of the block, as the server measures
   function reachTo(c) {
@@ -246,7 +247,7 @@ export function createHands({ scene, camera, player, presence, blocks, walk = nu
       const step = (v) => (Math.abs(v) > 0.5 ? Math.sign(v) : 0);
       // the top third of a side is the top: from eye level a block's top is
       // a few pixels, and its side all the rest
-      if (Math.abs(nrm.y) < 0.5 && hit.point.y - cell.y * BLOCK > BLOCK * (1 - TOP_BAND)) {
+      if (Math.abs(nrm.y) < 0.5 && hit.point.y - (grid(thing).y || 0) - cell.y * BLOCK > BLOCK * (1 - TOP_BAND)) {
         const onTop = putAt(thing, cell.x, cell.y + 1, cell.z);
         if (onTop) return withUnder(onTop, under);
       }
@@ -257,16 +258,16 @@ export function createHands({ scene, camera, player, presence, blocks, walk = nu
     // a logo block, pointed on the pavement at its shop's spot: back home
     if (isLogo(holding)) {
       const sh = blocks.thing({ shop: slugOf(holding) });
-      if (sh?.place && hit.point.y < 1 && Math.hypot(hit.point.x - sh.place.x, hit.point.z - sh.place.z) < 0.6) return homeAt(sh);
+      if (sh?.place && hit.point.y < 1 && Math.hypot(hit.point.x - sh.place.x, hit.point.z - sh.place.z) < 0.47) return homeAt(sh);
     }
     // the ground of a lot or a pile: the cell on the ground there
-    if (hit.point.y > 0.3) return null;
+    if (hit.point.y > SIDE.y + 1e-4) return null;
     for (const thing of blocks.things) {
       if (!thing.place || thing.kind === 'shop') continue;
       const g = grid(thing);
       const l = toLocal(thing.place, hit.point.x, hit.point.z);
-      if (Math.abs(l.x) >= g.half || Math.abs(l.z) >= g.half) continue;
-      return putAt(thing, Math.floor((l.x + g.half) / BLOCK), 0, Math.floor((l.z + g.half) / BLOCK));
+      if (Math.abs(l.x) >= g.half || Math.abs(l.z) >= (g.halfDepth ?? g.half)) continue;
+      return putAt(thing, Math.floor((l.x + g.half) / BLOCK), 0, Math.floor((l.z + (g.halfDepth ?? g.half)) / BLOCK));
     }
     return null;
   }
@@ -497,9 +498,9 @@ export function createHands({ scene, camera, player, presence, blocks, walk = nu
       if (!thing.place) continue;
       const g = grid(thing);
       const l = toLocal(thing.place, x, z);
-      if (Math.abs(l.x) >= g.half + 0.3 || Math.abs(l.z) >= g.half + 0.3) continue;
+      if (Math.abs(l.x) >= g.half + 0.3 || Math.abs(l.z) >= (g.halfDepth ?? g.half) + 0.3) continue;
       for (const [ox, oz] of [[0, 0], [0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]]) {
-        const cx = Math.floor((l.x + ox + g.half) / BLOCK), cz = Math.floor((l.z + oz + g.half) / BLOCK);
+        const cx = Math.floor((l.x + ox + g.half) / BLOCK), cz = Math.floor((l.z + oz + (g.halfDepth ?? g.half)) / BLOCK);
         for (let y = 1; y <= 3; y++) if (blocks.has(thing.at, cx, y, cz)) return true;
       }
     }
@@ -581,6 +582,9 @@ export function createHands({ scene, camera, player, presence, blocks, walk = nu
       const name = `${aName(t.c)} block`.replace('  ', ' ') + cell + (t.thing.kind === 'shop' ? ' outside its shop' : '');
       if (!t.near) return `${name}, out of reach: a click walks you closer`;
       return t.free ? `${name}: click to pick it up` : `${name}, with another on top of it`;
+    }
+    if (t.thing.kind === 'side' && isLogo(presence.holding) && slugOf(presence.holding) !== t.thing.slug) {
+      return 'Use this plot’s logo or a pile block here. Take your logo to its own plot or a shared lot.';
     }
     const block = `the ${nameOf(presence.holding)} block`.replace('  ', ' ');
     if (t.home) {

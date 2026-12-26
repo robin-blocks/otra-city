@@ -152,7 +152,7 @@ try {
   const snap = a.got.find((m) => m.t === 'blocks');
   check('a page arriving gets the lots, placed, and the piles, full',
     snap?.lots?.length === 2 && snap.lots.every((l) => l.place && l.blocks.length === 0) &&
-    snap.piles.length === 2 && snap.piles.every((p) => p.blocks.length === 56) && snap.reach === 3,
+    snap.piles.length === PILES.length && snap.piles.every((p) => p.blocks.length === 56) && snap.reach === 3,
     JSON.stringify({ lots: snap?.lots?.map((l) => [l.n, !!l.place, l.blocks.length]), piles: snap?.piles?.map((p) => p.blocks.length) }));
 
   // a block on the pile's street-side bottom row: nothing sits on it
@@ -240,7 +240,7 @@ try {
   people.push(e);
   await e.ready();
   const shops = e.got.find((m) => m.t === 'blocks')?.shops || [];
-  const listedShops = manifest.lots.filter((l) => l.type === 'shop').length;
+  const listedShops = manifest.lots.length;
   check('a page arriving gets every shop\'s spot, each with its logo block on it',
     shops.length === listedShops && shops.every((sh) => sh.blocks.length === 1 && sh.blocks[0][3] === `@${sh.slug}`),
     `${shops.length} of ${listedShops} shops`);
@@ -538,7 +538,7 @@ try {
       meshes: window.__lots.group.children.map((m) => m.name) };
   });
   check('the page draws the lots and the piles from the server',
-    ready.things.filter(([k]) => k === 'pile').length === 2 && ready.things.some(([k, n]) => k === 'lot' && n === 2) &&
+    ready.things.filter(([k]) => k === 'pile').length === PILES.length && ready.things.some(([k, n]) => k === 'lot' && n === 2) &&
     ready.meshes.includes('shared_lot_blocks'), JSON.stringify(ready));
 
   // Replay ranking updates in an isolated pair of lots. No network writes.
@@ -1107,6 +1107,20 @@ try {
   });
   check('no mark for the lot you stand on', !onLot.some((m) => /Shared Lot 1/.test(m)), JSON.stringify(onLot));
 
+  // Pick up the logo and put it one row into the adjacent grid without moving.
+  const pad = snap.sides.find(s => s.slug === 'promptfrenzy') || snap.sides[0];
+  const pickup = snap.shops.find(s => s.slug === pad.slug);
+  const yaw = pickup.yaw + Math.PI;
+  await place(pickup.x - Math.sin(yaw) * 1.55, pickup.z - Math.cos(yaw) * 1.55, yaw, 2.4);
+  const gotLogo = await clickAt(await onScreen(cellCentre('shop', pickup, 0, 0, 0)));
+  check('pick up the logo in front of a side grid', gotLogo.holding === '@' + pad.slug, gotLogo.line);
+  const cell = cellCentre('lot', pad.place, 1, 0, 7);
+  cell[1] -= 0.25;
+  const placedLogo = await clickAt(await onScreen(cell));
+  const gridState = await (await fetch(`http://127.0.0.1:${PORT}/lots`)).json();
+  check('place the logo on the first row from the same position', !placedLogo.holding &&
+    gridState.sides.find(s => s.n === pad.n).blocks.some(([x,y,z,c]) => x === 1 && y === 0 && z === 7 && c === '@' + pad.slug), placedLogo.line);
+
   // --- everything recorded: a replay rebuilds the city -----------------------------
   // The whole day's record, replayed, against the city as it stands: GET /lots
   // for the blocks, and the visitors played here for who is where.
@@ -1120,7 +1134,7 @@ try {
     const live = await (await fetch(`http://127.0.0.1:${PORT}/lots`)).json();
     const sameBlocks = (list, map) => JSON.stringify(list.map(([x, y, z, c]) => `${x},${y},${z}${c}`).sort()) ===
       JSON.stringify([...(map || new Map())].map(([k, c]) => `${k}${c}`).sort());
-    const blocksOk = live.lots.every((l) => sameBlocks(l.blocks, s.lots.get(l.n))) && live.piles.every((p) => sameBlocks(p.blocks, s.piles.get(p.id))) &&
+    const blocksOk = [...live.lots, ...live.sides].every((l) => sameBlocks(l.blocks, s.lots.get(l.n))) && live.piles.every((p) => sameBlocks(p.blocks, s.piles.get(p.id))) &&
       live.shops.every((sh) => sameBlocks(sh.blocks, s.shops.get(sh.slug)));
     return { lines, s, blocksOk };
   };

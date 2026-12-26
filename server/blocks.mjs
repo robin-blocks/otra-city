@@ -26,8 +26,8 @@
 // (-4.75 + x/2, 0.25 + y/2, -4.75 + z/2), turned by the lot's yaw like a plot.
 //
 // Logo blocks (Robin, 2026-12-18): every shop has one block in its own
-// colour with its logo on it, on the pavement outside, left of the door as
-// seen from the street (the info board is on the right). Anyone may pick it
+// colour with its logo on it, in front of its public building space.
+// A side grid uses { lot: "side/<address-id>" }. Anyone may pick it
 // up and put it on a lot like any block. Once one of a shop's logo blocks
 // is put on a lot, the shop puts out another RESTOCK_MS later, if its spot
 // is still empty then. A logo block never goes on a pile: put on its own
@@ -36,6 +36,7 @@
 // home. A logo block's code is "@" and the shop's slug ("@sleepzly"); the
 // eight colours are single letters. A shop's spot is a one-cell grid,
 // (0, 0, 0), at {shop: slug}.
+import { PILES, SIDE, sideCellOk, sideLayout } from '../public/js/build-spaces.mjs';
 import { appendFileSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { randomInt } from 'node:crypto';
 import { join } from 'node:path';
@@ -53,10 +54,6 @@ export const COLOUR_NAMES = {
 };
 const CODES = Object.keys(COLOUR_NAMES);
 
-// Logo blocks: where a shop's stands, in lot metres (the info board, BOARD_LOCAL
-// in public/js/city-map.mjs, is at [3.4, 5.45]: this is its mirror, clear of
-// the 3 m door at x = 0), and how long a shop takes to put out another.
-export const SHOP_SPOT = { lx: -3.4, lz: 5.45 };
 export const SPOT_Y = 0.3;          // the pavement's top (PAVE_H in public/js/roads.js)
 export const HIGHEST_N = 3;         // the highest logo blocks the city lists (Robin, 2026-12-18)
 export const MOST_N = 3;            // and the shops with the most on the lots (Robin, 2026-12-19)
@@ -75,10 +72,7 @@ const shopCellOk = (x, y, z) => x === 0 && y === 0 && z === 0;
 // Grid (x, y, z) of a pile sits at pile-local (-1.25 + x/2, 0.25 + y/2,
 // -1.25 + z/2).
 export const PILE = { w: 6, h: 3, d: 6 };
-export const PILES = [
-  { id: 'pile-1', name: 'the block pile by Shared Lot 1', x: -57.5, z: 9, yaw: 0 },
-  { id: 'pile-2', name: 'the block pile by Shared Lot 2', x: -57.5, z: -9, yaw: 0 },
-];
+export { PILES };
 export const pileCellOk = (x, y, z) =>
   [x, y, z].every(Number.isInteger) && x >= 0 && z >= 0 && x < PILE.w && z < PILE.d &&
   y >= 0 && y < PILE.h && y <= Math.min(x, PILE.w - 1 - x, z, PILE.d - 1 - z);
@@ -96,6 +90,9 @@ function toWorld(place, lx, ly, lz) {
   return [place.x + lx * c + lz * s, ly, place.z - lx * s + lz * c];
 }
 export function cellCentre(kind, place, x, y, z) {
+  if (kind === 'lot' && place.side) {
+    return toWorld(place, (x + 0.5) * BLOCK_M - SIDE.half, SIDE.y + (y + 0.5) * BLOCK_M, (z + 0.5) * BLOCK_M - SIDE.halfDepth);
+  }
   const half = kind === 'lot' ? 5 : kind === 'shop' ? BLOCK_M / 2 : (PILE.w * BLOCK_M) / 2;
   const base = kind === 'shop' ? SPOT_Y : 0;
   return toWorld(place, -half + BLOCK_M / 2 + x * BLOCK_M, base + BLOCK_M / 2 + y * BLOCK_M, -half + BLOCK_M / 2 + z * BLOCK_M);
@@ -134,18 +131,24 @@ export function createBuilding({ dir = '', now = () => Date.now(), log = console
   // --- kept state ---------------------------------------------------------------
   const statePath = dir ? join(dir, 'state.json') : '';
   let dirty = null;
+  const savedPiles = new Set();
+  function sideLot(n) {
+    if (!lots.has(n)) lots.set(n, { n, side: true, place: null, blocks: new Map(), since: new Map() });
+    return lots.get(n);
+  }
   function load() {
     if (!statePath) return false;
     try {
       const s = JSON.parse(readFileSync(statePath, 'utf8'));
       for (const [n, l] of Object.entries(s.lots || {})) {
-        const lot = lots.get(Number(n));
+        const lot = n.startsWith('side/') ? sideLot(n) : lots.get(Number(n));
         if (!lot) continue;
-        lot.blocks = new Map(Object.entries(l.blocks || {}).filter(([k, c]) => lotCellOk(...unkey(k)) && isCode(c)));
+        lot.blocks = new Map(Object.entries(l.blocks || {}).filter(([k, c]) => (lot.side ? sideCellOk : lotCellOk)(...unkey(k)) && isCode(c)));
         lot.since = new Map(Object.entries(l.since || {}).filter(([k, t]) => isLogo(lot.blocks.get(k)) && Number.isFinite(t)));
         for (const [k, c] of lot.blocks) if (isLogo(c) && !lot.since.has(k)) lot.since.set(k, 0);
       }
       for (const [id, p] of Object.entries(s.piles || {})) {
+        savedPiles.add(id);
         const pile = piles.get(id);
         if (pile) pile.blocks = new Map(Object.entries(p.blocks || {}).filter(([k, c]) => pileCellOk(...unkey(k)) && CODES.includes(c)));
       }
@@ -198,9 +201,7 @@ export function createBuilding({ dir = '', now = () => Date.now(), log = console
     if (day !== keptDay) {
       keptDay = day;
       if (line.act !== 'here') {
-        const s = snapshot();
-        keep({ at: line.at, act: 'here', lots: s.lots.map(({ n, blocks }) => ({ n, blocks })), piles: s.piles.map(({ id, blocks }) => ({ id, blocks })),
-          shops: s.shops.map(({ slug, blocks }) => ({ slug, blocks })) });
+        keep({ at: line.at, act: 'here', ...recordedWorld() });
       }
     }
     const json = JSON.stringify(line);
@@ -218,9 +219,10 @@ export function createBuilding({ dir = '', now = () => Date.now(), log = console
   for (let y = 0; y < PILE.h; y++) for (let x = 0; x < PILE.w; x++) for (let z = 0; z < PILE.d; z++) {
     if (pileCellOk(x, y, z)) pileCells.push([x, y, z]);
   }
-  function refill() {
+  function refill(initial = false) {
     const changes = [];
     for (const pile of piles.values()) {
+      if (initial && savedPiles.has(pile.id)) continue;
       for (const [x, y, z] of pileCells) {
         const k = key(x, y, z);
         if (pile.blocks.has(k)) continue;
@@ -238,8 +240,8 @@ export function createBuilding({ dir = '', now = () => Date.now(), log = console
     return changes;
   }
   let onRefill = null;
-  const loaded = load();
-  if (!loaded) refill();
+  load();
+  refill(true);
   const refilling = setInterval(() => { const ch = refill(); if (ch.length) onRefill?.(ch); }, REFILL_MS);
   refilling.unref?.();
 
@@ -289,15 +291,20 @@ export function createBuilding({ dir = '', now = () => Date.now(), log = console
         lots.get(n).place = place;
       }
     }
-    const listed = manifestLots.filter((l) => l?.type === 'shop' && isLogo(logoOf(l.slug || '')) &&
+    const listed = manifestLots.filter((l) => (l?.type === 'shop' || l?.type === 'freeform') && isLogo(logoOf(l.slug || '')) &&
       Number.isFinite(l.x) && Number.isFinite(l.z));
     if (!listed.length) return { moved, changes };   // a city with no shops is a misread index
     const seen = new Set();
+    const active = new Set();
     for (const l of listed) {
       seen.add(l.slug);
-      const yaw = l.yaw || 0;
-      const [x, , z] = toWorld({ x: l.x, z: l.z, yaw }, SHOP_SPOT.lx, 0, SHOP_SPOT.lz);
-      const place = { x: Math.round(x * 1e4) / 1e4, z: Math.round(z * 1e4) / 1e4, yaw };
+      const { pad, pickup: place } = sideLayout(l);
+      const side = sideLot('side/' + (l.lot || l.slug));
+      active.add(side.n);
+      if (side.slug !== l.slug || !samePlace(pad, side.place)) moved = true;
+      side.place = { ...pad, side: true };
+      side.slug = l.slug;
+      side.name = l.name || l.slug;
       let sh = shops.get(l.slug);
       const isNew = !sh;
       if (isNew) { sh = { slug: l.slug, name: l.name || l.slug, place: null, blocks: new Map(), due: null }; shops.set(l.slug, sh); }
@@ -305,6 +312,9 @@ export function createBuilding({ dir = '', now = () => Date.now(), log = console
       sh.place = place;
       if (l.name && sh.name !== l.name) { sh.name = l.name; moved = true; save(); }
       if (isNew) changes.push(stock(sh, 'new'));
+    }
+    for (const side of lots.values()) {
+      if (side.side && !active.has(side.n)) side.place = null;
     }
     for (const [slug, sh] of [...shops]) {
       if (seen.has(slug)) continue;
@@ -317,9 +327,9 @@ export function createBuilding({ dir = '', now = () => Date.now(), log = console
     return { moved, changes };
   }
   function spot(at) {
-    if (at && Number.isInteger(at.lot) && lots.has(at.lot)) {
+    if (at && lots.has(at.lot)) {
       const lot = lots.get(at.lot);
-      return lot.place ? { kind: 'lot', thing: lot, place: lot.place, ok: lotCellOk, name: `Shared Lot ${lot.n}` } : null;
+      return lot.place ? { kind: 'lot', thing: lot, place: lot.place, ok: lot.side ? sideCellOk : lotCellOk, name: lot.side ? `the building space beside ${lot.name}` : `Shared Lot ${lot.n}` } : null;
     }
     if (at && typeof at.pile === 'string' && piles.has(at.pile)) {
       const pile = piles.get(at.pile);
@@ -407,6 +417,9 @@ export function createBuilding({ dir = '', now = () => Date.now(), log = console
     const { x, y, z } = msg;
     if (!me.hold) return { ok: false, why: 'your hands are empty: pick up a block first' };
     const held = me.hold;
+    if (s.thing.side && isLogo(held) && held !== logoOf(s.thing.slug)) {
+      return { ok: false, why: 'Use this plot’s logo or a pile block here. Take that logo to its own plot or a shared lot.' };
+    }
     if (isLogo(held) && s.kind === 'pile') {
       return { ok: false, why: `a logo block goes on a lot, or back to its shop (${shopName(shopOf(held))}), not on a pile` };
     }
@@ -507,6 +520,7 @@ export function createBuilding({ dir = '', now = () => Date.now(), log = console
   function tallest(n, from = -Infinity, to = Infinity) {
     const best = new Map();
     for (const lot of lots.values()) {
+      if (lot.side) continue;
       for (const [k, c] of lot.blocks) {
         if (!isLogo(c)) continue;
         const [x, y, z] = unkey(k);
@@ -533,6 +547,7 @@ export function createBuilding({ dir = '', now = () => Date.now(), log = console
   function most(n = MOST_N) {
     const by = new Map();
     for (const lot of lots.values()) {
+      if (lot.side) continue;
       for (const [k, c] of lot.blocks) {
         if (!isLogo(c)) continue;
         const slug = shopOf(c);
@@ -574,12 +589,30 @@ export function createBuilding({ dir = '', now = () => Date.now(), log = console
       winners: winners.slice(0, WINNERS_SENT).map(({ starts, ends, winner }) => ({ starts, ends, winner })) };
   }
 
+  // The recorder starts before the manifest has placed the side grids.
+  // Include saved blocks even while their street coordinates are unknown.
+  function recordedWorld() {
+    const blocks = t => [...t.blocks].map(([k, c]) => [...unkey(k), c]);
+    return {
+      lots: [...lots.values()].map(l => ({ n: l.n, blocks: blocks(l) })),
+      piles: [...piles.values()].map(p => ({ id: p.id, blocks: blocks(p) })),
+      shops: [...shops.values()].map(s => ({ slug: s.slug, blocks: blocks(s) })),
+    };
+  }
+
   // Everything as it stands, for a page arriving in the city and for the
   // read-only HTTP view.
+  function grids(side) {
+    return [...lots.values()].filter(l => !!l.side === side && (!side || l.place)).map(l => ({
+      n: l.n, place: l.place, ...(side ? { slug: l.slug, name: l.name } : {}),
+      blocks: [...l.blocks].map(([k, c]) => [...unkey(k), c]),
+    }));
+  }
   function snapshot() {
     return {
       reach: REACH_M,
-      lots: [...lots.values()].map((l) => ({ n: l.n, place: l.place, blocks: [...l.blocks].map(([k, c]) => [...unkey(k), c]) })),
+      lots: grids(false),
+      sides: grids(true),
       piles: [...piles.values()].map((p) => ({ id: p.id, name: p.name, x: p.x, z: p.z, yaw: p.yaw, blocks: [...p.blocks].map(([k, c]) => [...unkey(k), c]) })),
       // each shop's spot: where it is, its logo block if it is there, and
       // when the shop puts out another if it is not
@@ -592,7 +625,7 @@ export function createBuilding({ dir = '', now = () => Date.now(), log = console
   }
 
   return {
-    setPlaces, take, put, letGo, snapshot, refill, restock, highest, most, challenge,
+    setPlaces, take, put, letGo, snapshot, recordedWorld, refill, restock, highest, most, challenge,
     onRefill: (fn) => { onRefill = fn; },
     flush() { if (dirty) write(); },
     stop() { clearInterval(refilling); clearInterval(restocking); clearTimeout(dirty); },

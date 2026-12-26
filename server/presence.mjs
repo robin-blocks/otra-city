@@ -283,11 +283,7 @@ const building = createBuilding({ dir: LOT_DIR });
 const record = createRecorder({
   dir: RECORD_DIR,
   people: () => [...clients.values()],
-  world: () => {
-    const s = building.snapshot();
-    return { lots: s.lots.map(({ n, blocks }) => ({ n, blocks })), piles: s.piles.map(({ id, blocks }) => ({ id, blocks })),
-      shops: s.shops.map(({ slug, blocks }) => ({ slug, blocks })) };
-  },
+  world: building.recordedWorld,
 });
 const RECORD_DIRS = { record: RECORD_DIR, build: LOT_DIR ? join(LOT_DIR, 'history') : '', talk: TALK_LOG_DIR };
 // GET /lots: the lots and piles as they stand, read-only, for the city's API.

@@ -33,6 +33,7 @@
 // right, +z DOWN the screen), so the zoom into the world is a continuation
 // and not a flip. /map, the plan the plat is checked against, draws z up —
 // it is the mirror of this on purpose (public/city/map.json, the comment).
+import { drawSupplies } from '/js/supply-map.js';
 import { roadSegments, lotToWorld, lotRect, rectContains, allLamps, fenceShapes, shapeBounds, squares, squareTotems } from '/js/city-map.mjs';
 import { categoryOf, categoryColor, DEFAULT_CATEGORY } from '/js/categories.mjs';
 import { invite } from '/js/meetup-link.mjs';
@@ -193,7 +194,7 @@ export function mountOverview({ world, manifest, nextMeetup = null, focus = null
   root.querySelector('.ov-legend').innerHTML = [...cats].map((c) => {
     const k = categoryOf(c);
     return k ? `<span><i style="background:${categoryColor(c)}"></i>${esc(k.label)}</span>` : '';
-  }).join('') + `<span><i style="background:#47f2ff"></i>the city's own</span><span><i style="background:transparent;border:1px dashed #6f7fb0"></i>vacant</span>` +
+  }).join('') + `<span><i style="background:#ffb748"></i>block piles</span><span><i style="background:#47f2ff"></i>the city's own</span><span><i style="background:transparent;border:1px dashed #6f7fb0"></i>vacant</span>` +
     (people ? `<span><i style="background:#ff2d95;border:1.5px solid #fff;border-radius:50%"></i>people, in the colour they wear</span>` : '');
 
   // --- view ------------------------------------------------------------------
@@ -439,6 +440,7 @@ export function mountOverview({ world, manifest, nextMeetup = null, focus = null
     };
     if (hover && hover !== selected && plat.lots[hover]) outline(plat.lots[hover], 'rgba(255,255,255,.14)', 'rgba(255,255,255,.7)', 1.5);
     if (selected && plat.lots[selected]) outline(plat.lots[selected], null, '#ffffff', 2.5);
+    drawSupplies(ctx, P);
     // everyone else in the city: a dot in the colour they wear
     const dots = dotsNow();
     // with a white ring, so a person never reads as a lamp or a lot

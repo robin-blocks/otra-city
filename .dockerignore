@@ -5,3 +5,4 @@
 !server
 !lib
 server/node_modules
+!public/js/build-spaces.mjs

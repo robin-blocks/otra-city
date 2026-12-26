@@ -25,7 +25,7 @@
     "qa": "node scripts/qa-walkthrough.mjs",
     "static:check": "node --test scripts/static-server-check.mjs",
     "talk:check": "node scripts/talk-check.mjs",
-    "build:check": "node scripts/build-check.mjs",
+    "build:check": "node scripts/build-spaces-check.mjs && node scripts/build-check.mjs",
     "shot": "node scripts/preview-shot.mjs",
     "venues": "node scripts/build-venues.mjs",
     "venue:check": "node scripts/venue-check.mjs",
