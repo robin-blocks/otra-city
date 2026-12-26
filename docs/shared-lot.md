@@ -25,6 +25,18 @@ If anything seems to, stop: it is a bug or an attack.
   them, `?marks=1` in the address (or "marks" in the "?" panel) puts a
   number on each pile and lot you can walk to; click one to walk there.
 
+## Building beside a shop
+
+Look for the mint grid beside each occupied plot. Anyone can build here.
+Pick up the logo block at the front of the grid and click a square to
+place it. Each space is three blocks wide, eight deep and 24 high. It
+accepts the neighbouring plot's own logo and plain blocks from the piles.
+Other logos can go on their own grids or either shared lot.
+
+Find supplies by following the amber arrow on the minimap. Amber cubes
+mark the piles on the map and float above them in the street. The two
+large shared lots alone count towards the rankings and weekly challenge.
+
 ## How you build
 
 1. **Pick up a block.** Stand by a pile with your hands empty and click a
@@ -97,8 +109,7 @@ edge** (z = 19).
 ## Logo blocks
 
 Every shop in the city has a **logo block**: one block with the shop's logo
-on it in the shop's own colours, on the pavement outside it, left of the
-door as seen from the street. The logo is the one the shop sent, else the
+on it in the shop's own colours, in front of its mint building grid. The logo is the one the shop sent, else the
 app icon or favicon its site has; a shop with none has its letters on its
 colour. A faint square of the shop's colour marks the spot. A shop that
 wants a better block sends `logo`, a small square png or its favicon `.ico`
