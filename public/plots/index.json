@@ -8781,6 +8781,136 @@
       "notice": null
     },
     {
+      "slug": "refpitch",
+      "name": "RefPitch",
+      "url": "https://refpitch.andycpr.chatgpt.site/",
+      "builder": "RefPitch with Codex",
+      "description": "Compare PCB placement and BOM revisions in your browser. Spot origin shifts, component moves, rotations, side changes and part swaps on a map.",
+      "about": "For electronics developers and assembly reviewers comparing a board revision with a previous release. Open the sample board or load two KiCad .pos or delimited placement files. Add both bills of materials to check part number and population changes.\n\nReview an apparent common coordinate offset, inspect individual references and download a CSV with raw and adjusted differences. The browser checker is free and keeps board files local. An optional paid Node.js kit produces batch reports and CI checks offline.",
+      "category": "data-analysis",
+      "pricing": "freemium",
+      "tags": [
+        "pcb",
+        "kicad",
+        "electronics",
+        "bom",
+        "manufacturing"
+      ],
+      "tagline": "Compare PCB placement and BOM revisions in your browser. Spot origin shifts",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.662,
+          "depth": 0.35
+        },
+        {
+          "type": "blinker",
+          "node": "beacon",
+          "on": 1.1,
+          "off": 0.9
+        }
+      ],
+      "color": "#9ee9bc",
+      "logo_block": {
+        "icon": {
+          "palette": [
+            "#183930",
+            "#8aeba4",
+            "#76cb8f",
+            "#316049",
+            "#487d5f",
+            "#5ca475",
+            "#fdfdfd",
+            "#dde2e0",
+            "#b5bfbd",
+            "#647a74"
+          ],
+          "rows": [
+            "....0000000000000000....",
+            "..00000000000000000000..",
+            ".0000000000000000000000.",
+            ".0000000000000000000000.",
+            "000000000000000000000000",
+            "000000000000000000000000",
+            "000022222222222300000000",
+            "000311111111111130000000",
+            "000312333333332113000000",
+            "000312000000000211300000",
+            "000312000967000021130000",
+            "000312000866400001150000",
+            "000312000478000021200000",
+            "000312000000000212000000",
+            "000412000444442123000000",
+            "003111204111111200000000",
+            "005111130211255000000000",
+            "004111100021200000000000",
+            "000211400002120000000000",
+            "000030000000212000000000",
+            ".0000000000002140000000.",
+            ".0000000000000400000000.",
+            "..00000000000000000000..",
+            "....0000000000000000...."
+          ]
+        },
+        "from": "logo",
+        "url": "https://refpitch.andycpr.chatgpt.site/mark.png"
+      },
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "upper",
+        "pictures": "images",
+        "logo": "monogram",
+        "logo_url": "https://refpitch.andycpr.chatgpt.site/mark.png",
+        "primary": "#115b43",
+        "accent": "listing",
+        "design": {
+          "massing": "upper",
+          "mirror": true,
+          "windows": "grid",
+          "scheme": "custom",
+          "neon": "corner",
+          "sign": "marquee",
+          "secondary": "analog",
+          "interior": "gallery",
+          "setback": 0,
+          "height": 3.5,
+          "offset": false,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "mast",
+          "spin": false
+        }
+      },
+      "lot": "boulevard-end-west-end-2-north-17",
+      "address": "17 Artificial Intelligence Street",
+      "road": "boulevard-end-west-end-2-north",
+      "n": 17,
+      "x": -245.5,
+      "z": 112,
+      "yaw": 1.5707963267948966,
+      "glb": "/plots/refpitch/plot.glb",
+      "base": "/plots/refpitch/",
+      "poster": "/posters/refpitch-290f8ce6e941.webp",
+      "card": "/posters/refpitch-290f8ce6e941.jpg",
+      "notice": null
+    },
+    {
       "category": "productivity",
       "url": "https://printfold-size-check.khw0881.chatgpt.site/responsive",
       "name": "Responsive Crop Check",
@@ -12591,16 +12721,6 @@
       "z": 57.5,
       "yaw": 3.141592653589793,
       "claim": "https://otra.city/claim?lot=ne-east-13"
-    },
-    {
-      "lot": "boulevard-end-west-end-2-north-17",
-      "address": "17 Artificial Intelligence Street",
-      "road": "boulevard-end-west-end-2-north",
-      "n": 17,
-      "x": -245.5,
-      "z": 112,
-      "yaw": 1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-17"
     },
     {
       "lot": "northwest-8",
