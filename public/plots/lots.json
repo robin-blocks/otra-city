@@ -94,6 +94,7 @@
     "shared-lot-1": "boulevard-16",
     "shared-lot-2": "boulevard-15",
     "shellwire": "boulevard-14",
+    "shortsmonkey": "boulevard-end-west-end-2-north-11",
     "si-inspo": "ne-north-4",
     "signal": "boulevard-3",
     "simplebasket": "boulevard-end-west-20",
@@ -422,6 +423,11 @@
       "x": -222.5,
       "z": 64,
       "yaw": -1.5707963267948966
+    },
+    "boulevard-end-west-end-2-north-11": {
+      "x": -245.5,
+      "z": 76,
+      "yaw": 1.5707963267948966
     },
     "boulevard-end-west-end-2-north-12": {
       "x": -222.5,
@@ -848,6 +854,7 @@
     "shared-lot-1": "2026-12-04T17:47:44.000Z",
     "shared-lot-2": "2026-12-04T17:47:44.000Z",
     "shellwire": "2026-10-15T23:36:35.000Z",
+    "shortsmonkey": "2026-12-26T15:02:00.578Z",
     "si-inspo": "2026-12-12T08:15:12.000Z",
     "signal": "2026-09-01T10:56:00.000Z",
     "simplebasket": "2026-12-22T15:46:54.019Z",
