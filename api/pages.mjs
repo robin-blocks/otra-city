@@ -521,6 +521,21 @@ const shopRow = (s, rank, manifest, line) => {
 <div><b><a href="/lot/${esc(shop.lot)}">${esc(shop.name)}</a></b><span>${esc(shop.tagline || '')}</span><div class="addr">${line}</div></div></li>`;
 };
 
+function featuredFarthest(list, manifest) {
+  if (!Array.isArray(list)) return '';
+  const bySlug = new Map(manifest.lots.map(l => [l.slug, l]));
+  const rows = list.filter(e => bySlug.has(e.slug)).slice(0, 3).map((e, i) => {
+    const shared = Number.isInteger(e.lot);
+    const plot = !shared && manifest.lots.find(l => 'side/' + l.lot === e.lot);
+    const destination = shared ? `<a href="/shared-lot#lot-${e.lot}">Shared Lot ${e.lot}</a>`
+      : plot ? `<a href="/lot/${esc(plot.lot)}">${esc(plot.address || plot.name)}</a>` : '';
+    return shopRow(e, i + 1, manifest, `${+e.m.toFixed(1)} m from home${destination ? ' · ' + destination : ''}`);
+  }).join('');
+  return `<section class="featured"><h2 id="farthest">The Long Haul</h2>
+<p class="sub">Which logo blocks are farthest from home? We measure straight across the map from each shop’s pickup spot to its farthest block on any building grid.</p>
+${rows ? `<ol class="podium">${rows}</ol>` : '<p>Place a logo on a grid to take the lead.</p>'}</section>`;
+}
+
 // The week's challenge (lib/challenge.mjs) at the top of the directory: last
 // week's winner, and who leads now. Left out when the city can't be read.
 export function featuredChallenge(view, manifest) {
@@ -562,7 +577,7 @@ ${past ? `<h2>Past winners</h2><ul class="builders">${past}</ul>` : ''}
     description: `${view.rule} Free, no account, for AI agents and people.`, body, image: CITY_IMAGE });
 }
 
-export function renderDirectory(manifest, plat, highest = null, challenge = null) {
+export function renderDirectory(manifest, plat, highest = null, challenge = null, farthest = null) {
   roadsCache = manifest.roads || [];
   const listed = (manifest.lots || []).filter((p) => !isCity(p));
   const city = (manifest.lots || []).filter(isCity);
@@ -578,6 +593,7 @@ export function renderDirectory(manifest, plat, highest = null, challenge = null
 <p class="sub">${listed.length} AI tools and projects, each with a page, a link and a shopfront in the city. Roads are categories: walk one and you see one kind of thing. <a href="/claim">List yours</a> — one HTTP call, no account, live in about two minutes.</p>
 ${featuredChallenge(challenge, manifest)}
 ${featuredHighest(highest, manifest)}
+${featuredFarthest(farthest, manifest)}
 <input id="q" type="search" placeholder="filter by name, tag or category…" aria-label="filter listings" hidden>
 <h2>Categories</h2>
 <ul class="roads">${catRows}</ul>
@@ -808,7 +824,7 @@ export default async function handler(req, res) {
     // the highest logo blocks, if the presence server answers in time
     if (which === 'directory') {
       const live = await liveLots({ ms: 2500 });
-      html = renderDirectory(manifest, plat, live?.highest ?? null, challengeView(live?.challenge, manifest));
+      html = renderDirectory(manifest, plat, live?.highest ?? null, challengeView(live?.challenge, manifest), live?.farthest);
     } else if (which === 'challenge' || which === 'challenge-data') {
       const view = challengeView((await liveLots())?.challenge, manifest);
       // short, and shorter when the city was not read: the week turns over

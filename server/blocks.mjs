@@ -561,6 +561,32 @@ export function createBuilding({ dir = '', now = () => Date.now(), log = console
         since: b.since ? new Date(b.since).toISOString() : null }));
   }
 
+  // The Long Haul uses the current footprint of each placed logo. Round
+  // away rotation noise before comparing equal distances on opposite streets.
+  function farthest() {
+    const best = new Map();
+    for (const lot of lots.values()) {
+      if (!lot.place) continue;
+      for (const [k, since] of lot.since) {
+        const slug = shopOf(lot.blocks.get(k));
+        const home = shops.get(slug)?.place;
+        if (!home) continue;
+        const [x, y, z] = unkey(k);
+        const [wx, , wz] = cellCentre('lot', lot.place, x, y, z);
+        const mm = Math.round(1000 * Math.hypot(wx - home.x, wz - home.z));
+        const prior = best.get(slug);
+        if (!prior || mm > prior.mm || (mm === prior.mm && since < prior.since)) {
+          best.set(slug, { slug, lot: lot.n, x, y, z, mm, since });
+        }
+      }
+    }
+    return [...best.values()]
+      .sort((a, b) => b.mm - a.mm || a.since - b.since || a.slug.localeCompare(b.slug))
+      .slice(0, 3)
+      .map(({ mm, since, ...entry }) => ({ ...entry, name: shopName(entry.slug),
+        m: mm / 1000, since: since ? new Date(since).toISOString() : null }));
+  }
+
   // The weekly challenge (lib/challenge.mjs). When a week is over, who won it
   // is settled before anything else moves: every take, put and look calls this
   // first. The server sleeps while the city is empty, and nothing moves then
@@ -617,12 +643,13 @@ export function createBuilding({ dir = '', now = () => Date.now(), log = console
         blocks: [...sh.blocks].map(([k, c]) => [...unkey(k), c]), restock_at: sh.due ? new Date(sh.due).toISOString() : null })),
       highest: highest(),
       most: most(),
+      farthest: farthest(),
       challenge: challenge(),
     };
   }
 
   return {
-    setPlaces, take, put, letGo, snapshot, recordedWorld, refill, restock, highest, most, challenge,
+    setPlaces, take, put, letGo, snapshot, recordedWorld, refill, restock, highest, most, farthest, challenge,
     onRefill: (fn) => { onRefill = fn; },
     flush() { if (dirty) write(); },
     stop() { clearInterval(refilling); clearInterval(restocking); clearTimeout(dirty); },

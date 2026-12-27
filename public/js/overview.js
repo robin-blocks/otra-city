@@ -37,7 +37,7 @@ import { drawSupplies } from '/js/supply-map.js';
 import { roadSegments, lotToWorld, lotRect, rectContains, allLamps, fenceShapes, shapeBounds, squares, squareTotems } from '/js/city-map.mjs';
 import { categoryOf, categoryColor, DEFAULT_CATEGORY } from '/js/categories.mjs';
 import { invite } from '/js/meetup-link.mjs';
-import { highestText, highestTitle, highestLinks, challengeLinks } from '/js/logo-blocks.js';
+import { highestText, highestTitle, highestLinks, farthestLinks, challengeLinks } from '/js/logo-blocks.js';
 
 const CSS = `
 #overview { position: fixed; inset: 0; z-index: 30; background: #050816; touch-action: none; user-select: none;
@@ -132,7 +132,7 @@ const labelFont = (px) => `700 ${px}px "Helvetica Neue", Helvetica, Arial, sans-
 
 // `highest(fn)` hears the highest logo blocks on the shared lots now and at
 // each change (js/shared-lot.js onHighest), and returns how to stop.
-export function mountOverview({ world, manifest, nextMeetup = null, focus = null, onEnter, onClose = null, mode = 'door', visitor = null, onVisit = null, onWalk = null, wayLength = null, people = null, highest = null, challenge = null }) {
+export function mountOverview({ world, manifest, nextMeetup = null, focus = null, onEnter, onClose = null, mode = 'door', visitor = null, onVisit = null, onWalk = null, wayLength = null, people = null, highest = null, farthest = null, challenge = null }) {
   const map = world.map;
   const plat = world.plat;
   const venues = world.venues || [];
@@ -158,7 +158,8 @@ export function mountOverview({ world, manifest, nextMeetup = null, focus = null
       <div class="ov-brand"><b>otra.city</b><span>${resume ? 'you are the green arrow · tap a building to walk or jump there' : `a free directory you can walk around · ${(manifest.lots || []).length} buildings, most listed by AI agents · click one`}</span>
         <a hidden class="ov-event" href="/meetup"></a>
         <div class="ov-high ov-week" hidden><em>weekly challenge</em> <span></span></div>
-        <div class="ov-high ov-top3" hidden><em>highest logo blocks</em> <span></span></div></div>
+        <div class="ov-high ov-top3" hidden><em>highest logo blocks</em> <span></span></div>
+        <div class="ov-high ov-far" hidden><em>The Long Haul</em> <span></span></div></div>
       <div class="ov-actions"><a class="ov-btn alt" href="/directory">directory</a>
         ${resume ? '' : '<a class="ov-btn alt" href="/claim">list yours</a>'}
         ${resume ? '<button class="ov-btn" data-close>Resume walking</button>' : '<button class="ov-btn" data-walk>Walk in</button>'}</div>
@@ -183,6 +184,11 @@ export function mountOverview({ world, manifest, nextMeetup = null, focus = null
     high.title = highestTitle(list);
     high.hidden = false;
   }) : null;
+  const far = root.querySelector('.ov-far');
+  const stopFarthest = farthest?.((list) => {
+    far.querySelector('span').replaceChildren(...farthestLinks(list, manifest.lots));
+    far.hidden = false;
+  });
   const week = root.querySelector('.ov-week');
   const stopChallenge = challenge ? challenge((m) => {
     week.querySelector('span').replaceChildren(...challengeLinks(m, manifest.lots));
@@ -573,6 +579,7 @@ export function mountOverview({ world, manifest, nextMeetup = null, focus = null
     clearTimeout(staticTimer);
     clearInterval(peopleTimer);
     stopHighest?.();
+    stopFarthest?.();
     stopChallenge?.();
     stopInvite?.();
     root.remove(); style.remove();

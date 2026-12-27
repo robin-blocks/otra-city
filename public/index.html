@@ -303,6 +303,7 @@
       <a href="https://github.com/robin-blocks/otra-city" target="_blank" rel="noopener">github ↗</a></div>
     <div id="nextevent" class="dim meta" hidden></div>
     <div id="challenge" class="dim meta" hidden></div>
+    <div id="farthest" class="dim meta" hidden></div>
     <div id="highest" class="dim meta" hidden></div>
   </div>
   <a id="mapbtn" href="/" title="the map (M)" aria-label="open the map">🗺 Map</a>
@@ -336,7 +337,7 @@ import { loadStreet, noticePlacard } from '/js/street.js';
 import { blockConfetti } from '/js/block-confetti.js';
 import { createSharedLots } from '/js/shared-lot.js';
 import { createHands } from '/js/hands.js';
-import { createLogoBlocks, highestText, highestTitle, challengeLinks } from '/js/logo-blocks.js';
+import { createLogoBlocks, highestText, highestTitle, farthestLinks, challengeLinks } from '/js/logo-blocks.js';
 import { createNoticeCase } from '/js/notice-case.js';
 import { standingPoint, islands } from '/js/city-map.mjs';
 import { roadGraph, routeTo } from '/js/route.mjs';
@@ -988,6 +989,15 @@ if (!embed) sharedLots.onHighest((list) => {
   line.hidden = false;
 });
 
+if (!embed) sharedLots.onFarthest((list) => {
+  const line = document.getElementById('farthest');
+  const b = document.createElement('span');
+  b.style.color = '#ffd479';
+  b.textContent = 'The Long Haul';
+  line.replaceChildren(b, ' · ', ...farthestLinks(list, street.manifest.lots));
+  line.hidden = false;
+});
+
 // The weekly building challenge, the same way.
 if (!embed) sharedLots.onChallenge((m) => {
   const line = document.getElementById('challenge');
@@ -1052,6 +1062,7 @@ function openMap({ focus = null, mode = 'door' } = {}) {
     onWalk: (l, opts) => walkToLot(l, opts),
     people: () => presence.people(),
     highest: (fn) => sharedLots.onHighest(fn),
+    farthest: (fn) => sharedLots.onFarthest(fn),
     challenge: (fn) => sharedLots.onChallenge(fn),
     onEnter(target) {
       back();

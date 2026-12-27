@@ -2,11 +2,7 @@
 // some kind of ranking in the central plaza", "a physical proxy", "some kind
 // of notice from the city"). A glazed iron case on two legs, as a town hall's
 // case stands in a square, with the City of Otra's plate across the top and
-// two sheets pinned to the cork behind the glass: the highest logo blocks on
-// the shared lots, and the shops with the most of them there, the top three
-// of each, each with its block's face. Both lists are the presence server's
-// (server/blocks.mjs highest() and most()), and the sheets are drawn again
-// whenever either changes.
+// three live rankings from the presence server behind the glass.
 //
 // The case's body is built with the square's other furniture (js/roads.js,
 // from `notice` in map.json, placed by city-map.mjs squareNotices); this is
@@ -25,23 +21,31 @@ const INK = '#1d1a16';
 const SOFT = '#4a443b';
 const FAINT = '#6d665a';
 
-// The two sheets: what each lists, and how a row reads.
+// The three sheets: what each lists, and how a row reads.
 const SHEETS = [
   {
     key: 'highest',
     kicker: 'NOTICE · BY HEIGHT',
     title: 'Highest logo blocks',
-    sub: 'Standing highest on the shared lots',
-    rule: 'Each shop once, at its highest block. At the same height, the one put there first.',
+    sub: 'Tallest on the shared lots',
+    rule: 'One entry per shop. The first block to reach a height wins a tie.',
     detail: (e) => `${+(e.m ?? (e.y + 1) / 2).toFixed(1)} m up · Shared Lot ${e.lot}`,
   },
   {
     key: 'most',
     kicker: 'NOTICE · BY NUMBER',
     title: 'Most logo blocks',
-    sub: 'Standing on the shared lots, all lots together',
-    rule: 'A block carried off or taken home is not counted. At the same count, the one that had that many first.',
+    sub: 'Both shared lots combined',
+    rule: 'Only placed blocks count. The first shop to reach a total wins a tie.',
     detail: (e) => `${e.count} block${e.count === 1 ? '' : 's'} · ${lotsText(e.lots)}`,
+  },
+  {
+    key: 'farthest',
+    kicker: 'NOTICE · BY DISTANCE',
+    title: 'The Long Haul',
+    sub: 'Logo blocks farthest from home',
+    rule: 'Measured across the map from each pickup spot. All building grids count.',
+    detail: (e) => `${+e.m.toFixed(1)} m from home`,
   },
 ];
 const lotsText = (lots = []) => (lots.length < 2 ? `Shared Lot ${lots[0] ?? '?'}`
@@ -72,10 +76,10 @@ export function createNoticeCase(scene, { map, manifest, lots = null }) {
   mesh.name = 'notice_case';
   scene.add(mesh);
 
-  const shops = new Map((manifest?.lots || []).filter((l) => l.type === 'shop' && l.slug).map((l) => [l.slug, l]));
+  const shops = new Map((manifest?.lots || []).filter((l) => l.slug).map((l) => [l.slug, l]));
   const faces = new Map();
   const faceFor = (e) => faces.get(e.slug) || faces.set(e.slug, faceOf(shops.get(e.slug) || { slug: e.slug, name: e.name })).get(e.slug);
-  const lists = { highest: lots?.highest ?? null, most: lots?.most ?? null };
+  const lists = { highest: lots?.highest ?? null, most: lots?.most ?? null, farthest: lots?.farthest ?? null };
   let said = [];
   const draw = () => {
     said = paintNotice(ctx, lists, faceFor, (e) => e.name || shops.get(e.slug)?.name || e.slug);
@@ -83,6 +87,7 @@ export function createNoticeCase(scene, { map, manifest, lots = null }) {
   };
   draw();
   lots?.onHighest?.((list) => { lists.highest = list; draw(); });
+  lots?.onFarthest?.((list) => { lists.farthest = list; draw(); });
   lots?.onMost?.((list) => { lists.most = list; draw(); });
   return {
     mesh,
@@ -145,7 +150,7 @@ function paintNotice(ctx, lists, faceFor, nameOf) {
   ctx.fillRect(0, 0, W, H);
 
   plate(ctx, said);
-  SHEETS.forEach((spec, i) => sheet(ctx, 46 + i * 628, 178, i ? 0.006 : -0.008, spec, lists[spec.key], faceFor, nameOf, said));
+  SHEETS.forEach((spec, i) => sheet(ctx, 32 + i * 412, 178, i ? 0.006 : -0.008, spec, lists[spec.key], faceFor, nameOf, said));
 
   // the glass: the iron frame's shadow round its edge, and a sheen across it
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -196,7 +201,7 @@ function plate(ctx, said) {
   ctx.fillText('CITY OF OTRA', x + 124, y + 74);
   ctx.font = `italic 22px ${SERIF}`;
   ctx.fillStyle = 'rgba(242, 234, 210, 0.85)';
-  ctx.fillText('Logo blocks on the shared lots, as they stand. Kept up to date by the city.', x + 126, y + 108);
+  ctx.fillText('Logo block rankings · Updated as you build', x + 126, y + 108);
   ctx.textAlign = 'right';
   ctx.fillStyle = '#d9b45a';
   ctx.font = `800 34px ${SANS}`;
@@ -209,7 +214,7 @@ const spaced = (s) => s.split('').join('\u200a');
 // A sheet pinned to the cork: its title, then three rows (rank, face, name,
 // what it stands at), or what to do while there are none.
 function sheet(ctx, x, y, rot, spec, list, faceFor, nameOf, said) {
-  const w = 560; const h = 594;
+  const w = 392; const h = 594;
   ctx.save();
   ctx.translate(x + w / 2, y + h / 2);
   ctx.rotate(rot);
@@ -232,10 +237,10 @@ function sheet(ctx, x, y, rot, spec, list, faceFor, nameOf, said) {
   ctx.font = `700 17px ${SANS}`;
   ctx.fillText(spaced(spec.kicker), 28, 46);
   ctx.fillStyle = INK;
-  ctx.font = `700 42px ${SERIF}`;
+  ctx.font = `700 32px ${SERIF}`;
   ctx.fillText(fitText(ctx, spec.title, w - 56), 28, 94);
   ctx.fillStyle = SOFT;
-  ctx.font = `italic 21px ${SERIF}`;
+  ctx.font = `italic 20px ${SERIF}`;
   ctx.fillText(fitText(ctx, spec.sub, w - 56), 28, 126);
   ctx.fillStyle = INK;
   ctx.fillRect(28, 142, w - 56, 2.5);
@@ -246,17 +251,17 @@ function sheet(ctx, x, y, rot, spec, list, faceFor, nameOf, said) {
     rows.forEach((e, i) => {
       const ry = 156 + i * 116;
       ctx.fillStyle = INK;
-      ctx.font = `700 58px ${SERIF}`;
-      ctx.fillText(String(i + 1), 30, ry + 80);
-      paintFace(ctx, faceFor(e), 80, ry + 12, 92);
+      ctx.font = `700 42px ${SERIF}`;
+      ctx.fillText(String(i + 1), 18, ry + 72);
+      paintFace(ctx, faceFor(e), 52, ry + 22, 72);
       const name = nameOf(e);
       const detail = spec.detail(e);
       ctx.fillStyle = INK;
-      ctx.font = `700 29px ${SANS}`;
-      ctx.fillText(fitText(ctx, name, w - 220), 192, ry + 50);
+      ctx.font = `700 24px ${SANS}`;
+      ctx.fillText(fitText(ctx, name, w - 155), 136, ry + 49);
       ctx.fillStyle = SOFT;
-      ctx.font = `23px ${SANS}`;
-      ctx.fillText(fitText(ctx, detail, w - 220), 192, ry + 86);
+      ctx.font = `19px ${SANS}`;
+      ctx.fillText(fitText(ctx, detail, w - 155), 136, ry + 82);
       if (i < rows.length - 1) {
         ctx.fillStyle = '#d3cab8';
         for (let dx = 28; dx < w - 28; dx += 10) ctx.fillRect(dx, ry + 114, 5, 1.5);
@@ -264,15 +269,15 @@ function sheet(ctx, x, y, rot, spec, list, faceFor, nameOf, said) {
       said.push(`${i + 1}. ${name}: ${detail}`);
     });
   } else {
-    const head = rows ? 'None stands on a shared lot yet.' : 'The city has not counted yet.';
+    const head = rows ? 'No entries yet' : 'Waiting for the city…';
     const more = rows
-      ? 'Every shop\'s logo block is on the pavement outside it. Anyone can carry one to a shared lot and build it up.'
+      ? (spec.key === 'farthest' ? 'Carry a logo across the city and place it on any grid.' : 'Place a logo block on a shared lot.')
       : 'This notice fills in once the city has read its lots.';
     ctx.fillStyle = INK;
     ctx.font = `italic 28px ${SERIF}`;
     ctx.fillText(head, 28, 214);
     ctx.fillStyle = SOFT;
-    ctx.font = `23px ${SANS}`;
+    ctx.font = `19px ${SANS}`;
     wrap(ctx, more, w - 56).forEach((l, i) => ctx.fillText(l, 28, 262 + i * 34));
     said.push(head);
   }
@@ -280,8 +285,8 @@ function sheet(ctx, x, y, rot, spec, list, faceFor, nameOf, said) {
   ctx.fillStyle = INK;
   ctx.fillRect(28, 510, w - 56, 1.5);
   ctx.fillStyle = FAINT;
-  ctx.font = `italic 18px ${SERIF}`;
-  wrap(ctx, spec.rule, w - 56).slice(0, 2).forEach((l, i) => ctx.fillText(l, 28, 540 + i * 24));
+  ctx.font = `italic 17px ${SERIF}`;
+  wrap(ctx, spec.rule, w - 56).slice(0, 3).forEach((l, i) => ctx.fillText(l, 28, 534 + i * 21));
 
   // two pins at the top
   for (const px of [58, w - 58]) {

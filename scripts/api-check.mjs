@@ -714,6 +714,13 @@ function icoBitmap(w, h, bits, at) {
   const shops = manifest.lots.filter((l) => l.type === 'shop');
   const top = [{ slug: shops[0].slug, lot: 1, y: 14, m: 7.5 }, { slug: 'no-such-shop', lot: 2, y: 9, m: 5 }, { slug: shops[1].slug, lot: 2, y: 3, m: 2 }];
   const hf = renderDirectory(manifest, plat, top);
+  const haul = renderDirectory(manifest, plat, top, null, [
+    { slug: shops[0].slug, lot: 'side/' + shops[1].lot, m: 221.35 },
+    { slug: shops[1].slug, lot: 2, m: 113.2 },
+  ]).split('id="farthest"')[1]?.split('</section>')[0];
+  check('the directory shows The Long Haul with distances and both kinds of destination',
+    haul?.includes('The Long Haul') && haul.includes('113.2 m from home') &&
+    haul.includes(shops[1].address) && haul.includes('/shared-lot#lot-2') && !hf.includes('The Long Haul'));
   const at = (h, s) => h.indexOf(s);
   check('the directory features the highest logo blocks at its top, with their faces, heights and lots',
     at(hf, 'Highest logo blocks') > 0 && at(hf, 'Highest logo blocks') < at(hf, '<h2>Categories</h2>') &&
@@ -1985,6 +1992,7 @@ check('a picture is known by its bytes, not its name', imageKind(PNG) === 'png' 
   // what the presence server says stands, and a read of it
   const said = { lots: [{ n: 1, blocks: [[3, 0, 19, 'R'], [3, 1, 19, 'Y'], [4, 0, 19, 'Q'], [40, 0, 0, 'R']] }, { n: 2, blocks: [] }],
     highest: [{ slug: 'ex', name: 'Ex', lot: 1, x: 5, y: 2, z: 19, m: 1.5, since: null }],
+    farthest: [{ slug: 'ex', name: 'Ex', lot: 'side/demo', m: 37.25 }],
     most: [{ slug: 'ex', name: 'Ex', count: 2, lots: [1], since: null }] };
   const asFetch = (body, ok = true) => async () => ({ ok, json: async () => body });
   const live = await LOT.liveLots({ fetcher: asFetch(said) });
@@ -2006,7 +2014,7 @@ check('a picture is known by its bytes, not its name', imageKind(PNG) === 'png' 
     typeof l1.x === 'number' && /walk/.test(l1.walk) && /by hand/.test(idx.how) && idx.rules.some((r) => /one block at a time/.test(r)) &&
     idx.rules.some((r) => /nothing is protected/.test(r)), JSON.stringify(l1).slice(0, 200));
   check('lot: GET /api/lot has the logo block rankings, the highest and the most, and says where they are posted',
-    idx.highest_logo_blocks?.[0]?.m === 1.5 && idx.most_logo_blocks?.[0]?.count === 2 && /most_logo_blocks/.test(idx.logo_blocks) && /Central Plaza/.test(idx.logo_blocks),
+    idx.farthest_logo_blocks?.[0]?.m === 37.25 && idx.highest_logo_blocks?.[0]?.m === 1.5 && idx.most_logo_blocks?.[0]?.count === 2 && /most_logo_blocks/.test(idx.logo_blocks) && /Central Plaza/.test(idx.logo_blocks),
     JSON.stringify({ h: idx.highest_logo_blocks, m: idx.most_logo_blocks }));
   check('lot: a presence server too old to count the most says nothing, not none',
     (await LOT.liveLots({ fetcher: asFetch({ lots: [] }) }))?.most === null);

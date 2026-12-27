@@ -307,9 +307,10 @@ http.listen(PORT);
 // Everyone in the city is told what changed on a lot or a pile, and the
 // rankings of logo blocks (the highest, the most, the week's challenge) when they have changed with it.
 const ranked = { highest: JSON.stringify(building.highest()), most: JSON.stringify(building.most()),
+  farthest: JSON.stringify(building.farthest()),
   challenge: JSON.stringify(building.challenge()) };
 function rankings() {
-  const now = { highest: building.highest(), most: building.most(), challenge: building.challenge() };
+  const now = { highest: building.highest(), most: building.most(), farthest: building.farthest(), challenge: building.challenge() };
   const out = {};
   for (const k of Object.keys(now)) {
     const said = JSON.stringify(now[k]);

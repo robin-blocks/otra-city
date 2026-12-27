@@ -985,9 +985,11 @@ try {
       at: window.__notice?.places?.map((p) => [p.square, p.x, p.z]) };
   });
   const rowOf = (e, i) => `${i + 1}. ${e.name}: `;
-  check('the notice case in Central Plaza posts the highest logo blocks and the most, as the server lists them',
+  check('the notice case in Central Plaza posts all three logo rankings from the server',
     posted.mesh && posted.at?.[0]?.[0] === 'central_plaza' && posted.lines[0] === 'CITY OF OTRA — PUBLIC NOTICE' &&
     served.highest.length > 0 && served.most.length > 0 &&
+    posted.lines.includes('The Long Haul') && served.farthest.length > 0 &&
+    served.farthest.every((e, i) => posted.lines.includes(rowOf(e, i) + `${+e.m.toFixed(1)} m from home`)) &&
     served.highest.every((e, i) => posted.lines.some((l) => l.startsWith(rowOf(e, i)) && l.includes(`Shared Lot ${e.lot}`))) &&
     served.most.every((e, i) => posted.lines.some((l) => l.startsWith(rowOf(e, i)) && l.includes(`${e.count} block`))),
     JSON.stringify({ posted: posted.lines, highest: served.highest.map((e) => e.slug), most: served.most.map((e) => `${e.slug}:${e.count}`) }));
@@ -1139,6 +1141,11 @@ try {
   const afterMove = await (await fetch(`http://127.0.0.1:${PORT}/lots`)).json();
   check('place a logo on another plot’s grid', !movedLogo.holding &&
     afterMove.sides.find(s => s.n === other.n).blocks.some(([x,y,z,c]) => x === 0 && y === 0 && z === 7 && c === '@' + pad.slug), movedLogo.line);
+
+  const haulView = await call(() => ({ lines: window.__notice.lines, hud: document.getElementById('farthest').textContent }));
+  check('The Long Haul updates on the board and in the help panel after a cross-plot move',
+    afterMove.farthest.some(e => e.slug === pad.slug && e.lot === other.n) &&
+    afterMove.farthest.every((e, i) => haulView.lines.includes(rowOf(e, i) + `${+e.m.toFixed(1)} m from home`) && haulView.hud.includes(e.name)));
 
   // --- everything recorded: a replay rebuilds the city -----------------------------
   // The whole day's record, replayed, against the city as it stands: GET /lots

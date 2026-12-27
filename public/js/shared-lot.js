@@ -158,10 +158,13 @@ export function createSharedLots(scene, { live = null, logos = null } = {}) {
   const onHighest = new Set();
   let most = null;        // the shops with the most logo blocks on the lots, the same way
   const onMost = new Set();
+  let farthest = null;
+  const onFarthest = new Set();
   let challenge = null;   // the weekly building challenge, the same way
   const onChallenge = new Set();
   const heard = (m) => {
     if (Array.isArray(m.highest)) { highest = m.highest; for (const fn of onHighest) fn(highest); }
+    if (Array.isArray(m.farthest)) { farthest = m.farthest; for (const fn of onFarthest) fn(farthest); }
     if (Array.isArray(m.most)) { most = m.most; for (const fn of onMost) fn(most); }
     if (Array.isArray(m.challenge?.standings)) { challenge = m.challenge; for (const fn of onChallenge) fn(challenge); }
   };
@@ -399,6 +402,8 @@ export function createSharedLots(scene, { live = null, logos = null } = {}) {
     // function it returns is called.
     get highest() { return highest; },
     onHighest(fn) { onHighest.add(fn); if (highest) fn(highest); return () => onHighest.delete(fn); },
+    get farthest() { return farthest; },
+    onFarthest(fn) { onFarthest.add(fn); if (farthest) fn(farthest); return () => onFarthest.delete(fn); },
     // The shops with the most logo blocks on the lots, each shop once:
     // [{slug, name, count, lots, since}], or null until the server has said;
     // `onMost(fn)` as `onHighest`.

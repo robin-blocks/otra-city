@@ -65,6 +65,12 @@ try {
   assert.deepEqual(game.snapshot().sides.find(s => s.n === b.n).blocks, [[1,0,7,'@' + a.slug]]);
   assert(act('take', shops.find(s => s.slug === b.slug), 0,0,0).ok);
   assert(act('put', b, 2,0,7).ok);
+  const home = shops.find(s => s.slug === a.slug);
+  const [wx, , wz] = cellCentre('lot', b.place, 1,0,7);
+  const leaders = game.farthest();
+  assert.deepEqual(leaders.map(e => e.slug), [a.slug, b.slug]);
+  assert.equal(leaders[0].m, +Math.hypot(wx - home.x, wz - home.z).toFixed(3));
+  assert.equal(leaders[1].m, 0.901);
   assert.deepEqual(game.highest(), []);
   assert.deepEqual(game.most(), []);
   assert.deepEqual(game.challenge().standings, []);
@@ -72,15 +78,30 @@ try {
   assert(act('put', b, 1,1,7).ok);
   game.flush(); game.stop();
   game = startServer();
+  assert.deepEqual(game.farthest(), leaders);
   const saved = game.snapshot().sides.find(s => s.n === b.n).blocks;
   assert.equal(saved.length, 3);
   assert.deepEqual(saved.filter(c => c[1] === 0).map(c => c[3]).sort(), ['@' + a.slug, '@' + b.slug].sort());
   now += RESTOCK_MS;
   assert(game.restock().some(c => c.at.shop === a.slug));
+  // Stacking at the same x/z cannot boost distance. Equal distances
+  // favour the first placement, and a shop only occupies one place.
+  assert(act('take', home, 0,0,0).ok);
+  assert(act('put', b, 1,2,7).ok);
+  assert.deepEqual(game.farthest(), leaders);
+  assert(act('take', b, 1,2,7).ok);
+  assert(act('put', a, 1,0,7).ok);
   user.id = 'b';
   assert(act('take', b, 1,1,7).ok);
   assert(act('put', PILES.at(-1), 0,0,0).ok);
   assert(act('take', b, 1,0,7).ok);
   assert.equal(user.hold, '@' + a.slug);
+  assert.deepEqual(game.farthest().map(e => [e.slug, e.m]), [[b.slug, 0.901], [a.slug, 0.75]]);
+  assert(act('put', home, 0,0,0).ok);
+  for (const side of sides.slice(2, 6)) {
+    assert(act('take', shops.find(s => s.slug === side.slug), 0,0,0).ok);
+    assert(act('put', side, 1,0,0).ok);
+  }
+  assert.deepEqual(game.farthest().map(e => e.slug), sides.slice(2, 5).map(s => s.slug));
   console.log('Passed placement, limits, mixed logos, rankings, restart, restock and public editing');
 } finally { game.stop(); rmSync(dir, {recursive:true}); }

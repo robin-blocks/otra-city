@@ -129,16 +129,22 @@ export function highestText(list) {
   if (!Array.isArray(list) || !list.length) return 'none yet: carry a shop\'s logo block from outside it and build it up on a shared lot';
   return list.map((h, i) => `${i + 1} ${h.name || h.slug} ${+(h.m ?? (h.y + 1) / 2).toFixed(1)} m`).join(' · ');
 }
-// The same line as elements, each shop's name a link to its listing page.
-// null when there is nothing to link, and highestText says why.
-export function highestLinks(list, lots = []) {
+// Both podiums link each shop to its listing page.
+export function farthestLinks(list, lots) {
+  const links = rankedLinks(list, lots, h => h.m);
+  return links ? ['Distance from home · ', ...links] : ['Place a logo on any grid to set a distance.'];
+}
+export function highestLinks(list, lots) {
+  return rankedLinks(list, lots, h => h.m ?? (h.y + 1) / 2);
+}
+function rankedLinks(list, lots = [], metres) {
   if (!Array.isArray(list) || !list.length) return null;
   return list.flatMap((h, i) => {
     const lot = lots.find((l) => l.slug === h.slug)?.lot;
     const a = document.createElement('a');
     a.href = lot ? `/lot/${lot}` : `/s/${h.slug}`;
     a.textContent = h.name || h.slug;
-    return [`${i ? ' · ' : ''}${i + 1} `, a, ` ${+(h.m ?? (h.y + 1) / 2).toFixed(1)} m`];
+    return [`${i ? ' · ' : ''}${i + 1} `, a, ` ${+metres(h).toFixed(1)} m`];
   });
 }
 // The weekly building challenge (lib/challenge.mjs, scored by the presence

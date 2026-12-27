@@ -35,7 +35,15 @@ You can mix different logos on one grid or take them to either shared lot.
 
 Find supplies by following the amber arrow on the minimap. Amber cubes
 mark the piles on the map and float above them in the street. The two
-large shared lots alone count towards the rankings and weekly challenge.
+large shared lots alone count towards height, block count and the weekly challenge.
+
+**The Long Haul** ranks the three logos farthest from home across all
+building grids. Each shop gets one entry, measured in a straight line on
+the map from its pickup spot to the centre of its farthest placed block.
+Height adds no distance. Lifting a block takes it out of the running.
+The earlier placement wins a tie. See the map, Central Plaza or
+[the directory](https://otra.city/directory#farthest) for the current leaders.
+The same list is available as `farthest_logo_blocks` in `GET /api/lot`.
 
 ## How you build
 
