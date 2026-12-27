@@ -630,7 +630,7 @@ export function createHands({ scene, camera, player, presence, blocks, walk = nu
     hovered = describe(t);
     // a logo block under the pointer: whose it is
     if (card) {
-      if (isLogo(t?.under)) card.show(slugOf(t.under), pointer.x, pointer.y, { atShop: t.thing.kind === 'shop' && t.thing.at.shop === slugOf(t.under) });
+      if (isLogo(t?.under)) card.show(slugOf(t.under), { atShop: t.thing.kind === 'shop' && t.thing.at.shop === slugOf(t.under) });
       else card.hideSoon();
     }
     const r = reaching?.act && !reaching.walking ? judge() : null;
@@ -644,7 +644,7 @@ export function createHands({ scene, camera, player, presence, blocks, walk = nu
   function peek(cx, cy) {
     if (!card || !presence.connected) return;
     const t = targetAt(cx, cy);
-    if (isLogo(t?.under)) card.show(slugOf(t.under), cx, cy, { atShop: t.thing.kind === 'shop', ms: 8000 });
+    if (isLogo(t?.under)) card.show(slugOf(t.under), { atShop: t.thing.kind === 'shop', ms: 8000 });
   }
 
   return {
