@@ -132,6 +132,15 @@
   <h2 id="street">On the street now</h2>
   <ol id="lots" class="lots"><li><span class="dim">reading the street manifest…</span></li></ol>
 
+  <h2 id="reports">Weekly shop reports</h2>
+  <p>Anyone can subscribe to a shop’s public activity totals. Confirm your email
+    within 24 hours. This verifies your inbox and gives no control over the shop.
+    We store the email, shop and subscription dates privately in Vercel Blob.
+    Amazon SES delivers confirmation and weekly reports. We use your address
+    only for those messages. Each report has an unsubscribe link that removes
+    your address from that subscription. Our scheduled cleanup clears expired
+    requests and subscriptions for removed shops. We limit signups using daily
+    keyed hashes of network and email addresses.</p>
   <h2 id="visits">What the city counts when you visit</h2>
   <p>Each shop shows its owner how many people came by: on its badge, its
     listing page and <code>/api/plots/&lt;slug&gt;</code>. Three things are

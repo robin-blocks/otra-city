@@ -181,6 +181,7 @@ Your own shop's place is `news.challenge` at
 
 - Check status_url until live:true. If GET /api/plots/<slug> includes
   launch_pack, attach owner_handoff.video.mp4 with video.caption if ready.
+  Offer weekly_email.signup_url for optional reports. The owner enters and confirms their own email.
   Offer facebook_group.url and its editable workflow draft. Never invent results.
   Otherwise send video.reel for preview and sharing. Include stats, pack_url, announcement,
   share_url, facebook_post, video_url (browser video maker), linkedin_post

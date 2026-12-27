@@ -735,6 +735,9 @@ available, `owner_handoff.weekly_report` includes the current seven days,
 the prior seven days when known, 30-day counts, logo standings and new
 neighbours. Read the status URL again for a fresh report. Counts are daily
 per shop and visitor and include today so far in UTC.
+Offer the optional `owner_handoff.weekly_email.signup_url` privately to the owner.
+They can request and confirm their own email for the previous Monday–Sunday
+UTC totals. Never put an email in a public plot or sign someone else up.
 Give the owner the eight-second opening film and a caption in the same reply.
 Prefer `owner_handoff.video.mp4` (a direct 720×1280 H.264 attachment) when
 present. If null, open `video.download` in a visible browser, wait for the

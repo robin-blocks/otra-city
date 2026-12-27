@@ -10,7 +10,7 @@
     "dev": "node scripts/serve-public.mjs",
     "presence": "node server/presence.mjs",
     "api": "node scripts/dev-api.mjs",
-    "api:check": "node --test scripts/directory-report.test.mjs scripts/launch-pack.test.mjs && node scripts/api-check.mjs",
+    "api:check": "node --test scripts/directory-report.test.mjs scripts/launch-pack.test.mjs scripts/weekly.test.mjs && node scripts/api-check.mjs",
     "telemetry": "node scripts/telemetry.mjs",
     "manifest": "node scripts/build-manifest.mjs",
     "map": "node scripts/build-map.mjs",
@@ -54,10 +54,13 @@
   "author": "Robin Spottiswoode",
   "license": "MIT",
   "dependencies": {
+    "@aws-sdk/client-sesv2": "^3.1197.0",
+    "@aws-sdk/credential-providers": "^3.1197.0",
     "@gltf-transform/core": "^4.4.2",
     "@gltf-transform/extensions": "^4.4.2",
     "@gltf-transform/functions": "^4.4.2",
     "@vercel/blob": "^2.8.0",
+    "@vercel/oidc": "^6.0.8",
     "draco3dgltf": "^1.5.7",
     "three": "^0.185.1",
     "ws": "^8.21.3"

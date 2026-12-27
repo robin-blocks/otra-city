@@ -1,7 +1,6 @@
 # Every three hours: count yesterday's visits and read every shop's changelog.
 #
-# Two public endpoints on the city itself, so nothing is checked out and no
-# secret is used here:
+# Weekly reports use a dedicated bearer secret after the public visit rollup.
 #
 #   POST /api/footfall?rollup=1   counts the days that are over into the visit
 #                                 summary and deletes their per-visitor files
@@ -36,7 +35,15 @@ jobs:
         run: |
           curl --fail-with-body -sS --max-time 90 -X POST 'https://otra.city/api/footfall?rollup=1' \
             -H 'user-agent: otra-city-sweep-workflow/1.0' | tee "$RUNNER_TEMP/visits.json"
+      # Runs after rollup. The server claims each completed week once.
+      - name: send due weekly reports and expire unconfirmed addresses
+        env:
+          SWEEP_TOKEN: ${{ secrets.OTRA_WEEKLY_SWEEP }}
+        run: |
+          curl --fail-with-body -sS --max-time 75 -X POST 'https://otra.city/api/weekly?job=weekly' \
+            -H "Authorization: Bearer $SWEEP_TOKEN"
       - name: read the changelogs
+        if: always()
         run: |
           curl --fail-with-body -sS --max-time 90 -X POST https://otra.city/api/changelog \
             -H 'user-agent: otra-city-sweep-workflow/1.0' | tee "$RUNNER_TEMP/changelog.json"

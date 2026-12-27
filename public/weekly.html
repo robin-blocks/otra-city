@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'">
+<title>Weekly shop reports | otra.city</title>
+<link rel="icon" href="/favicon.svg">
+<style>
+*{box-sizing:border-box}
+body{background:#09071a;color:#f9f7ff;font:17px/1.55 system-ui;margin:0}
+main{max-width:570px;padding:clamp(20px,5vw,36px);margin:6vh auto}
+a{color:#60f1ed}header a{text-decoration:none;color:white;font-size:22px;font-weight:850;letter-spacing:-.05em}
+header img{vertical-align:middle;margin-right:10px}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.08;letter-spacing:-.04em;margin:42px 0 12px;overflow-wrap:anywhere}
+p,footer{color:#c4bbd9}form{border:1px solid #44395f;background:#17122b;border-radius:18px;padding:22px;margin:26px 0}
+input[type=email]{background:#0a0817;color:white;border:1px solid #9388ad;border-radius:9px;padding:12px;font:inherit;width:100%;margin:6px 0 14px}
+label{display:flex;align-items:baseline;gap:9px;font-size:16px}
+input[type=checkbox]{accent-color:#55eee6;flex-shrink:0;width:16px;height:16px;margin:0}
+button{font:inherit;font-weight:700;background:#60f1ed;border:0;border-radius:28px;color:#100b20;width:100%;padding:12px;cursor:pointer}
+button:disabled{opacity:.55}footer{font-size:14px}#message{color:#72f8d8}
+</style>
+<main>
+<header><a href="/"><img src="/favicon.svg" width="32" height="32" alt="">otra.city</a></header>
+<h1>Weekly shop reports</h1>
+<p id="intro">Walk-bys, shop opens and website clicks for the previous Monday to Sunday, in UTC.</p>
+<form hidden>
+<div id="signup" hidden>
+<label for="email">Email address</label>
+<input type="email" id="email" maxlength="254" autocomplete="email" placeholder="you@example.com">
+<label><input type="checkbox" id="agree">Send me one weekly report for this shop. I can unsubscribe in any report.</label>
+<p>We’ll email a confirmation link first. It expires in 24 hours.</p>
+</div>
+<button type="submit">Send confirmation link</button>
+</form>
+<p id="message" role="status"></p>
+<noscript>Enable JavaScript to manage your subscription.</noscript>
+<footer><a id="back" href="/directory">Shop directory</a> &nbsp; <a href="/about#reports">How we use email</a></footer>
+</main>
+<script type="module" src="/js/weekly.mjs"></script>
+</html>
