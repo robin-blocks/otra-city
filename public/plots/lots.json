@@ -97,6 +97,7 @@
     "refpitch": "boulevard-end-west-end-2-north-17",
     "responsive-crop-check": "south-2",
     "rollfold": "boulevard-end-west-end-2-south-9",
+    "rolo8": "boulevard-end-west-end-2-south-2",
     "roorkee-pass-planner-27": "boulevard-end-west-end-2-south-7",
     "samesame": "south-1",
     "shared-lot-1": "boulevard-16",
@@ -519,6 +520,11 @@
       "z": -16,
       "yaw": -1.5707963267948966
     },
+    "boulevard-end-west-end-2-south-2": {
+      "x": -245.5,
+      "z": -16,
+      "yaw": 1.5707963267948966
+    },
     "boulevard-end-west-end-2-south-3": {
       "x": -222.5,
       "z": -28,
@@ -917,6 +923,7 @@
     "refpitch": "2026-12-26T17:06:09.876Z",
     "responsive-crop-check": "2026-12-08T16:28:07.000Z",
     "rollfold": "2026-12-27T14:17:11.747Z",
+    "rolo8": "2026-12-27T15:35:15.315Z",
     "roorkee-pass-planner-27": "2026-12-27T12:25:30.195Z",
     "samesame": "2026-12-09T06:58:46.000Z",
     "shared-lot-1": "2026-12-04T17:47:44.000Z",
