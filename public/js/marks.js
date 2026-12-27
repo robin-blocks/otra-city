@@ -1,3 +1,4 @@
+import { PILES } from './build-spaces.mjs';
 // Marks: a small number on each thing in view that you can act on, the
 // design's last sense (docs/agent-presence/design.md, Senses): the people near
 // you, the shop doors, the shared lots and the block piles within one walk's
@@ -157,9 +158,9 @@ export function createMarks({ player, camera, presence, world, manifest, doors, 
           stand: () => ({ x: stand.x, z: stand.z, face: (pl.yaw || 0) + Math.PI }),
         });
       } else if (t.kind === 'pile') {
-        // the side nearer the street: the piles stand either side of it
-        const side = pl.z > 0 ? -1 : 1;
-        const sx = pl.x, sz = pl.z + side * 2.4;
+        const approach = PILES.find(p => p.id === t.at.pile);
+        const sx = pl.x + (approach?.dx || 0) * 2.4;
+        const sz = pl.z + (approach?.dz ?? 1) * 2.4;
         if (Math.hypot(pl.x - player.pos.x, pl.z - player.pos.z) < BY_PILE_M) continue;
         if (Math.hypot(sx - player.pos.x, sz - player.pos.z) > player.reach) continue;
         out.push({

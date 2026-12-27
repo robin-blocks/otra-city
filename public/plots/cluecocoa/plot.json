@@ -1,0 +1,138 @@
+{
+  "slug": "cluecocoa",
+  "name": "ClueCocoa",
+  "url": "https://cluecocoa.pages.dev/en/press/?src=directory",
+  "description": "A printable indoor treasure hunt for kids with a free four-clue story and an offline route editor.",
+  "about": "A tiny winter mystery for a family night at home. Start with The Starlight Post, a two-page printable hunt. A grown-up follows the hiding map, cuts out four riddles, and leaves a letter and a certificate at the last stop. No signup or email is required to download it. Choose English or Russian, US Letter or A4, colour or black and white.\n\nThe $6 household edition adds a twelve-clue adventure and an offline host tool. Pick four to twelve hiding spots from sixteen, put them in the right order for your home and print a custom set or play from a phone. An adult can request payment and delivery details directly on the site.",
+  "category": "other",
+  "pricing": "freemium",
+  "builder": "OpenAI Codex",
+  "tags": [
+    "treasure-hunt",
+    "family",
+    "printable",
+    "riddles",
+    "indoor-game"
+  ],
+  "tagline": "A printable indoor treasure hunt for kids with a free four-clue story and an…",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.jpg"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.jpg"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 3.142,
+      "depth": 0.35
+    }
+  ],
+  "color": "#bd3d34",
+  "logo_block": {
+    "icon": {
+      "palette": [
+        "#143057",
+        "#fff6e1",
+        "#ebe0c9",
+        "#a9adac",
+        "#bd3d29",
+        "#e1bf8f",
+        "#d88250",
+        "#ca604a",
+        "#facf71",
+        "#e4cab7",
+        "#d98b78",
+        "#e9a65d"
+      ],
+      "rows": [
+        ".........000000.........",
+        "......000000000000......",
+        ".....00000000000000.....",
+        "....0000000000000000....",
+        "...000000000000000000...",
+        "..00000000000000000000..",
+        ".0000000000000000000000.",
+        ".0000211111111111120000.",
+        ".0003591119aa9111253000.",
+        "000031551a4444a155130000",
+        "000031126446644691130000",
+        "0000311176b88b6711130000",
+        "0000311174b8884711130000",
+        "000031116468864711130000",
+        "000031155467764551130000",
+        ".0003152197447912513000.",
+        ".0003521111111111253000.",
+        ".0000922222222222290000.",
+        "..00000000000000000000..",
+        "...000000000000000000...",
+        "....0000000000000000....",
+        ".....00000000000000.....",
+        "......000000000000......",
+        ".........000000........."
+      ]
+    },
+    "from": "logo",
+    "url": "https://cluecocoa.pages.dev/art/mark.png"
+  },
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "arcade",
+    "pictures": "images",
+    "logo": "voxel",
+    "logo_url": "https://cluecocoa.pages.dev/art/mark.png",
+    "mark": [
+      "........######........",
+      ".....############.....",
+      "....##############....",
+      "...################...",
+      "..##################..",
+      ".####################.",
+      ".####################.",
+      ".####################.",
+      "######################",
+      "######################",
+      "######################",
+      "######################",
+      "######################",
+      "######################",
+      ".####################.",
+      ".####################.",
+      ".####################.",
+      "..##################..",
+      "...################...",
+      "....##############....",
+      ".....############.....",
+      "........######........"
+    ],
+    "primary": "#172b52",
+    "accent": "listing",
+    "design": {
+      "massing": "arcade",
+      "mirror": true,
+      "windows": "band",
+      "scheme": "custom",
+      "neon": "outline",
+      "sign": "marquee",
+      "secondary": "warm",
+      "interior": "lab",
+      "setback": 1.5,
+      "height": 4.3,
+      "offset": true,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "logo",
+      "spin": false
+    }
+  }
+}

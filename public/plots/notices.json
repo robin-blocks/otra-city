@@ -11,25 +11,15 @@
       "noticed": "2026-12-15T02:08:46.951Z",
       "evict_on": "2026-12-29"
     },
-    "naizi": {
+    "dronacharya": {
       "state": "failing",
-      "name": "Naizi",
-      "url": "https://naizi.online/en",
-      "lot": "boulevard-end-south-20",
-      "failing_since": "2026-12-21T15:46:04.119Z",
-      "reason": "no answer within the time allowed",
+      "name": "Dronacharya",
+      "url": "https://dronacharya.ai",
+      "lot": "boulevard-end-west-end-2-north-14",
+      "failing_since": "2026-12-27T13:36:39.849Z",
+      "reason": "moved away: ends up on abackjobs.com",
       "noticed": null,
       "evict_on": null
-    },
-    "soar-agent": {
-      "state": "notice",
-      "name": "Soar Agent",
-      "url": "https://soarag.com/whitepaper",
-      "lot": "north-1",
-      "failing_since": "2026-12-17T13:25:54.836Z",
-      "reason": "HTTP 404",
-      "noticed": "2026-12-20T12:36:07.409Z",
-      "evict_on": "2027-01-03"
     }
   }
 }

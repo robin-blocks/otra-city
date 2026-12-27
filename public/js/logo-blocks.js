@@ -1,6 +1,6 @@
 // Logo blocks (Robin, 2026-12-18): every shop has one block in its own
-// colour with its logo on it, on the pavement outside, left of the door as
-// seen from the street. Anyone can pick it up and put it on a shared lot like
+// colour with its logo on it, on the pavement outside, in front of its
+// public building space. Anyone can pick it up and put it on a shared lot like
 // any block; pointing at one shows the shop, with a link to its site and a
 // walk to its door. The presence server keeps where they are
 // (server/blocks.mjs); this draws them and says whose they are.
@@ -30,7 +30,7 @@ const hostOf = (url) => { try { return new URL(url).host.replace(/^www\./, ''); 
 export function createLogoBlocks(lots = []) {
   const shops = new Map();
   for (const l of lots) {
-    if (l?.type !== 'shop' || !l.slug) continue;
+    if (!l?.slug) continue;
     shops.set(l.slug, {
       slug: l.slug, name: l.name || l.slug, tagline: l.tagline || '', url: l.url || '', host: hostOf(l.url),
       address: l.address || '', face: faceOf(l), lot: l,
@@ -129,17 +129,46 @@ export function highestText(list) {
   if (!Array.isArray(list) || !list.length) return 'none yet: carry a shop\'s logo block from outside it and build it up on a shared lot';
   return list.map((h, i) => `${i + 1} ${h.name || h.slug} ${+(h.m ?? (h.y + 1) / 2).toFixed(1)} m`).join(' · ');
 }
-// The same line as elements, each shop's name a link to its listing page.
-// null when there is nothing to link, and highestText says why.
-export function highestLinks(list, lots = []) {
+// Both podiums link each shop to its listing page.
+export function farthestLinks(list, lots) {
+  const links = rankedLinks(list, lots, h => h.m);
+  return links ? ['Distance from home · ', ...links] : ['Place a logo on any grid to set a distance.'];
+}
+export function highestLinks(list, lots) {
+  return rankedLinks(list, lots, h => h.m ?? (h.y + 1) / 2);
+}
+function rankedLinks(list, lots = [], metres) {
   if (!Array.isArray(list) || !list.length) return null;
   return list.flatMap((h, i) => {
     const lot = lots.find((l) => l.slug === h.slug)?.lot;
     const a = document.createElement('a');
     a.href = lot ? `/lot/${lot}` : `/s/${h.slug}`;
     a.textContent = h.name || h.slug;
-    return [`${i ? ' · ' : ''}${i + 1} `, a, ` ${+(h.m ?? (h.y + 1) / 2).toFixed(1)} m`];
+    return [`${i ? ' · ' : ''}${i + 1} `, a, ` ${+metres(h).toFixed(1)} m`];
   });
+}
+// The weekly building challenge (lib/challenge.mjs, scored by the presence
+// server) as elements: last week's winner, who leads, and when it ends, with
+// the shops and the challenge's page linked. `m` is that server's `challenge`.
+export function challengeLinks(m, lots = []) {
+  const link = (h) => {
+    const shop = lots.find((l) => l.slug === h?.slug);
+    if (!shop) return null;
+    const a = document.createElement('a');
+    a.href = `/lot/${shop.lot}`;
+    a.textContent = shop.name;
+    return a;
+  };
+  const how = document.createElement('a');
+  how.href = '/challenge';
+  how.textContent = 'how to take part';
+  const ends = new Date(m.ends).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const top = m.standings.find((h) => lots.some((l) => l.slug === h.slug));
+  const lead = link(top);
+  const won = link(m.winners?.find((w) => w.ends === m.starts)?.winner);
+  return [...(won ? ['★ ', won, ' won last week · '] : []),
+    ...(lead ? [lead, ` leads at ${+top.m.toFixed(1)} m`] : ['put up the highest logo block']),
+    `, ends ${ends} 00:00 UTC · `, how];
 }
 export const highestTitle = (list) => (Array.isArray(list) ? list : [])
   .map((h, i) => `${i + 1}. ${h.name || h.slug}: layer ${h.y + 1} of ${LOT_GRID.h} on Shared Lot ${h.lot}`).join('\n');

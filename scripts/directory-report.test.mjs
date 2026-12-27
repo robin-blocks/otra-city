@@ -25,3 +25,25 @@ test('published projects, uncertain older rejections, pending retries and owner 
   assert.equal(result.owners.submittedAgainAfter7,1);
   assert.equal(report(rows,merged,[],5*day,17*day,18*day).totals.projects,2);
 });
+
+test('real hold deadlines override historical policy and Facebook tags survive the dry run', () => {
+  const at = '2026-12-22T00:00:00Z';
+  const request = {host:'otra.city'};
+  const rows = [{at, request, owner:'demo.dev', slug:'test', outcome:'pending',
+    ref:'facebook',hold_expires:'2027-01-19T00:00:00Z'}];
+  const read = until => report(rows,new Map(),[],Date.parse(at),Date.parse(until),Date.parse(until));
+  assert.equal(read('2027-01-18').totals.openHolds,1);
+  assert.equal(read('2027-01-19').totals.openHolds,0);
+  assert.equal(read('2027-01-19').channels['tag facebook'].real,1);
+});
+
+test('short campaign labels cross the claim handoff without tracking identifiers', async () => {
+  const {referral} = await import('../public/js/referral.mjs');
+  assert.equal(referral('?utm_source=promptfrenzy&fbclid=123'),'promptfrenzy.com');
+  assert.equal(referral('?ref=tracert.site&utm_source=facebook'),'tracert.site');
+  assert.equal(referral('?ref=a%26email%3Db'),'');
+  assert.equal(referral('?fbclid=123'),'facebook');
+  assert.equal(referral('','https://l.facebook.com/l.php?secret=test'),'facebook');
+  assert.equal(referral('','https://www.promptfrenzy.com/directory'),'promptfrenzy.com');
+  assert.equal(referral('','https://fakefacebook.com/'),'');
+});

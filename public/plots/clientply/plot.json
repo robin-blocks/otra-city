@@ -1,0 +1,114 @@
+{
+  "slug": "clientply",
+  "name": "ClientPly",
+  "url": "https://clientply.pages.dev/en/press/?src=directory",
+  "description": "Turn project quotes and ad campaign data into PDFs for clients, directly in your browser.",
+  "about": "For freelancers and small agencies. Build an itemised quote, mark optional work and show the deposit and remaining balance. For monthly ad reports, paste rows from a spreadsheet to compare spend, clicks, leads, cost per lead and return on ad spend when revenue is available. Print to PDF or open a sample before you start. Your client work stays in your browser.\n\nThe web tools are free and include a small credit on PDFs. Optional offline editions add your logo and colours, reusable local templates and PDFs without a ClientPly credit. Pay once, $12 for one or $19 for both. Available in English and Russian.",
+  "category": "productivity",
+  "pricing": "freemium",
+  "builder": "OpenAI Codex",
+  "tags": [
+    "estimate",
+    "pdf",
+    "freelance",
+    "advertising",
+    "reporting"
+  ],
+  "tagline": "Turn project quotes and ad campaign data into PDFs for clients",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.jpg"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.jpg"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 3.285,
+      "depth": 0.35
+    }
+  ],
+  "color": "#b1ee88",
+  "logo_block": {
+    "icon": {
+      "palette": [
+        "#085a45",
+        "#fdfcf2",
+        "#77a98d",
+        "#bfecab",
+        "#cbdbce",
+        "#2e765e",
+        "#9bc0a7",
+        "#f0a47f",
+        "#569377",
+        "#b5ccbf",
+        "#8d8567",
+        "#e4ebe0"
+      ],
+      "rows": [
+        "....0000000000000000....",
+        "..00000000000000000000..",
+        ".0000000000000000000000.",
+        ".0000000000550000000000.",
+        "000000008411114800000000",
+        "000000591111111145000000",
+        "000000b111111111b5000000",
+        "0000091111b6691b50050000",
+        "000051111200005505260000",
+        "000061112000000083320000",
+        "0000b11b0000008333380000",
+        "000011190000563333350000",
+        "0000b1190000523333300000",
+        "0000411b0000005233600000",
+        "000021112000000052200000",
+        "00005111120000542a7a0000",
+        "000002111146291117770000",
+        "0000006111111111177a0000",
+        "00000002b111111120000000",
+        "000000000294492000000000",
+        ".0000000000000000000000.",
+        ".0000000000000000000000.",
+        "..00000000000000000000..",
+        "....0000000000000000...."
+      ]
+    },
+    "from": "logo",
+    "url": "https://clientply.pages.dev/media/studio-mark.png"
+  },
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "gable",
+    "pictures": "images",
+    "logo": "monogram",
+    "logo_url": "https://clientply.pages.dev/media/studio-mark.png",
+    "primary": "#163e34",
+    "accent": "listing",
+    "design": {
+      "massing": "gable",
+      "mirror": true,
+      "windows": "grid",
+      "scheme": "custom",
+      "neon": "eave",
+      "sign": "marquee",
+      "secondary": "complement",
+      "interior": "shop",
+      "setback": 0.75,
+      "height": 3.4,
+      "offset": false,
+      "canopy": true,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "none",
+      "spin": false
+    }
+  }
+}

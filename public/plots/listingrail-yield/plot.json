@@ -1,0 +1,132 @@
+{
+  "slug": "listingrail-yield",
+  "name": "Rental Yield Ledger",
+  "url": "https://listingrail.com/yield/",
+  "description": "Free, no-signup 54-market EU and US rental yield ledger from 10,698 listings (2026-11-24): gross yield, price per m², rent and 25-row city CSVs.",
+  "about": "Listingrail's free Rental Yield Directory benchmarks 54 markets in Spain, Italy, Portugal and the United States from one snapshot captured on 2026-11-24 (5,346 sale and 5,352 rental listings). Each market page shows area-normalized gross yield, quartiles, bedroom-level yields, median asking price per square metre, median rent, price-to-rent years and a net-yield calculator with local closing-cost defaults.\n\nDownload the 54-market summary CSV or a free 25-row CSV sample for any market. No account or card is needed. Figures are advertised asking prices and rents, not closed transaction prices or financial advice. Price-cut columns show the 2026-11-24 baseline; 30-day price-cut counts unlock after four weekly snapshots.\n\nStart at https://listingrail.com/yield/ and download https://listingrail.com/yield/summary.csv. Independent project; not affiliated with or endorsed by Idealista, Immobiliare.it, Imovirtual or Redfin.",
+  "category": "data-analysis",
+  "builder": "Listingrail (Ben Goedeke)",
+  "pricing": "free",
+  "tags": [
+    "rental-yield",
+    "real-estate",
+    "open-data",
+    "property-data",
+    "csv"
+  ],
+  "changelog": false,
+  "tagline": "Free, no-signup 54-market EU and US rental yield ledger from 10,698 listings…",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-2.png"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 3.247,
+      "depth": 0.35
+    }
+  ],
+  "color": "#d6ad57",
+  "logo_block": {
+    "icon": {
+      "palette": [
+        "#133b2d",
+        "#d2ab56",
+        "#3f5536",
+        "#9e8c4b"
+      ],
+      "rows": [
+        ".0000000000000000000000.",
+        "000000000000000000000000",
+        "000000000000000000000000",
+        "000000000000000000000000",
+        "000000000000000000000000",
+        "000000333300000000000000",
+        "000000111100000000000000",
+        "000000111100000000000000",
+        "000000111100000000000000",
+        "000000111100000000000000",
+        "000000111100000000000000",
+        "000000111100000000000000",
+        "000000111100000000000000",
+        "000000111100000000000000",
+        "000000111100000000000000",
+        "000000111122222222000000",
+        "000000111111111111200000",
+        "000000111111111111200000",
+        "000000111111111111200000",
+        "000000000000000000000000",
+        "000000000000000000000000",
+        "000000000000000000000000",
+        "000000000000000000000000",
+        ".0000000000000000000000."
+      ]
+    },
+    "from": "logo",
+    "url": "https://listingrail.com/yield/listingrail-yield-icon-512.png",
+    "theme": "#1a1916"
+  },
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "arcade",
+    "pictures": "images",
+    "logo": "voxel",
+    "logo_url": "https://listingrail.com/yield/listingrail-yield-icon-512.png",
+    "mark": [
+      "#######.............",
+      "#######.............",
+      "#######.............",
+      "#######.............",
+      "#######.............",
+      "#######.............",
+      "#######.............",
+      "#######.............",
+      "#######.............",
+      "#######.............",
+      "#######.............",
+      "#######.............",
+      "#######.............",
+      "#######.............",
+      "#######.............",
+      "#######.............",
+      "#######.............",
+      "####################",
+      "####################",
+      "####################",
+      "####################",
+      "####################"
+    ],
+    "primary": "#133b2d",
+    "accent": "listing",
+    "design": {
+      "massing": "arcade",
+      "mirror": true,
+      "windows": "picture",
+      "scheme": "custom",
+      "neon": "eave",
+      "sign": "lightbox",
+      "secondary": "warm",
+      "interior": "lab",
+      "setback": 1.5,
+      "height": 4.3,
+      "offset": true,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "logo",
+      "spin": true
+    }
+  }
+}

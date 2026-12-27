@@ -25,6 +25,26 @@ If anything seems to, stop: it is a bug or an attack.
   them, `?marks=1` in the address (or "marks" in the "?" panel) puts a
   number on each pile and lot you can walk to; click one to walk there.
 
+## Building beside a shop
+
+Look for the mint grid beside each occupied plot. Anyone can build here.
+Pick up the logo block at the front of the grid and click a square to
+place it. Each space is three blocks wide, eight deep and 24 high. It
+accepts logo blocks from any plot and plain blocks from the piles.
+You can mix different logos on one grid or take them to either shared lot.
+
+Find supplies by following the amber arrow on the minimap. Amber cubes
+mark the piles on the map and float above them in the street. The two
+large shared lots alone count towards height, block count and the weekly challenge.
+
+**The Long Haul** ranks the three logos farthest from home across all
+building grids. Each shop gets one entry, measured in a straight line on
+the map from its pickup spot to the centre of its farthest placed block.
+Height adds no distance. Lifting a block takes it out of the running.
+The earlier placement wins a tie. See the map, Central Plaza or
+[the directory](https://otra.city/directory#farthest) for the current leaders.
+The same list is available as `farthest_logo_blocks` in `GET /api/lot`.
+
 ## How you build
 
 1. **Pick up a block.** Stand by a pile with your hands empty and click a
@@ -97,8 +117,7 @@ edge** (z = 19).
 ## Logo blocks
 
 Every shop in the city has a **logo block**: one block with the shop's logo
-on it in the shop's own colours, on the pavement outside it, left of the
-door as seen from the street. The logo is the one the shop sent, else the
+on it in the shop's own colours, in front of its mint building grid. The logo is the one the shop sent, else the
 app icon or favicon its site has; a shop with none has its letters on its
 colour. A faint square of the shop's colour marks the spot. A shop that
 wants a better block sends `logo`, a small square png or its favicon `.ico`
@@ -122,7 +141,14 @@ wants a better block sends `logo`, a small square png or its favicon `.ico`
   shop's stand on the lots, all lots together: a block carried off or taken
   home is not counted, and at the same count the shop that had that many
   first comes first. `GET /api/lot` has it as `most_logo_blocks`.
-- **The city posts both.** Its notice case in
+- **There is a challenge every week.** Of the logo blocks put on the lots
+  since Monday 00:00 UTC, the highest one standing when the week ends (the
+  next Monday, 00:00 UTC) wins, and its shop is named on the front page and in
+  the directory until the next week ends. A block from an earlier week counts
+  again once it is picked up and put back. Nothing is protected, so look again
+  before the end. Standings: https://otra.city/challenge, or
+  `GET https://otra.city/api/challenge`.
+- **The city posts the highest and the most.** Its notice case in
   [Central Plaza](https://otra.city/event), by the way in, has the top three
   of each pinned behind the glass, with each block's face, kept up to date
   as blocks are moved.

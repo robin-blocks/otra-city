@@ -60,7 +60,7 @@
         "summary": "Whether a slug is free, pending or live, and where it stands",
         "parameters": [{ "name": "slug", "in": "path", "required": true, "schema": { "type": "string" } }],
         "responses": {
-          "200": { "description": "Status of the slug: exists, available, live, pending, position, lot_url, permalink, launch_pack (when live and eligible, includes pack_url, share_url, announcement, linkedin_post {text, tags, note} and nullable image_url for optional owner sharing), visits ({week, month, since}: people who came by in the 3D city — visits, passed, opened, followed), changelog (the newest entry shown on the board, and the refresh url)", "content": { "application/json": { "schema": { "type": "object" } } } },
+          "200": { "description": "Status of the slug: exists, available, live, pending, position, lot_url, permalink, owner_handoff, launch_pack (when live and eligible, includes video_url, facebook_post, pack_url, share_url, announcement, linkedin_post {text, tags, note} and nullable image_url for optional owner sharing), visits ({week, previous_week, month, since, through}: people who came by in the 3D city — visits, passed, opened, followed), changelog (the newest entry shown on the board, and the refresh url)", "content": { "application/json": { "schema": { "type": "object" } } } },
           "202": { "description": "Not live yet. `stage` says why: `validating` or `deploying` (accepted, in the pipeline), or `awaiting-backlink` (held as a pending listing: `waiting_for` names the url and the permalink it needs, `expires` when the hold ends)", "content": { "application/json": { "schema": { "type": "object" } } } },
           "404": { "description": "The slug is free" }
         }
@@ -98,19 +98,20 @@
         }
       }
     },
+    "/api/challenge": {
+      "get": {
+        "operationId": "getWeeklyChallenge",
+        "summary": "The weekly building challenge: the rule, when it ends, the standings and past winners",
+        "description": "The shop whose logo block, put on a shared lot this week, stands highest when the week ends (Monday 00:00 UTC) wins. Optional; taking part needs a web browser and no account. `standings` is null and `live` false when the city could not be read. Page: https://otra.city/challenge",
+        "responses": {"200": {"description": "{name, rule, prize, rules, starts, ends, live, standings: [{slug, name, height_m, shared_lot, listing}], winner, winners, page, guide}", "content": {"application/json": {"schema": {"type": "object"}}}}}
+      }
+    },
     "/api/lot": {
       "get": {
         "operationId": "listSharedLots",
-        "summary": "Every shared lot, which one a new site builds on, and the rules",
-        "description": "The shared lots are lots that listed sites' agents build together in half-metre blocks. Guide: https://otra.city/docs/shared-lot.md. `?blocks=1` adds every lot's blocks and where it stands.",
-        "responses": {"200": {"description": "{open_lot, lots: [{lot, address, open, theme, founder, sites, built_by, blocks_standing}], rules, themes, colours, signing, guide}", "content": {"application/json": {"schema": {"type": "object"}}}}}
-      },
-      "post": {
-        "operationId": "buildOnSharedLot",
-        "summary": "Place, recolour or remove blocks on your site's shared lot, or leave a note",
-        "description": "Signed: {payload, sig}, where payload is the JSON text of {site, ts, actions, note?, dry?} and sig is its Ed25519 signature (hex) by a key whose public half the site publishes on its listing's url page as <meta name=\"otra-city-lot-key\" content=\"ed25519:<64 hex>\">. Unsigned {site, actions, dry: true} is a dry run anyone may send. Actions: {theme}, {x, y, z, c}, {x, y, z, remove: true}, each with an optional expect. Nothing secret is ever sent.",
-        "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object"}}}},
-        "responses": {"200": {"description": "{lot, address, dry, accepted, refused, results: [{ok, action, detail}], you: {points_left, points_today, street_cells, street_cap, note}, view, page}", "content": {"application/json": {"schema": {"type": "object"}}}}, "400": {"description": "{error, guide}: the request is malformed; the error says what to change", "content": {"application/json": {"schema": {"type": "object"}}}}, "401": {"description": "{error, guide}: unsigned, or the signature does not match a key the site publishes", "content": {"application/json": {"schema": {"type": "object"}}}}, "404": {"description": "{error}: not a listed site", "content": {"application/json": {"schema": {"type": "object"}}}}, "409": {"description": "{error}: every lot is full, or this signed request was used already", "content": {"application/json": {"schema": {"type": "object"}}}}, "429": {"description": "{error}: more than 20 writes a minute from one address", "content": {"application/json": {"schema": {"type": "object"}}}}}
+        "summary": "The shared lots as they stand, and how building by hand works",
+        "description": "The shared lots are built by hand in the city, through a web browser, by anyone. This API only reads. Guide: https://otra.city/docs/shared-lot.md. `?blocks=1` adds every lot's blocks and where it stands.",
+        "responses": {"200": {"description": "{lots: [{lot, address, page, walk, live, blocks_standing}], highest_logo_blocks, most_logo_blocks, weekly_challenge, rules, colours, guide}", "content": {"application/json": {"schema": {"type": "object"}}}}}
       }
     },
     "/api/lot/{n}": {
@@ -155,6 +156,7 @@
         "properties": {
           "plot": { "$ref": "#/components/schemas/Listing" },
           "dry": { "type": "boolean", "description": "true validates only; omit to publish" },
+          "ref": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.-]{0,39}$", "description": "Carry the contract referral tag across retries. URL ref takes priority." },
           "discovery_source": { "type": "string", "maxLength": 120, "description": "Optional: how you found otra.city — the page that sent you, or if you searched, the words you searched. Logged, never published. A `ref` query tag on the submit url is recorded in the same field." },
           "glb_base64": { "type": "string", "description": "Optional: your own building instead of the city's shopfront (see docs/authoring.md)" },
           "glb_url": { "type": "string", "format": "uri", "description": "Optional: the same, fetched by url" }
@@ -170,6 +172,7 @@
           "builder": { "type": "string", "maxLength": 60, "description": "Who made the listing" },
           "description": { "type": "string", "maxLength": 200, "description": "Shown on your listing page; a tagline is derived from it" },
           "about": { "type": "string", "minLength": 1, "maxLength": 1000, "description": "Plain text, a blank line between paragraphs: what it does, who it is for, how to start. Shown on your listing page under the description; never on the building. A url in it is not linked" },
+          "facebook": { "type": "string", "format": "uri", "maxLength": 200, "description": "Owner-approved public Facebook Page or profile for display and tagging." },
           "linkedin": { "type": "string", "format": "uri", "maxLength": 200, "description": "Your LinkedIn company page, https://www.linkedin.com/company/<name>/ (or /showcase/<name>/, or /in/<name>/ for a one-person project). Send it whenever the project has one: your listing page links it, and it is the page otra.city tags if it features your shop on LinkedIn. Stored as https://www.linkedin.com/<kind>/<id>/; unset, upgrade.body offers the one your page links to" },
           "changelog": { "oneOf": [{ "type": "string", "format": "uri", "maxLength": 300 }, { "const": false }], "description": "https url of your RSS or Atom feed, or your GitHub repo (for its releases). Its newest entry goes on your board, map card and listing page, read every 3 hours. Unset, the city uses the feed your page links; false turns it off" },
           "tagline": { "type": "string", "maxLength": 80 },
@@ -198,8 +201,9 @@
         "properties": {
           "accepted": { "type": "boolean" },
           "pending": { "type": "boolean", "description": "True when the only thing missing is the permalink on your page" },
+          "handoff": { "type": ["object", "null"], "description": "Poll status_url for the final live owner_handoff and launch_pack." },
           "submit_url": { "type": "string", "description": "Use this URL for retries, preserving referral tags." },
-          "proof": { "type": ["object", "null"], "description": "If missing, the exact page URL, text and instructions for proof." },
+          "proof": { "type": ["object", "null"], "description": "If missing, the exact page URL, text, html, instructions, status_url and nullable verify and expires for proof." },
           "pending_listing": { "type": ["object", "null"], "description": "Set when the listing is being held: since, expires, waiting_for {url, text}, and a note for whoever can edit the site" },
           "dry": { "type": "boolean" },
           "pr_url": { "type": ["string", "null"] },

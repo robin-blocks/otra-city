@@ -12,6 +12,7 @@
 // page, counting its own readers), a headless or automated browser, or a
 // local or preview build. Nothing is stored in the browser; the beacon
 // carries the slug and the kind, and nothing else.
+import { referral } from './referral.mjs';
 import { standingPoint } from '/js/city-map.mjs';
 
 const NEAR = 9;            // metres from the pavement spot outside the shop
@@ -20,16 +21,26 @@ const DWELL = 1.5;         // seconds near a shop before it counts as passed
 
 export function createFootfall({ embed = false, headless = false } = {}) {
   const enabled = /^(www\.)?otra\.city$/.test(location.hostname) && !embed && !headless && !navigator.webdriver;
+  const tags = new URLSearchParams(location.search);
+  const launch = tags.get('launch');
+  const source = referral(location.search, document.referrer);
+  const channel = ['linkedin','facebook'].includes(source) ? source : null;
+  let attributed = false;
   const sent = new Set();
   let spots = [];
   let wait = 0;
 
   function note(slug, kind) {
     if (!slug) return;
+    if (attributed && kind === 'followed' && slug === launch) {
+      note(slug, 'launchfollow');
+      if (channel) note(slug, channel + 'follow');
+    }
     const key = `${slug}|${kind}`;
     if (sent.has(key)) return;
     sent.add(key);
     if (!enabled) return;
+    if (kind === 'opened' || kind === 'followed') window.gtag?.('event', 'shop_' + kind, { shop_slug:slug });
     const url = `/api/footfall?slug=${encodeURIComponent(slug)}&kind=${kind}`;
     try {
       if (!navigator.sendBeacon?.(url)) fetch(url, { method: 'POST', keepalive: true }).catch(() => {});
@@ -41,6 +52,19 @@ export function createFootfall({ embed = false, headless = false } = {}) {
     note,
     /** the shops to watch for: the street manifest's lots */
     watch(lots) {
+      if (launch && lots?.some(p => p.slug === launch && !p.notice) &&
+          (location.pathname === '/s/' + launch || new URLSearchParams(location.search).get('plot') === launch ||
+           lots.some(p => p.slug === launch && location.pathname === '/lot/' + p.lot + '/walk'))) {
+        const arrive = () => {
+          if (document.hidden) return;
+          document.removeEventListener('visibilitychange', arrive);
+          attributed = true;
+          note(launch, 'referred');
+          if (channel) note(launch, channel + 'visit');
+        };
+        document.addEventListener('visibilitychange', arrive);
+        arrive();
+      }
       spots = (lots || []).filter((l) => l.slug && Number.isFinite(l.x)).map((l) => ({ slug: l.slug, t: 0, ...standingPoint(l) }));
     },
     /** call every frame with the visitor's position */

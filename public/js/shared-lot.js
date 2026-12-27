@@ -28,6 +28,8 @@
 // colour marks every shop's spot, which shows when its block is out.
 import * as THREE from 'three';
 import { isLogo, slugOf } from './logo-blocks.js';
+import { createPads } from './build-pads.js';
+import { SIDE } from './build-spaces.mjs';
 import { LOT_GRID } from './lot-grid.mjs';
 
 const BLOCK = 0.5;
@@ -140,6 +142,7 @@ export function createSharedLots(scene, { live = null, logos = null } = {}) {
   const lamp = new THREE.MeshStandardMaterial({ color: 0x3a2c0c, emissive: 0xffc35a, emissiveIntensity: 0.8, roughness: 0.6 });
   const spotGeometry = new THREE.PlaneGeometry(BLOCK + 0.1, BLOCK + 0.1).rotateX(-Math.PI / 2).translate(0, 0.012, 0);
   const spotMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.45, depthWrite: false, toneMapped: false });
+  const drawPads = createPads();
   const spotColour = new THREE.Color();
   const colliders = [];
   const colours = Object.fromEntries(Object.entries(HEX).map(([k, v]) => [k, new THREE.Color(v)]));
@@ -155,9 +158,15 @@ export function createSharedLots(scene, { live = null, logos = null } = {}) {
   const onHighest = new Set();
   let most = null;        // the shops with the most logo blocks on the lots, the same way
   const onMost = new Set();
+  let farthest = null;
+  const onFarthest = new Set();
+  let challenge = null;   // the weekly building challenge, the same way
+  const onChallenge = new Set();
   const heard = (m) => {
     if (Array.isArray(m.highest)) { highest = m.highest; for (const fn of onHighest) fn(highest); }
+    if (Array.isArray(m.farthest)) { farthest = m.farthest; for (const fn of onFarthest) fn(farthest); }
     if (Array.isArray(m.most)) { most = m.most; for (const fn of onMost) fn(most); }
+    if (Array.isArray(m.challenge?.standings)) { challenge = m.challenge; for (const fn of onChallenge) fn(challenge); }
   };
   let changed = null;     // the page's: new colliders after a change
   let heardLive = false;  // once the presence server has spoken, the API is not asked
@@ -179,12 +188,14 @@ export function createSharedLots(scene, { live = null, logos = null } = {}) {
       badge.visible = badge.position.distanceToSquared(playerPos) < 100;
       if (!badge.visible) continue;
       paintRespawn(badge, frame, now);
-      const height = Math.max(0.22, badge.position.distanceTo(camera.position) * 0.043);
+      // Keep the countdown inside the gap and below a tower's frontage.
+      const height = Math.min(badge.userData.onPad ? 0.245 : Infinity,
+        Math.max(0.22, badge.position.distanceTo(camera.position) * 0.043));
       const width = height * 424 / 80;
       badge.scale.set(width, height, 1);
       // Lift the badge when the chase camera looks through our own avatar.
       // Keep normal depth testing so shop walls still hide it.
-      if (camera.position.distanceToSquared(playerPos) > 4) {
+      if (!badge.userData.onPad && camera.position.distanceToSquared(playerPos) > 4) {
         sight.set(camera.position, badge.position);
         sight.start.y = sight.end.y = playerPos.y;
         sight.closestPointToPoint(playerPos, true, nearest);
@@ -212,20 +223,22 @@ export function createSharedLots(scene, { live = null, logos = null } = {}) {
       badge.material.dispose();
       badges.delete(slug);
     }
+    drawPads(things.values(), group, meshes, colliders);
     topLayer = -1;
     const plain = [];
     const lit = [];
     const logo = [];
     const spots = [];
+    const sideSlugs = new Set([...things.values()].filter(t => t.kind === 'side').map(t => t.slug));
     for (const t of things.values()) {
       if (!t.place) continue;
-      const half = t.kind === 'lot' ? LOT_GRID.half : t.kind === 'shop' ? SHOP_GRID.half : PILE_GRID.half;
-      lot.position.set(t.place.x, t.kind === 'shop' ? SHOP_GRID.y : 0, t.place.z);
+      const half = t.kind === 'side' ? SIDE.half : t.kind === 'lot' ? LOT_GRID.half : t.kind === 'shop' ? SHOP_GRID.half : PILE_GRID.half;
+      lot.position.set(t.place.x, t.kind === 'side' ? SIDE.y : t.kind === 'shop' ? SHOP_GRID.y : 0, t.place.z);
       lot.rotation.set(0, t.place.yaw || 0, 0);
       lot.updateMatrix();
       for (const [k, c] of t.blocks) {
         const [x, y, z] = k.split(',').map(Number);
-        dummy.position.set(-half + BLOCK / 2 + x * BLOCK, BLOCK / 2 + y * BLOCK, -half + BLOCK / 2 + z * BLOCK);
+        dummy.position.set(-half + BLOCK / 2 + x * BLOCK, BLOCK / 2 + y * BLOCK, -(t.kind === 'side' ? SIDE.halfDepth : half) + BLOCK / 2 + z * BLOCK);
         dummy.updateMatrix();
         const matrix = new THREE.Matrix4().multiplyMatrices(lot.matrix, dummy.matrix);
         if (t.kind === 'lot') {
@@ -246,6 +259,7 @@ export function createSharedLots(scene, { live = null, logos = null } = {}) {
           waiting.add(badge);
         }
         badge.position.copy(lot.position);
+        badge.userData.onPad = sideSlugs.has(t.at.shop);
         badge.userData.due = Date.parse(t.restockAt);
       }
       if (t.kind === 'shop') spots.push({ matrix: lot.matrix.clone(), slug: t.at.shop });
@@ -300,6 +314,11 @@ export function createSharedLots(scene, { live = null, logos = null } = {}) {
   function set(snapshot) {
     heardLive = true;
     things.clear();
+    for (const l of snapshot.sides || []) {
+      const at = { lot: l.n };
+      things.set(id(at), { kind: 'side', at, slug: l.slug, name: l.name, place: l.place,
+        blocks: new Map(l.blocks.map(([x, y, z, c]) => [`${x},${y},${z}`, c])) });
+    }
     for (const l of snapshot.lots || []) {
       const at = { lot: l.n };
       things.set(id(at), { kind: 'lot', at, place: l.place, blocks: new Map(l.blocks.map(([x, y, z, c]) => [`${x},${y},${z}`, c])) });
@@ -335,7 +354,7 @@ export function createSharedLots(scene, { live = null, logos = null } = {}) {
       const k = `${ch.x},${ch.y},${ch.z}`;
       if (ch.c) t.blocks.set(k, ch.c); else t.blocks.delete(k);
       // Another placement of the same logo never restarts an existing wait.
-      if (t.kind === 'lot' && isLogo(ch.c)) {
+      if ((t.kind === 'lot' || t.kind === 'side') && isLogo(ch.c)) {
         const shop = things.get(id({ shop: slugOf(ch.c) }));
         if (shop && !shop.blocks.size) {
           shop.restockAt = ch.restock_at || shop.restockAt || new Date(Date.now() + RESTOCK_MS).toISOString();
@@ -352,7 +371,7 @@ export function createSharedLots(scene, { live = null, logos = null } = {}) {
       // The server sends one placement per act and omits unchanged rankings.
       // Compare against the preceding world, before updating either list.
       const record = m.by && m.changes.find(ch => {
-        if (!ch.c || ch.at.lot == null) return false;
+        if (!ch.c || !Number.isInteger(ch.at.lot)) return false;
         if (ch.y > topLayer) return true;
         const slug = slugOf(ch.c);
         return slug && ((m.highest?.[0]?.slug === slug && highest?.[0]?.slug !== slug) ||
@@ -383,11 +402,17 @@ export function createSharedLots(scene, { live = null, logos = null } = {}) {
     // function it returns is called.
     get highest() { return highest; },
     onHighest(fn) { onHighest.add(fn); if (highest) fn(highest); return () => onHighest.delete(fn); },
+    get farthest() { return farthest; },
+    onFarthest(fn) { onFarthest.add(fn); if (farthest) fn(farthest); return () => onFarthest.delete(fn); },
     // The shops with the most logo blocks on the lots, each shop once:
     // [{slug, name, count, lots, since}], or null until the server has said;
     // `onMost(fn)` as `onHighest`.
     get most() { return most; },
     onMost(fn) { onMost.add(fn); if (most) fn(most); return () => onMost.delete(fn); },
+    // The weekly building challenge: {starts, ends, standings, winners}, or
+    // null until the server has said; `onChallenge(fn)` as `onHighest`.
+    get challenge() { return challenge; },
+    onChallenge(fn) { onChallenge.add(fn); if (challenge) fn(challenge); return () => onChallenge.delete(fn); },
     // The lots, piles and shops' spots: [{kind, at, name?, place, blocks}].
     get things() { return [...things.values()]; },
     thing: (at) => things.get(id(at)) || null,

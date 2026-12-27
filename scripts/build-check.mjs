@@ -152,7 +152,7 @@ try {
   const snap = a.got.find((m) => m.t === 'blocks');
   check('a page arriving gets the lots, placed, and the piles, full',
     snap?.lots?.length === 2 && snap.lots.every((l) => l.place && l.blocks.length === 0) &&
-    snap.piles.length === 2 && snap.piles.every((p) => p.blocks.length === 56) && snap.reach === 3,
+    snap.piles.length === PILES.length && snap.piles.every((p) => p.blocks.length === 56) && snap.reach === 3,
     JSON.stringify({ lots: snap?.lots?.map((l) => [l.n, !!l.place, l.blocks.length]), piles: snap?.piles?.map((p) => p.blocks.length) }));
 
   // a block on the pile's street-side bottom row: nothing sits on it
@@ -240,7 +240,7 @@ try {
   people.push(e);
   await e.ready();
   const shops = e.got.find((m) => m.t === 'blocks')?.shops || [];
-  const listedShops = manifest.lots.filter((l) => l.type === 'shop').length;
+  const listedShops = manifest.lots.length;
   check('a page arriving gets every shop\'s spot, each with its logo block on it',
     shops.length === listedShops && shops.every((sh) => sh.blocks.length === 1 && sh.blocks[0][3] === `@${sh.slug}`),
     `${shops.length} of ${listedShops} shops`);
@@ -347,6 +347,49 @@ try {
   }
   // the most logo blocks on the lots: a shop that has put out two, and two
   // with one each, the earlier first; one carried off is not counted
+  // the weekly challenge (lib/challenge.mjs), over weeks and a sleep
+  {
+    const dir = mkdtempSync(join(tmpdir(), 'otra-week-'));
+    let t = Date.parse('2026-12-20T23:00:00Z');   // the last hour of a week
+    const start = () => { const q = createBuilding({ dir, now: () => t, log: () => {} }); q.setPlaces(manifest.lots); return q; };
+    let bld = start();
+    const me = { id: 'x', placed: true, p: [0, 0, 0, 0] };
+    const reach = (c) => { me.p = [c[0], Math.max(0, c[1] - 1), c[2] + 1.5, 0]; t += 1000; };
+    const carry = (sh, x, y) => {
+      reach(cellCentre('shop', bld.snapshot().shops.find((q) => q.slug === sh.slug), 0, 0, 0));
+      const got = bld.take(me, { at: { shop: sh.slug }, x: 0, y: 0, z: 0 });
+      reach(cellCentre('lot', LOT2, x, y, 19));
+      const put = bld.put(me, { at: { lot: 2 }, x, y, z: 19 }, [me]);
+      return got.ok && put.ok;
+    };
+    const ok = [carry(SA, 5, 0), carry(SB, 5, 1)];
+    const w1 = bld.challenge();
+    check('challenge: this week\'s logo blocks are ranked, highest first, and there is no winner before a week ends',
+      ok.every(Boolean) && w1.standings.map((h) => h.slug).join() === `${SB.slug},${SA.slug}` && w1.ends === '2026-12-21T00:00:00.000Z' && !w1.winners.length, JSON.stringify([ok, w1]));
+    t = Date.parse('2026-12-21T00:00:01Z');
+    const w2 = bld.challenge();
+    check('challenge: when the week ends the highest wins, and the next week starts level with the tower still up',
+      w2.winners.length === 1 && w2.winners[0].winner.slug === SB.slug && w2.winners[0].ends === w2.starts && !w2.standings.length && bld.highest()[0].slug === SB.slug, JSON.stringify(w2));
+    const low = carry(SC, 7, 0);
+    check('challenge: a block put up this week leads it, below last week\'s',
+      low && bld.challenge().standings.map((h) => h.slug).join() === SC.slug && bld.highest()[0].slug === SB.slug);
+    // asleep over two week ends, then the first thing anyone does is take the leader down
+    bld.flush(); bld.stop();
+    t = Date.parse('2027-01-06T12:00:00Z');
+    bld = start();
+    reach(cellCentre('lot', LOT2, 7, 0, 19));
+    const down = bld.take(me, { at: { lot: 2 }, x: 7, y: 0, z: 19 });
+    const w4 = bld.challenge();
+    check('challenge: weeks that end while the server sleeps are settled as they stood, a quiet week with no winner',
+      down.ok && w4.winners.length === 3 && w4.winners[0].winner === null && w4.winners[1].winner?.slug === SC.slug && w4.winners[2].winner.slug === SB.slug &&
+      w4.starts === '2027-01-04T00:00:00.000Z' && !w4.standings.length, JSON.stringify(w4));
+    bld.flush(); bld.stop();
+    bld = start();
+    check('challenge: a restart keeps the winners and settles nothing twice', bld.challenge().winners.length === 3);
+    bld.stop();
+    rmSync(dir, { recursive: true, force: true });
+  }
+
   {
     const dir = mkdtempSync(join(tmpdir(), 'otra-most-'));
     let t = Date.parse('2026-12-19T12:00:00Z');
@@ -495,7 +538,7 @@ try {
       meshes: window.__lots.group.children.map((m) => m.name) };
   });
   check('the page draws the lots and the piles from the server',
-    ready.things.filter(([k]) => k === 'pile').length === 2 && ready.things.some(([k, n]) => k === 'lot' && n === 2) &&
+    ready.things.filter(([k]) => k === 'pile').length === PILES.length && ready.things.some(([k, n]) => k === 'lot' && n === 2) &&
     ready.meshes.includes('shared_lot_blocks'), JSON.stringify(ready));
 
   // Replay ranking updates in an isolated pair of lots. No network writes.
@@ -949,9 +992,11 @@ try {
       at: window.__notice?.places?.map((p) => [p.square, p.x, p.z]) };
   });
   const rowOf = (e, i) => `${i + 1}. ${e.name}: `;
-  check('the notice case in Central Plaza posts the highest logo blocks and the most, as the server lists them',
+  check('the notice case in Central Plaza posts all three logo rankings from the server',
     posted.mesh && posted.at?.[0]?.[0] === 'central_plaza' && posted.lines[0] === 'CITY OF OTRA — PUBLIC NOTICE' &&
     served.highest.length > 0 && served.most.length > 0 &&
+    posted.lines.includes('The Long Haul') && served.farthest.length > 0 &&
+    served.farthest.every((e, i) => posted.lines.includes(rowOf(e, i) + `${+e.m.toFixed(1)} m from home`)) &&
     served.highest.every((e, i) => posted.lines.some((l) => l.startsWith(rowOf(e, i)) && l.includes(`Shared Lot ${e.lot}`))) &&
     served.most.every((e, i) => posted.lines.some((l) => l.startsWith(rowOf(e, i)) && l.includes(`${e.count} block`))),
     JSON.stringify({ posted: posted.lines, highest: served.highest.map((e) => e.slug), most: served.most.map((e) => `${e.slug}:${e.count}`) }));
@@ -1071,6 +1116,44 @@ try {
   });
   check('no mark for the lot you stand on', !onLot.some((m) => /Shared Lot 1/.test(m)), JSON.stringify(onLot));
 
+  // Pick up the logo and put it one row into the adjacent grid without moving.
+  const pad = snap.sides.find(s => s.slug === 'promptfrenzy') || snap.sides[0];
+  const pickup = snap.shops.find(s => s.slug === pad.slug);
+  const yaw = pickup.yaw + Math.PI;
+  const standByGrid = async (front) => {
+    await place(front.x - Math.sin(yaw) * 1.55, front.z - Math.cos(yaw) * 1.55, yaw, 2.4);
+    // With the render loop paused, step past the 10 Hz presence send interval.
+    await wait(150);
+    await call(() => window.__city.step(1, 1 / 60, false));
+  };
+  await standByGrid(pickup);
+  const gotLogo = await clickAt(await onScreen(cellCentre('shop', pickup, 0, 0, 0)));
+  check('pick up the logo in front of a side grid', gotLogo.holding === '@' + pad.slug, gotLogo.line);
+  const cell = cellCentre('lot', pad.place, 1, 0, 7);
+  cell[1] -= 0.25;
+  const placedLogo = await clickAt(await onScreen(cell));
+  const gridState = await (await fetch(`http://127.0.0.1:${PORT}/lots`)).json();
+  check('place the logo on the first row from the same position', !placedLogo.holding &&
+    gridState.sides.find(s => s.n === pad.n).blocks.some(([x,y,z,c]) => x === 1 && y === 0 && z === 7 && c === '@' + pad.slug), placedLogo.line);
+
+  // Move the same logo to a different address and check the server's world.
+  const lifted = await clickAt(await onScreen(cellCentre('lot', pad.place, 1, 0, 7)));
+  check('lift the placed logo', lifted.holding === '@' + pad.slug, lifted.line);
+  const other = snap.sides.find(s => s.n !== pad.n && s.place.yaw === pad.place.yaw);
+  const front = snap.shops.find(s => s.slug === other.slug);
+  await standByGrid(front);
+  const target = cellCentre('lot', other.place, 0, 0, 7);
+  target[1] -= 0.25;
+  const movedLogo = await clickAt(await onScreen(target));
+  const afterMove = await (await fetch(`http://127.0.0.1:${PORT}/lots`)).json();
+  check('place a logo on another plot’s grid', !movedLogo.holding &&
+    afterMove.sides.find(s => s.n === other.n).blocks.some(([x,y,z,c]) => x === 0 && y === 0 && z === 7 && c === '@' + pad.slug), movedLogo.line);
+
+  const haulView = await call(() => ({ lines: window.__notice.lines, hud: document.getElementById('farthest').textContent }));
+  check('The Long Haul updates on the board and in the help panel after a cross-plot move',
+    afterMove.farthest.some(e => e.slug === pad.slug && e.lot === other.n) &&
+    afterMove.farthest.every((e, i) => haulView.lines.includes(rowOf(e, i) + `${+e.m.toFixed(1)} m from home`) && haulView.hud.includes(e.name)));
+
   // --- everything recorded: a replay rebuilds the city -----------------------------
   // The whole day's record, replayed, against the city as it stands: GET /lots
   // for the blocks, and the visitors played here for who is where.
@@ -1084,7 +1167,7 @@ try {
     const live = await (await fetch(`http://127.0.0.1:${PORT}/lots`)).json();
     const sameBlocks = (list, map) => JSON.stringify(list.map(([x, y, z, c]) => `${x},${y},${z}${c}`).sort()) ===
       JSON.stringify([...(map || new Map())].map(([k, c]) => `${k}${c}`).sort());
-    const blocksOk = live.lots.every((l) => sameBlocks(l.blocks, s.lots.get(l.n))) && live.piles.every((p) => sameBlocks(p.blocks, s.piles.get(p.id))) &&
+    const blocksOk = [...live.lots, ...live.sides].every((l) => sameBlocks(l.blocks, s.lots.get(l.n))) && live.piles.every((p) => sameBlocks(p.blocks, s.piles.get(p.id))) &&
       live.shops.every((sh) => sameBlocks(sh.blocks, s.shops.get(sh.slug)));
     return { lines, s, blocksOk };
   };

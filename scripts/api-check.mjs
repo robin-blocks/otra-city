@@ -45,7 +45,7 @@ import { liveSection, ago } from '../api/pages.mjs';
 import { cityStore } from '../lib/city-store.mjs';
 import lotHandler from '../api/lot.mjs';
 import { findKeys, signedBy } from '../lib/site-key.mjs';
-import { renderSharedLot, renderMeetup, featuredHighest } from '../api/pages.mjs';
+import { renderSharedLot, renderMeetup, featuredHighest, renderChallenge, featuredChallenge } from '../api/pages.mjs';
 import { iconFrom, iconCandidates } from '../lib/logo-icon.mjs';
 import { decodeICO } from '../lib/logo-voxels.mjs';
 import { faceOf, faceSvg, contrast } from '../public/js/logo-face.mjs';
@@ -68,8 +68,11 @@ const check = (label, ok, detail = '') => {
 
 // --- the two fixture origins ---------------------------------------------
 const pages = mkdtempSync(join(tmpdir(), 'otra-api-'));
+// One connection a request: the growth checks hold this process longer than a
+// server's 5 s keep-alive on a busy machine, and the next fetch then reused a
+// connection closed under it (ECONNRESET, 2026-12-21).
 const listen = (host, onReq) => new Promise((r) => {
-  const s = createServer(onReq);
+  const s = createServer((req, res) => { res.shouldKeepAlive = false; return onReq(req, res); });
   s.listen(0, host, () => r({ server: s, origin: `http://${host}:${s.address().port}` }));
 });
 const serveFile = (dir) => (req, res) => {
@@ -151,14 +154,14 @@ check('a real domain passes', classifyUrl('https://4dgsx.com').ok);
     json.badge.markdown.endsWith(`](${json.permalink})`) && json.badge.html.includes(`href="${json.permalink}"`));
   // a line for the owner to post — offered, and said in so many words to be
   // nobody's step: an agent must not be able to read a post into the contract
-  check('it hands the owner a line to post, ending in the permalink',
-    json.share?.url === json.permalink && json.share.text.endsWith(json.permalink) && json.share.text.includes(bundle().plot.name));
+  check('it hands the owner a tagged opening link while the proof permalink stays clean',
+    json.share?.url.startsWith(json.permalink + '?launch=' + SLUG + '&utm_source=owner') && json.share.text.endsWith(json.share.url) && json.share.text.includes(bundle().plot.name));
   check('...and says nothing asks for it', /^Optional/.test(json.share?.note || '') && /owner/.test(json.share.note));
   // the same for LinkedIn: it names otra.city's page as a tag to retype, and
   // is just as plainly the owner's call
   const li = json.share?.linkedin;
-  check('it hands the owner a LinkedIn post too, naming otra.city\'s page, with the same link',
-    li?.text.endsWith(json.permalink) && li.text.includes('@otra.city') && li.text.includes(bundle().plot.name) &&
+  check('it hands the owner a LinkedIn post too, naming otra.city\'s page, with its own source tag',
+    li?.text.includes(json.permalink + '?launch=' + SLUG + '&utm_source=linkedin') && li.text.includes('@otra.city') && li.text.includes(bundle().plot.name) &&
     li.tags?.[0]?.page === 'https://www.linkedin.com/company/otra-city/' && li.tags.length === 1);
   check('...that says nothing asks for it, and how an @name becomes a tag',
     /^Optional/.test(li?.note || '') && /owner/.test(li.note) && /typed and picked/.test(li.note));
@@ -402,7 +405,7 @@ const listing = (over = {}) => ({
     flat.still_yours.some((s) => s.field === 'logo'));
   check('with nothing found there is no body, only what to send', flat.body === null && flat.still_yours.some((s) => s.field === 'changelog'));
   const done = await upgradeFor({ sent: { ...sent, logo: 'https://ex.example/l.png', colors: { primary: '#111111', accent: '#222222' },
-    about: 'All said.', changelog: false, linkedin: 'https://www.linkedin.com/company/ex-tool/' }, plot: {}, built: { source: 'images', logo: { boxes: 9 }, meta: null }, fetchImage: async () => PNG });
+    about: 'All said.', facebook: 'https://www.facebook.com/extool/', changelog: false, linkedin: 'https://www.linkedin.com/company/ex-tool/' }, plot: {}, built: { source: 'images', logo: { boxes: 9 }, meta: null }, fetchImage: async () => PNG });
   check('a listing that sent everything gets no upgrade', done === null);
   // over the wire: the fixture page is http, so nothing is found, but the
   // offer of what to send is there on an accepted listing and absent on a rejection
@@ -593,6 +596,9 @@ function icoBitmap(w, h, bits, at) {
   const alone = await logged(listing(), '?ref=tracert.site');
   check('a ?ref= tag is logged as the discovery_source', alone.line?.discovery_source === 'ref:tracert.site' &&
     alone.json.accepted === true && alone.json.plot.discovery_source === undefined, JSON.stringify(alone.line?.discovery_source));
+  const tagged = await logged({ ...listing(), ref: 'tracert.site' }, '');
+  check('a referral in the copied example survives an untagged POST',
+    tagged.line?.ref === 'tracert.site' && tagged.line.ref_origin === 'body' && !tagged.json.plot.ref);
   const both = await logged({ ...listing(), discovery_source: 'api-check suite' }, '?ref=Tracert.Site');
   check('a ?ref= tag goes ahead of the submitter\'s own words', both.line?.discovery_source === 'ref:tracert.site | api-check suite',
     JSON.stringify(both.line?.discovery_source));
@@ -711,6 +717,13 @@ function icoBitmap(w, h, bits, at) {
   const shops = manifest.lots.filter((l) => l.type === 'shop');
   const top = [{ slug: shops[0].slug, lot: 1, y: 14, m: 7.5 }, { slug: 'no-such-shop', lot: 2, y: 9, m: 5 }, { slug: shops[1].slug, lot: 2, y: 3, m: 2 }];
   const hf = renderDirectory(manifest, plat, top);
+  const haul = renderDirectory(manifest, plat, top, null, [
+    { slug: shops[0].slug, lot: 'side/' + shops[1].lot, m: 221.35 },
+    { slug: shops[1].slug, lot: 2, m: 113.2 },
+  ]).split('id="farthest"')[1]?.split('</section>')[0];
+  check('the directory shows The Long Haul with distances and both kinds of destination',
+    haul?.includes('The Long Haul') && haul.includes('113.2 m from home') &&
+    haul.includes(shops[1].address) && haul.includes('/shared-lot#lot-2') && !hf.includes('The Long Haul'));
   const at = (h, s) => h.indexOf(s);
   check('the directory features the highest logo blocks at its top, with their faces, heights and lots',
     at(hf, 'Highest logo blocks') > 0 && at(hf, 'Highest logo blocks') < at(hf, '<h2>Categories</h2>') &&
@@ -1042,6 +1055,9 @@ check('a picture is known by its bytes, not its name', imageKind(PNG) === 'png' 
 
   const { r: first, line } = await logged(() => post(held(), '?ref=tracert.site'));
   const pl = first.json.pending_listing;
+  check('proof link, verification endpoint and actual deadline travel together',
+    first.json.proof.html.includes('https://otra.city/s/' + PSLUG) &&
+    first.json.proof.verify.url === pl.recheck.url && first.json.proof.expires === pl.expires);
   check('a listing that fails only the backlink is held, not rejected',
     first.status === 202 && first.json.accepted === false && first.json.pending === true && files().length === 1,
     (first.json.report || first.json.error || '').split('\n').filter((l) => l.startsWith('FAIL')).join(' | '));
@@ -1316,6 +1332,9 @@ check('a picture is known by its bytes, not its name', imageKind(PNG) === 'png' 
     /PASS {2}linkedin {7}none \(optional\).*tags if it features your shop/.test(none.json.report));
   check('...and its upgrade asks for it, as the owner\'s to give',
     none.json.upgrade?.still_yours?.some((s) => s.field === 'linkedin' && /company\/<name>/.test(s.why)));
+  const fb = await post(listing({ facebook:'m.facebook.com/CityTools/?ref=home' }));
+  check('Facebook Page normalized and preserved on the published plot', fb.json.accepted && fb.json.plot.facebook === 'https://www.facebook.com/CityTools/');
+  check('Facebook redirect rejected', (await post(listing({ facebook:'https://www.facebook.com/l.php?u=example.com' }))).status === 422);
   const blank = await post(listing({ linkedin: '  ' }));
   check('an empty `linkedin` is a field that was not sent', blank.json.accepted === true && !('linkedin' in blank.json.plot));
   const wrong = await post(listing({ linkedin: 'https://x.com/acme' }));
@@ -1391,6 +1410,38 @@ check('a picture is known by its bytes, not its name', imageKind(PNG) === 'png' 
     news.logo_block.height_m === 2 && news.logo_block.place === 3 && news.logo_block.shops_on_the_lots === 3, JSON.stringify(news.logo_block));
   check('news: nothing for a slug that is not on the street, and no block line when the lots cannot be read',
     cityNews({ slug: 'nobody', manifest: { lots: [] } }) === null && cityNews({ slug: 'me', manifest: { lots: [L('me', 'a')] } }).logo_block === null);
+  // the weekly building challenge
+  const CH = await import('../lib/challenge.mjs');
+  const wk = CH.weekOf(at);
+  check('challenge: a week is Monday to Monday, UTC, both ends right',
+    CH.iso(wk.from) === '2026-12-21T00:00:00.000Z' && CH.iso(wk.to) === '2026-12-28T00:00:00.000Z' &&
+    CH.weekStart(wk.to - 1) === wk.from && CH.weekStart(wk.to) === wk.to && CH.endsText(wk.to) === 'Monday 28 December, 00:00 UTC');
+  const chShops = { lots: JSON.parse(readFileSync(join(root, 'public/plots/index.json'), 'utf8')).lots.filter((l) => l.type === 'shop') };
+  const [c1, c2] = chShops.lots;
+  const chSaid = { starts: CH.iso(wk.from), ends: CH.iso(wk.to),
+    standings: [{ slug: 'gone', m: 9, lot: 1 }, { slug: c1.slug, name: 'x', m: 6.5, lot: 1 }, { slug: c2.slug, name: 'y', m: 2, lot: 2 }],
+    winners: [{ starts: CH.iso(wk.from - 6048e5), ends: CH.iso(wk.from), winner: { slug: c2.slug, m: 4, lot: 2 } }, { starts: CH.iso(wk.from - 12096e5), ends: CH.iso(wk.from - 6048e5), winner: null }] };
+  const cv = CH.challengeView(chSaid, chShops, at);
+  const unread = CH.challengeView(null, chShops, at);
+  check('challenge: standings and winners name listed shops only, by their listed names',
+    cv.live && cv.standings.map((s) => s.slug).join() === `${c1.slug},${c2.slug}` && cv.standings[0].name === c1.name && cv.winner.slug === c2.slug && cv.winners.length === 1, JSON.stringify(cv));
+  check('challenge: an unread city, or one still on last week, is not live and names no leader',
+    [unread, CH.challengeView(chSaid, chShops, at + 6048e5)].every((v) => !v.live && v.standings === null && v.winner === null && v.ends));
+  const mine = CH.challengeFor(c2.slug, cv);
+  check('challenge: a shop\'s status says its place, the leader and whether it won',
+    mine.your_place === 2 && mine.leader.name === c1.name && mine.you_won_last_week === true && CH.challengeFor(c1.slug, unread).you_won_last_week === null);
+  const chPage = renderChallenge(cv, chShops);
+  check('challenge: the page has the rule, the end, the standings and last week\'s winner, and stands without the city',
+    chPage.includes('28 December, 00:00 UTC') && chPage.includes('6.5 m up') && chPage.includes("Last week's winner") &&
+    /can't be read/.test(renderChallenge(unread, chShops)));
+  check('challenge: the directory features it, and leaves it out when the city was not read',
+    featuredChallenge(cv, chShops).includes('leads this week at 6.5 m') && featuredChallenge(unread, chShops) === '');
+  check('challenge: an accepted listing is told of it, and it asks for no star, follow, post, review or share',
+    json.visit.challenge?.page === CH.CHALLENGE_PAGE && !/\b(star|follow|post|review|share)\b/i.test(JSON.stringify([unread, mine, CH.CHALLENGE_RULES]).replace(/shared/g, '')));
+  check('challenge: it is served, and everything the presence server imports from lib is in its image',
+    ['/challenge', '/api/challenge'].every((p) => JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8')).rewrites.some((r) => r.source === p)) &&
+    ['blocks', 'presence', 'record'].every((f) => [...readFileSync(join(root, `server/${f}.mjs`), 'utf8').matchAll(/from '\.\.\/(lib\/[^']+)'/g)]
+      .every((m) => readFileSync(join(root, 'Dockerfile'), 'utf8').includes(m[1]))));
   const { KEY, changedPages } = await import('./indexnow.mjs');
   check('IndexNow: the key is served, and only new shops\' pages are sent',
     readFileSync(join(root, `public/${KEY}.txt`), 'utf8') === KEY &&
@@ -1950,6 +2001,7 @@ check('a picture is known by its bytes, not its name', imageKind(PNG) === 'png' 
   // what the presence server says stands, and a read of it
   const said = { lots: [{ n: 1, blocks: [[3, 0, 19, 'R'], [3, 1, 19, 'Y'], [4, 0, 19, 'Q'], [40, 0, 0, 'R']] }, { n: 2, blocks: [] }],
     highest: [{ slug: 'ex', name: 'Ex', lot: 1, x: 5, y: 2, z: 19, m: 1.5, since: null }],
+    farthest: [{ slug: 'ex', name: 'Ex', lot: 'side/demo', m: 37.25 }],
     most: [{ slug: 'ex', name: 'Ex', count: 2, lots: [1], since: null }] };
   const asFetch = (body, ok = true) => async () => ({ ok, json: async () => body });
   const live = await LOT.liveLots({ fetcher: asFetch(said) });
@@ -1971,7 +2023,7 @@ check('a picture is known by its bytes, not its name', imageKind(PNG) === 'png' 
     typeof l1.x === 'number' && /walk/.test(l1.walk) && /by hand/.test(idx.how) && idx.rules.some((r) => /one block at a time/.test(r)) &&
     idx.rules.some((r) => /nothing is protected/.test(r)), JSON.stringify(l1).slice(0, 200));
   check('lot: GET /api/lot has the logo block rankings, the highest and the most, and says where they are posted',
-    idx.highest_logo_blocks?.[0]?.m === 1.5 && idx.most_logo_blocks?.[0]?.count === 2 && /most_logo_blocks/.test(idx.logo_blocks) && /Central Plaza/.test(idx.logo_blocks),
+    idx.farthest_logo_blocks?.[0]?.m === 37.25 && idx.highest_logo_blocks?.[0]?.m === 1.5 && idx.most_logo_blocks?.[0]?.count === 2 && /most_logo_blocks/.test(idx.logo_blocks) && /Central Plaza/.test(idx.logo_blocks),
     JSON.stringify({ h: idx.highest_logo_blocks, m: idx.most_logo_blocks }));
   check('lot: a presence server too old to count the most says nothing, not none',
     (await LOT.liveLots({ fetcher: asFetch({ lots: [] }) }))?.most === null);

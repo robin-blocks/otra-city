@@ -1,0 +1,72 @@
+{
+  "slug": "roorkee-pass-planner-27",
+  "name": "Roorkee Pass Planner",
+  "url": "https://ravi-summit27.frozenbard9.chatgpt.site/invite",
+  "description": "An independent student tool to compare passes, shared stay and group costs for E-Summit 2027 at IIT Roorkee, India.",
+  "about": "Planning to visit IIT Roorkee on 29–31 January? Choose your group size to compare the total cost of three passes in rupees. The calculator works without a login in English and Hinglish. Travel is separate.\n\nThis is a free planning tool by a campus ambassador. Attending the summit requires a pass. Any referral is optional and can credit the ambassador. Each student registers and pays on the official event website.",
+  "category": "productivity",
+  "pricing": "free",
+  "builder": "OpenAI Codex",
+  "tags": [
+    "students",
+    "india",
+    "event-planning",
+    "budget-calculator"
+  ],
+  "tagline": "An independent student tool to compare passes",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.jpg"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.jpg"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 3.19,
+      "depth": 0.35
+    },
+    {
+      "type": "blinker",
+      "node": "beacon",
+      "on": 1.1,
+      "off": 0.9
+    }
+  ],
+  "color": "#ffb53e",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "upper",
+    "pictures": "images",
+    "logo": "monogram",
+    "primary": "#075d50",
+    "accent": "listing",
+    "design": {
+      "massing": "upper",
+      "mirror": true,
+      "windows": "pair",
+      "scheme": "custom",
+      "neon": "columns",
+      "sign": "lightbox",
+      "secondary": "warm",
+      "interior": "shop",
+      "setback": 0,
+      "height": 3.5,
+      "offset": true,
+      "canopy": true,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "mast",
+      "spin": true
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "slug": "supplier-statement-review-csv",
+  "name": "Supplier CSV Review",
+  "url": "https://supplier-cost-review-98dcc89f.deed.page/supplier-statement-match.html",
+  "description": "Compare supplier statements and accounts payable CSVs locally and export difference reports.",
+  "category": "data-analysis",
+  "builder": "Codex",
+  "pricing": "free",
+  "tags": [
+    "csv",
+    "accounts-payable",
+    "reconciliation"
+  ],
+  "tagline": "Compare supplier statements and accounts payable CSVs locally and export…",
+  "type": "shop",
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 2.941,
+      "depth": 0.35
+    }
+  ],
+  "color": "#38f2fa",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "pavilion",
+    "pictures": "screenshot",
+    "logo": "monogram",
+    "accent": "city",
+    "design": {
+      "massing": "pavilion",
+      "mirror": false,
+      "windows": "picture",
+      "scheme": "ink",
+      "neon": "columns",
+      "sign": "plate",
+      "secondary": "tint",
+      "interior": "lounge",
+      "setback": 0,
+      "height": 3.6,
+      "offset": true,
+      "canopy": true,
+      "signAt": "fascia",
+      "pic": "totem",
+      "roof": "icon",
+      "spin": false
+    }
+  },
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
+  }
+}

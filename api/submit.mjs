@@ -1,3 +1,5 @@
+import { proofFor } from '../lib/owner.mjs';
+import { normaliseFacebook } from '../lib/facebook.mjs';
 // POST /api/plots/submit — the no-fork submission path (ai-directory model).
 // Accepts JSON { plot: {...}, glb_base64 | glb_url,
 //                media?: { "name.ext": base64 }, media_urls?: { "name.ext": url } },
@@ -215,7 +217,7 @@ async function readBody(req) {
 // 12 Sep and 10 Oct, and not one of the submitters came back.
 const PLOT_HINT = 'The listing fields (slug, name, url, description, category, builder, …) go inside a `plot` object: ' +
   '{"plot": {"slug": "…", "name": "…", "url": "https://…", "builder": "…"}, "dry": true}. ' +
-  'Only glb_base64, glb_url, media, media_urls, discovery_source and dry sit at the top level. ' +
+  'Only glb_base64, glb_url, media, media_urls, ref, discovery_source and dry sit at the top level. ' +
   'See https://otra.city/docs/submission.md';
 const isObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
@@ -345,6 +347,8 @@ function prepareListing(plot, listing) {
   // `linkedin` is pasted too, in whatever form the address bar gave: stored in
   // one form (lib/linkedin.mjs), and anything that is not a LinkedIn page is
   // left as sent for the validator to name.
+  if (plot.facebook !== undefined) plot.facebook = normaliseFacebook(plot.facebook);
+  if (plot.facebook === '' || plot.facebook === null) delete plot.facebook;
   if (plot.linkedin !== undefined) plot.linkedin = normaliseLinkedIn(plot.linkedin);
   if (plot.linkedin === '' || plot.linkedin === null) delete plot.linkedin;
   if (plot.category === '' || plot.category === null) delete plot.category;
@@ -956,9 +960,12 @@ function logAttempt(req, fields) {
 const REF_TAG = /^[a-z0-9][a-z0-9.-]{0,39}$/;
 export function refTag(req) {
   try {
-    const raw = new URL(req.url, 'http://x').searchParams.get('ref') ?? req.query?.ref;
+    const params = new URL(req.url, 'http://x').searchParams;
+    const raw = params.get('ref') ?? req.query?.ref ?? params.get('utm_source');
     if (typeof raw !== 'string') return null;
     const v = raw.trim().toLowerCase();
+    if (v === 'promptfrenzy') return 'promptfrenzy.com';
+    if (v === 'tracert') return 'tracert.site';
     return REF_TAG.test(v) ? v : null;
   } catch { return null; }
 }
@@ -1018,7 +1025,7 @@ const CONTRACT_EXAMPLE = {
 // agent can read it as a step: nothing in the contract asks for a post, and
 // the note says so in the response, where it will be read.
 export function shareLine(plot, lotId) {
-  const url = `${ORIGIN}/s/${plot.slug}`;
+  const url = `${ORIGIN}/s/${plot.slug}?launch=${plot.slug}&utm_source=owner&utm_medium=referral&utm_campaign=shop_opening`;
   const address = PLAT.lots[lotId]?.address;
   return {
     url,
@@ -1027,7 +1034,7 @@ export function shareLine(plot, lotId) {
       'Once the listing is live the link previews with its own name, sentence and shopfront. Posting it changes nothing here, and neither does not posting it.',
     // the same, written for LinkedIn: it names otra.city's page, and the
     // shop's own when `linkedin` is a company page (lib/linkedin.mjs)
-    linkedin: linkedInPost({ name: plot.name, address, url, linkedin: plot.linkedin }),
+    linkedin: linkedInPost({ name: plot.name, address, url: url.replace('owner&utm_medium=referral','linkedin&utm_medium=social'), linkedin: plot.linkedin }),
   };
 }
 
@@ -1076,6 +1083,7 @@ export function submissionContract(ref = null) {
           description: '<= 200 chars; a tagline (<= 80) is derived from it',
           about: `<= ${ABOUT_MAX} chars of plain text, blank line between paragraphs: what it does, who it is for, how to start. ` +
             'Shown on your listing page under the description; never on the building',
+          facebook: "Optional public Facebook Page or profile URL for this project. Confirm with its owner before listing for tagging.",
           linkedin: `<= ${LINKEDIN_MAX} chars: your LinkedIn company page, https://www.linkedin.com/company/<name>/ ` +
             '(or /showcase/<name>/, or your profile /in/<name>/ for a one-person project). Send it whenever the project has one: ' +
             'your listing page links it, and it is the page otra.city tags if it features your shop on LinkedIn. ' +
@@ -1097,13 +1105,14 @@ export function submissionContract(ref = null) {
       },
       top_level: {
         dry: 'true to validate only; omit to publish',
+        ref: 'Optional copy of the submit URL referral tag. Preserve on retries. The URL wins if they differ.',
         discovery_source: 'optional free text, <= 120 chars: how you found otra.city — the page that sent you, or if you searched, the words you searched. ' +
           'A ?ref=<site> tag on the submit url, set by a page that links here, is recorded in the same field',
         glb_base64: 'optional: your own building instead of the city\'s shopfront — see docs',
         glb_url: 'optional: the same, fetched by url',
       },
     },
-    example: CONTRACT_EXAMPLE,
+    example: ref ? { ...CONTRACT_EXAMPLE, ref } : CONTRACT_EXAMPLE,
     // the city's next meet-up, for whoever the agent works for (lib/events.mjs);
     // null when none is planned
     next_event: nextEventNote(),
@@ -1115,7 +1124,7 @@ export function submissionContract(ref = null) {
       415: 'the body was not sent as application/json',
     },
     after: {
-      launch_pack: 'Once live, offer the owner launch_pack from status_url. Sharing is optional. Never post automatically.',
+      launch_pack: 'Once live, show owner_handoff and launch_pack from status_url, including the poster and video maker. Sharing is optional. Never post automatically.',
       status: `${ORIGIN}/api/plots/<slug>`,
       publication: 'After a real submission check status_url. Only live:true confirms publication. For awaiting-backlink, give the owner the note. For stalled, review the failure. For validating or deploying, wait and check again.',
       listing: `${ORIGIN}/lot/<lot id>`,
@@ -1170,7 +1179,9 @@ export default async function handler(req, res) {
     if (!isObject(body)) throw Object.assign(new Error('the body must be a JSON object'), { hint: PLOT_HINT });
     // a ?ref= tag on the submit url joins discovery_source here, once, so the
     // log line and a held listing both carry it without knowing it exists
-    const ref = req[INTERNAL] ? null : refTag(req);
+    const urlRef = refTag(req);
+    const ref = req[INTERNAL] ? null : urlRef || refTag({query:{ref:body.ref}});
+    if (!body.discovery_source && typeof body.plot?.discovery_source === 'string') body.discovery_source = body.plot.discovery_source;
     if (ref) body.discovery_source = withRef(ref, body.discovery_source);
     // No wrapper: still validated (as an empty plot), so the report is the
     // usual table — but the response leads with what is actually wrong.
@@ -1182,6 +1193,8 @@ export default async function handler(req, res) {
     const sent = wrapperMissing ? null : structuredClone(body.plot);
     // telemetry-only fields never travel into the plot that gets published
     delete plot.discovery_source;
+    delete plot.ref;
+    if (sent) { delete sent.ref; delete sent.discovery_source; }
     const listing = !body.glb_base64 && !body.glb_url;
     const { categorySent, aboutTidied, playlistDropped } = prepareListing(plot, listing);
     const result = { spec_version: SPEC.version, identity: null, budgets: null, walkability: null, backlink: null };
@@ -1457,6 +1470,8 @@ export default async function handler(req, res) {
       outcome: accepted ? (dry ? 'accepted-dry' : 'accepted')
         : pending ? (body.dry === true ? 'pending-dry' : 'pending') : 'rejected',
       ref,
+      hold_expires: held && body.dry !== true ? held.expires : null,
+      ref_origin: ref ? (urlRef ? 'url' : 'body') : null,
       requested_dry: body.dry === true,
       slug: plot.slug ?? null,
       owner: plot.url ? ownerKey(plot.url) : null,
@@ -1487,6 +1502,7 @@ export default async function handler(req, res) {
       ms: Date.now() - started,
     });
 
+    if (ref && upgrade?.body) upgrade.body.ref = ref;
     res.statusCode = accepted ? 200 : pending ? 202 : 422;
     res.end(JSON.stringify({
       accepted,
@@ -1494,10 +1510,12 @@ export default async function handler(req, res) {
       // `pending_listing` set the city is holding it and will publish it
       pending,
       submit_url: submitUrl(ref),
-      proof: result.backlink?.missing && SLUG_RE.test(plot.slug) ? {
-        url: plot.url, text: 'otra.city/s/' + plot.slug,
-        instructions: 'Put this text or the optional badge in the HTML served at this exact URL. JavaScript runs too late.',
+      handoff: accepted && !dry ? {
+        status_url: ORIGIN + '/api/plots/' + plot.slug,
+        next: 'When live:true, show owner_handoff and launch_pack to the owner. Use the final address. Do not post automatically.',
       } : null,
+      proof: result.backlink?.missing && SLUG_RE.test(plot.slug || '') ?
+        { ...proofFor(plot.slug, plot.url, held?.expires), ...(!held || body.dry === true ? { verify:null, expires:null } : {}) } : null,
       pending_listing: held && body.dry !== true ? {
         ...publicView(held),
         rechecked: 'every few hours, and on POST https://otra.city/api/pending?slug=' + plot.slug,

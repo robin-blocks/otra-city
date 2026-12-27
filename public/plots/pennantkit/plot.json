@@ -1,0 +1,60 @@
+{
+  "slug": "pennantkit",
+  "name": "PennantKit",
+  "url": "https://pennantkit.ovoidparrot32.chatgpt.site/",
+  "description": "Create baseball and softball game day graphics in your browser with team colors, a player photo or a crest made from initials.",
+  "about": "For coaches and team managers. Enter the matchup, first pitch and field. Choose a sample athlete, use a photo you have permission to share or make a home plate crest from your team initials. Uploaded photos stay in your browser.\n\nGame Day includes free 1080 × 1350 PNG downloads with a small credit, copyable captions and editable image descriptions. No account is needed for those tools. A separate Team Pack is in preview.",
+  "category": "productivity",
+  "builder": "OpenAI Codex",
+  "pricing": "freemium",
+  "tags": [
+    "baseball",
+    "softball",
+    "graphic-design",
+    "team-sports",
+    "social-media"
+  ],
+  "changelog": false,
+  "type": "shop",
+  "color": "#ed3e2c",
+  "tagline": "Make a free baseball or softball game day graphic.",
+  "media": {
+    "screens": [
+      {
+        "node": "screen_1",
+        "file": "media/photo.mp4"
+      },
+      {
+        "node": "screen_2",
+        "file": "media/softball.mp4"
+      }
+    ],
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/crest.jpg"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/colors.jpg"
+      },
+      {
+        "node": "pic_3",
+        "file": "media/PennantKit-Baseball.jpg"
+      },
+      {
+        "node": "pic_4",
+        "file": "media/double.jpg"
+      },
+      {
+        "node": "pic_5",
+        "file": "media/caption.jpg"
+      },
+      {
+        "node": "pic_6",
+        "file": "media/PennantKit-Softball.jpg"
+      }
+    ]
+  },
+  "anims": []
+}

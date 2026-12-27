@@ -124,6 +124,14 @@
       "destination": "/api/pages?page=shared-lot"
     },
     {
+      "source": "/challenge",
+      "destination": "/api/pages?page=challenge"
+    },
+    {
+      "source": "/api/challenge",
+      "destination": "/api/pages?page=challenge-data"
+    },
+    {
       "source": "/meetup",
       "destination": "/api/pages?page=meetup"
     },

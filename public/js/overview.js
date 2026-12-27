@@ -1,3 +1,5 @@
+import { discoveryCSS, mountDiscovery } from './discovery.mjs';
+import { carryReferral } from './referral.mjs';
 // The front door, and the pause map: the city from above, at night, the way a
 // game shows its map. Dark water, the island the streets stand on, roads as
 // warm ribbons of light, every claimed lot a lit block in its category's
@@ -33,10 +35,11 @@
 // right, +z DOWN the screen), so the zoom into the world is a continuation
 // and not a flip. /map, the plan the plat is checked against, draws z up —
 // it is the mirror of this on purpose (public/city/map.json, the comment).
+import { drawSupplies } from '/js/supply-map.js';
 import { roadSegments, lotToWorld, lotRect, rectContains, allLamps, fenceShapes, shapeBounds, squares, squareTotems } from '/js/city-map.mjs';
 import { categoryOf, categoryColor, DEFAULT_CATEGORY } from '/js/categories.mjs';
 import { invite } from '/js/meetup-link.mjs';
-import { highestText, highestTitle, highestLinks } from '/js/logo-blocks.js';
+import { highestText, highestTitle, highestLinks, farthestLinks, challengeLinks } from '/js/logo-blocks.js';
 
 const CSS = `
 #overview { position: fixed; inset: 0; z-index: 30; background: #050816; touch-action: none; user-select: none;
@@ -54,6 +57,7 @@ const CSS = `
 #overview .ov-brand b { color: #fff; font-size: 18px; letter-spacing: -.3px; display: block; }
 #overview .ov-brand span { color: #8a86a0; }
 #overview .ov-high { margin-top: 6px; padding-top: 6px; border-top: 1px solid #1f2545; max-width: 520px; }
+#overview .ov-high[hidden] { display: none; }
 #overview .ov-high em { font-style: normal; color: #ffd479; }
 #overview .ov-high span { color: #cfd3e8; }
 #overview .ov-high a { color: #2fe0f8; text-decoration: none; }
@@ -130,7 +134,7 @@ const labelFont = (px) => `700 ${px}px "Helvetica Neue", Helvetica, Arial, sans-
 
 // `highest(fn)` hears the highest logo blocks on the shared lots now and at
 // each change (js/shared-lot.js onHighest), and returns how to stop.
-export function mountOverview({ world, manifest, nextMeetup = null, focus = null, onEnter, onClose = null, mode = 'door', visitor = null, onVisit = null, onWalk = null, wayLength = null, people = null, highest = null }) {
+export function mountOverview({ world, manifest, nextMeetup = null, focus = null, onEnter, onClose = null, mode = 'door', visitor = null, onVisit = null, onWalk = null, wayLength = null, people = null, highest = null, farthest = null, challenge = null }) {
   const map = world.map;
   const plat = world.plat;
   const venues = world.venues || [];
@@ -146,7 +150,7 @@ export function mountOverview({ world, manifest, nextMeetup = null, focus = null
 
   // --- DOM -------------------------------------------------------------------
   const style = document.createElement('style');
-  style.textContent = CSS;
+  style.textContent = CSS + discoveryCSS;
   document.head.appendChild(style);
   const root = document.createElement('div');
   root.id = 'overview';
@@ -155,7 +159,9 @@ export function mountOverview({ world, manifest, nextMeetup = null, focus = null
     <div class="ov-top">
       <div class="ov-brand"><b>otra.city</b><span>${resume ? 'you are the green arrow · tap a building to walk or jump there' : `a free directory you can walk around · ${(manifest.lots || []).length} buildings, most listed by AI agents · click one`}</span>
         <a hidden class="ov-event" href="/meetup"></a>
-        <div class="ov-high" hidden><em>highest logo blocks</em> <span></span></div></div>
+        <div class="ov-high ov-week" hidden><em>weekly challenge</em> <span></span></div>
+        <div class="ov-high ov-top3" hidden><em>highest logo blocks</em> <span></span></div>
+        <div class="ov-high ov-far" hidden><em>The Long Haul</em> <span></span></div></div>
       <div class="ov-actions"><a class="ov-btn alt" href="/directory">directory</a>
         ${resume ? '' : '<a class="ov-btn alt" href="/claim">list yours</a>'}
         ${resume ? '<button class="ov-btn" data-close>Resume walking</button>' : '<button class="ov-btn" data-walk>Walk in</button>'}</div>
@@ -163,6 +169,7 @@ export function mountOverview({ world, manifest, nextMeetup = null, focus = null
     <div class="ov-legend"></div>
     <div class="ov-hint">drag to pan · scroll or pinch to zoom<br>${resume ? 'Esc or Resume walking to go back' : 'click a building for its card'}</div>
     <div class="ov-card"><button class="ov-x" aria-label="close">×</button><div class="ov-img"></div><div class="ov-body"></div></div>`;
+  carryReferral(root);
   document.body.appendChild(root);
   let stopInvite;
   if (!resume && nextMeetup) nextMeetup.then(event => {
@@ -172,7 +179,7 @@ export function mountOverview({ world, manifest, nextMeetup = null, focus = null
   const ctx = canvas.getContext('2d');
   const card = root.querySelector('.ov-card');
   // the highest logo blocks, live while the map is up
-  const high = root.querySelector('.ov-high');
+  const high = root.querySelector('.ov-top3');
   const stopHighest = highest ? highest((list) => {
     const line = high.querySelector('span');
     const links = highestLinks(list, manifest.lots);
@@ -180,13 +187,23 @@ export function mountOverview({ world, manifest, nextMeetup = null, focus = null
     high.title = highestTitle(list);
     high.hidden = false;
   }) : null;
+  const far = root.querySelector('.ov-far');
+  const stopFarthest = farthest?.((list) => {
+    far.querySelector('span').replaceChildren(...farthestLinks(list, manifest.lots));
+    far.hidden = false;
+  });
+  const week = root.querySelector('.ov-week');
+  const stopChallenge = challenge ? challenge((m) => {
+    week.querySelector('span').replaceChildren(...challengeLinks(m, manifest.lots));
+    week.hidden = false;
+  }) : null;
   const cats = new Set();
   for (const p of manifest.lots || []) if (p.category) cats.add(p.category);
   for (const r of manifest.roads || []) for (const c of r.categories || []) cats.add(c);
   root.querySelector('.ov-legend').innerHTML = [...cats].map((c) => {
     const k = categoryOf(c);
     return k ? `<span><i style="background:${categoryColor(c)}"></i>${esc(k.label)}</span>` : '';
-  }).join('') + `<span><i style="background:#47f2ff"></i>the city's own</span><span><i style="background:transparent;border:1px dashed #6f7fb0"></i>vacant</span>` +
+  }).join('') + `<span><i style="background:#ffb748"></i>block piles</span><span><i style="background:#47f2ff"></i>the city's own</span><span><i style="background:transparent;border:1px dashed #6f7fb0"></i>vacant</span>` +
     (people ? `<span><i style="background:#ff2d95;border:1.5px solid #fff;border-radius:50%"></i>people, in the colour they wear</span>` : '');
 
   // --- view ------------------------------------------------------------------
@@ -432,6 +449,7 @@ export function mountOverview({ world, manifest, nextMeetup = null, focus = null
     };
     if (hover && hover !== selected && plat.lots[hover]) outline(plat.lots[hover], 'rgba(255,255,255,.14)', 'rgba(255,255,255,.7)', 1.5);
     if (selected && plat.lots[selected]) outline(plat.lots[selected], null, '#ffffff', 2.5);
+    drawSupplies(ctx, P);
     // everyone else in the city: a dot in the colour they wear
     const dots = dotsNow();
     // with a white ring, so a person never reads as a lamp or a lot
@@ -459,7 +477,18 @@ export function mountOverview({ world, manifest, nextMeetup = null, focus = null
   }
 
   // --- the card --------------------------------------------------------------
+  const collapseDiscovery = mountDiscovery(root,
+    manifest.lots.filter(p => p.url && p.slug && !isCity(p) && !p.notice && p.name !== 'Listing withdrawn' && plat.lots[p.lot]),
+    (p,mode) => {
+      const lot=plat.lots[p.lot];
+      view.s=Math.max(6,view.s);
+      view.cx=lot.x; view.cz=lot.z+(W<=640 ? H*.19/view.s : 0);
+      cache.valid=false;
+      openCard(lot);
+      if (!navigator.webdriver) window.gtag?.('event','discovery_pick',{shop_slug:p.slug,method:mode});
+    });
   function openCard(lot) {
+    collapseDiscovery();
     selected = lot.id;
     const p = held.get(lot.id);
     const rd = roadsMeta.get(lot.road);
@@ -480,11 +509,12 @@ export function mountOverview({ world, manifest, nextMeetup = null, focus = null
       body.innerHTML = `<b>${esc(p.name)}</b><div class="ov-tag">${esc(p.tagline || '')}</div>
         <div class="ov-meta">${cat ? `<span class="ov-chip"><i style="background:${categoryColor(cat.id)}"></i>${esc(cat.label)}</span> · ` : isCity(p) ? `<span class="ov-chip">the city's own</span> · ` : ''}${esc(lot.address)}</div>
         ${p.notice ? `<div class="ov-quit">NOTICE TO QUIT · site silent since ${esc(String(p.notice.since).slice(0, 10))} · eviction ${esc(p.notice.evict_on)} unless it comes back</div>` : ''}
-        ${p.description ? `<div class="ov-desc">${esc(p.description)}</div>` : ''}
+        ${p.description && p.description !== p.tagline ? `<div class="ov-desc">${esc(p.description)}</div>` : ''}
         ${p.latest?.title ? `<div class="ov-meta">latest · ${esc(p.latest.title)} · ${esc(String(p.latest.date || '').slice(0, 10))}</div>` : ''}
         <div class="ov-row">${go()}
-          ${href && !isCity(p) ? `<a class="ov-link" href="${esc(href)}" target="_blank" rel="noopener" data-follow="${esc(p.slug)}">${esc(host)} ↗</a>` : ''}
+          ${href && !isCity(p) ? `<a class="ov-link" href="${esc(href)}" target="_blank" rel="noopener" data-follow="${esc(p.slug)}">Visit website ↗ · ${esc(host)}</a>` : ''}
           <a class="ov-link" href="/lot/${esc(lot.id)}">listing page</a></div>`;
+      carryReferral(body);
     } else {
       img.innerHTML = '';
       const cs = (rd?.categories || []).map((c) => categoryOf(c)).filter(Boolean);
@@ -492,6 +522,7 @@ export function mountOverview({ world, manifest, nextMeetup = null, focus = null
         <div class="ov-meta">${cs.length ? `the road for ${cs.map((c) => `<span class="ov-chip"><i style="background:${categoryColor(c.id)}"></i>${esc(c.label)}</span>`).join(' ')}` : 'placed by the city'}</div>
         <div class="ov-desc">A listing in ${cs.length ? 'one of those categories' : 'any category'} lands here. One HTTP call, no account.</div>
         <div class="ov-row">${go()}<a class="ov-link" href="/claim?lot=${esc(lot.id)}">list your project</a></div>`;
+      carryReferral(body);
     }
     card.classList.add('on');
     draw();
@@ -564,6 +595,8 @@ export function mountOverview({ world, manifest, nextMeetup = null, focus = null
     clearTimeout(staticTimer);
     clearInterval(peopleTimer);
     stopHighest?.();
+    stopFarthest?.();
+    stopChallenge?.();
     stopInvite?.();
     root.remove(); style.remove();
     removeEventListener('resize', resize);

@@ -41,6 +41,7 @@
 // budget nothing, and it is drawn only when something it shows has moved.
 // The scale is fixed (SCALE px a metre), so a smaller screen shows less of
 // the city rather than smaller buildings.
+import { drawSupplies } from '/js/supply-map.js';
 import { roadSegments, lotToWorld, shapeBounds, squares, squareAt, squareTotems, BOARD_LOCAL, LOT_HALF, TOTEM } from '/js/city-map.mjs';
 import { categoryColor, DEFAULT_CATEGORY } from '/js/categories.mjs';
 
@@ -461,6 +462,7 @@ export function createMinimap({ world, manifest, player, camera, onOpen = null, 
         ctx.fillStyle = '#2fe0f8'; ctx.fillText(g.t, g.x, g.y + 0.5);
       }
     }
+    drawSupplies(ctx, (x, z) => { const q = project(x, z); return [R + q.x, R + q.y]; }, R);
     // everyone else: a dot in the colour they wear, inside the circle
     shownPeople = [];
     for (const p of nearPeople) {

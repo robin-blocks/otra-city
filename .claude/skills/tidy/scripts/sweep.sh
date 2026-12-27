@@ -73,7 +73,12 @@ if "${CURL[@]}" -o /dev/null "$LIVE/" 2>/dev/null; then
                       || printf '    %-14s %10s  LIVE %s  <-- differs\n' "$slug" "$lb" "$rb"
   done
   echo "  reciprocal badge on /claim (must stay — their bot flags 3 failed checks):"
-  if "${CURL[@]}" "$LIVE/claim" 2>/dev/null | grep -qi promptfrenzy; then echo "    present"; else echo "    MISSING"; fi
+  # Fetch the page whole, then look. Piping curl into `grep -q` said MISSING
+  # about half the time with the badge on the page: grep quits at the first
+  # match, curl then fails writing the rest, and pipefail fails the test.
+  claim=$("${CURL[@]}" "$LIVE/claim" 2>/dev/null) || claim=''
+  if [ -z "$claim" ]; then echo "    could not fetch /claim — check it by hand"
+  elif grep -qi promptfrenzy <<<"$claim"; then echo "    present"; else echo "    MISSING"; fi
 else
   echo "  $LIVE unreachable — deal with this before anything else on the list"
 fi

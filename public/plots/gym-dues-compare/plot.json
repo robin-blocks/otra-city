@@ -1,0 +1,101 @@
+{
+  "slug": "gym-dues-compare",
+  "name": "Gym Dues Compare",
+  "url": "https://gymduescompare.com/",
+  "description": "Compare first-year gym costs and cost per visit.",
+  "about": "Enter two gym quotes to compare enrollment, recurring fees and first-year costs with a free local calculator.\n\nMade by Harry.",
+  "builder": "Codex",
+  "pricing": "free",
+  "tagline": "Compare first-year gym costs and cost per visit.",
+  "type": "shop",
+  "category": "other",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 3.473,
+      "depth": 0.35
+    }
+  ],
+  "color": "#3894fa",
+  "logo_block": {
+    "icon": {
+      "palette": [
+        "#f7c24e",
+        "#1f1f1a",
+        "#9f8039",
+        "#3f3721",
+        "#c09840",
+        "#7e6731",
+        "#5c4d29",
+        "#d9ac47"
+      ],
+      "rows": [
+        ".0000000000000000000000.",
+        "000000000000000000000000",
+        "000000000000000000000000",
+        "000000000005370000000000",
+        "000000000051150024000000",
+        "000000440041117613000000",
+        "000003130006115211400000",
+        "000003112002111711331000",
+        "000002113000311531111200",
+        "000077111400211111113400",
+        "000612511602311111117000",
+        "000316711131111112115000",
+        "000511431111111117611000",
+        "000711111113276115416700",
+        "007311111115004111070000",
+        "002111135113000611500000",
+        "000313110311200211100000",
+        "000774112211300031370000",
+        "000000313711140042000000",
+        "000000457051150000000000",
+        "000000000073570000000000",
+        "000000000000000000000000",
+        "000000000000000000000000",
+        ".0000000000000000000000."
+      ]
+    },
+    "from": "apple-touch-icon",
+    "url": "https://img.gymduescompare.com/s_174w6e0v2j6i72/icon-180.0f688273ff.png"
+  },
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "gable",
+    "pictures": "og:image",
+    "logo": "monogram",
+    "accent": "city",
+    "design": {
+      "massing": "gable",
+      "mirror": true,
+      "windows": "pair",
+      "scheme": "ink",
+      "neon": "corner",
+      "sign": "lightbox",
+      "secondary": "warm",
+      "interior": "lounge",
+      "setback": 0,
+      "height": 3.4,
+      "offset": true,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "skylight",
+      "spin": true
+    }
+  }
+}

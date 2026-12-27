@@ -724,14 +724,14 @@ export function fenceReach(shapes) {
 // Where lamps and name plates stand is decided HERE, not in the renderer, so
 // the map check can assert nothing spawns inside a post without a browser.
 //
-// A lamp stands MIDWAY BETWEEN LOT SLOTS, so the lot boards (3.4 m off a
-// lot's centre) are always 2.6 m from the nearest post, and a road without
-// lots spaces them from half a pitch in. Kerbs alternate by the lamp's index
+// Start midway between slots, then move towards the adjacent shop's
+// left corner to leave the logo pickup and building strip visible.
+// Kerbs alternate by the lamp's index
 // along the whole ROAD, counting every candidate position including the ones
 // a junction swallows: alternating from a trimmed start, or from the placed
 // lamps only, would flip every lamp downstream to the other kerb the day a
-// roundabout grows or the road is extended. Even k is the right kerb, which
-// reproduces the boulevard's launch lamps post for post. A lamp keeps 4 m
+// roundabout grows or the road is extended. Even k is the right kerb, and
+// a lamp keeps 4 m
 // clear of a trimmed end so it never stands in a junction or on a road end;
 // a JOINT is neither, so the lamps carry straight on through it (the next
 // segment owns the joint itself, so two segments never both light it).
@@ -750,7 +750,10 @@ export function roadLamps(map) {
     for (let t = phase; t <= s.L + 1e-6; t += every, k++) {
       if (t < lo || t > hi) continue;
       const off = (s.half - 0.3) * (k % 2 ? 1 : -1);   // + is the left kerb
-      out.push({ road: road.id, k, x: s.a[0] + s.ux * t + s.lx * off, z: s.a[1] + s.uz * t + s.lz * off, lit: !!road.lit });
+      const row = off > 0 ? 'left' : 'right';
+      const shift = road.lots?.sides?.includes(row) ? -Math.sign(off) * 1.25 : 0;
+      const along = Math.min(hi, Math.max(lo, t + shift));
+      out.push({ road: road.id, k, x: s.a[0] + s.ux * along + s.lx * off, z: s.a[1] + s.uz * along + s.lz * off, lit: !!road.lit });
     }
   }
   return out;

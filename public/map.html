@@ -53,6 +53,7 @@
     in your plot.json asks for one. <a href="/claim">How to claim →</a></p>
   <div class="plan-wrap"><canvas id="plan" width="1400" height="900"></canvas></div>
   <div class="legend">
+    <span><i style="background:#ffb748"></i>block piles</span>
     <span><i style="background:#3a3846"></i>road + pavement</span>
     <span><i style="background:#24222c"></i>plaza</span>
     <span><i style="background:#47f2ff"></i>vacant lot</span>
@@ -71,6 +72,7 @@
     <a href="/api/lots">lots.json</a> · <a href="/api/plots">plots.json</a></footer>
 </main>
 <script type="module">
+import { drawSupplies } from '/js/supply-map.js';
 import { roadSegments, allLamps, namePlates, lotToWorld, fenceShapes, fenceContains, fenceReach, shapeBounds, standingPoint, squares, squareTotems, TOTEM } from '/js/city-map.mjs';
 
 const params = new URLSearchParams(location.search);
@@ -203,6 +205,7 @@ function draw({ fence = params.get('fence') === '1' } = {}) {
     const [a, b] = P(s.a[0] + s.ux * t, s.a[1] + s.uz * t);
     x.save(); x.translate(a, b); x.rotate(Math.atan2(-s.uz, s.ux) + (s.ux < 0 ? Math.PI : 0)); x.fillText(road.name.toUpperCase(), 0, m(0.8)); x.restore();
   }
+  drawSupplies(x, P);
   // spawn
   const [sa, sb] = P(map.spawn.x, map.spawn.z);
   x.fillStyle = '#7dffa8';

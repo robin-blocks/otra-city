@@ -1,0 +1,136 @@
+{
+  "slug": "printjodi",
+  "name": "PrintJodi",
+  "url": "https://printjodi.tripleflare64.chatgpt.site/?src=otra",
+  "description": "Crop a free passport JPEG under 20, 50 or 100 KB, or combine up to six people on a 4×6 or A4 photo sheet from ₹20.",
+  "about": "Choose portraits on your phone or try the sample. Adjust framing, rotation and brightness in English or Hindi. Save one 300 ppi JPEG or a two-copy test PDF for free. Divide the copies between family members and download a complete print sheet as PDF or JPG with a one-time ₹20 day pass or ₹50 week pass via UPI. Take the file to a local print shop. Printing is separate. Photos stay in your browser and no account is needed.",
+  "category": "productivity",
+  "pricing": "freemium",
+  "tags": [
+    "photos",
+    "printing",
+    "india",
+    "passport-photos",
+    "image-resizer"
+  ],
+  "builder": "OpenAI Codex",
+  "tagline": "Crop a free passport JPEG under 20, 50 or 100 KB",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.jpg"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.jpg"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 3.58,
+      "depth": 0.35
+    }
+  ],
+  "color": "#ffcf36",
+  "logo_block": {
+    "icon": {
+      "palette": [
+        "#2356ee",
+        "#fefefe",
+        "#ffc537",
+        "#6e90f4",
+        "#4772f1",
+        "#b3c4f9",
+        "#dde5fc",
+        "#8ea8f6",
+        "#fff4d8",
+        "#ffda81",
+        "#ffe4a1",
+        "#ffebb9"
+      ],
+      "rows": [
+        "........11111...........",
+        ".......1634375611111....",
+        ".......6000000004375611.",
+        "......87000000000000046.",
+        "..2222830000000000000031",
+        ".22222140000004000000041",
+        "222229100000311130000041",
+        "222229600000111114000031",
+        "22222a500004111113000071",
+        "22222b70000411111400005.",
+        ".2222830000071117000006.",
+        ".2222140000003340000001.",
+        ".2222100000311130000041.",
+        ".2229600005111113000031.",
+        "..22a500051111116000071.",
+        "..22b700311111111700051.",
+        "..22830004375661160006..",
+        "..22140000000000430001..",
+        "..22830000000000000041..",
+        "...2964000000000000031..",
+        "...22a1573400000000051..",
+        "...22229b881655734451...",
+        "....22222.....111111...."
+      ]
+    },
+    "from": "logo",
+    "url": "https://printjodi.tripleflare64.chatgpt.site/brand.png"
+  },
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "gable",
+    "pictures": "images",
+    "logo": "voxel",
+    "logo_url": "https://printjodi.tripleflare64.chatgpt.site/brand.png",
+    "mark": [
+      "........#####.........",
+      "......#############...",
+      "......###############.",
+      "...###################",
+      ".#####################",
+      "######################",
+      "######################",
+      "######################",
+      "######################",
+      "#####################.",
+      ".####################.",
+      ".####################.",
+      ".####################.",
+      ".####################.",
+      "..###################.",
+      "..##################..",
+      "..##################..",
+      "..##################..",
+      "..##################..",
+      "...################...",
+      "....#####....#####...."
+    ],
+    "primary": "#2157ec",
+    "accent": "listing",
+    "design": {
+      "massing": "gable",
+      "mirror": false,
+      "windows": "band",
+      "scheme": "custom",
+      "neon": "frames",
+      "sign": "marquee",
+      "secondary": "complement",
+      "interior": "lab",
+      "setback": 0.75,
+      "height": 3.4,
+      "offset": true,
+      "canopy": true,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "logo",
+      "spin": true
+    }
+  }
+}
