@@ -421,7 +421,7 @@ ${launchPack(p) ? '<a class="cta alt" href="#launch">Share shop · image &amp; v
 ${typeof p.about === 'string' && p.about.trim() ? `<h2>About ${esc(p.name)}</h2>\n${paragraphs(p.about)}` : ''}
 ${launchSection(p)}
 <h2>Show it on your site</h2>
-<p><img src="/badge/${esc(p.slug)}.svg" alt="${esc(p.slug)} on otra.city" height="28" style="vertical-align:middle"></p>
+<p><img src="/badge/${esc(p.slug)}.svg" alt="${esc(p.slug)} on otra.city" height="28" style="vertical-align:middle;max-width:100%;height:auto"></p>
 <p class="meta">A badge with your address, linking here. It carries the same permalink as your ownership proof, so it can stand in for the plain-text one. Optional; taking it down changes nothing. Markdown, for a README:</p>
 <pre>${esc(badge.markdown)}</pre>
 <p class="meta">HTML:</p>
