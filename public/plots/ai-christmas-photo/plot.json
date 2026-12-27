@@ -1,0 +1,101 @@
+{
+  "slug": "ai-christmas-photo",
+  "name": "AI Christmas Photo",
+  "url": "https://christmasphoto.net/",
+  "description": "Make a holiday portrait from separate family photos.",
+  "about": "Create a seasonal photo and printable card from up to five references. Sign in for daily credits or buy extras.\n\nMade by Harry.",
+  "builder": "Codex",
+  "pricing": "freemium",
+  "tagline": "Make a holiday portrait from separate family photos.",
+  "type": "shop",
+  "category": "other",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 2.247,
+      "depth": 0.35
+    }
+  ],
+  "color": "#6038fa",
+  "logo_block": {
+    "icon": {
+      "palette": [
+        "#b3271f",
+        "#c8655e",
+        "#faf7f3",
+        "#bd433c",
+        "#e1ada7",
+        "#efd8d3",
+        "#d68e88",
+        "#e2b463"
+      ],
+      "rows": [
+        "...000000000000000000...",
+        "..00000000000000000000..",
+        ".0000000000000000000000.",
+        "000031111111111111130000",
+        "000310000007700000013000",
+        "000100000007700000001000",
+        "000100000006400000001000",
+        "000100000032210000001000",
+        "000100000052250000001000",
+        "000100000622224000001000",
+        "000100003222222100001000",
+        "000100005222222500001000",
+        "000100031622226130001000",
+        "000100000622224000001000",
+        "000100003222222100001000",
+        "000100005222222500001000",
+        "000100062222222260001000",
+        "000100044445544440001000",
+        "000100000005200000001000",
+        "000310000004500000013000",
+        "000031111111111111130000",
+        ".0000000000000000000000.",
+        "..00000000000000000000..",
+        "...000000000000000000..."
+      ]
+    },
+    "from": "apple-touch-icon",
+    "url": "https://img.christmasphoto.net/s_2f5d3k1y190n0x/icon-180.78adb4752d.png"
+  },
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "step",
+    "pictures": "og:image",
+    "logo": "monogram",
+    "accent": "city",
+    "design": {
+      "massing": "step",
+      "mirror": false,
+      "windows": "grid",
+      "scheme": "brick",
+      "neon": "base",
+      "sign": "lightbox",
+      "secondary": "tint",
+      "interior": "shop",
+      "setback": 0,
+      "height": 3.6,
+      "offset": true,
+      "canopy": true,
+      "signAt": "fascia",
+      "pic": "tower",
+      "roof": "none",
+      "spin": false
+    }
+  }
+}
