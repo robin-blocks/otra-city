@@ -176,6 +176,11 @@ jobs:
           pr=${{ github.event.pull_request.number }}
           head=${{ github.event.pull_request.head.ref }}
           for attempt in 1 2 3 4; do
+            # Concurrent PRs can add different JSON keys for the same lot
+            # without a Git merge conflict. Recheck on each merge attempt.
+            gh api "repos/${{ github.repository }}/contents/public/plots/lots.json?ref=main" \
+              -H 'Accept: application/vnd.github.raw+json' > "$RUNNER_TEMP/main-lots.json"
+            node scripts/check-lot-merge.mjs "$RUNNER_TEMP/main-lots.json"
             gh pr merge "$pr" --squash || true
             if [ "$(gh pr view "$pr" --json state --jq .state)" = "MERGED" ]; then
               gh api -X DELETE "repos/${{ github.repository }}/git/refs/heads/$head" || true

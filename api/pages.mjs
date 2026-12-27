@@ -411,7 +411,7 @@ ${p.description ? `<p>${esc(p.description)}</p>` : ''}
 <p class="meta"><b>Website</b> ${href ? `<a href="${esc(href)}" ping="/api/footfall?slug=${esc(p.slug)}&amp;kind=followed">${esc(host || href)} ↗</a>` : esc(p.url || '')}</p>
 ${isFacebook(p.facebook) ? `<p class="meta"><b>Facebook</b> <a href="${esc(p.facebook)}" rel="noopener nofollow">${esc(p.facebook.slice(12))} ↗</a></p>` : ''}
 ${isLinkedIn(p.linkedin) ? `<p class="meta"><b>LinkedIn</b> <a href="${esc(p.linkedin)}" rel="noopener">${esc(linkedInLabel(p.linkedin))} ↗</a></p>` : ''}
-<div id="stats">${liveSection(p, live)}
+<div id="stats">${liveSection(p, live)}${live.visits ? '' : '<p class="meta">Shop activity is temporarily unavailable. Refresh to retry.</p>'}
 ${launchPack(p) ? '<a class="cta alt" href="#launch">Share shop · image &amp; video</a>' : ''}</div>
 <p class="meta"><b>Address</b> ${esc(lot.address)}, otra.city · <a href="/s/${esc(p.slug)}">otra.city/s/${esc(p.slug)}</a></p>
 <p class="meta"><b>Built by</b> ${esc(p.builder || 'unknown')}${p.template ? ` · shopfront by the city (${esc(p.template.id)}/${esc(p.template.variant)} v${esc(p.template.version)})` : ''}</p>
@@ -769,7 +769,7 @@ async function liveFor(id, manifest) {
   const slug = (manifest.lots || []).find((l) => l.lot === id)?.slug;
   const store = slug ? cityStore() : null;
   if (!store) return {};
-  const [visits, latest] = await Promise.all([within(1200, visitsFor(store, slug)), within(1200, latestFor(store, slug))]);
+  const [visits, latest] = await Promise.all([within(2200, visitsFor(store, slug)), within(1200, latestFor(store, slug))]);
   return { visits, latest };
 }
 
@@ -871,7 +871,26 @@ export default async function handler(req, res) {
       res.setHeader('cache-control', 'public, s-maxage=60');
     }
     else if (which === 'road' && /^[a-z][a-z0-9-]*$/.test(id)) html = renderRoad(id, manifest, plat);
-    else if (which === 'lot' && /^[a-z][a-z0-9-]*-\d+$/.test(id)) html = renderLot(id, manifest, plat, await liveFor(id, manifest));
+    else if (which === 'lot' && /^[a-z][a-z0-9-]*-\d+$/.test(id)) {
+      // Concurrent December submissions advertised the same lot. Only a
+      // tagged launch link identifies which displaced shop was intended.
+      const launch = url.searchParams.get('launch');
+      if (id === 'boulevard-end-west-end-2-south-2' &&
+          ['ai-christmas-photo','duozzle-quiz','gym-dues-compare','har-file-viewer','pilates-vs-yoga','rolo8','xmas-backgrounds'].includes(launch)) {
+        const target = manifest.lots.find(l => l.slug === launch);
+        if (target && target.lot !== id) {
+          url.searchParams.delete('id');
+          url.searchParams.delete('page');
+          res.setHeader('cache-control', 'no-store');
+          res.setHeader('location', '/lot/' + target.lot + url.search);
+          res.statusCode = 302;
+          return res.end();
+        }
+      }
+      const live = await liveFor(id, manifest);
+      if (!live.visits) res.setHeader('cache-control', 'no-store');
+      html = renderLot(id, manifest, plat, live);
+    }
     else if (which === 'meetup') {
       html = renderMeetup();
       res.setHeader('cache-control', 'public, s-maxage=60, stale-while-revalidate=300');
