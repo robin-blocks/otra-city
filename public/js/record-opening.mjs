@@ -1,3 +1,4 @@
+import {mountCommunity} from './community.mjs';
 import {filmOptions} from './opening-options.mjs';
 import {opening} from './opening.mjs';
 import {metric} from './launch-metrics.mjs';
@@ -42,6 +43,7 @@ async function film() {
   const back = document.querySelector('#back');
   back.href='/lot/'+p.lot+'#launch';
   back.textContent='Back to your poster and captions';
+  mountCommunity(document.querySelector('[data-community]'),p,'film');
   const options=filmOptions(p);
   for(const key of ['feed','reel']) document.getElementById(key).href=options[key].replace('https://otra.city','');
   document.getElementById(reel?'reel':'feed').setAttribute('aria-current','page');

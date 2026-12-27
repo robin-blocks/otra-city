@@ -24,6 +24,28 @@ try {
     document.querySelector('a[href*="/claim"]').search,
     document.querySelector('#facebook-post').value.includes('utm_source=facebook')
   ]`),[4,'?launch=test-shop&utm_source=facebook','?ref=facebook',true]);
+  const community = await chrome.evaluate(`(async()=>{
+    const root=document.querySelector('[data-community]');
+    root.open=true;
+    const field=root.querySelector('textarea'), link=root.querySelector('a');
+    const original=field.value;
+    let copied, opened=0;
+    link.onclick=e=>{e.preventDefault();opened++};
+    Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{copied=text}}});
+    const action=root.querySelector('button');
+    await action.onclick();
+    const prevented=opened===0 && !copied;
+    field.value="I made a tool and tested it.";
+    await action.onclick();
+    Object.defineProperty(navigator,'clipboard',{value:null});
+    await action.onclick();
+    return [link.href,original,prevented,copied,opened,field.selectionEnd===field.value.length];
+  })()`);
+  assert.equal(community[0],'https://www.facebook.com/groups/1820076075733910/');
+  assert.match(community[1],/Fixture.*[\s\S]*1 Test Lane.*launch=test-shop.*utm_content=listing/);
+  assert.deepEqual(community.slice(2),[true,'I made a tool and tested it.',1,true]);
+  await chrome.goto(origin+'/fixture?launch=test-shop&utm_source=facebook&utm_campaign=group_showcase&utm_content=film');
+  assert.match(await chrome.evaluate(`document.querySelector('a[href*="/walk"]').search`),/utm_campaign=group_showcase.*utm_content=film/);
   const card=await chrome.evaluate(`(()=>{
     let link;
     HTMLAnchorElement.prototype.click=function(){link=this};
@@ -53,6 +75,7 @@ try {
     return [v.videoWidth,v.videoHeight,document.querySelector('#save').download,
       document.querySelector('#caption').value.includes('launch=fixux')];
   })()`,{timeoutMs:110000});
+  assert.match(await chrome.evaluate(`document.querySelector('#group-post').value`),/launch=fixux.*utm_content=film/);
   console.log(reel);
   assert.deepEqual(reel,[720,1280,'fixux-reel.mp4',true]);
   await chrome.goto(origin+'/?embed=1&headless=1&opening=1&plot=fixux');

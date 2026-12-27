@@ -58,7 +58,7 @@ test('missing still preserves sharing and announcement cannot escape its field',
 
 test('distinct shops, full follow-up, separate actions and ordinary visits', () => {
   const start = Date.parse('2026-12-23');
-  const days = countRaw(['download','copy','referred','launchfollow'].map(kind =>
+  const days = countRaw(['download','copy','referred','launchfollow','groupview','groupopen','groupcopy','groupvisit','groupfollow'].map(kind =>
     'visits/raw/2026-12-23/tester/'+kind+'~123456789abcdef0'));
   assert.equal(days['2026-12-23'].tester.visits,0);
   days['2026-12-24'] = { tester:{ followed:1, download:1 } };
@@ -67,6 +67,7 @@ test('distinct shops, full follow-up, separate actions and ordinary visits', () 
   assert.deepEqual(launchReport(merged,{days,rolled_through:'2026-12-29'},start),{
     through:'2026-12-29', cohort:2, mature:1, download:1, copy:1, used:1, referred:1,
     packview:0, copyfailed:0, videostart:0, videoready:0, videodownload:0, videofailed:0,
+    groupview:1, groupopen:1, groupcopy:1, groupvisit:1, groupfollow:1,
     facebookvisit:0, facebookfollow:0, linkedinvisit:0, linkedinfollow:0,
     usedAndReferred:1, launchfollow:1, followedDays2to7:1 });
   assert.throws(()=>launchReport(merged,{days,rolled_through:'2027-02-01'},start));
@@ -123,6 +124,8 @@ test('owner handoff distinguishes a preview from an attributable share', async (
   assert.equal(owner.video.mp4, null);
   assert.match(owner.video.download,/format=reel&download=1$/);
   assert.match(owner.video.caption,/launch=tester.*utm_content=film/);
+  assert.equal(owner.facebook_group.url,'https://www.facebook.com/groups/1820076075733910/');
+  assert.match(owner.facebook_group.text,/launch=tester&utm_source=facebook.*utm_campaign=group_showcase&utm_content=agent/);
   assert.match(owner.facebook_caption,/utm_source=facebook/);
   const reel = '/openings/tester-0123456789ab.mp4';
   assert.equal(launchPack({...lot,reel}).video.mp4,'https://otra.city'+reel);

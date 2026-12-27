@@ -174,7 +174,7 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(
 ${body}
 <footer>
   <a href="/">otra.city</a> · <a href="/directory">directory</a> · <a href="/recent">new plots</a> · <a href="/map">map</a> ·
-  <a href="/claim">list your project</a> · <a href="/about">about</a> · <a href="https://www.facebook.com/profile.php?id=61597827704437" rel="noopener">Facebook</a>
+  <a href="/claim">list your project</a> · <a href="/about">about</a> · <a href="https://www.facebook.com/profile.php?id=61597827704437" rel="noopener">Facebook Page</a> · <a href="https://www.facebook.com/groups/1820076075733910/" rel="noopener">Facebook group</a>
 </footer>
 </main>
 </body>
@@ -347,13 +347,14 @@ function launchSection(p) {
   if (!pack) return '';
   const event = nextEvent();
   return `${event ? `<p class="meta"><a href="/meetup">${isOn(event) ? 'Meet other builders now on Central Plaza' : 'Join the 15-minute introductions · ' + esc(when(event).split('–')[0]) + ' UTC'}</a> · Public recording</p>` : ''}
-<section id="launch" data-slug="${esc(p.slug)}">
+<section id="launch" data-slug="${esc(p.slug)}" data-shop="${esc(p.name)}" data-address="${esc(p.address)}" data-lot="${esc(p.lot)}">
 <h2>Share this shop</h2>
 ${pack.image_url ? `<img class="poster" loading="lazy" src="${esc(p.poster)}" alt="${esc(p.name)} at night">
 <a class="cta" download="${esc(p.slug)}.webp" href="${esc(p.poster)}">Download your shop image</a>` :
     '<p>The shop is live. No image is available yet. You can still share the link.</p>'}
 <a class="cta alt" href="${esc(pack.video.reel)}">Share opening video</a>
 <p>Rendered on your device with animated pedestrians. Keep the tab visible while recording.</p>
+<details data-community hidden></details>
 <label for="announcement">Edit your announcement</label>
 <textarea id="announcement" rows="4">${esc(pack.announcement)}</textarea>
 <textarea id="share-link" aria-label="Public share link" rows="2" readonly>${esc(pack.share_url)}</textarea>

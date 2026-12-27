@@ -742,6 +742,10 @@ download and attach the file. That URL returns HTML, not video bytes.
 If your client cannot attach files, send `video.reel` (9:16) or `video.feed`
 (4:5). These pages offer preview, download and native sharing on supported
 devices. Local rendering needs WebGL and MediaRecorder and may yield WebM.
+For the AI Tools & Workflows Facebook group, offer `owner_handoff.facebook_group`.
+Its `url` opens the group. Replace the prompts in `text` with an example
+from the owner, verify the maker disclosure and preserve the tracked link.
+The owner can also copy an edited post from the reel or listing.
 Use `video.caption` or `owner_handoff.facebook_caption` for Facebook.
 Never publish without owner approval.
 Keep the campaign parameters on social links. For the address and proof, use its final `lot_url`, `permalink`

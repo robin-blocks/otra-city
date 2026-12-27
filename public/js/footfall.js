@@ -24,6 +24,7 @@ export function createFootfall({ embed = false, headless = false } = {}) {
   const tags = new URLSearchParams(location.search);
   const launch = tags.get('launch');
   const source = referral(location.search, document.referrer);
+  const fromGroup = source === 'facebook' && tags.get('utm_campaign') === 'group_showcase';
   const channel = ['linkedin','facebook'].includes(source) ? source : null;
   let attributed = false;
   const sent = new Set();
@@ -34,6 +35,7 @@ export function createFootfall({ embed = false, headless = false } = {}) {
     if (!slug) return;
     if (attributed && kind === 'followed' && slug === launch) {
       note(slug, 'launchfollow');
+      if (fromGroup) note(slug, 'groupfollow');
       if (channel) note(slug, channel + 'follow');
     }
     const key = `${slug}|${kind}`;
@@ -60,6 +62,7 @@ export function createFootfall({ embed = false, headless = false } = {}) {
           document.removeEventListener('visibilitychange', arrive);
           attributed = true;
           note(launch, 'referred');
+          if (fromGroup) note(launch, 'groupvisit');
           if (channel) note(launch, channel + 'visit');
         };
         document.addEventListener('visibilitychange', arrive);

@@ -1,12 +1,17 @@
+import { mountCommunity } from './community.mjs';
 import { referral } from './referral.mjs';
 import { metric } from './launch-metrics.mjs';
 (() => {
   const pack = document.getElementById('launch');
   const slug = pack.dataset.slug;
-  const status = pack.querySelector('[role=status]');
+  const status = pack.querySelector(':scope > [role=status]');
+  mountCommunity(pack.querySelector('[data-community]'), {
+    slug, name:pack.dataset.shop, address:pack.dataset.address, lot:pack.dataset.lot,
+  },'listing');
   const track = kind => metric(slug, kind);
   const tags = new URLSearchParams(location.search);
   const source = referral(location.search, document.referrer);
+  const fromGroup = source === 'facebook' && tags.get('utm_campaign') === 'group_showcase';
   const channel = ['linkedin','facebook'].includes(source) ? source : null;
   let visible = false;
   const viewed = () => {
@@ -31,18 +36,24 @@ import { metric } from './launch-metrics.mjs';
       const params = new URLSearchParams({launch:slug});
       if (source && !channel) params.set('ref',source);
       if (channel) params.set('utm_source',channel);
+      if (fromGroup) {
+        params.set('utm_campaign','group_showcase');
+        params.set('utm_medium','social');
+        if (['agent','film','listing'].includes(tags.get('utm_content'))) params.set('utm_content',tags.get('utm_content'));
+      }
       walk.search = params.toString();
     }
     const arrive = () => {
       if (document.visibilityState !== 'visible') return;
       document.removeEventListener('visibilitychange', arrive);
       track('referred');
+      if (fromGroup) track('groupvisit');
       if (channel) track(channel + 'visit');
     };
     document.addEventListener('visibilitychange', arrive);
     arrive();
     website?.addEventListener('click', e => {
-      if (e.isTrusted) { track('launchfollow'); if (channel) track(channel + 'follow'); }
+      if (e.isTrusted) { track('launchfollow'); if (fromGroup) track('groupfollow'); if (channel) track(channel + 'follow'); }
     });
   }
   pack.querySelector('[download]')?.addEventListener('click', e => {
