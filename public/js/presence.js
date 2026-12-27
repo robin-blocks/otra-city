@@ -248,7 +248,7 @@ export function createPresence(scene, player, urlOverride, opts = {}) {
       }
     };
   }
-  connect();
+  if (!opts.offline) connect();
 
   function update(dt, time) {
     // send own position at 10 Hz when it changed

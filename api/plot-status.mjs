@@ -1,3 +1,4 @@
+import { ownerHandoff, proofFor } from '../lib/owner.mjs';
 // GET /api/plots/<slug> — machine-readable plot status, so agents can check
 // slug availability before building and "am I live yet" after submitting,
 // without scraping the SPA (which returns 200 for every /s/ URL).
@@ -93,6 +94,7 @@ export function heldSlug(slug, claim) {
     pr_url: null,
     checks: null,
     ...view,
+    proof: proofFor(slug, claim.url, claim.expires),
     permalink: `https://otra.city/s/${slug}`,
     badge: badgeSnippets(slug),
     note: view.stalled
@@ -132,9 +134,9 @@ async function evictedRecord(base, slug) {
   } catch { return {}; }
 }
 
-const VISITS_WHAT = 'week = the last 7 days, month = the last 30, today included. visits: people (one per person per day); ' +
+const VISITS_WHAT = 'week = the last 7 days, month = the last 30, today included. previous_week = the preceding 7 days when available. visits: people (one per person per day); ' +
   'passed: walked past the shop; opened: opened its board or map card; followed: followed the link to your site. ' +
-  'Counted in the 3D city at otra.city only; no IP address is stored. https://otra.city/about#visits';
+  'Counted in the city and listing pages at otra.city; no IP address is stored. https://otra.city/about#visits';
 
 export default async function handler(req, res) {
   res.setHeader('content-type', 'application/json');
@@ -195,6 +197,8 @@ export default async function handler(req, res) {
       lot ? within(1500, liveLots({ ms: 1500 })) : null,
       lot ? within(1500, fetch(`${base}/plots/lots.json`).then((r) => (r.ok ? r.json() : null))) : null,
     ]);
+    const news = lot && registry?.listedAt ? cityNews({ slug, manifest: index, listedAt: registry.listedAt, lots }) : null;
+    const pack = launchPack(lot);
     res.statusCode = 200;
     res.end(JSON.stringify({
       slug,
@@ -205,6 +209,7 @@ export default async function handler(req, res) {
       pending: false,
       // where it stands: the lot id and address are the city's word, whatever
       // the submission asked for (a taken lot falls back to the nearest free)
+      owner_handoff: ownerHandoff(lot, pack, visits, news),
       position: lot ? { lot: lot.lot, address: lot.address, road: lot.road, x: lot.x, z: lot.z, yaw: lot.yaw } : null,
       // the city's next meet-up (lib/events.mjs), for the owner to hear of
       next_event: nextEventNote(),
@@ -216,7 +221,7 @@ export default async function handler(req, res) {
       // absolute here, unlike the root-relative path in the street manifest,
       // because everything else in this response is a link you can follow
       poster: lot?.poster ? `https://otra.city${lot.poster}` : null,
-      launch_pack: launchPack(lot),
+      launch_pack: pack,
       // a notice to quit: the site has not answered the inspector's daily
       // knock for 48 h, and the plot is evicted on evict_on unless it comes
       // back. null when there is none. See docs/submission.md.
@@ -230,7 +235,7 @@ export default async function handler(req, res) {
       changelog: latest ? { ...latest, refresh: `POST https://otra.city/api/plots/${slug}/refresh` } : null,
       // what has changed around it, for an agent with only HTTP, and how to
       // walk in as itself, for one with a browser (lib/come-back.mjs)
-      news: lot && registry?.listedAt ? cityNews({ slug, manifest: index, listedAt: registry.listedAt, lots }) : null,
+      news,
       visit: lot ? visitInvite({ slug, name: lot.name, lot: lot.lot }) : null,
       preview: `https://otra.city/preview?glb=/plots/${slug}/plot.glb`,
       plot,

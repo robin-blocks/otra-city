@@ -31,6 +31,7 @@
   // distinction the points economy is built on.
   (function () {
     var p = new URLSearchParams(location.search);
+    if (!/^(www\.)?otra\.city$/.test(location.hostname) || p.get('headless') === '1' || navigator.webdriver) return;
     var slug = p.get('plot') ||
       (location.pathname.indexOf('/s/') === 0 ? location.pathname.split('/')[2] : '') || 'boulevard';
     var embed = p.get('embed') === '1' || location.pathname.replace(/\/$/, '') === '/embed';
@@ -523,6 +524,8 @@ if (!embed && (params.has('name') || params.has('signed'))) {
   clean.searchParams.delete('signed');
   history.replaceState(history.state, '', clean);
 }
+const filming = headless && embed && params.has("opening");
+if (filming) { avatar.group.visible = false; nameOpts.offline = true; }
 const presence = createPresence(scene, player, params.get('ws'), nameOpts);
 window.__presence = presence;
 // other people are solid: walking stops at them and a walk plans round them
@@ -1015,7 +1018,7 @@ if (!embed) sharedLots.onChallenge((m) => {
 // headless harness — still lands in the world at once. ?map=<lot id> opens
 // the map on that building's card (and is how the harness reaches it).
 const wantMap = !embed && !spawnPlot && !spawnLot && !venueRoute && !eventRoute &&
-  (params.has('map') || (location.pathname === '/' && !location.search && !headless));
+  (params.has('map') || (location.pathname === '/' && [...params.keys()].every(k => /^(utm_\w+|ref|fbclid|gclid|li_fat_id)$/.test(k)) && !headless));
 let intro = null;                      // { t, dur, from } while the swoop runs
 const rigPos = new THREE.Vector3();    // where the rig put the camera, before the swoop moved it
 function startIntro() {
@@ -1091,6 +1094,7 @@ const minimap = embed ? null : createMinimap({ world, manifest: street.manifest,
 
 let loaded = 0;
 let cityReady = false;
+const loadedShops = new Set();
 const t0 = performance.now();
 const bust = '?v=' + Date.now();
 Promise.all([sharedLots.ready, ...street.manifest.lots.map((p) => new Promise((resolve) => {
@@ -1121,6 +1125,7 @@ Promise.all([sharedLots.ready, ...street.manifest.lots.map((p) => new Promise((r
       l.removeFromParent();
     }
     scene.add(container);
+    loadedShops.add(p.slug);
     if (p.color && !p.notice) litLots.push(p);   // a dark shop puts no colour on its pavement
     const panels = ['door_panel_L', 'door_panel_R'].map((n) => gltf.scene.getObjectByName(n));
     if (panels[0] && panels[1]) {
@@ -1353,6 +1358,8 @@ window.__city = {
   step: window.__step,
   pause() { renderer.setAnimationLoop(null); },
   resume() { renderer.setAnimationLoop(frame); },
+  createExtra: filming ? createAvatar : null,
+  hasShop: slug => loadedShops.has(slug),
   get ready() { return cityReady; },
   get lots() { return street.manifest.lots; },
   get vacant() { return street.manifest.vacant || []; },

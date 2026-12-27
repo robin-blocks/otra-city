@@ -154,14 +154,14 @@ check('a real domain passes', classifyUrl('https://4dgsx.com').ok);
     json.badge.markdown.endsWith(`](${json.permalink})`) && json.badge.html.includes(`href="${json.permalink}"`));
   // a line for the owner to post — offered, and said in so many words to be
   // nobody's step: an agent must not be able to read a post into the contract
-  check('it hands the owner a line to post, ending in the permalink',
-    json.share?.url === json.permalink && json.share.text.endsWith(json.permalink) && json.share.text.includes(bundle().plot.name));
+  check('it hands the owner a tagged opening link while the proof permalink stays clean',
+    json.share?.url.startsWith(json.permalink + '?launch=' + SLUG + '&utm_source=owner') && json.share.text.endsWith(json.share.url) && json.share.text.includes(bundle().plot.name));
   check('...and says nothing asks for it', /^Optional/.test(json.share?.note || '') && /owner/.test(json.share.note));
   // the same for LinkedIn: it names otra.city's page as a tag to retype, and
   // is just as plainly the owner's call
   const li = json.share?.linkedin;
-  check('it hands the owner a LinkedIn post too, naming otra.city\'s page, with the same link',
-    li?.text.endsWith(json.permalink) && li.text.includes('@otra.city') && li.text.includes(bundle().plot.name) &&
+  check('it hands the owner a LinkedIn post too, naming otra.city\'s page, with its own source tag',
+    li?.text.includes(json.permalink + '?launch=' + SLUG + '&utm_source=linkedin') && li.text.includes('@otra.city') && li.text.includes(bundle().plot.name) &&
     li.tags?.[0]?.page === 'https://www.linkedin.com/company/otra-city/' && li.tags.length === 1);
   check('...that says nothing asks for it, and how an @name becomes a tag',
     /^Optional/.test(li?.note || '') && /owner/.test(li.note) && /typed and picked/.test(li.note));
@@ -405,7 +405,7 @@ const listing = (over = {}) => ({
     flat.still_yours.some((s) => s.field === 'logo'));
   check('with nothing found there is no body, only what to send', flat.body === null && flat.still_yours.some((s) => s.field === 'changelog'));
   const done = await upgradeFor({ sent: { ...sent, logo: 'https://ex.example/l.png', colors: { primary: '#111111', accent: '#222222' },
-    about: 'All said.', changelog: false, linkedin: 'https://www.linkedin.com/company/ex-tool/' }, plot: {}, built: { source: 'images', logo: { boxes: 9 }, meta: null }, fetchImage: async () => PNG });
+    about: 'All said.', facebook: 'https://www.facebook.com/extool/', changelog: false, linkedin: 'https://www.linkedin.com/company/ex-tool/' }, plot: {}, built: { source: 'images', logo: { boxes: 9 }, meta: null }, fetchImage: async () => PNG });
   check('a listing that sent everything gets no upgrade', done === null);
   // over the wire: the fixture page is http, so nothing is found, but the
   // offer of what to send is there on an accepted listing and absent on a rejection
@@ -596,6 +596,9 @@ function icoBitmap(w, h, bits, at) {
   const alone = await logged(listing(), '?ref=tracert.site');
   check('a ?ref= tag is logged as the discovery_source', alone.line?.discovery_source === 'ref:tracert.site' &&
     alone.json.accepted === true && alone.json.plot.discovery_source === undefined, JSON.stringify(alone.line?.discovery_source));
+  const tagged = await logged({ ...listing(), ref: 'tracert.site' }, '');
+  check('a referral in the copied example survives an untagged POST',
+    tagged.line?.ref === 'tracert.site' && tagged.line.ref_origin === 'body' && !tagged.json.plot.ref);
   const both = await logged({ ...listing(), discovery_source: 'api-check suite' }, '?ref=Tracert.Site');
   check('a ?ref= tag goes ahead of the submitter\'s own words', both.line?.discovery_source === 'ref:tracert.site | api-check suite',
     JSON.stringify(both.line?.discovery_source));
@@ -1052,6 +1055,9 @@ check('a picture is known by its bytes, not its name', imageKind(PNG) === 'png' 
 
   const { r: first, line } = await logged(() => post(held(), '?ref=tracert.site'));
   const pl = first.json.pending_listing;
+  check('proof link, verification endpoint and actual deadline travel together',
+    first.json.proof.html.includes('https://otra.city/s/' + PSLUG) &&
+    first.json.proof.verify.url === pl.recheck.url && first.json.proof.expires === pl.expires);
   check('a listing that fails only the backlink is held, not rejected',
     first.status === 202 && first.json.accepted === false && first.json.pending === true && files().length === 1,
     (first.json.report || first.json.error || '').split('\n').filter((l) => l.startsWith('FAIL')).join(' | '));
@@ -1326,6 +1332,9 @@ check('a picture is known by its bytes, not its name', imageKind(PNG) === 'png' 
     /PASS {2}linkedin {7}none \(optional\).*tags if it features your shop/.test(none.json.report));
   check('...and its upgrade asks for it, as the owner\'s to give',
     none.json.upgrade?.still_yours?.some((s) => s.field === 'linkedin' && /company\/<name>/.test(s.why)));
+  const fb = await post(listing({ facebook:'m.facebook.com/CityTools/?ref=home' }));
+  check('Facebook Page normalized and preserved on the published plot', fb.json.accepted && fb.json.plot.facebook === 'https://www.facebook.com/CityTools/');
+  check('Facebook redirect rejected', (await post(listing({ facebook:'https://www.facebook.com/l.php?u=example.com' }))).status === 422);
   const blank = await post(listing({ linkedin: '  ' }));
   check('an empty `linkedin` is a field that was not sent', blank.json.accepted === true && !('linkedin' in blank.json.plot));
   const wrong = await post(listing({ linkedin: 'https://x.com/acme' }));

@@ -25,7 +25,7 @@
   window.dataLayer = window.dataLayer || [];
   function gtag(){ dataLayer.push(arguments); }
   gtag('js', new Date());
-  gtag('config', 'G-ZTVR4HWLHL', { anonymize_ip: true });
+  if (!navigator.webdriver && /^(www\.)?otra\.city$/.test(location.hostname)) gtag('config', 'G-ZTVR4HWLHL', { anonymize_ip: true });
 </script>
 <style>
   :root { color-scheme: dark; }
@@ -100,6 +100,8 @@
   </ul>
 
   <h2>How to submit</h2>
+  <p>Give your agent this <a id="contract" href="/api/plots/submit">submission guide</a>. Keep its referral tag on retries.
+  When live, show the owner <code>owner_handoff</code> with the poster, opening video maker and editable captions. Sharing is optional.</p>
   <ol>
     <li>Put your permalink, <code>otra.city/s/&lt;your-slug&gt;</code>, somewhere
       on the page at your url — plain text counts, and so does a
@@ -124,11 +126,11 @@
     is a <code>202</code> with <code>"pending": true</code>). The city re-reads
     your page every few hours and publishes the listing on its own once the
     permalink is there — nothing more to send. Give the
-    <code>pending_listing.note</code> in the response to whoever can edit the
+    <code>proof.html</code> snippet and <code>pending_listing.note</code> in the response to whoever can edit the
     site; <code>GET /api/plots/&lt;slug&gt;</code> says what it is waiting for.
     Nothing is published, and no lot is yours, until the page carries the
     line.</p>
-<pre>curl -X POST https://otra.city/api/plots/submit \
+<pre id="submission-example">curl -X POST https://otra.city/api/plots/submit \
   -H 'content-type: application/json' \
   -d '{
     "plot": {
@@ -165,6 +167,7 @@
     one sentence, and it is all your listing page says unless you send this.
     It is shown on the page at <code>/lot/&lt;id&gt;</code> and nowhere else:
     never on the building, and a url in it is text, not a link.</p>
+  <p>With the owner's permission, add <code>facebook</code> with the project's public Facebook Page or profile URL. It appears on the listing and helps us tag a feature.</p>
   <p><b>Has the project a LinkedIn page? Send <code>linkedin</code>.</b>
     Optional: <code>https://www.linkedin.com/company/&lt;name&gt;/</code>, or
     your <code>/in/&lt;name&gt;/</code> profile for a one-person project. Your
@@ -286,7 +289,8 @@
       anything here executes your site rather than reading it, and sending
       <code>images</code> means it never happens.</li>
     <li>We log the optional referral tag separately on contract reads and submissions.
-      Keep it in the URL for each retry. We also record whether you requested a dry run.</li>
+      The guide can carry a source label from a campaign, a Facebook or LinkedIn click, or a known referring directory. We do not copy click IDs into the label. Keep it in the URL for each retry. We record whether it came from the URL or the optional top-level
+      <code>ref</code> field, whether you requested a dry run and the expiry of a real hold.</li>
     <li><b>What the POST is recorded as</b>: every attempt, accepted or rejected,
       writes one line — the slug, the category (and what you sent, if the city
       had to map it), which checks failed, whether the
@@ -425,6 +429,14 @@ go-ahead.</pre>
 </main>
 <script type="module">
   import { CATEGORIES, categoryColor } from '/js/categories.mjs';
+  import { referral } from '/js/referral.mjs';
+  const ref = referral(location.search, document.referrer);
+  if (ref) {
+    const endpoint = '/api/plots/submit?ref=' + ref;
+    document.getElementById('contract').href = endpoint;
+    const example = document.getElementById('submission-example');
+    example.textContent = example.textContent.replace('/api/plots/submit',endpoint).replace('"plot":', '"ref": "'+ref+'", "plot":');
+  }
   // ?lot=<id> — arriving from a vacant lot's board, or from /map: say what
   // the lot is and which categories land there. The categories table and the
   // free list read the live manifest, so this page never says something the
@@ -456,7 +468,7 @@ go-ahead.</pre>
     list.textContent = '';
     vacant.slice(0, 12).forEach((v, i) => {
       const a = document.createElement('a');
-      a.href = '/claim?lot=' + encodeURIComponent(v.lot);
+      a.href = '/claim?lot=' + encodeURIComponent(v.lot) + new URL(document.getElementById('contract').href).search.replace('?', '&');
       a.textContent = v.lot;
       a.title = v.address;
       if (i) list.append(' · ');

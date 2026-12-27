@@ -1,23 +1,48 @@
+import { referral } from './referral.mjs';
+import { metric } from './launch-metrics.mjs';
 (() => {
   const pack = document.getElementById('launch');
   const slug = pack.dataset.slug;
   const status = pack.querySelector('[role=status]');
-  const track = kind => {
-    if (location.origin !== 'https://otra.city' || window.top !== window ||
-        navigator.webdriver || document.visibilityState !== 'visible') return;
-    navigator.sendBeacon?.('/api/footfall?' + new URLSearchParams({ slug, kind }));
+  const track = kind => metric(slug, kind);
+  const tags = new URLSearchParams(location.search);
+  const source = referral(location.search, document.referrer);
+  const channel = ['linkedin','facebook'].includes(source) ? source : null;
+  let visible = false;
+  const viewed = () => {
+    if (!visible || document.hidden) return;
+    track('packview');
+    observer.disconnect();
+    document.removeEventListener('visibilitychange', viewed);
   };
-
-  if (new URLSearchParams(location.search).get('launch') === slug) {
+  const observer = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    viewed();
+  });
+  observer.observe(pack.querySelector('h2'));
+  document.addEventListener('visibilitychange', viewed);
+  const website = document.querySelector('a[ping*="kind=followed"]');
+  website?.addEventListener('click', e => {
+    if (e.isTrusted) track('followed'); // fallback for browsers disabling link pings
+  });
+  if (tags.get('launch') === slug) {
+    const walk = document.querySelector('a.cta[href*="/walk"]');
+    if (walk) {
+      const params = new URLSearchParams({launch:slug});
+      if (source && !channel) params.set('ref',source);
+      if (channel) params.set('utm_source',channel);
+      walk.search = params.toString();
+    }
     const arrive = () => {
       if (document.visibilityState !== 'visible') return;
       document.removeEventListener('visibilitychange', arrive);
       track('referred');
+      if (channel) track(channel + 'visit');
     };
     document.addEventListener('visibilitychange', arrive);
     arrive();
-    document.querySelector('a[ping*="kind=followed"]')?.addEventListener('click', e => {
-      if (e.isTrusted) track('launchfollow');
+    website?.addEventListener('click', e => {
+      if (e.isTrusted) { track('launchfollow'); if (channel) track(channel + 'follow'); }
     });
   }
   pack.querySelector('[download]')?.addEventListener('click', e => {
@@ -31,6 +56,7 @@
       try {
         await navigator.clipboard.writeText(field.value);
       } catch {
+        track('copyfailed');
         field.focus();
         field.select();
         status.textContent = 'Text selected. Use your device’s Copy command.';

@@ -1,3 +1,5 @@
+import { discoveryCSS, mountDiscovery } from './discovery.mjs';
+import { carryReferral } from './referral.mjs';
 // The front door, and the pause map: the city from above, at night, the way a
 // game shows its map. Dark water, the island the streets stand on, roads as
 // warm ribbons of light, every claimed lot a lit block in its category's
@@ -148,7 +150,7 @@ export function mountOverview({ world, manifest, nextMeetup = null, focus = null
 
   // --- DOM -------------------------------------------------------------------
   const style = document.createElement('style');
-  style.textContent = CSS;
+  style.textContent = CSS + discoveryCSS;
   document.head.appendChild(style);
   const root = document.createElement('div');
   root.id = 'overview';
@@ -167,6 +169,7 @@ export function mountOverview({ world, manifest, nextMeetup = null, focus = null
     <div class="ov-legend"></div>
     <div class="ov-hint">drag to pan · scroll or pinch to zoom<br>${resume ? 'Esc or Resume walking to go back' : 'click a building for its card'}</div>
     <div class="ov-card"><button class="ov-x" aria-label="close">×</button><div class="ov-img"></div><div class="ov-body"></div></div>`;
+  carryReferral(root);
   document.body.appendChild(root);
   let stopInvite;
   if (!resume && nextMeetup) nextMeetup.then(event => {
@@ -474,7 +477,18 @@ export function mountOverview({ world, manifest, nextMeetup = null, focus = null
   }
 
   // --- the card --------------------------------------------------------------
+  const collapseDiscovery = mountDiscovery(root,
+    manifest.lots.filter(p => p.url && p.slug && !isCity(p) && !p.notice && p.name !== 'Listing withdrawn' && plat.lots[p.lot]),
+    (p,mode) => {
+      const lot=plat.lots[p.lot];
+      view.s=Math.max(6,view.s);
+      view.cx=lot.x; view.cz=lot.z+(W<=640 ? H*.19/view.s : 0);
+      cache.valid=false;
+      openCard(lot);
+      if (!navigator.webdriver) window.gtag?.('event','discovery_pick',{shop_slug:p.slug,method:mode});
+    });
   function openCard(lot) {
+    collapseDiscovery();
     selected = lot.id;
     const p = held.get(lot.id);
     const rd = roadsMeta.get(lot.road);
@@ -495,11 +509,12 @@ export function mountOverview({ world, manifest, nextMeetup = null, focus = null
       body.innerHTML = `<b>${esc(p.name)}</b><div class="ov-tag">${esc(p.tagline || '')}</div>
         <div class="ov-meta">${cat ? `<span class="ov-chip"><i style="background:${categoryColor(cat.id)}"></i>${esc(cat.label)}</span> · ` : isCity(p) ? `<span class="ov-chip">the city's own</span> · ` : ''}${esc(lot.address)}</div>
         ${p.notice ? `<div class="ov-quit">NOTICE TO QUIT · site silent since ${esc(String(p.notice.since).slice(0, 10))} · eviction ${esc(p.notice.evict_on)} unless it comes back</div>` : ''}
-        ${p.description ? `<div class="ov-desc">${esc(p.description)}</div>` : ''}
+        ${p.description && p.description !== p.tagline ? `<div class="ov-desc">${esc(p.description)}</div>` : ''}
         ${p.latest?.title ? `<div class="ov-meta">latest · ${esc(p.latest.title)} · ${esc(String(p.latest.date || '').slice(0, 10))}</div>` : ''}
         <div class="ov-row">${go()}
-          ${href && !isCity(p) ? `<a class="ov-link" href="${esc(href)}" target="_blank" rel="noopener" data-follow="${esc(p.slug)}">${esc(host)} ↗</a>` : ''}
+          ${href && !isCity(p) ? `<a class="ov-link" href="${esc(href)}" target="_blank" rel="noopener" data-follow="${esc(p.slug)}">Visit website ↗ · ${esc(host)}</a>` : ''}
           <a class="ov-link" href="/lot/${esc(lot.id)}">listing page</a></div>`;
+      carryReferral(body);
     } else {
       img.innerHTML = '';
       const cs = (rd?.categories || []).map((c) => categoryOf(c)).filter(Boolean);
@@ -507,6 +522,7 @@ export function mountOverview({ world, manifest, nextMeetup = null, focus = null
         <div class="ov-meta">${cs.length ? `the road for ${cs.map((c) => `<span class="ov-chip"><i style="background:${categoryColor(c.id)}"></i>${esc(c.label)}</span>`).join(' ')}` : 'placed by the city'}</div>
         <div class="ov-desc">A listing in ${cs.length ? 'one of those categories' : 'any category'} lands here. One HTTP call, no account.</div>
         <div class="ov-row">${go()}<a class="ov-link" href="/claim?lot=${esc(lot.id)}">list your project</a></div>`;
+      carryReferral(body);
     }
     card.classList.add('on');
     draw();

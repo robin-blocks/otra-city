@@ -15,16 +15,18 @@ export function launchReport(merged, summary, start) {
     return { owner, slug, at };
   }).filter(p => p.at >= start && p.at < end && p.owner && !internal.has(p.owner))
     .sort((a,b) => a.at - b.at).slice(0, 20);
+  const stages = ['packview','copyfailed','videostart','videoready','videodownload','videofailed','facebookvisit','facebookfollow','linkedinvisit','linkedinfollow'];
   const counts = { cohort: cohort.length, mature: 0, download: 0, copy: 0, used: 0,
     referred: 0, usedAndReferred: 0, launchfollow: 0, followedDays2to7: 0 };
+  for (const k of stages) counts[k] = 0;
   for (const { slug, at } of cohort) {
     if (at + 7 * DAY > end) continue;
     counts.mature++;
     const days = Array.from({length:7}, (_,i) => summary.days[dayOf(at + i*DAY)]?.[slug]);
-    for (const kind of ['download','copy','referred','launchfollow']) {
+    for (const kind of ['download','copy','referred','launchfollow',...stages]) {
       if (days.some(d => d?.[kind])) counts[kind]++;
     }
-    if (days.some(d => d?.download || d?.copy)) {
+    if (days.some(d => d?.download || d?.copy || d?.videodownload)) {
       counts.used++;
       if (days.some(d => d?.referred)) counts.usedAndReferred++;
     }

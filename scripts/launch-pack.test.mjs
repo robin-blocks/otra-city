@@ -23,7 +23,7 @@ test('only deployed, active third-party shops get a launch pack', () => {
 test('the pack offers a LinkedIn post with the same link, tagging the shop only when it has a company page', () => {
   const plain = launchPack(lot).linkedin_post;
   assert.ok(plain.text.startsWith('Test now has a shop at 1 Test Lane in @otra.city'));
-  assert.ok(plain.text.endsWith('https://otra.city/lot/lane-1?launch=tester'));
+  assert.ok(plain.text.endsWith('https://otra.city/lot/lane-1?launch=tester&utm_source=linkedin&utm_medium=social&utm_campaign=shop_opening'));
   assert.deepEqual(plain.tags.map(t => t.page), ['https://www.linkedin.com/company/otra-city/']);
   assert.match(plain.note, /^Optional/);
 
@@ -66,6 +66,8 @@ test('distinct shops, full follow-up, separate actions and ordinary visits', () 
     ['["otra.city","city"]',start]]);
   assert.deepEqual(launchReport(merged,{days,rolled_through:'2026-12-29'},start),{
     through:'2026-12-29', cohort:2, mature:1, download:1, copy:1, used:1, referred:1,
+    packview:0, copyfailed:0, videostart:0, videoready:0, videodownload:0, videofailed:0,
+    facebookvisit:0, facebookfollow:0, linkedinvisit:0, linkedinfollow:0,
     usedAndReferred:1, launchfollow:1, followedDays2to7:1 });
   assert.throws(()=>launchReport(merged,{days,rolled_through:'2027-02-01'},start));
 });
@@ -89,4 +91,60 @@ test('status waits for the manifest and uses the final deployed lot', async t =>
   assert.equal(published.launch_pack.pack_url,published.lot_url+'#launch');
   lots = [{ ...lot, name:'Listing withdrawn' }];
   assert.equal((await read()).launch_pack,null);
+});
+
+test('Facebook identities are canonical, optional and never inferred as approval', async () => {
+  const { normaliseFacebook, isFacebook, facebookOnPage } = await import('../lib/facebook.mjs');
+  const page = 'https://www.facebook.com/Shop.Tools/';
+  assert.equal(normaliseFacebook('m.facebook.com/Shop.Tools?ref=feed'), page);
+  assert.equal(normaliseFacebook('facebook.com/profile.php?id=123456&ref=feed'), 'https://www.facebook.com/profile.php?id=123456');
+  assert.equal(facebookOnPage('<a href="'+page+'">Shop</a>'),page);
+  assert.equal(facebookOnPage('<a href="'+page+'"></a><a href="https://facebook.com/Other"></a>'),null);
+  for (const bad of ['https://www.facebook.com/sharer.php?u=x','https://facebook.com/groups/123',
+    'https://facebook.com.evil.com/test','https://www.facebook.com/l.php/','javascript:alert(1)',123]) {
+    assert.ok(!isFacebook(normaliseFacebook(bad)));
+    assert.doesNotMatch(render({...lot,facebook:bad}),/<b>Facebook<\/b>/);
+  }
+  const shop = {...lot,facebook:page};
+  assert.match(render(shop),/<b>Facebook<\/b>/);
+  assert.ok(render(shop).includes('"sameAs":["'+page+'"]'));
+  const pack = launchPack(shop);
+  assert.equal(pack.facebook_post.page,page);
+  assert.match(pack.facebook_post.text,/launch=tester&utm_source=facebook/);
+  assert.match(pack.video_url,/opening.html\?plot=tester$/);
+});
+
+test('owner handoff distinguishes a preview from an attributable share', async () => {
+  const { ownerHandoff } = await import('../lib/owner.mjs');
+  const owner = ownerHandoff(lot, launchPack(lot), {week:{passed:31,opened:7,followed:2}});
+  assert.match(owner.last_7_days,/2 website clicks/);
+  assert.doesNotMatch(owner.message,/launch=/);
+  assert.match(owner.caption,/launch=tester/);
+  assert.equal(ownerHandoff(null,null,null),null);
+});
+
+test('diagnostic events count once without inflating visits', () => {
+  const raw = ['packview','copyfailed','videostart','videoready','videodownload','facebookvisit','facebookfollow'].map(kind =>
+    'visits/raw/2026-12-23/tester/'+kind+'~123456789abcdef0');
+  const d = countRaw(raw)['2026-12-23'].tester;
+  assert.equal(d.visits,0);
+  assert.equal(d.facebookfollow,1);
+  assert.equal(d.packview,1);
+  assert.equal(d.videodownload,1);
+});
+
+test('weekly owner card separates adjacent UTC weeks and counts today once',async()=>{
+  const {visitsFor,forgetCache}=await import('../lib/footfall.mjs');
+  const {ownerHandoff}=await import('../lib/owner.mjs');
+  forgetCache();
+  const store={
+    read:async()=>JSON.stringify({rolled_through:'2026-12-26',days:{
+      '2026-12-13':{tester:{followed:4}}, '2026-12-14':{tester:{followed:3}},
+      '2026-12-20':{tester:{followed:2}}, '2026-12-21':{tester:{followed:1}}}}),
+    list:async prefix=>[prefix+'followed~123456789abcdef0']
+  };
+  const v=await visitsFor(store,'tester',{now:Date.parse('2026-12-27T12:00Z')});
+  const report=ownerHandoff(lot,launchPack(lot),v).weekly_report;
+  assert.deepEqual([report.last_7_days.followed,report.prior_7_days.followed,report.last_30_days.followed],[2,5,11]);
+  forgetCache();
 });

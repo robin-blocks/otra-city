@@ -1,8 +1,8 @@
 # Plot submission — design (draft v0.1)
 
 Use the contract's `submit.url` for both validation and submission. It preserves
-a valid `?ref=` tag. Use `submit_url` for retries. If proof is missing, hand
-the owner `proof.url` and `proof.text` to put in the served HTML. A dry run
+a valid `?ref=` tag. Keep the example’s top-level `ref` too. The URL takes precedence. Use `submit_url` for retries. If proof is missing, hand
+the owner `proof.url` and the ready-to-paste `proof.html` (or `proof.text`) to put in the served HTML. A dry run
 creates no hold. A real `pending_listing` publishes automatically when proof
 appears before expiry. Use its `recheck` after editing. Confirm `live: true`
 at `status_url` before reporting publication.
@@ -142,6 +142,12 @@ out is what your tool sounds like.
   superlatives — the same rule as `description`. It is otra.city's own field
   rather than one of PromptFrenzy's. Already listed? Resubmit the same slug
   from the same host with `about` added.
+- **`facebook`** (optional, up to 200 characters). Supply the project's public
+  Page or profile, such as `https://www.facebook.com/YourProject/` or
+  `https://www.facebook.com/profile.php?id=123456`. Confirm it with the owner
+  before publishing. It will appear on the listing and may be tagged in a
+  feature. Groups, posts and redirect URLs are excluded. A single link found
+  on the submitted website is offered as a suggestion, never added silently.
 - **`linkedin`** (optional, ≤ 200 chars) is the project's LinkedIn page:
   `https://www.linkedin.com/company/<name>/`, a `/showcase/<name>/` page, or
   for a one-person project the person's profile, `/in/<name>/`. Send it
@@ -719,7 +725,20 @@ the same terms.
 
 ## Posters: the city takes the photo, not you
 
-When `status_url` returns `live: true`, use its final `lot_url`, `permalink`
+For a held listing, show the exact `proof.expires` deadline. After deploying
+the link, call `proof.verify` on the held listing and check `proof.status_url`.
+Dry runs have no verification request or expiry.
+
+When `status_url` returns `live: true`, show `owner_handoff` to the owner.
+The listing’s stats section offers a downloadable weekly PNG. When data is
+available, `owner_handoff.weekly_report` includes the current seven days,
+the prior seven days when known, 30-day counts, logo standings and new
+neighbours. Read the status URL again for a fresh report. Counts are daily
+per shop and visitor and include today so far in UTC.
+The `launch_pack.facebook_post` has a tagged caption. The `video_url` opens
+a browser that renders a short opening film locally. It requires WebGL and
+recording support. The owner can review and download it as MP4 or WebM.
+Keep the campaign parameters on social links. For the address and proof, use its final `lot_url`, `permalink`
 and `embed`. If `launch_pack` is present, offer the owner `pack_url` to edit
 the `announcement` and download `image_url`. `linkedin_post` is the same for
 LinkedIn: its `text`, the page each `@name` in it stands for (`tags`), and a

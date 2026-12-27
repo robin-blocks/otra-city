@@ -26,7 +26,7 @@ export function publications() {
 
 function channel(rows) {
   const tag = rows.find(r => r.ref)?.ref;
-  if (tag) return ['tracert.site', 'promptfrenzy.com'].includes(tag) ? 'tag ' + tag : 'other tag';
+  if (tag) return ['tracert.site', 'promptfrenzy.com', 'facebook', 'linkedin', 'facebook.com', 'linkedin.com'].includes(tag) ? 'tag ' + tag : 'other tag';
   const source = rows.find(r => r.outcome === 'accepted')?.discovery_source
     || rows.find(r => r.discovery_source)?.discovery_source;
   if (!source) return 'unknown';
@@ -86,7 +86,10 @@ export function report(rows, merged, lots, since, until, now) {
     const hold = user.find(r => r.outcome === 'pending');
     if (hold) {
       totals.held++;
-      if (at == null && now < Date.parse(hold.at) + 14*DAY && !all.some(r => r.outcome === 'accepted')) totals.openHolds++;
+      // Before expiry was logged, approximate the rollout by the merge time.
+      const limit = hold.at >= '2026-12-21T20:05:28.000Z' ? 30 : 14;
+      const expires = Date.parse(hold.hold_expires) || Date.parse(hold.at) + limit*DAY;
+      if (at == null && now < expires && !all.some(r => r.outcome === 'accepted')) totals.openHolds++;
     }
     const published = at >= start && at <= now;
     for (const count of [totals,bucket]) {
