@@ -7139,6 +7139,87 @@
       "notice": null
     },
     {
+      "slug": "order-split",
+      "name": "Order Split",
+      "url": "https://order-split.prodbysilky.chatgpt.site",
+      "description": "Compare two supplier quotes for a four-item order, including full cases, minimum spend and delivery fees.",
+      "about": "A second delivery can cost more than a discount saves. Try the fictional café order, then change the first supplier’s freight from €18 to €24. The best plan switches from two deliveries to one.\n\nReplace the four products, quantities and pack prices with your own figures. The calculator shows which supplier to use for each item, extra stock and a price-match draft. Use it free in a browser without uploading a file. A custom calculator and Codex skill for repeat orders are available separately on Fiverr.",
+      "category": "productivity",
+      "builder": "Codex",
+      "pricing": "freemium",
+      "tags": [
+        "procurement",
+        "calculator",
+        "retail",
+        "suppliers"
+      ],
+      "tagline": "Compare two supplier quotes for a four-item order, including full cases",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 3.141,
+          "depth": 0.35
+        }
+      ],
+      "color": "#dcf69d",
+      "logo_block": {
+        "theme": "#123d32"
+      },
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "gable",
+        "pictures": "images",
+        "logo": "monogram",
+        "primary": "#123d32",
+        "accent": "listing",
+        "design": {
+          "massing": "gable",
+          "mirror": false,
+          "windows": "pair",
+          "scheme": "custom",
+          "neon": "outline",
+          "sign": "lightbox",
+          "secondary": "warm",
+          "interior": "lounge",
+          "setback": 0,
+          "height": 3.4,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "icon",
+          "spin": false
+        }
+      },
+      "lot": "boulevard-end-west-end-2-south-1",
+      "address": "1 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 1,
+      "x": -222.5,
+      "z": -16,
+      "yaw": -1.5707963267948966,
+      "glb": "/plots/order-split/plot.glb",
+      "base": "/plots/order-split/",
+      "poster": "/posters/order-split-871c8c45001f.webp",
+      "card": "/posters/order-split-871c8c45001f.jpg",
+      "notice": null
+    },
+    {
       "name": "Outreach Index",
       "url": "https://outreach-index.com",
       "description": "Outreach Index uses AI to analyze public reviews, posts and search data so B2B sales teams can compare outreach tools, prices and account risks.",
@@ -12979,16 +13060,6 @@
       "z": 34.5,
       "yaw": 0,
       "claim": "https://otra.city/claim?lot=ne-east-12"
-    },
-    {
-      "lot": "boulevard-end-west-end-2-south-1",
-      "address": "1 Data Science Drive",
-      "road": "boulevard-end-west-end-2-south",
-      "n": 1,
-      "x": -222.5,
-      "z": -16,
-      "yaw": -1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-1"
     },
     {
       "lot": "ne-east-11",
