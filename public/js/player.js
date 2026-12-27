@@ -807,7 +807,10 @@ export class PlayerController {
       const hit = this.ray.intersectObjects(this.all, false)[0];
       const gy = hit ? hit.point.y : 0;
       const step = hit?.object.userData?.step ? BLOCK_STEP : 0.45;
-      if (gy - this.pos.y < step) this.pos.y += (gy - this.pos.y) * (1 - Math.exp(-25 * dt));
+      // Plant feet immediately on a higher surface. The camera already
+      // eases the change in height independently. Ease down off ledges.
+      if (gy > this.pos.y && gy - this.pos.y < step) this.pos.y = gy;
+      else if (gy < this.pos.y) this.pos.y += (gy - this.pos.y) * (1 - Math.exp(-25 * dt));
     }
 
     // face movement direction (shortest arc)
@@ -838,7 +841,7 @@ export class PlayerController {
     }
     this.camDrawn = false;
 
-    const speed = Math.hypot(this.vel.x, this.vel.z);
+    const speed = dt > 0 ? Math.hypot(this.pos.x - x0, this.pos.z - z0) / dt : 0;
     this.avatar.update(dt, speed, time);
     return speed;
   }

@@ -180,7 +180,8 @@ Your own shop's place is `news.challenge` at
   its own slug, its own permalink on the page at its url, the same call.
 
 - Check status_url until live:true. If GET /api/plots/<slug> includes
-  launch_pack, show owner_handoff with its stats, pack_url, announcement,
+  launch_pack, attach owner_handoff.video.mp4 with video.caption if ready.
+  Otherwise send video.reel for preview and sharing. Include stats, pack_url, announcement,
   share_url, facebook_post, video_url (browser video maker), linkedin_post
   and image_url (when available). Keep /s/<slug> as proof. Never post automatically.
 

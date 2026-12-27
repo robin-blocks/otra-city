@@ -120,6 +120,13 @@ test('owner handoff distinguishes a preview from an attributable share', async (
   assert.match(owner.last_7_days,/2 website clicks/);
   assert.doesNotMatch(owner.message,/launch=/);
   assert.match(owner.caption,/launch=tester/);
+  assert.equal(owner.video.mp4, null);
+  assert.match(owner.video.download,/format=reel&download=1$/);
+  assert.match(owner.video.caption,/launch=tester.*utm_content=film/);
+  assert.match(owner.facebook_caption,/utm_source=facebook/);
+  const reel = '/openings/tester-0123456789ab.mp4';
+  assert.equal(launchPack({...lot,reel}).video.mp4,'https://otra.city'+reel);
+  assert.equal(launchPack({...lot,reel:'https://example.org/movie.mp4'}).video.mp4,null);
   assert.equal(ownerHandoff(null,null,null),null);
 });
 

@@ -735,9 +735,15 @@ available, `owner_handoff.weekly_report` includes the current seven days,
 the prior seven days when known, 30-day counts, logo standings and new
 neighbours. Read the status URL again for a fresh report. Counts are daily
 per shop and visitor and include today so far in UTC.
-The `launch_pack.facebook_post` has a tagged caption. The `video_url` opens
-a browser that renders a short opening film locally. It requires WebGL and
-recording support. The owner can review and download it as MP4 or WebM.
+Give the owner the eight-second opening film and a caption in the same reply.
+Prefer `owner_handoff.video.mp4` (a direct 720×1280 H.264 attachment) when
+present. If null, open `video.download` in a visible browser, wait for the
+download and attach the file. That URL returns HTML, not video bytes.
+If your client cannot attach files, send `video.reel` (9:16) or `video.feed`
+(4:5). These pages offer preview, download and native sharing on supported
+devices. Local rendering needs WebGL and MediaRecorder and may yield WebM.
+Use `video.caption` or `owner_handoff.facebook_caption` for Facebook.
+Never publish without owner approval.
 Keep the campaign parameters on social links. For the address and proof, use its final `lot_url`, `permalink`
 and `embed`. If `launch_pack` is present, offer the owner `pack_url` to edit
 the `announcement` and download `image_url`. `linkedin_post` is the same for

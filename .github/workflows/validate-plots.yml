@@ -134,6 +134,22 @@ jobs:
       # whatever posters the step above left behind)
       - run: node scripts/validate-all.mjs
 
+      # One vertical file for the submitting agent. Keep a browser fallback
+      # when the runner lacks an encoder, GPU time or a usable storefront.
+      - name: prepare a shareable opening film
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'plot/') && github.event.pull_request.head.repo.full_name == github.repository
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          slug=${BRANCH#plot/}
+          slug=${slug%-*}
+          [[ "$slug" =~ ^[a-z0-9-]+$ ]] || exit 1
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
+          node scripts/shop-opening.mjs "$slug" --reel
+          node scripts/publish-reel.mjs "$slug"
+
       # Commit on the PR branch, not after the merge: a merge performed with
       # GITHUB_TOKEN does not trigger workflows (GitHub's loop guard), so a
       # post-merge job would never run and submitted plots would never be
@@ -150,6 +166,7 @@ jobs:
             git config user.name otra-city-bot
             git config user.email bot@otra.city
             git add public/plots/ public/posters/ public/sitemap.xml
+            git add public/openings/
             # A push made with GITHUB_TOKEN never gets a follow-up run (GitHub
             # creates one and fails it with zero jobs), so the merge below
             # happens in THIS run; [skip ci] just suppresses that phantom run.

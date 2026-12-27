@@ -352,7 +352,7 @@ function launchSection(p) {
 ${pack.image_url ? `<img class="poster" loading="lazy" src="${esc(p.poster)}" alt="${esc(p.name)} at night">
 <a class="cta" download="${esc(p.slug)}.webp" href="${esc(p.poster)}">Download your shop image</a>` :
     '<p>The shop is live. No image is available yet. You can still share the link.</p>'}
-<a class="cta alt" href="${esc(pack.video_url)}">Make an opening video</a>
+<a class="cta alt" href="${esc(pack.video.reel)}">Share opening video</a>
 <p>Rendered on your device with animated pedestrians. Keep the tab visible while recording.</p>
 <label for="announcement">Edit your announcement</label>
 <textarea id="announcement" rows="4">${esc(pack.announcement)}</textarea>

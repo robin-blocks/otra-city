@@ -46,4 +46,33 @@ try {
   assert.deepEqual(result.slice(0,2),[720,900]);
   assert.match(result[2],/^fixux-opening\.(mp4|webm)$/);
   assert.ok(result[3]>50000);
+  await chrome.goto(origin+'/opening.html?plot=fixux&format=reel');
+  const reel=await chrome.evaluate(`(async()=>{
+    const v=document.querySelector('video');
+    for(let i=0;i<500 && !v.videoWidth;i++) await new Promise(r=>setTimeout(r,200));
+    return [v.videoWidth,v.videoHeight,document.querySelector('#save').download,
+      document.querySelector('#caption').value.includes('launch=fixux')];
+  })()`,{timeoutMs:110000});
+  console.log(reel);
+  assert.deepEqual(reel,[720,1280,'fixux-reel.mp4',true]);
+  await chrome.goto(origin+'/?embed=1&headless=1&opening=1&plot=fixux');
+  const ground=await chrome.evaluate(`(async()=>{
+    for(let i=0;i<450&&!window.__city?.ready;i++)await new Promise(r=>setTimeout(r,200));
+    const city=__city,p=city.lots.find(p=>p.slug==='fixux');
+    city.pause();
+    const x=p.x+6.5*Math.sin(p.yaw),z=p.z+6.5*Math.cos(p.yaw);
+    city.teleport({x,z});city.step(1,1/60,false);
+    const actor=city.createExtra();
+    let low=Infinity,high=0;
+    for(let i=0;i<120;i++){
+      actor.update(1/60,1.35,i/60);
+      const sole=Math.min(...actor.group.children.slice(1).map(leg=>
+        leg.position.y-.42*leg.scale.y*Math.cos(leg.rotation.x)-.1*Math.abs(Math.sin(leg.rotation.x))));
+      low=Math.min(low,sole);high=Math.max(high,sole);
+    }
+    return [city.streetHeight(x,z),city.stats().pos[1],low,high];
+  })()`,{timeoutMs:110000});
+  console.log('Pavement, player and supporting foot extrema',ground);
+  assert.ok(Math.abs(ground[0]-.3)<.001 && ground[1]===.3);
+  assert.ok(ground[2]>-1e-6 && ground[3]<1e-6);
 } finally {await chrome?.close();server.close()}

@@ -62,20 +62,43 @@ export function createAvatar(accent = null) {
   antenna.add(stem, tip);
   antenna.position.y = 1.23;
 
-  body.add(legL, legR, torso, chest, armL, armR, head, visor, antenna);
+  const neck = new THREE.Group();
+  neck.position.y = 0.93;
+  for (const mesh of [head, visor, antenna]) {
+    mesh.position.y -= neck.position.y;
+    neck.add(mesh);
+  }
+  group.add(legL, legR);
+  body.add(torso, chest, armL, armR, neck);
 
+  // One stride per 0.84 m at walking pace. The supporting foot travels
+  // backwards at ground speed while the free foot swings forward.
   let phase = 0;
-  function update(dt, speed, time) {
-    const amp = Math.min(speed / 3.2, 1.4);
-    phase += dt * speed * 3.4;
-    const s = Math.sin(phase);
-    legL.rotation.x = s * 0.62 * amp;
-    legR.rotation.x = -s * 0.62 * amp;
-    armL.rotation.x = -s * 0.42 * amp;
-    armR.rotation.x = s * 0.42 * amp;
-    body.position.y = Math.abs(Math.cos(phase)) * 0.045 * amp;
-    body.rotation.x = 0.07 * amp;
-    antenna.rotation.z = Math.sin(time * 2.2) * 0.07 + s * 0.1 * amp;
+  function plant(leg, t, amp, hip) {
+    const swing = t >= 0.5;
+    const u = (t % 0.5) * 2;
+    const z = 0.21 * amp * (swing ? -Math.cos(Math.PI * u) : 1 - 2*u);
+    const clearance = swing ? 0.085 * amp * Math.sin(Math.PI*u) ** 2 : 0;
+    const angle = Math.atan2(-z, hip - clearance);
+    leg.position.y = hip;
+    leg.rotation.x = angle;
+    // Include the depth of the rotated box so its lower corner stays clear.
+    leg.scale.y = (hip - clearance - 0.1 * Math.abs(Math.sin(angle))) / (0.42 * Math.cos(angle));
+  }
+  function update(dt, speed, time, glance = 0) {
+    const amp = Math.min(1, speed / 0.85);
+    phase = (phase + dt * Math.min(speed, 2.35) / 0.84) % 1;
+    const beat = Math.cos(phase * Math.PI * 2) * amp;
+    const rise = 0.023 * (amp - Math.abs(beat));
+    plant(legL, phase, amp, 0.42 + rise);
+    plant(legR, (phase + 0.5) % 1, amp, 0.42 + rise);
+    armL.rotation.x = beat * 0.36;
+    armR.rotation.x = -armL.rotation.x;
+    body.position.y = rise;
+    body.rotation.x = 0.035 * amp;
+    body.rotation.z = 0.019 * Math.sin(phase * 2 * Math.PI) * amp;
+    neck.rotation.y = glance;
+    antenna.rotation.z = Math.sin(time * 2.2) * 0.07 + beat * 0.08;
   }
 
   return {

@@ -1,3 +1,4 @@
+import { reelPath } from '../lib/reel-path.mjs';
 // Merge the plat (city/lots.json), the land registry (plots/lots.json) and
 // every accepted plot.json into the street manifest the client fetches
 // (plots/index.json), ASSIGNING A LOT to any plot that does not have one.
@@ -127,7 +128,7 @@ const lots = slugs.map((slug) => {
   const poster = findPoster(slug, posters);
   // the poster as a 1200x630 JPEG, for link previews; null until it is made
   const card = poster && posters.includes(cardName(poster)) ? cardName(poster) : null;
-  return {
+  const entry = {
     ...readPlot(slug),
     ...placed(assigned[slug]),          // the registry's word, whatever plot.json says
     glb: `/plots/${slug}/plot.glb`,
@@ -136,6 +137,10 @@ const lots = slugs.map((slug) => {
     card: card ? posterUrl(card) : null,
     notice: noticeOf(slug),
   };
+  delete entry.reel;
+  const path = reelPath(entry);
+  if (!entry.notice && existsSync(join(base,path))) entry.reel = path;
+  return entry;
 });
 const vacant = rankFree(plat, holder.keys(), centre)
   .map((l) => ({ ...placed(l.id), claim: `https://otra.city/claim?lot=${l.id}` }));

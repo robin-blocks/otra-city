@@ -1379,6 +1379,14 @@ window.__city = {
   pause() { renderer.setAnimationLoop(null); },
   resume() { renderer.setAnimationLoop(frame); },
   createExtra: filming ? createAvatar : null,
+  // Sample walkable road surfaces below the top of a normal step.
+  streetHeight: filming ? (() => {
+    const ray = new THREE.Raycaster(new THREE.Vector3(), new THREE.Vector3(0,-1,0), 0, 0.6);
+    return (x,z) => {
+      ray.ray.origin.set(x, 0.45, z);
+      return ray.intersectObjects(roads.colliders, false)[0]?.point.y ?? 0;
+    };
+  })() : null,
   hasShop: slug => loadedShops.has(slug),
   get ready() { return cityReady; },
   get lots() { return street.manifest.lots; },

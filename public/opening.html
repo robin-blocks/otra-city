@@ -11,16 +11,21 @@ a{color:#58ece6}h1{font-size:clamp(30px,5vw,56px);line-height:1.05;letter-spacin
 p{color:#cbc6e2}small{color:#5cf4e5;letter-spacing:.2em;font-weight:bold}
 figure{margin:0;aspect-ratio:4/5;background:radial-gradient(ellipse at bottom,#302957,#100f25);border-radius:20px;overflow:hidden}
 canvas,video{width:100%;vertical-align:middle}iframe{position:fixed;left:-800px;top:0;width:720px;height:900px;border:0;pointer-events:none}
+button,textarea{font:inherit;color:inherit;background:#1e193b;border:1px solid #746b98;padding:10px 15px;border-radius:18px}
+button{cursor:pointer;font-weight:600}textarea{width:100%;resize:vertical;font-size:15px}
+nav{display:flex;gap:20px}nav [aria-current]{color:white;text-decoration:none;font-weight:700}
 #save{background:#5cf4e5;color:#070815;padding:14px 24px;border-radius:32px;text-decoration:none;font-weight:bold}
 #save:not([hidden]){display:inline-block}#status{min-height:3em}
-@media(max-width:650px){main{grid-template-columns:1fr;gap:20px;padding:20px}figure{width:min(100%,44vh);margin:auto}h1{margin:10px 0}}
+@media(max-width:650px){main{grid-template-columns:1fr;gap:20px;padding:20px}figure{width:min(100%,50vh);margin:auto}h1{margin:10px 0}}
 </style>
 <main>
 <figure><canvas width="720" height="900"></canvas><video hidden controls playsinline muted></video></figure>
 <section><small>OTRA.CITY / OPENING FILM</small><h1>Your shop opening</h1>
+<nav><a id="reel">Reels / Stories · 9:16</a><a id="feed">Feed · 4:5</a></nav>
 <p id="status" role="status">Loading the street. Keep this tab visible while the film renders.</p>
-<a hidden id="save">Download film</a>
-<p>8 seconds · Portrait 4:5 · Silent<br>Rendered on your device with animated pedestrians. Nothing posts automatically.</p>
+<button hidden id="share">Share video</button> <a hidden id="save">Download film</a>
+<p><label for="caption">Edit your caption</label><textarea id="caption" rows="4"></textarea><button id="copy">Copy caption</button></p>
+<p>8 seconds · Silent · Animated pedestrians<br>Nothing posts automatically.</p>
 <a id="back" href="/directory">Back to the directory</a></section>
 </main>
 <script type="module" src="/js/record-opening.mjs"></script></html>
