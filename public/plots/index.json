@@ -12887,6 +12887,119 @@
       "notice": null
     },
     {
+      "slug": "xmas-backgrounds",
+      "name": "Xmas Backgrounds",
+      "url": "https://xmasbackgrounds.com/",
+      "description": "Free winter video-call backgrounds and a browser logo editor.",
+      "about": "Download seasonal backgrounds for Zoom, Teams or Meet, or add a logo locally with the free browser editor.\n\nMade by Harry.",
+      "builder": "Codex",
+      "pricing": "free",
+      "tagline": "Free winter video-call backgrounds and a browser logo editor.",
+      "type": "shop",
+      "category": "other",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.jpg"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.jpg"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 3.425,
+          "depth": 0.35
+        }
+      ],
+      "color": "#3845fa",
+      "logo_block": {
+        "icon": {
+          "palette": [
+            "#0e171a",
+            "#333121",
+            "#484629",
+            "#1c4432",
+            "#6d6131",
+            "#967a37",
+            "#cf9e40",
+            "#b48f3d"
+          ],
+          "rows": [
+            "...000000000000000000...",
+            "..12222222222222222241..",
+            ".1400000000000000000021.",
+            "020000000005700000000040",
+            "020000000006610000000021",
+            "020000000025520000000011",
+            "020000000073350000000011",
+            "020000000523325000000011",
+            "020000002433334400000011",
+            "020000017223322710000011",
+            "020000014553355410000011",
+            "020000000533335000000011",
+            "020000004433332500000011",
+            "020000025333333420000011",
+            "020000053333333371000011",
+            "020000255743326552000011",
+            "020000004433334500000011",
+            "020000054333333450000011",
+            "020000542222222245000011",
+            "020001444446654444100021",
+            "040000000005500000000040",
+            ".1200000000000000000021.",
+            "..14211111111111111241..",
+            "...011111111111111110..."
+          ]
+        },
+        "from": "apple-touch-icon",
+        "url": "https://img.xmasbackgrounds.com/s_1e2i0j305g4l0l/icon-180.390057d712.png"
+      },
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "pavilion",
+        "pictures": "og:image",
+        "logo": "monogram",
+        "accent": "city",
+        "design": {
+          "massing": "pavilion",
+          "mirror": true,
+          "windows": "picture",
+          "scheme": "ink",
+          "neon": "eave",
+          "sign": "plate",
+          "secondary": "warm",
+          "interior": "shop",
+          "setback": 0,
+          "height": 3.6,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "totem",
+          "roof": "none",
+          "spin": true
+        }
+      },
+      "lot": "boulevard-end-west-end-2-south-2",
+      "address": "2 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 2,
+      "x": -245.5,
+      "z": -16,
+      "yaw": 1.5707963267948966,
+      "glb": "/plots/xmas-backgrounds/plot.glb",
+      "base": "/plots/xmas-backgrounds/",
+      "poster": "/posters/xmas-backgrounds-3803487fd946.webp",
+      "card": "/posters/xmas-backgrounds-3803487fd946.jpg",
+      "notice": null
+    },
+    {
       "slug": "xmg-pea-grader",
       "name": "XMG Green Pea Grader",
       "url": "https://a8e1655f.ht-ml.app/",
@@ -13461,16 +13574,6 @@
       "z": 57.5,
       "yaw": 3.141592653589793,
       "claim": "https://otra.city/claim?lot=ne-east-13"
-    },
-    {
-      "lot": "boulevard-end-west-end-2-south-2",
-      "address": "2 Data Science Drive",
-      "road": "boulevard-end-west-end-2-south",
-      "n": 2,
-      "x": -245.5,
-      "z": -16,
-      "yaw": 1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-2"
     },
     {
       "lot": "boulevard-end-west-end-2-south-4",
