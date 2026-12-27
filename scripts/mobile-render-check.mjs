@@ -18,7 +18,7 @@ try {
       { width, height, deviceScaleFactor: 3, mobile: true });
     await resize(390, 844);
     await page.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
-    await page.goto(origin + '/?map=&ws=ws://127.0.0.1:1');
+    await page.goto(origin + '/?map=&diagnostics=1&ws=ws://127.0.0.1:1');
     await page.evaluate(`(async () => {
       const end = Date.now() + 45000;
       while (!window.__city?.ready) {
@@ -38,7 +38,7 @@ try {
         resolve({ canvas: [canvas.width, canvas.height], quality: perf.quality,
           targets: [composer.renderTarget1, composer.renderTarget2].map(t => [t.width, t.height]),
           bloom: composer.passes.find(p => p.renderTargetBright).enabled,
-          music: window.__media.state.music?.loaded, textures: renderer.info.memory.textures,
+          pictures: window.__media.state.pictures, music: window.__media.state.music?.loaded, textures: renderer.info.memory.textures,
           pixels, decoded: window.__media.state.audio.filter(a => a.loaded).length, errors });
       }))`);
       console.log(stats);
@@ -48,6 +48,7 @@ try {
       assert.equal(stats.bloom, false);
       assert.equal(stats.decoded, 0);
       assert.equal(stats.music, false);
+      assert.equal(stats.pictures, 0);
       assert.equal(stats.quality, 'low');
       assert.equal(stats.textures, 0);
       assert.ok(stats.pixels > 0 && stats.pixels < 15e6);
@@ -99,10 +100,29 @@ try {
       const high = city.composer.renderTarget1.width;
       city.setQuality('low');
       const low = city.composer.renderTarget1.width;
-      return { draws, released, high, low, errors: city.errors };
+      const gallery = city.lots.find(p => p.media?.pictures?.length && p.media?.screens?.length && !p.notice);
+      const videoMaps = () => {
+        const maps = [];
+        city.scene.traverse(o => { if (o.material?.map?.isVideoTexture) maps.push(o.material.map); });
+        return maps;
+      };
+      const media = window.__media;
+      media.update(gallery);
+      const original = videoMaps();
+      const nearby = media.state.pictures;
+      media.update({ x: 10000, z: 10000 });
+      const empty = !media.state.pictures && original.every(t => !t.image.hasAttribute('src'));
+      media.update(gallery);
+      const restored = original.length > 0 && original.every(t =>
+        videoMaps().some(next => next !== t && next.image === t.image && next.image.hasAttribute('src')));
+      document.querySelector('#city-view').dispatchEvent(new Event('webglcontextlost'));
+      const report = JSON.parse(localStorage.getItem('otra.city.diagnostics.v1')).at(-1);
+      const logged = report.events.some(e => e.event === 'webglcontextlost');
+      return { draws, released, high, low, nearby, empty, restored, logged, errors: city.errors };
     })()`);
     console.log(walk);
     assert.ok(walk.draws > 0 && walk.released);
+    assert.ok(walk.nearby > 0 && walk.empty && walk.restored && walk.logged);
     assert.equal(walk.high, 1688);
     assert.equal(walk.low, 844);
     assert.deepEqual(walk.errors, []);

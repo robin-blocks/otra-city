@@ -330,6 +330,7 @@
   }
 }
 </script>
+<script defer src="/js/city-diagnostics.js"></script>
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -1373,6 +1374,21 @@ const lotFor = (target) => {
 // and the animation loop are two clocks, and anything measuring draw calls
 // has to stop one of them first.
 window.__city = {
+  diagnosticSample() {
+    const state = media.state;
+    let shop = null, nearest = 100;
+    if (!mapOpen) for (const lot of street.manifest.lots) {
+      const d = (lot.x - player.pos.x) ** 2 + (lot.z - player.pos.z) ** 2;
+      if (d < nearest) { nearest = d; shop = lot.slug; }
+    }
+    return {
+      phase: !cityReady ? 'loading' : mapOpen ? 'map' : 'walking',
+      shop, door: shop ? this.door(shop) : null, quality: perf.quality,
+      ...renderer.info.memory, pictures: state.pictures,
+      videos: state.screens.filter(s => s.ready >= 2).length,
+      audio: state.audio.filter(a => a.loaded).length,
+    };
+  },
   scene, camera, renderer, composer, controls, street, world, roads, venues,
   doors, interactables, lights, perf, errors, sky, ground: cityGround, groundPlane: ground,
   step: window.__step,

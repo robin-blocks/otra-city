@@ -39,7 +39,9 @@ export function createMediaSystem(camera, { deferMedia = false } = {}) {
   const listener = new THREE.AudioListener();
   camera.add(listener);
   const audios = [];   // { sound, worldPos, lotPos }
-  const screens = [];  // { video, tex, mesh, worldPos }
+  const pictures = new Map(); // one shared material per URL, even across plots
+  const loader = new THREE.TextureLoader();
+  const screens = [];  // { video, material, file, worldPos }
   let unlocked = false;
   let muted = false;
 
@@ -86,6 +88,18 @@ export function createMediaSystem(camera, { deferMedia = false } = {}) {
     if (!deferMedia) loadAudio(item);
   }
 
+  function loadScreen(screen) {
+    const { video, file, material } = screen;
+    video.src = file;
+    // VideoTexture.dispose cancels its frame callback. Recreate it on return.
+    const tex = new THREE.VideoTexture(video);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.flipY = false;
+    material.map = tex;
+    material.color.set(0xffffff);
+    material.needsUpdate = true;
+  }
+
   function attachScreens(container, gltfScene, list) {
     for (const cfg of list) {
       const mesh = findMeshByName(gltfScene, cfg.node);
@@ -94,17 +108,15 @@ export function createMediaSystem(camera, { deferMedia = false } = {}) {
         continue;
       }
       const video = document.createElement('video');
-      video.src = cfg.file;
       video.muted = true;          // hard rule: screens are silent
       video.loop = true;
       video.playsInline = true;
       video.preload = deferMedia ? 'none' : 'auto';
-      const tex = new THREE.VideoTexture(video);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.flipY = false; // glTF UV convention (media nodes carry full 0..1 UVs)
-      mesh.material = new THREE.MeshBasicMaterial({ map: tex });
+      mesh.material = new THREE.MeshBasicMaterial({ color: 0x141329 });
       container.updateMatrixWorld(true);
-      screens.push({ video, tex, mesh, worldPos: mesh.getWorldPosition(new THREE.Vector3()) });
+      const screen = { video, material: mesh.material, file: cfg.file, worldPos: mesh.getWorldPosition(new THREE.Vector3()) };
+      if (!deferMedia) loadScreen(screen);
+      screens.push(screen);
     }
   }
 
@@ -181,6 +193,23 @@ export function createMediaSystem(camera, { deferMedia = false } = {}) {
     feeds.push(state);
   }
 
+  function loadPicture(material, file) {
+    const tex = loader.load(file);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.flipY = false;
+    tex.anisotropy = 4;
+    material.map = tex;
+    material.color.set(0xffffff);
+    material.needsUpdate = true;
+  }
+
+  function releaseMap(material) {
+    material.map.dispose();
+    material.map = null;
+    material.color.set(0x141329);
+    material.needsUpdate = true;
+  }
+
   // Static pictures — the low-friction way to put real product imagery on a
   // wall: a named flat quad (pic_1..pic_6, full 0..1 UVs) gets the image as
   // an unlit texture, exactly like a screen but with no video pipeline.
@@ -191,11 +220,14 @@ export function createMediaSystem(camera, { deferMedia = false } = {}) {
         console.warn('picture node missing:', cfg.node);
         continue;
       }
-      const tex = new THREE.TextureLoader().load(cfg.file);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.flipY = false; // glTF UV convention
-      tex.anisotropy = 4;
-      mesh.material = new THREE.MeshBasicMaterial({ map: tex });
+      let group = pictures.get(cfg.file);
+      if (!group) {
+        group = { material: new THREE.MeshBasicMaterial({ color: 0x141329 }), positions: [] };
+        pictures.set(cfg.file, group);
+        if (!deferMedia) loadPicture(group.material, cfg.file);
+      }
+      if (deferMedia) group.positions.push(mesh.getWorldPosition(new THREE.Vector3()));
+      mesh.material = group.material;
     }
   }
 
@@ -325,9 +357,29 @@ export function createMediaSystem(camera, { deferMedia = false } = {}) {
       if (want && !it.sound.isPlaying) it.sound.play();
       if (!want && it.sound.isPlaying) it.sound.pause();
     });
+    if (deferMedia) {
+      for (const [file, group] of pictures) {
+        const m = group.material;
+        // Keep a margin so walking along the boundary doesn't reload images.
+        const range = m.map ? 27 : 20;
+        const near = group.positions.some(p =>
+          (p.x - playerPos.x) ** 2 + (p.z - playerPos.z) ** 2 < range ** 2);
+        if (near && !m.map) loadPicture(m, file);
+        if (!near && m.map) releaseMap(m);
+      }
+    }
     const sc = byDistance(screens, playerPos);
     sc.forEach(({ it, d }, rank) => {
       const want = d < SCREEN_RANGE && rank < SCREEN_PLAY_K;
+      if (deferMedia) {
+        if (want && !it.material.map) loadScreen(it);
+        if (d > SCREEN_RANGE + 6 && it.material.map) {
+          it.video.pause();
+          releaseMap(it.material);
+          it.video.removeAttribute('src');
+          it.video.load();
+        }
+      }
       if (want && it.video.paused) it.video.play().catch(() => {});
       if (!want && !it.video.paused) it.video.pause();
     });
@@ -350,6 +402,7 @@ export function createMediaSystem(camera, { deferMedia = false } = {}) {
     removeQuietZone(id) { quietZones.delete(id); },
     get state() {
       return {
+        pictures: [...pictures.values()].filter(g => g.material.map).length,
         unlocked,
         ctx: listener.context.state,
         audio: audios.map((a) => ({ loaded: !!a.sound.buffer, playing: a.sound.isPlaying })),

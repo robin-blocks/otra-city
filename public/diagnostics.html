@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>City diagnostics · Otra.city</title>
+<style>
+body{background:#141329;color:#fff;font:17px/1.45 system-ui;margin:2rem auto;padding:0 1rem;max-width:44rem}
+a{color:#83eee1}button{border:0;border-radius:.6rem;padding:.8rem;font:inherit;margin:0 .5rem .5rem 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+</style>
+<h1>City diagnostics</h1>
+<p>These reports stay in this browser. They include the nearest shop, screen size, media counts and browser events from up to three test visits. An abrupt end can also mean you closed the tab.</p>
+<p><a href="/?map&amp;diagnostics=1">Start a test walk</a> and return here in the same browser after testing. Close the test tab before clearing reports.</p>
+<button id="copy" disabled>Copy reports</button><button id="clear">Clear reports</button>
+<p id="status" role="status"></p>
+<pre id="report"></pre>
+<script>
+const key = 'otra.city.diagnostics.v1';
+const report = document.querySelector('#report');
+const statusLine = document.querySelector('#status');
+const copy = document.querySelector('#copy');
+function show() {
+  try {
+    const runs = JSON.parse(localStorage.getItem(key) || '[]');
+    report.textContent = runs.reverse().map(run =>
+      [run.start, ...[...run.events, ...run.samples].sort((a,b) => a.t-b.t).map(row => JSON.stringify(row))].join('\n')
+    ).join('\n\n');
+    copy.disabled = !runs.length;
+    statusLine.textContent = runs.length ? 'Most recent visit first' : 'No test visits saved.';
+  } catch { statusLine.textContent = 'Cannot read browser storage.'; }
+}
+addEventListener('pageshow', show);
+copy.onclick = async () => {
+  try { await navigator.clipboard.writeText(report.textContent); statusLine.textContent = 'Copied.'; }
+  catch { statusLine.textContent = 'Select and copy the report below.'; }
+};
+document.querySelector('#clear').onclick = () => {
+  try { localStorage.removeItem(key); show(); }
+  catch { statusLine.textContent = 'Cannot clear browser storage.'; }
+};
+</script>
+</html>
