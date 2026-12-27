@@ -417,9 +417,6 @@ export function createBuilding({ dir = '', now = () => Date.now(), log = console
     const { x, y, z } = msg;
     if (!me.hold) return { ok: false, why: 'your hands are empty: pick up a block first' };
     const held = me.hold;
-    if (s.thing.side && isLogo(held) && held !== logoOf(s.thing.slug)) {
-      return { ok: false, why: 'Use this plot’s logo or a pile block here. Take that logo to its own plot or a shared lot.' };
-    }
     if (isLogo(held) && s.kind === 'pile') {
       return { ok: false, why: `a logo block goes on a lot, or back to its shop (${shopName(shopOf(held))}), not on a pile` };
     }

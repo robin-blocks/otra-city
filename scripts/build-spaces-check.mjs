@@ -58,21 +58,29 @@ try {
     return game[method](user, {at,x,y,z}, [user]);
   }
   assert(act('take', shops.find(s => s.slug === a.slug), 0,0,0).ok);
-  assert(!act('put', b, 1,0,7).ok);
+  assert(!act('put', shops.find(s => s.slug === b.slug), 0,0,0).ok);
   assert.equal(user.hold, '@' + a.slug);
   for (const v of [[3,0,0],[0,0,8],[0,24,0],[0,0,-1]]) assert.match(act('put', a, ...v).why, /outside/);
-  assert(act('put', a, 1,0,7).ok);
+  assert(act('put', b, 1,0,7).ok);
+  assert.deepEqual(game.snapshot().sides.find(s => s.n === b.n).blocks, [[1,0,7,'@' + a.slug]]);
+  assert(act('take', shops.find(s => s.slug === b.slug), 0,0,0).ok);
+  assert(act('put', b, 2,0,7).ok);
   assert.deepEqual(game.highest(), []);
   assert.deepEqual(game.most(), []);
   assert.deepEqual(game.challenge().standings, []);
   assert(act('take', PILES.at(-1), 0,0,0).ok);
-  assert(act('put', a, 1,1,7).ok);
+  assert(act('put', b, 1,1,7).ok);
   game.flush(); game.stop();
   game = startServer();
-  assert.equal(game.snapshot().sides.find(s => s.n === a.n).blocks.length, 2);
+  const saved = game.snapshot().sides.find(s => s.n === b.n).blocks;
+  assert.equal(saved.length, 3);
+  assert.deepEqual(saved.filter(c => c[1] === 0).map(c => c[3]).sort(), ['@' + a.slug, '@' + b.slug].sort());
   now += RESTOCK_MS;
   assert(game.restock().some(c => c.at.shop === a.slug));
   user.id = 'b';
-  assert(act('take', a, 1,1,7).ok);
-  console.log('Passed placement, limits, logo restrictions, rankings, restart, restock and public editing');
+  assert(act('take', b, 1,1,7).ok);
+  assert(act('put', PILES.at(-1), 0,0,0).ok);
+  assert(act('take', b, 1,0,7).ok);
+  assert.equal(user.hold, '@' + a.slug);
+  console.log('Passed placement, limits, mixed logos, rankings, restart, restock and public editing');
 } finally { game.stop(); rmSync(dir, {recursive:true}); }

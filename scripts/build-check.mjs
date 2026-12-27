@@ -1111,7 +1111,13 @@ try {
   const pad = snap.sides.find(s => s.slug === 'promptfrenzy') || snap.sides[0];
   const pickup = snap.shops.find(s => s.slug === pad.slug);
   const yaw = pickup.yaw + Math.PI;
-  await place(pickup.x - Math.sin(yaw) * 1.55, pickup.z - Math.cos(yaw) * 1.55, yaw, 2.4);
+  const standByGrid = async (front) => {
+    await place(front.x - Math.sin(yaw) * 1.55, front.z - Math.cos(yaw) * 1.55, yaw, 2.4);
+    // With the render loop paused, step past the 10 Hz presence send interval.
+    await wait(150);
+    await call(() => window.__city.step(1, 1 / 60, false));
+  };
+  await standByGrid(pickup);
   const gotLogo = await clickAt(await onScreen(cellCentre('shop', pickup, 0, 0, 0)));
   check('pick up the logo in front of a side grid', gotLogo.holding === '@' + pad.slug, gotLogo.line);
   const cell = cellCentre('lot', pad.place, 1, 0, 7);
@@ -1120,6 +1126,19 @@ try {
   const gridState = await (await fetch(`http://127.0.0.1:${PORT}/lots`)).json();
   check('place the logo on the first row from the same position', !placedLogo.holding &&
     gridState.sides.find(s => s.n === pad.n).blocks.some(([x,y,z,c]) => x === 1 && y === 0 && z === 7 && c === '@' + pad.slug), placedLogo.line);
+
+  // Move the same logo to a different address and check the server's world.
+  const lifted = await clickAt(await onScreen(cellCentre('lot', pad.place, 1, 0, 7)));
+  check('lift the placed logo', lifted.holding === '@' + pad.slug, lifted.line);
+  const other = snap.sides.find(s => s.n !== pad.n && s.place.yaw === pad.place.yaw);
+  const front = snap.shops.find(s => s.slug === other.slug);
+  await standByGrid(front);
+  const target = cellCentre('lot', other.place, 0, 0, 7);
+  target[1] -= 0.25;
+  const movedLogo = await clickAt(await onScreen(target));
+  const afterMove = await (await fetch(`http://127.0.0.1:${PORT}/lots`)).json();
+  check('place a logo on another plot’s grid', !movedLogo.holding &&
+    afterMove.sides.find(s => s.n === other.n).blocks.some(([x,y,z,c]) => x === 0 && y === 0 && z === 7 && c === '@' + pad.slug), movedLogo.line);
 
   // --- everything recorded: a replay rebuilds the city -----------------------------
   // The whole day's record, replayed, against the city as it stands: GET /lots

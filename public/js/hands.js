@@ -143,7 +143,7 @@ export function createHands({ scene, camera, player, presence, blocks, walk = nu
     else if (hovered) msg = hovered;
     else if (reaching?.text) ({ text: msg, no } = reaching);
     else if (inventory) msg = `${nameOf(c)} block`;
-    else if (c && isLogo(c)) msg = `carrying ${aName(c)} block: build on its mint grid or a shared lot within ${reach} m, or click its spot to put it back; shift-click to walk`;
+    else if (c && isLogo(c)) msg = `carrying ${aName(c)} block: build on any mint grid or a shared lot within ${reach} m, or click its spot to put it back; shift-click to walk`;
     else if (c) msg = `carrying a ${NAMES[c]} block: click a block's face or a lot's ground within ${reach} m to put it down, or shift-click to walk`;
     const next = `${inventory}|${c || ''}|${msg}|${no ? 1 : 0}`;
     if (line.dataset.k === next) return;
@@ -582,9 +582,6 @@ export function createHands({ scene, camera, player, presence, blocks, walk = nu
       const name = `${aName(t.c)} block`.replace('  ', ' ') + cell + (t.thing.kind === 'shop' ? ' outside its shop' : '');
       if (!t.near) return `${name}, out of reach: a click walks you closer`;
       return t.free ? `${name}: click to pick it up` : `${name}, with another on top of it`;
-    }
-    if (t.thing.kind === 'side' && isLogo(presence.holding) && slugOf(presence.holding) !== t.thing.slug) {
-      return 'Use this plot’s logo or a pile block here. Take your logo to its own plot or a shared lot.';
     }
     const block = `the ${nameOf(presence.holding)} block`.replace('  ', ' ');
     if (t.home) {

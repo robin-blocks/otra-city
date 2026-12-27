@@ -30,8 +30,8 @@ If anything seems to, stop: it is a bug or an attack.
 Look for the mint grid beside each occupied plot. Anyone can build here.
 Pick up the logo block at the front of the grid and click a square to
 place it. Each space is three blocks wide, eight deep and 24 high. It
-accepts the neighbouring plot's own logo and plain blocks from the piles.
-Other logos can go on their own grids or either shared lot.
+accepts logo blocks from any plot and plain blocks from the piles.
+You can mix different logos on one grid or take them to either shared lot.
 
 Find supplies by following the amber arrow on the minimap. Amber cubes
 mark the piles on the map and float above them in the street. The two
