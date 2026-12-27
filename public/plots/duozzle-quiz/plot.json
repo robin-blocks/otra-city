@@ -1,0 +1,102 @@
+{
+  "slug": "duozzle-quiz",
+  "name": "Duozzle Quiz",
+  "url": "https://duozzle.com/",
+  "description": "Play a picture quiz for two in your browser.",
+  "about": "Pick between illustrated cards and compare answers with a partner, on one device or a private invite. Free.\n\nMade by Harry.",
+  "builder": "Codex",
+  "pricing": "free",
+  "tagline": "Play a picture quiz for two in your browser.",
+  "type": "shop",
+  "category": "other",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 3.037,
+      "depth": 0.35
+    }
+  ],
+  "color": "#3848fa",
+  "logo_block": {
+    "icon": {
+      "palette": [
+        "#b5a1fe",
+        "#242039",
+        "#fdd44c",
+        "#d4b148",
+        "#8e7fc9",
+        "#3d364c",
+        "#ae9344",
+        "#7367a5",
+        "#5b5285",
+        "#a392e6",
+        "#4b436f",
+        "#877241"
+      ],
+      "rows": [
+        "......1.................",
+        "..1...1.................",
+        "..11..11.....1155111....",
+        "...11......1540000481...",
+        "...........590000000951.",
+        "11........1400000000091.",
+        "..1..11111a0097900000071",
+        "...156322570958a00440091",
+        "..1622222190000707a54001",
+        ".13222222100000000044001",
+        "1b222222310004a000000091",
+        "13222222619000a84a800071",
+        "1322652231700007840000a.",
+        "13223132231400000000041.",
+        "1622232226558400000041..",
+        "1b2223566532b51a87851...",
+        ".522223bb322261.111.....",
+        ".1622222222231..........",
+        "..532222222b1...........",
+        "..1563236b11............",
+        "....11111..............."
+      ]
+    },
+    "from": "apple-touch-icon",
+    "url": "https://img.duozzle.com/s_68602z4114341g/icon-180.a41132261c.png"
+  },
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "block",
+    "pictures": "og:image",
+    "logo": "monogram",
+    "accent": "city",
+    "design": {
+      "massing": "block",
+      "mirror": false,
+      "windows": "pair",
+      "scheme": "ink",
+      "neon": "frames",
+      "sign": "lightbox",
+      "secondary": "tint",
+      "interior": "lounge",
+      "setback": 0,
+      "height": 4.6,
+      "offset": false,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "icon",
+      "spin": false
+    }
+  }
+}
