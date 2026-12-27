@@ -4796,6 +4796,123 @@
       "notice": null
     },
     {
+      "slug": "headbop",
+      "name": "HeadBop",
+      "url": "https://headbopper.com/",
+      "description": "Animate photos into beat-synced vector loops.",
+      "about": "Build a beat-synced vector loop and export to video, GIF or SVG. Local editing is free; cloud AI uses credits.\n\nMade by Harry.",
+      "builder": "Codex",
+      "pricing": "freemium",
+      "tagline": "Animate photos into beat-synced vector loops.",
+      "type": "shop",
+      "category": "other",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 3.046,
+          "depth": 0.35
+        }
+      ],
+      "color": "#5b38fa",
+      "logo_block": {
+        "icon": {
+          "palette": [
+            "#12162a",
+            "#192874",
+            "#fefdfd",
+            "#161f4f",
+            "#2546f3",
+            "#f05c1c",
+            "#2039bb",
+            "#cd5021",
+            "#bbbcc2",
+            "#e1dfe1",
+            "#494d5b",
+            "#1c3098"
+          ],
+          "rows": [
+            "...000000000000000000...",
+            "..00000000000000000000..",
+            ".0000000000000000000000.",
+            "000000000331133000000000",
+            "000000031133331110000000",
+            "000000133b6446b331000000",
+            "000001314444444413100000",
+            "000013144613316441310000",
+            "00031344ba8998ab44333000",
+            "00010b46a222222864b01000",
+            "000107a622222222aa7a1300",
+            "003175582882288295573300",
+            "003375522a0920a225573300",
+            "003375522982289225573300",
+            "003175592882288225571300",
+            "0001757a29a33a9287571000",
+            "000130008229922800031000",
+            "000310000822228000013000",
+            "0000310003b44b3000130000",
+            "000001101444444b01100000",
+            "000000316444444413000000",
+            ".0000000b666666b0000000.",
+            "..00000000033000000000..",
+            "...000000000000000000..."
+          ]
+        },
+        "from": "apple-touch-icon",
+        "url": "https://img.headbopper.com/s_484p2n5m3k700j/icon-180.5996b1da8b.png"
+      },
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "gable",
+        "pictures": "og:image",
+        "logo": "monogram",
+        "accent": "city",
+        "design": {
+          "massing": "gable",
+          "mirror": false,
+          "windows": "band",
+          "scheme": "paint",
+          "neon": "eave",
+          "sign": "plate",
+          "secondary": "tint",
+          "interior": "shop",
+          "setback": 0,
+          "height": 3.4,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "icon",
+          "spin": false
+        }
+      },
+      "lot": "boulevard-end-west-end-2-south-2",
+      "address": "2 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 2,
+      "x": -245.5,
+      "z": -16,
+      "yaw": 1.5707963267948966,
+      "glb": "/plots/headbop/plot.glb",
+      "base": "/plots/headbop/",
+      "poster": "/posters/headbop-8e039c169a90.webp",
+      "card": "/posters/headbop-8e039c169a90.jpg",
+      "notice": null
+    },
+    {
       "slug": "hourweave",
       "name": "HourWeave",
       "url": "https://hourweave.mforman32.chatgpt.site/",
@@ -13461,16 +13578,6 @@
       "z": 57.5,
       "yaw": 3.141592653589793,
       "claim": "https://otra.city/claim?lot=ne-east-13"
-    },
-    {
-      "lot": "boulevard-end-west-end-2-south-2",
-      "address": "2 Data Science Drive",
-      "road": "boulevard-end-west-end-2-south",
-      "n": 2,
-      "x": -245.5,
-      "z": -16,
-      "yaw": 1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-2"
     },
     {
       "lot": "boulevard-end-west-end-2-south-4",
