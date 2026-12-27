@@ -8033,6 +8033,118 @@
       "notice": null
     },
     {
+      "slug": "pilates-vs-yoga",
+      "name": "Pilates vs Yoga",
+      "url": "https://pilatesvsyoga.com/",
+      "description": "Compare Pilates and yoga and choose a first class.",
+      "about": "Free education site compares class formats, equipment and costs and offers a short matching quiz.\n\nMade by Harry.",
+      "builder": "Codex",
+      "pricing": "free",
+      "tagline": "Compare Pilates and yoga and choose a first class.",
+      "type": "shop",
+      "category": "other",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.jpg"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.jpg"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.568,
+          "depth": 0.35
+        }
+      ],
+      "color": "#3893fa",
+      "logo_block": {
+        "icon": {
+          "palette": [
+            "#553649",
+            "#f8f4ee",
+            "#866f7b",
+            "#6c5161",
+            "#c3b6b8",
+            "#a5939a",
+            "#e2dad7"
+          ],
+          "rows": [
+            "...000000000000000000...",
+            ".0000000000000000000000.",
+            ".0000000000000000000000.",
+            "000000000000000000000000",
+            "000000000000000000000000",
+            "000000323000000322000000",
+            "000051111430034111150000",
+            "000415332663366233514000",
+            "005130330064460033031500",
+            "006405114021120411505600",
+            "001201521201133125102100",
+            "001201201201132102132100",
+            "001201201201132102132100",
+            "001201201201132102132100",
+            "001201201201132102132100",
+            "001201201201132102132100",
+            "001201201201132102132100",
+            "004204304204433403433400",
+            "000000000000000000000000",
+            "000000000000000000000000",
+            "000000000000000000000000",
+            ".0000000000000000000000.",
+            ".0000000000000000000000.",
+            "...000000000000000000..."
+          ]
+        },
+        "from": "apple-touch-icon",
+        "url": "https://img.pilatesvsyoga.com/s_592f5e1t2o0f09/icon-180.5d5ea6a836.png"
+      },
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "arcade",
+        "pictures": "og:image",
+        "logo": "monogram",
+        "accent": "city",
+        "design": {
+          "massing": "arcade",
+          "mirror": true,
+          "windows": "grid",
+          "scheme": "paper",
+          "neon": "eave",
+          "sign": "lightbox",
+          "secondary": "warm",
+          "interior": "lounge",
+          "setback": 1.5,
+          "height": 4.3,
+          "offset": false,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "garden",
+          "spin": false
+        }
+      },
+      "lot": "boulevard-end-west-end-2-south-2",
+      "address": "2 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 2,
+      "x": -245.5,
+      "z": -16,
+      "yaw": 1.5707963267948966,
+      "glb": "/plots/pilates-vs-yoga/plot.glb",
+      "base": "/plots/pilates-vs-yoga/",
+      "poster": "/posters/pilates-vs-yoga-ae00e9c5c09f.webp",
+      "card": "/posters/pilates-vs-yoga-ae00e9c5c09f.jpg",
+      "notice": null
+    },
+    {
       "slug": "pitchmargin",
       "name": "PitchMargin",
       "url": "https://pitchmargin.happycart64.chatgpt.site/",
@@ -13461,16 +13573,6 @@
       "z": 57.5,
       "yaw": 3.141592653589793,
       "claim": "https://otra.city/claim?lot=ne-east-13"
-    },
-    {
-      "lot": "boulevard-end-west-end-2-south-2",
-      "address": "2 Data Science Drive",
-      "road": "boulevard-end-west-end-2-south",
-      "n": 2,
-      "x": -245.5,
-      "z": -16,
-      "yaw": 1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-2"
     },
     {
       "lot": "boulevard-end-west-end-2-south-4",
