@@ -10,6 +10,16 @@
       "reason": "HTTP 404",
       "noticed": "2026-12-15T02:08:46.951Z",
       "evict_on": "2026-12-29"
+    },
+    "dronacharya": {
+      "state": "failing",
+      "name": "Dronacharya",
+      "url": "https://dronacharya.ai",
+      "lot": "boulevard-end-west-end-2-north-14",
+      "failing_since": "2026-12-27T13:36:39.849Z",
+      "reason": "moved away: ends up on abackjobs.com",
+      "noticed": null,
+      "evict_on": null
     }
   }
 }
