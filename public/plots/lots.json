@@ -6,7 +6,7 @@
     "agent-cost-guard": "north-2",
     "agent-hallway": "boulevard-end-south-6",
     "agentscan": "ne-north-13",
-    "ai-christmas-photo": "boulevard-end-west-end-2-south-2",
+    "ai-christmas-photo": "boulevard-end-west-end-2-south-4",
     "ai-community": "ne-north-11",
     "ai-eve-a-com-ev": "boulevard-end-west-end-2-north-16",
     "ai-fruit-video": "east-5",
@@ -35,7 +35,7 @@
     "dabba-day": "central-plaza-6",
     "dronacharya": "boulevard-end-west-end-2-north-14",
     "duidanjiang": "boulevard-end-west-3",
-    "duozzle-quiz": "boulevard-end-west-end-2-south-2",
+    "duozzle-quiz": "boulevard-end-west-end-2-south-6",
     "feed2json": "boulevard-end-west-end-2-north-13",
     "fernseed": "boulevard-6",
     "fintant-payout-worksheet": "boulevard-end-south-13",
@@ -45,10 +45,10 @@
     "freeai-go": "boulevard-end-south-14",
     "glow-garden": "boulevard-11",
     "guestsprig": "boulevard-end-west-end-2-north-6",
-    "gym-dues-compare": "boulevard-end-west-end-2-south-2",
+    "gym-dues-compare": "boulevard-end-west-end-2-south-8",
     "halberd": "boulevard-5",
     "happywan-ai": "ne-east-6",
-    "har-file-viewer": "boulevard-end-west-end-2-south-2",
+    "har-file-viewer": "boulevard-end-west-end-2-south-10",
     "harbour-desk": "north-3",
     "headbop": "boulevard-end-west-end-2-south-2",
     "hourweave": "boulevard-end-west-13",
@@ -90,7 +90,7 @@
     "pennantkit": "boulevard-end-west-22",
     "photogenerai": "east-4",
     "photoseries": "boulevard-end-west-end-2-south-3",
-    "pilates-vs-yoga": "boulevard-end-west-end-2-south-2",
+    "pilates-vs-yoga": "sw-west-7",
     "pitchmargin": "central-plaza-2",
     "plain-words-forged": "boulevard-end-west-12",
     "pocket-chapters": "sw-west-12",
@@ -103,7 +103,7 @@
     "refpitch": "boulevard-end-west-end-2-north-17",
     "responsive-crop-check": "south-2",
     "rollfold": "boulevard-end-west-end-2-south-9",
-    "rolo8": "boulevard-end-west-end-2-south-2",
+    "rolo8": "sw-west-11",
     "roorkee-pass-planner-27": "boulevard-end-west-end-2-south-7",
     "samesame": "south-1",
     "shared-lot-1": "boulevard-16",
@@ -141,7 +141,7 @@
     "vps-quote-check": "central-plaza-8",
     "xiaodou-field-guide": "boulevard-end-south-17",
     "xiaoshengyi-toolbox": "south-4",
-    "xmas-backgrounds": "boulevard-end-west-end-2-south-2",
+    "xmas-backgrounds": "sw-west-5",
     "xmg-pea-grader": "boulevard-end-west-end-2-north-9",
     "yubisaki-print-break": "boulevard-end-west-end-2-north-18",
     "zhahetao-16688": "boulevard-end-west-end-2-north-7"
@@ -527,6 +527,11 @@
       "z": -16,
       "yaw": -1.5707963267948966
     },
+    "boulevard-end-west-end-2-south-10": {
+      "x": -245.5,
+      "z": -64,
+      "yaw": 1.5707963267948966
+    },
     "boulevard-end-west-end-2-south-2": {
       "x": -245.5,
       "z": -16,
@@ -537,15 +542,30 @@
       "z": -28,
       "yaw": -1.5707963267948966
     },
+    "boulevard-end-west-end-2-south-4": {
+      "x": -245.5,
+      "z": -28,
+      "yaw": 1.5707963267948966
+    },
     "boulevard-end-west-end-2-south-5": {
       "x": -222.5,
       "z": -40,
       "yaw": -1.5707963267948966
     },
+    "boulevard-end-west-end-2-south-6": {
+      "x": -245.5,
+      "z": -40,
+      "yaw": 1.5707963267948966
+    },
     "boulevard-end-west-end-2-south-7": {
       "x": -222.5,
       "z": -52,
       "yaw": -1.5707963267948966
+    },
+    "boulevard-end-west-end-2-south-8": {
+      "x": -245.5,
+      "z": -52,
+      "yaw": 1.5707963267948966
     },
     "boulevard-end-west-end-2-south-9": {
       "x": -222.5,
@@ -787,6 +807,11 @@
       "z": -34.5,
       "yaw": 3.141592653589793
     },
+    "sw-west-11": {
+      "x": -16,
+      "z": -57.5,
+      "yaw": 0
+    },
     "sw-west-12": {
       "x": -16,
       "z": -34.5,
@@ -797,10 +822,20 @@
       "z": -34.5,
       "yaw": 3.141592653589793
     },
+    "sw-west-5": {
+      "x": 20,
+      "z": -57.5,
+      "yaw": 0
+    },
     "sw-west-6": {
       "x": 20,
       "z": -34.5,
       "yaw": 3.141592653589793
+    },
+    "sw-west-7": {
+      "x": 8,
+      "z": -57.5,
+      "yaw": 0
     },
     "sw-west-8": {
       "x": 8,
