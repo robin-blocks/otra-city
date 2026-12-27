@@ -4945,6 +4945,127 @@
       "notice": null
     },
     {
+      "slug": "har-file-viewer",
+      "name": "HAR File Viewer",
+      "url": "https://harfileviewer.com/",
+      "description": "Inspect and redact HAR files locally in your browser.",
+      "about": "Open a HAR archive, inspect requests and timing, and export a separate redacted copy entirely in your browser.\n\nMade by Harry.",
+      "builder": "Codex",
+      "pricing": "free",
+      "tagline": "Inspect and redact HAR files locally in your browser.",
+      "type": "shop",
+      "category": "other",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.587,
+          "depth": 0.35
+        },
+        {
+          "type": "blinker",
+          "node": "beacon",
+          "on": 1.1,
+          "off": 0.9
+        }
+      ],
+      "color": "#383dfa",
+      "logo_block": {
+        "icon": {
+          "palette": [
+            "#234fc6",
+            "#f2f5fe",
+            "#6180d7",
+            "#d3ddf6",
+            "#94aae6",
+            "#b7c7f2",
+            "#dc8342",
+            "#e5d6d5",
+            "#e09a67",
+            "#3d64cd"
+          ],
+          "rows": [
+            "...000000000000000000...",
+            ".0000000000000000000000.",
+            ".0000000000000000000000.",
+            "000009222222222000000000",
+            "000002111111111400000000",
+            "000002111111111540000000",
+            "000002111111111554000000",
+            "000002111111111555400000",
+            "000002111111111111300000",
+            "000002111111111111300000",
+            "000002115444441111300000",
+            "000002112000091111300000",
+            "000002111111111111300000",
+            "000002115444444411300000",
+            "000002112000000031300000",
+            "000002111111117771300000",
+            "000002115444116661300000",
+            "000002112000176661300000",
+            "000002111111118881300000",
+            "000002333333333333500000",
+            "000000000000000000000000",
+            ".0000000000000000000000.",
+            ".0000000000000000000000.",
+            "...000000000000000000..."
+          ]
+        },
+        "from": "apple-touch-icon",
+        "url": "https://img.harfileviewer.com/s_592s35175v1x61/icon-180.b7d4966cb7.png"
+      },
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "block",
+        "pictures": "og:image",
+        "logo": "monogram",
+        "accent": "city",
+        "design": {
+          "massing": "block",
+          "mirror": false,
+          "windows": "slits",
+          "scheme": "paint",
+          "neon": "corner",
+          "sign": "marquee",
+          "secondary": "warm",
+          "interior": "gallery",
+          "setback": 0,
+          "height": 4.3,
+          "offset": true,
+          "canopy": true,
+          "signAt": "roof",
+          "pic": "case",
+          "roof": "mast",
+          "spin": true
+        }
+      },
+      "lot": "boulevard-end-west-end-2-south-2",
+      "address": "2 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 2,
+      "x": -245.5,
+      "z": -16,
+      "yaw": 1.5707963267948966,
+      "glb": "/plots/har-file-viewer/plot.glb",
+      "base": "/plots/har-file-viewer/",
+      "poster": "/posters/har-file-viewer-716e91490a94.webp",
+      "card": "/posters/har-file-viewer-716e91490a94.jpg",
+      "notice": null
+    },
+    {
       "slug": "harbour-desk",
       "name": "Harbour Desk",
       "url": "https://dylan-harbour-desk.impactlayer.workers.dev/distribution/otra.html",
