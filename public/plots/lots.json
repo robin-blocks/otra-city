@@ -46,6 +46,7 @@
     "halberd": "boulevard-5",
     "happywan-ai": "ne-east-6",
     "harbour-desk": "north-3",
+    "headbop": "boulevard-end-west-end-2-south-2",
     "hourweave": "boulevard-end-west-13",
     "indievoice": "ne-north-9",
     "january-pet-calendar": "ne-north-6",
@@ -519,6 +520,11 @@
       "z": -16,
       "yaw": -1.5707963267948966
     },
+    "boulevard-end-west-end-2-south-2": {
+      "x": -245.5,
+      "z": -16,
+      "yaw": 1.5707963267948966
+    },
     "boulevard-end-west-end-2-south-3": {
       "x": -222.5,
       "z": -28,
@@ -866,6 +872,7 @@
     "halberd": "2026-09-01T10:56:00.000Z",
     "happywan-ai": "2026-12-17T03:30:30.000Z",
     "harbour-desk": "2026-11-30T03:45:26.000Z",
+    "headbop": "2026-12-27T15:35:05.807Z",
     "hourweave": "2026-12-20T17:08:32.000Z",
     "indievoice": "2026-12-10T18:28:33.000Z",
     "january-pet-calendar": "2026-12-15T13:23:07.000Z",
