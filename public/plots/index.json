@@ -10057,6 +10057,86 @@
       "notice": null
     },
     {
+      "slug": "snow-letter",
+      "name": "Snow Letter",
+      "url": "https://lovza.ru/snow/?demo=1&theme=aurora&src=otra",
+      "description": "Send a New Year card your friend can uncover by brushing snow off their screen.",
+      "builder": "Codex",
+      "about": "Pick a winter scene and write a wish for the new year. Share a link in any chat. The person opening it wipes away frost with a finger or mouse to read the message and can keep the card as a picture. The cabin scene is free with no sign-up. Aurora and Bullfinches together cost 5 Telegram Stars, paid once. Available in English and Russian. Shared links work for 90 days.",
+      "category": "other",
+      "pricing": "freemium",
+      "tags": [
+        "new-year",
+        "postcards",
+        "winter"
+      ],
+      "tagline": "Send a New Year card your friend can uncover by brushing snow off their screen.",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.jpg"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.jpg"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 3.409,
+          "depth": 0.35
+        }
+      ],
+      "color": "#bd3829",
+      "logo_block": {
+        "theme": "#f5f2e9"
+      },
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "gable",
+        "pictures": "images",
+        "logo": "monogram",
+        "primary": "#123b40",
+        "accent": "listing",
+        "design": {
+          "massing": "gable",
+          "mirror": true,
+          "windows": "picture",
+          "scheme": "custom",
+          "neon": "base",
+          "sign": "lightbox",
+          "secondary": "complement",
+          "interior": "lab",
+          "setback": 0.75,
+          "height": 3.4,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "none",
+          "spin": true
+        }
+      },
+      "lot": "boulevard-end-west-end-2-south-5",
+      "address": "5 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 5,
+      "x": -222.5,
+      "z": -40,
+      "yaw": -1.5707963267948966,
+      "glb": "/plots/snow-letter/plot.glb",
+      "base": "/plots/snow-letter/",
+      "poster": "/posters/snow-letter-19c4e9f08679.webp",
+      "card": "/posters/snow-letter-19c4e9f08679.jpg",
+      "notice": null
+    },
+    {
       "slug": "soar-agent",
       "name": "Soar Agent",
       "url": "https://soarag.com/whitepaper",
@@ -13156,16 +13236,6 @@
       "z": 57.5,
       "yaw": 3.141592653589793,
       "claim": "https://otra.city/claim?lot=ne-east-11"
-    },
-    {
-      "lot": "boulevard-end-west-end-2-south-5",
-      "address": "5 Data Science Drive",
-      "road": "boulevard-end-west-end-2-south",
-      "n": 5,
-      "x": -222.5,
-      "z": -40,
-      "yaw": -1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-5"
     },
     {
       "lot": "boulevard-end-west-end-2-south-7",

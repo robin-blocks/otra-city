@@ -106,6 +106,7 @@
     "simplebasket": "boulevard-end-west-20",
     "six-lines-up": "boulevard-end-west-6",
     "sleepzly": "boulevard-end-west-5",
+    "snow-letter": "boulevard-end-west-end-2-south-5",
     "soar-agent": "north-1",
     "songluna-ai": "east-3",
     "square-promo-card-maker": "west-4",
@@ -521,6 +522,11 @@
       "z": -28,
       "yaw": -1.5707963267948966
     },
+    "boulevard-end-west-end-2-south-5": {
+      "x": -222.5,
+      "z": -40,
+      "yaw": -1.5707963267948966
+    },
     "central-plaza-1": {
       "x": -85,
       "z": 29,
@@ -908,6 +914,7 @@
     "simplebasket": "2026-12-22T15:46:54.019Z",
     "six-lines-up": "2026-12-17T03:48:13.000Z",
     "sleepzly": "2026-12-16T20:10:46.000Z",
+    "snow-letter": "2026-12-27T08:34:42.502Z",
     "soar-agent": "2026-11-28T08:27:14.000Z",
     "songluna-ai": "2026-11-15T19:38:11.000Z",
     "square-promo-card-maker": "2026-12-08T16:18:41.000Z",
