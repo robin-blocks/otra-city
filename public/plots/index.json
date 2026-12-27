@@ -9706,6 +9706,123 @@
       "notice": null
     },
     {
+      "slug": "rolo8",
+      "name": "Rolo8",
+      "url": "https://rolo8.com/",
+      "description": "Shake a virtual ball or pick from a list.",
+      "about": "Browser decision toy with classic, yes/no, and custom-list choices. Free without an account.\n\nMade by Harry.",
+      "builder": "Codex",
+      "pricing": "free",
+      "tagline": "Shake a virtual ball or pick from a list.",
+      "type": "shop",
+      "category": "other",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 3.061,
+          "depth": 0.35
+        }
+      ],
+      "color": "#386bfa",
+      "logo_block": {
+        "icon": {
+          "palette": [
+            "#1f4b2f",
+            "#0e1214",
+            "#727337",
+            "#435b31",
+            "#f5f2e9",
+            "#3f4245",
+            "#21282a",
+            "#7a7c7c",
+            "#b7b6b0",
+            "#938239",
+            "#62666a",
+            "#d5d4ce"
+          ],
+          "rows": [
+            "...003333333333333300...",
+            "..02922222222222222990..",
+            ".0930000000000000000390.",
+            "023000000006600000000390",
+            "090000006661111100000090",
+            "320000066556111116000023",
+            "32000665aaa5611111600023",
+            "3200065a7777751111100023",
+            "3200665a7b48848611110023",
+            "3200116584766a4811110023",
+            "320611654457854451116023",
+            "3206111744766a4471111023",
+            "32061117446aa64471111023",
+            "320611154b1b41b451116023",
+            "320011118455554811110023",
+            "3200111168477b8611110023",
+            "320061111157751111160023",
+            "320001111111111111100023",
+            "020000111111111111000023",
+            "090000061111111160000090",
+            "623000000661116000000096",
+            ".0930000000000000000090.",
+            "..09922222222222222990..",
+            "...603333333333333306..."
+          ]
+        },
+        "from": "apple-touch-icon",
+        "url": "https://img.rolo8.com/s_5q603k084g6d2z/icon-180.3fb10923f7.png"
+      },
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "step",
+        "pictures": "og:image",
+        "logo": "monogram",
+        "accent": "city",
+        "design": {
+          "massing": "step",
+          "mirror": false,
+          "windows": "pair",
+          "scheme": "brick",
+          "neon": "columns",
+          "sign": "marquee",
+          "secondary": "analog",
+          "interior": "lounge",
+          "setback": 0,
+          "height": 3.6,
+          "offset": false,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "tower",
+          "roof": "none",
+          "spin": false
+        }
+      },
+      "lot": "boulevard-end-west-end-2-south-2",
+      "address": "2 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 2,
+      "x": -245.5,
+      "z": -16,
+      "yaw": 1.5707963267948966,
+      "glb": "/plots/rolo8/plot.glb",
+      "base": "/plots/rolo8/",
+      "poster": "/posters/rolo8-fec988c75750.webp",
+      "card": "/posters/rolo8-fec988c75750.jpg",
+      "notice": null
+    },
+    {
       "slug": "roorkee-pass-planner-27",
       "name": "Roorkee Pass Planner",
       "url": "https://ravi-summit27.frozenbard9.chatgpt.site/invite",
