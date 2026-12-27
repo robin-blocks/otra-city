@@ -1,0 +1,62 @@
+{
+  "slug": "photoseries",
+  "name": "PhotoSeries",
+  "url": "https://fotoseriya-catalog.endearingbough256.chatgpt.site/en/catalog?via=otracity",
+  "description": "Turn up to 12 product photos into a portable HTML catalog with names and prices, then download the page and its images together as a ZIP.",
+  "about": "For small shops, makers and photographers who want to send a product selection without setting up a storefront. Pick JPEG, PNG or WebP photos, add a title and edit the item names. Prices are optional.\n\nBuild the catalog, unzip it and open index.html to check the result. Keep the JPG files beside the page when sharing it. Photos are processed in the browser. The catalog works offline and does not include checkout.",
+  "category": "productivity",
+  "builder": "OpenAI Codex",
+  "pricing": "free",
+  "tags": [
+    "product-photography",
+    "catalog",
+    "small-business",
+    "offline",
+    "html"
+  ],
+  "changelog": false,
+  "tagline": "Turn up to 12 product photos into a portable HTML catalog with names and…",
+  "type": "shop",
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 2.685,
+      "depth": 0.35
+    },
+    {
+      "type": "blinker",
+      "node": "beacon",
+      "on": 1.1,
+      "off": 0.9
+    }
+  ],
+  "color": "#dbfa82",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "upper",
+    "pictures": "none",
+    "logo": "monogram",
+    "primary": "#103d33",
+    "accent": "listing",
+    "design": {
+      "massing": "upper",
+      "mirror": true,
+      "windows": "grid",
+      "scheme": "custom",
+      "neon": "frames",
+      "sign": "marquee",
+      "secondary": "complement",
+      "interior": "shop",
+      "setback": 0,
+      "height": 3.5,
+      "offset": false,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "mast",
+      "spin": false
+    }
+  }
+}
