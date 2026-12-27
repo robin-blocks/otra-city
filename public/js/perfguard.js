@@ -153,7 +153,7 @@ export function attachPerfGuard({ renderer, composer, bloom, lights, params, not
   const log = [];
   const guard = createGuard({ targetFps });
   let current = null;
-  let bloomOff = false;
+  let bloomOff = hardware.mobile && !headless && !pinned;
   let userOverride = false;
   let sampling = false;
   let lastT = 0;
@@ -164,7 +164,7 @@ export function attachPerfGuard({ renderer, composer, bloom, lights, params, not
     const changed = [];
     if (Math.abs(renderer.getPixelRatio() - pr) > 1e-3) {
       renderer.setPixelRatio(pr);
-      composer.setSize(window.innerWidth, window.innerHeight);
+      composer.setPixelRatio(pr);
       changed.push(`pixelRatio ${pr}`);
     }
     if (lights.budget !== p.lights) { lights.setBudget(p.lights); changed.push(`lights ${p.lights}`); }

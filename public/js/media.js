@@ -35,7 +35,7 @@ function findMeshByName(root, name) {
   return mesh;
 }
 
-export function createMediaSystem(camera) {
+export function createMediaSystem(camera, { deferMedia = false } = {}) {
   const listener = new THREE.AudioListener();
   camera.add(listener);
   const audios = [];   // { sound, worldPos, lotPos }
@@ -51,6 +51,17 @@ export function createMediaSystem(camera) {
   addEventListener('pointerdown', unlock, { once: false });
   addEventListener('keydown', unlock, { once: false });
 
+  function loadAudio(item) {
+    item.loading = true;
+    new THREE.AudioLoader().load(item.file, (buffer) => {
+      item.loading = false;
+      if (item.inRange) item.sound.setBuffer(buffer);
+    }, undefined, () => {
+      item.loading = false;
+      item.failed = true;
+    });
+  }
+
   function attachAudio(container, cfg) {
     const anchor = new THREE.Object3D();
     anchor.position.fromArray(cfg.position || [0, 2, 0]);
@@ -63,15 +74,16 @@ export function createMediaSystem(camera) {
     sound.setLoop(true);
     sound.setVolume(0.85);
     anchor.add(sound);
-    new THREE.AudioLoader().load(cfg.file, (buf) => sound.setBuffer(buf));
     container.updateMatrixWorld(true);
-    audios.push({
-      sound,
+    const item = {
+      sound, file: cfg.file, inRange: !deferMedia,
       worldPos: anchor.getWorldPosition(new THREE.Vector3()),
       // the container IS the lot centre — what the duck test needs, and not
       // the same point as the speaker, which the plot may hang anywhere
       lotPos: container.getWorldPosition(new THREE.Vector3()),
-    });
+    };
+    audios.push(item);
+    if (!deferMedia) loadAudio(item);
   }
 
   function attachScreens(container, gltfScene, list) {
@@ -86,7 +98,7 @@ export function createMediaSystem(camera) {
       video.muted = true;          // hard rule: screens are silent
       video.loop = true;
       video.playsInline = true;
-      video.preload = 'auto';
+      video.preload = deferMedia ? 'none' : 'auto';
       const tex = new THREE.VideoTexture(video);
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.flipY = false; // glTF UV convention (media nodes carry full 0..1 UVs)
@@ -208,6 +220,7 @@ export function createMediaSystem(camera) {
   // belongs to the street rather than to any lot. It is also the one source
   // that knows when to shut up — see updateCitySoundtrack().
   let music = null;
+  let pendingMusic = null;
   let musicVolume = 0;
   let gain = 0;        // where the loop is between silent (0) and full (1)
   let phase = 'play';  // 'play' | 'quiet'
@@ -227,7 +240,13 @@ export function createMediaSystem(camera) {
     music.setLoop(true);
     music.setVolume(0);
     phaseLeft = rand(CITY_PLAY_S);   // the city introduces itself, then thins out
-    new THREE.AudioLoader().load(file, (buf) => music.setBuffer(buf));
+    pendingMusic = () => new THREE.AudioLoader().load(file, (buf) => music.setBuffer(buf));
+    if (!deferMedia) startMusicLoad();
+  }
+
+  function startMusicLoad() {
+    pendingMusic();
+    pendingMusic = null;
   }
 
   // The street loop is scored like a game's, not like a lobby's: it plays a
@@ -245,6 +264,7 @@ export function createMediaSystem(camera) {
   //     the loop returns on its own terms.
   function updateCitySoundtrack(playerPos, dt) {
     if (!music) return;
+    if (pendingMusic && unlocked && !muted) startMusicLoad();
     // hysteresis: the line you cross to duck sits further in than the one you
     // cross to come back, so a doorway can't flip it every frame
     const margin = onLot ? DUCK_MARGIN : -DUCK_MARGIN;
@@ -288,7 +308,20 @@ export function createMediaSystem(camera) {
   function update(playerPos, dt = 1 / 60) {
     const au = byDistance(audios, playerPos);
     au.forEach(({ it, d }, rank) => {
-      const want = unlocked && it.sound.buffer && d < AUDIO_MAX + 2 && rank < AUDIO_PLAY_K;
+      const nearby = d < AUDIO_MAX + 2 && rank < AUDIO_PLAY_K;
+      if (deferMedia) {
+        // Retain a small margin so crossing the playback edge won't keep
+        // decoding the same loop. A stopped source also holds its buffer.
+        it.inRange = d < AUDIO_MAX + 8;
+        if (nearby && unlocked && !muted && !it.sound.buffer && !it.loading && !it.failed) loadAudio(it);
+        if (!it.inRange && it.sound.buffer) {
+          if (it.sound.isPlaying) it.sound.stop();
+          if (it.sound.source) it.sound.disconnect();
+          it.sound.source = null;
+          it.sound.buffer = null;
+        }
+      }
+      const want = unlocked && it.sound.buffer && nearby;
       if (want && !it.sound.isPlaying) it.sound.play();
       if (!want && it.sound.isPlaying) it.sound.pause();
     });

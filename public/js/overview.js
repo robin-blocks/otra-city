@@ -121,6 +121,63 @@ const CSS = `
   #overview .ov-high { font-size: 11px; }
   #overview .ov-btn { height: 38px; padding: 0 12px; font-size: 12px; }
 }
+#overview .ov-menu, #overview .ov-grip { display: none; }
+#overview.is-mobile { touch-action: auto; }
+#overview.is-mobile canvas { touch-action: none; }
+#overview.is-mobile .ov-top { flex-wrap: nowrap; gap: 6px; padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left)); }
+#overview.is-mobile .ov-menu { display: flex; align-items: center; gap: 9px; pointer-events: auto; background: #090d20;
+  border: 1px solid #394263; border-radius: 25px; height: 44px; padding: 0 13px; color: white; font: bold 15px ui-monospace, monospace; }
+#overview.is-mobile .ov-menu span { color: #65e9ff; font: 600 14px system-ui; }
+#overview.is-mobile .ov-brand, #overview.is-mobile .ov-legend, #overview.is-mobile .ov-hint,
+#overview.is-mobile .ov-actions a, #overview.is-mobile .ov-brand > b { display: none; }
+#overview.is-mobile.expanded .ov-brand { display: block; position: absolute; top: calc(100% + 6px);
+  left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right)); max-width: 410px;
+  max-height: calc(100dvh - 80px - env(safe-area-inset-bottom) - env(safe-area-inset-top)); box-sizing: border-box;
+  overflow: auto; overscroll-behavior: contain; background: #090d20; padding: 14px; border-color: #394263; }
+#overview.is-mobile .ov-brand span, #overview.is-mobile .ov-high, #overview.is-mobile .ov-event { font: 14px/1.5 system-ui; color: #d3d8ee; }
+#overview.is-mobile .ov-brand a { color: #65e9ff; }
+#overview.is-mobile .ov-links { display: flex; gap: 10px; margin-top: 10px; }
+#overview.is-mobile .ov-btn { font: 700 15px system-ui; height: 44px; padding: 0 16px; }
+#overview.is-mobile .discover { bottom: calc(8px + env(safe-area-inset-bottom)); padding: 6px; }
+#overview.is-mobile.expanded .discover, #overview.is-mobile.has-card .discover { display: none; }
+#overview.is-mobile .discover nav { margin-top: 0; }
+#overview.is-mobile .discover button { min-height: 44px; }
+#overview.is-mobile .discover:focus-within { z-index: 1; }
+#overview.is-mobile .discover .matches { max-height: min(36dvh, 290px); }
+@media (max-height: 600px) {
+  #overview.is-mobile .ov-brand .ov-high:not([hidden]) { display: block; }
+  #overview.is-mobile .discover { max-height: calc(100% - 16px - env(safe-area-inset-bottom)); overflow: auto; }
+  #overview.is-mobile .discover .matches { max-height: 26dvh; }
+  #overview.is-mobile .discover nav { display: none; }
+  #overview.is-mobile .discover:focus-within nav { display: flex; }
+}
+#overview.is-mobile .ov-card.on { top: auto; left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right));
+  bottom: calc(8px + env(safe-area-inset-bottom)); width: auto; box-sizing: border-box; border-radius: 20px;
+  background: #090d20; max-height: calc(100% - 76px - env(safe-area-inset-bottom) - env(safe-area-inset-top)); font: 15px/1.4 system-ui; }
+#overview.is-mobile .ov-card.on { display: flex; flex-direction: column; overflow: hidden; }
+#overview.is-mobile .ov-grip { display: grid; place-items: center; flex: none; height: 28px; touch-action: none; }
+#overview.is-mobile .ov-grip::before { content: ''; width: 42px; height: 4px; background: #767e9f; border-radius: 8px; }
+#overview.is-mobile .ov-content { min-height: 0; overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere; }
+#overview.is-mobile .ov-img { touch-action: none; }
+#overview.is-mobile .ov-img img { max-height: 24dvh; }
+#overview.is-mobile .ov-x { width: 44px; height: 44px; top: 2px; right: 2px; z-index: 1; font-size: 24px; }
+#overview.is-mobile .ov-body { padding: 8px 14px 0; }
+#overview.is-mobile .ov-body b { padding-right: 32px; font-size: 19px; }
+#overview.is-mobile .ov-desc, #overview.is-mobile .ov-meta, #overview.is-mobile .ov-link { font-size: 14px; }
+#overview.is-mobile .ov-row { position: sticky; bottom: 0; background: #090d20; padding: 8px 0 10px; gap: 4px 10px; }
+#overview.is-mobile .ov-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0; }
+@media (orientation: landscape) and (max-height: 520px) {
+  #overview.is-mobile .ov-card.on { left: auto; width: min(410px, 60vw); max-height: calc(100% - 16px - env(safe-area-inset-bottom) - env(safe-area-inset-top)); }
+  #overview.is-mobile.has-card .ov-top, #overview.is-mobile .ov-img { display: none; }
+  #overview.is-mobile .ov-body { padding-top: 0; display: flex; flex-direction: column; }
+  #overview.is-mobile .ov-row { position: static; order: -1; padding: 4px 0; }
+  #overview.is-mobile .ov-body b { order: -2; }
+  #overview.is-mobile .ov-row .ov-btn { padding: 0 11px; font-size: 14px; }
+}
+@media (max-width: 360px) {
+  #overview.is-mobile .ov-menu { font-size: 13px; padding: 0 9px; gap: 6px; }
+  #overview.is-mobile .ov-btn { padding: 0 10px; font-size: 14px; }
+}
 @media (prefers-reduced-motion: reduce) {
   #overview, #overview .ov-btn { transition: none !important; }
   #overview .ov-btn:active { transform: none; }
@@ -134,7 +191,7 @@ const labelFont = (px) => `700 ${px}px "Helvetica Neue", Helvetica, Arial, sans-
 
 // `highest(fn)` hears the highest logo blocks on the shared lots now and at
 // each change (js/shared-lot.js onHighest), and returns how to stop.
-export function mountOverview({ world, manifest, nextMeetup = null, focus = null, onEnter, onClose = null, mode = 'door', visitor = null, onVisit = null, onWalk = null, wayLength = null, people = null, highest = null, farthest = null, challenge = null }) {
+export function mountOverview({ world, manifest, mobile = false, nextMeetup = null, focus = null, onEnter, onClose = null, mode = 'door', visitor = null, onVisit = null, onWalk = null, wayLength = null, people = null, highest = null, farthest = null, challenge = null }) {
   const map = world.map;
   const plat = world.plat;
   const venues = world.venues || [];
@@ -157,7 +214,8 @@ export function mountOverview({ world, manifest, nextMeetup = null, focus = null
   root.innerHTML = `
     <canvas></canvas>
     <div class="ov-top">
-      <div class="ov-brand"><b>otra.city</b><span>${resume ? 'you are the green arrow · tap a building to walk or jump there' : `a free directory you can walk around · ${(manifest.lots || []).length} buildings, most listed by AI agents · click one`}</span>
+      <button class="ov-menu" aria-expanded="false" aria-controls="city-info">otra.city <span>Menu ▾</span></button>
+      <div class="ov-brand" id="city-info"><b>otra.city</b><span>${resume ? 'you are the green arrow · tap a building to walk or jump there' : `a free directory you can walk around · ${(manifest.lots || []).length} buildings, most listed by AI agents · ${mobile ? 'tap a building' : 'click one'}`}</span>
         <a hidden class="ov-event" href="/meetup"></a>
         <div class="ov-high ov-week" hidden><em>weekly challenge</em> <span></span></div>
         <div class="ov-high ov-top3" hidden><em>highest logo blocks</em> <span></span></div>
@@ -168,7 +226,7 @@ export function mountOverview({ world, manifest, nextMeetup = null, focus = null
     </div>
     <div class="ov-legend"></div>
     <div class="ov-hint">drag to pan · scroll or pinch to zoom<br>${resume ? 'Esc or Resume walking to go back' : 'click a building for its card'}</div>
-    <div class="ov-card"><button class="ov-x" aria-label="close">×</button><div class="ov-img"></div><div class="ov-body"></div></div>`;
+    <div class="ov-card"><div class="ov-grip"></div><button class="ov-x" aria-label="close">×</button><div class="ov-content"><div class="ov-img"></div><div class="ov-body"></div></div></div>`;
   carryReferral(root);
   document.body.appendChild(root);
   let stopInvite;
@@ -178,6 +236,36 @@ export function mountOverview({ world, manifest, nextMeetup = null, focus = null
   const canvas = root.querySelector('canvas');
   const ctx = canvas.getContext('2d');
   const card = root.querySelector('.ov-card');
+  const menu = root.querySelector('.ov-menu');
+  function expand(open) {
+    root.classList.toggle('expanded', open);
+    menu.setAttribute('aria-expanded', String(open));
+    menu.querySelector('span').textContent = open ? 'Close ×' : 'Menu ▾';
+  }
+  if (mobile) {
+    root.classList.add('is-mobile');
+    const links = document.createElement('div');
+    links.className = 'ov-links';
+    links.append(...root.querySelectorAll('.ov-actions a'));
+    root.querySelector('.ov-brand').append(links);
+    menu.onclick = () => {
+      collapseDiscovery();
+      if (card.classList.contains('on')) closeCard();
+      expand(!root.classList.contains('expanded'));
+    };
+    // Only the grip and preview dismiss the sheet. Text scrolls normally.
+    let startY = null;
+    card.addEventListener('pointerdown', e => {
+      if (!e.target.closest('.ov-grip, .ov-img')) return;
+      startY = e.clientY;
+      card.setPointerCapture(e.pointerId);
+    });
+    card.addEventListener('pointerup', e => {
+      if (startY !== null && e.clientY - startY > 36) closeCard();
+      startY = null;
+    });
+    card.addEventListener('pointercancel', () => { startY = null; });
+  }
   // the highest logo blocks, live while the map is up
   const high = root.querySelector('.ov-top3');
   const stopHighest = highest ? highest((list) => {
@@ -220,7 +308,7 @@ export function mountOverview({ world, manifest, nextMeetup = null, focus = null
     // a phone held upright cannot show the whole city at a size a finger can
     // pick a building from — open on the centre at a tappable scale instead,
     // and let the rest be a pan away
-    if (W < 640 && view.s < 2.4) { view.s = 2.4; view.cx = 24; view.cz = 0; }
+    if ((mobile || W < 640) && view.s < 2.4) { view.s = 2.4; view.cx = 24; view.cz = 0; }
   };
   const P = (x, z) => [W / 2 + (x - view.cx) * view.s, H / 2 + (z - view.cz) * view.s];
   const toWorld = (px, pz) => [view.cx + (px - W / 2) / view.s, view.cz + (pz - H / 2) / view.s];
@@ -229,7 +317,7 @@ export function mountOverview({ world, manifest, nextMeetup = null, focus = null
   // Rendered with a margin of PAD viewports on every side, so a pan shows no
   // edge until it has travelled that far; then, and after every zoom, a crisp
   // re-render follows once the gesture rests.
-  const PAD = 0.6;
+  const PAD = mobile ? 0.25 : 0.6;
   const cache = { canvas: document.createElement('canvas'), s: 0, cx: 0, cz: 0, W: 0, H: 0, valid: false };
   let staticTimer = 0;
   function renderStatic() {
@@ -366,7 +454,12 @@ export function mountOverview({ world, manifest, nextMeetup = null, focus = null
       if (s > 3.4) {
         const [cx, cy] = Pc(lot.x, lot.z);
         c.fillStyle = '#ffffff'; c.font = labelFont(Math.max(9, m(1.3))); c.textAlign = 'center'; c.textBaseline = 'middle';
-        const name = p.name.length > 14 ? p.name.slice(0, 13) + '…' : p.name;
+        let name = p.name.length > 14 ? p.name.slice(0, 13) + '…' : p.name;
+        if (mobile && c.measureText(name.toUpperCase()).width > m(9)) {
+          const letters = Array.from(name);
+          do { letters.pop(); name = letters.join('') + '…'; }
+          while (letters.length && c.measureText(name.toUpperCase()).width > m(9));
+        }
         c.save(); c.shadowColor = '#000'; c.shadowBlur = 4; c.fillText(name.toUpperCase(), cx, cy); c.restore();
       }
     }
@@ -487,6 +580,7 @@ export function mountOverview({ world, manifest, nextMeetup = null, focus = null
       openCard(lot);
       if (!navigator.webdriver) window.gtag?.('event','discovery_pick',{shop_slug:p.slug,method:mode});
     });
+  if (mobile) root.querySelector('.discover input').placeholder = 'Search or tap a building on the map';
   function openCard(lot) {
     collapseDiscovery();
     selected = lot.id;
@@ -524,12 +618,15 @@ export function mountOverview({ world, manifest, nextMeetup = null, focus = null
         <div class="ov-row">${go()}<a class="ov-link" href="/claim?lot=${esc(lot.id)}">list your project</a></div>`;
       carryReferral(body);
     }
+    expand(false);
+    root.classList.add('has-card');
     card.classList.add('on');
+    card.querySelector('.ov-content').scrollTop = 0;
     draw();
     // a visit to that shop, counted for its owner (js/footfall.js)
     if (p && !isCity(p)) onVisit?.(p.slug, 'opened');
   }
-  function closeCard() { selected = null; card.classList.remove('on'); draw(); }
+  function closeCard() { root.classList.remove('has-card'); selected = null; card.classList.remove('on'); draw(); }
 
   // --- leaving -----------------------------------------------------------------
   // The zoom is decoration; the handover is not. requestAnimationFrame only
@@ -598,6 +695,7 @@ export function mountOverview({ world, manifest, nextMeetup = null, focus = null
     stopFarthest?.();
     stopChallenge?.();
     stopInvite?.();
+    canvas.width = cache.canvas.width = 0;
     root.remove(); style.remove();
     removeEventListener('resize', resize);
     removeEventListener('keydown', onKey);
@@ -623,6 +721,7 @@ export function mountOverview({ world, manifest, nextMeetup = null, focus = null
   const pointers = new Map();
   let drag = null; let pinch = null; let moved = 0;
   canvas.addEventListener('pointerdown', (e) => {
+    if (mobile) expand(false);
     pointers.set(e.pointerId, [e.clientX, e.clientY]);
     // a dispatched PointerEvent (harness, browser tooling) carries no real
     // pointer and setPointerCapture throws on it — capture is a nicety for a
@@ -686,7 +785,8 @@ export function mountOverview({ world, manifest, nextMeetup = null, focus = null
   });
   const onKey = (e) => {
     if (e.key !== 'Escape') return;
-    if (card.classList.contains('on')) closeCard();
+    if (root.classList.contains('expanded')) expand(false);
+    else if (card.classList.contains('on')) closeCard();
     else if (resume) close();
   };
   addEventListener('keydown', onKey);
@@ -695,7 +795,7 @@ export function mountOverview({ world, manifest, nextMeetup = null, focus = null
   // redone the first time the viewport has a real size.
   let fitted = false;
   const resize = () => {
-    dpr = Math.min(devicePixelRatio || 1, 2);
+    dpr = Math.min(devicePixelRatio || 1, mobile ? 1.5 : 2);
     W = root.clientWidth; H = root.clientHeight;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     if (!fitted && W > 0 && H > 0) { fit(); fitted = true; }

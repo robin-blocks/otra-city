@@ -122,8 +122,9 @@ export function detectHardware(gl = null) {
   const gpu = classifyGPU(renderer, cores);
   return {
     renderer, vendor, maxTextureSize, cores, memoryGB, dpr, viewport,
-    /** phone/tablet: a touch screen with no real pointer */
-    mobile: touch && !hover,
+    // An attached mouse can enable hover on iOS without increasing its memory budget.
+    mobile: (touch && !hover) || !!win.matchMedia?.('(pointer: coarse)').matches
+      || /iPhone|iPod|iPad/.test(nav.userAgent || ''),
     gpuTier: gpu.tier, gpuLabel: gpu.label, gpuConfidence: gpu.confidence,
   };
 }
@@ -147,7 +148,7 @@ export function recommendQuality(hw) {
   else if (hw.memoryGB != null && hw.memoryGB <= 4) cap('medium', `${hw.memoryGB} GB device memory`);
   // A phone's number is not its GPU's peak but the sustained, thermally
   // throttled one — and 3x panels make pixel ratio 2 a lot of pixels.
-  if (hw.mobile) cap('medium', 'touch device without a pointer (phone/tablet)');
+  if (hw.mobile) cap('low', 'touch device without a pointer (phone/tablet)');
   if (hw.maxTextureSize && hw.maxTextureSize < 8192) cap('medium', `MAX_TEXTURE_SIZE ${hw.maxTextureSize}`);
   // Pixel pressure: per-frame cost follows the drawing buffer, which the panel decides.
   const pr = Math.min(hw.dpr, PRESETS[PRESET_ORDER[idx]].pixelRatio);

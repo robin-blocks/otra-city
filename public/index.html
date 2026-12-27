@@ -199,8 +199,7 @@
      way in, not two. The button is the fallback for a minimap that failed. */
   #mapbtn[hidden], body.embed #mapbtn, body.minimap-on #mapbtn { display: none; }
   body.embed #outlink { margin-left: auto; }
-  /* Touch: a fixed thumbstick in the bottom-left thumb zone. Only shown when
-     the primary pointer is coarse (phones, tablets) — desktop keeps WASD. */
+  /* Touch devices use the bottom-left thumbstick. */
   #stick {
     position: fixed; display: none; z-index: 5;
     left: calc(18px + env(safe-area-inset-left)); bottom: calc(22px + env(safe-area-inset-bottom));
@@ -216,33 +215,41 @@
   }
   #stick.active .knob { background: rgba(47, 224, 248, .6); }
   #hud .touch { display: none; }
-  @media (pointer: coarse) {
-    #stick { display: block; }
-    #hud .kbd { display: none; }
-    #hud .touch { display: inline; }
-    /* A phone screen is mostly city. The panel keeps what a first-time
-       visitor cannot guess — where they are and how to move — on two short
-       lines, and everything else (the render stats, the housekeeping links,
-       the longer half of the movement hint) waits behind "?". The row never
-       wraps, so the Map button cannot land under the panel. */
-    #topbar { flex-wrap: nowrap; gap: 8px; }
-    /* the two corner buttons clear the TITLE, not the whole panel — the hint
-       under them gets the full width and stays on one line */
-    #hud { flex: 1 1 auto; max-width: none; padding: 7px 11px 8px; }
-    #hud .title { padding-right: 68px; }
-    #hud-help { display: block; width: 34px; height: 34px; right: 36px; }
-    #hud-close { width: 34px; height: 34px; }
-    #hud .title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    #hud .controls { font-size: 11.5px; line-height: 1.45; }
-    #stats, #hud .meta, #hud .controls .more { display: none; }
-    body.hud-open:not(.embed) #stats { display: block; }
-    body.hud-open:not(.embed) #hud .meta { display: block; }
-    body.hud-open:not(.embed) #hud .controls .more { display: inline; }
-    body.hud-open #hud .title { white-space: normal; overflow: visible; }
-    #mapbtn { height: 44px; padding: 0 16px; }
-    /* the offer pill sits above the stick, not on top of it */
-    #toast { bottom: calc(170px + env(safe-area-inset-bottom)); }
-    #mute { right: calc(12px + env(safe-area-inset-right)); bottom: calc(12px + env(safe-area-inset-bottom)); }
+  body.touch-ui #city-view { width: 100% !important; height: 100% !important; }
+  body.touch-ui #stick { display: block; }
+  body.touch-ui #hud .kbd { display: none; }
+  body.touch-ui #hud .touch { display: inline; }
+  /* A phone screen is mostly city. The panel keeps what a first-time
+     visitor cannot guess — where they are and how to move — on two short
+     lines, and everything else (the render stats, the housekeeping links,
+     the longer half of the movement hint) waits behind "?". The row never
+     wraps, so the Map button cannot land under the panel. */
+  body.touch-ui #topbar { flex-wrap: nowrap; gap: 8px; }
+  /* the two corner buttons clear the TITLE, not the whole panel — the hint
+     under them gets the full width and stays on one line */
+  body.touch-ui #hud { flex: 1 1 auto; max-width: none; padding: 7px 11px 8px; }
+  body.touch-ui #hud .title { padding-right: 88px; }
+  body.touch-ui:not(.hud-open):not(.embed) #hud .title { font-size: 0; }
+  body.touch-ui:not(.hud-open):not(.embed) #hud .title b { font-size: 15px; }
+  body.touch-ui.hud-min:not(.hud-open) #hud { min-height: 46px; }
+  body.touch-ui.hud-open #hud { max-height: 65dvh; overflow-y: auto; background: #0a0817; }
+  body.touch-ui #hud-help { display: block; width: 44px; height: 44px; right: 46px; top: 0; font-size: 18px; }
+  body.touch-ui #hud-close { width: 44px; height: 44px; top: 0; font-size: 20px; }
+  body.touch-ui #hud .title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  body.touch-ui #hud .controls { font: 14px/1.45 system-ui; }
+  body.touch-ui #stats, body.touch-ui #hud .meta, body.touch-ui #hud .controls .more { display: none; }
+  body.touch-ui.hud-open:not(.embed) #stats { display: block; }
+  body.touch-ui.hud-open:not(.embed) #hud .meta { display: block; }
+  body.touch-ui.hud-open:not(.embed) #hud .controls .more { display: inline; }
+  body.touch-ui.hud-open #hud .title { white-space: normal; overflow: visible; }
+  body.touch-ui #mapbtn { height: 44px; padding: 0 16px; }
+  /* the offer pill sits above the stick, not on top of it */
+  body.touch-ui #toast { bottom: calc(170px + env(safe-area-inset-bottom)); }
+  body.touch-ui #mute { width: 44px; height: 44px; right: calc(12px + env(safe-area-inset-right)); bottom: calc(12px + env(safe-area-inset-bottom)); }
+  @media (max-height: 480px) {
+    body.touch-ui:not(.hud-open) #hud { flex: none; min-height: 46px; }
+    body.touch-ui:not(.hud-open) #hud .controls { display: none; }
+    body.touch-ui #stick { bottom: calc(10px + env(safe-area-inset-bottom)); width: 108px; height: 108px; }
   }
 </style>
 </head>
@@ -296,7 +303,7 @@
     <button id="hud-close" title="hide panel" aria-label="hide panel">×</button>
     <div class="title"><b>otra.city</b> — <span id="tagline">a free directory of AI tools and projects you can walk around</span></div>
     <div id="stats">loading…</div>
-    <div class="controls"><span class="kbd"><span class="keys"><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span></span> or arrows to walk, or click the ground · <span class="key">Shift</span> to run · drag to orbit · scroll to zoom, all the way in for first person · click to capture the mouse, Esc to release · right-click to place · <span class="key">M</span> for the map</span><span class="touch">stick to walk, or tap the ground · drag to look<span class="more"> · push the stick to the rim to run · pinch to zoom, all the way in for first person · <b class="map-hint">Map</b> goes back to the map</span></span></div>
+    <div class="controls"><span class="kbd"><span class="keys"><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span></span> or arrows to walk, or click the ground · <span class="key">Shift</span> to run · drag to orbit · scroll to zoom, all the way in for first person · click to capture the mouse, Esc to release · right-click to place · <span class="key">M</span> for the map</span><span class="touch">Stick or tap to walk · Drag to look<span class="more"> · push the stick to the rim to run · pinch to zoom, all the way in for first person · <b class="map-hint">Map</b> goes back to the map</span></span></div>
     <div class="dim meta"><span class="kbd">doors are automatic · click an info board, then the pill, to visit a project ·</span><span class="touch">doors are automatic · tap an info board, then the pill, to visit a project ·</span>
       <a href="/map">map</a> ·
       <a href="/stadium">stadium</a> ·
@@ -395,9 +402,10 @@ const PLAZA_ARRIVAL = { x: -72, z: 40, yaw: 0 };
 // the canvas has one sample per pixel (js/after-tonemap.js).
 const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: headless });
 renderer.setSize(innerWidth, innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));   // the graphics preset lowers this below
+// Start at 1x so the composer records CSS dimensions before the preset applies.
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.15;
+renderer.domElement.id = 'city-view';
 document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
@@ -451,7 +459,28 @@ scene.add(new THREE.HemisphereLight(0x8899ff, 0x080610, 0.25));
 // See js/lights.js.
 const lights = createLightPool(scene, PRESETS.high.lights);
 
-const media = createMediaSystem(camera);
+// The composer is built by after-tonemap.js so that a match — whose shader
+// already writes a finished picture — can be drawn AFTER the output pass
+// instead of through it. Tone mapped a second time it comes out grey-green;
+// see that file for the measurement.
+const after = createAfterToneMap({ renderer, camera });
+const composer = after.composer;
+composer.addPass(new RenderPass(scene, camera));
+// js/bloom.js: the stock pass with the city's bright-pass and settings
+const bloomPass = createCityBloom(new THREE.Vector2(innerWidth, innerHeight));
+composer.addPass(bloomPass);
+composer.addPass(new OutputPass());
+// Graphics preset: picked from the hardware at boot (or pinned with ?q=), and
+// stepped down at runtime if the frame rate says the guess was too generous.
+const perf = attachPerfGuard({
+  renderer, composer, bloom: bloomPass, lights, params,
+  notify: (text) => window.__toast && window.__toast(text),
+});
+
+const mobile = !headless && perf.hardware.mobile;
+const coarse = perf.hardware.mobile;
+document.body.classList.toggle('touch-ui', coarse);
+const media = createMediaSystem(camera, { deferMedia: mobile });
 const anims = createAnimSystem();
 const playlists = createPlaylistSystem();
 window.__media = media;
@@ -477,24 +506,6 @@ muteBtn.addEventListener('click', (e) => {
   applyMute();
 });
 
-// The composer is built by after-tonemap.js so that a match — whose shader
-// already writes a finished picture — can be drawn AFTER the output pass
-// instead of through it. Tone mapped a second time it comes out grey-green;
-// see that file for the measurement.
-const after = createAfterToneMap({ renderer, camera });
-const composer = after.composer;
-composer.addPass(new RenderPass(scene, camera));
-// js/bloom.js: the stock pass with the city's bright-pass and settings
-const bloomPass = createCityBloom(new THREE.Vector2(innerWidth, innerHeight));
-composer.addPass(bloomPass);
-composer.addPass(new OutputPass());
-// Graphics preset: picked from the hardware at boot (or pinned with ?q=), and
-// stepped down at runtime if the frame rate says the guess was too generous.
-const perf = attachPerfGuard({
-  renderer, composer, bloom: bloomPass, lights, params,
-  notify: (text) => window.__toast && window.__toast(text),
-});
-
 const avatar = createAvatar();
 const fill = new THREE.PointLight(0xffd9b0, 0.7, 3.5, 2);
 fill.position.set(0, 2.0, 0.7);
@@ -503,7 +514,7 @@ scene.add(avatar.group);
 const player = new PlayerController(avatar, camera, controls);
 window.__player = player;
 createJoystick(document.getElementById('stick'), (x, y) => player.setStick(x, y));
-const coarse = matchMedia('(pointer: coarse)').matches;
+
 // A name to wear from the address: ?name= types one for this tab; a shop's
 // agent signs one, ?signed=<payload as base64url>.<signature as hex>
 // (docs/agent-presence/design.md, "Name tags"). Both are taken off the
@@ -745,9 +756,9 @@ renderer.domElement.addEventListener('pointercancel', () => { pressed = null; wa
 const doors = createDoorSystem();
 window.__doors = doors;
 const loader = new GLTFLoader().setDRACOLoader(
-  new DRACOLoader().setDecoderPath('/vendor/three/jsm/libs/draco/gltf/'));
+  new DRACOLoader().setWorkerLimit(mobile ? 1 : 4).setDecoderPath('/vendor/three/jsm/libs/draco/gltf/'));
 
-const street = await loadStreet(scene, { surface: cityGround.surface });
+const street = await loadStreet(scene, { atlasScale: mobile ? 0.5 : 1, surface: cityGround.surface });
 // what people have built by hand on the shared lots, and the block piles
 // beside them (js/shared-lot.js): live from the presence server, which an
 // embed has too, so the lots it shows are the lots as they stand
@@ -1058,7 +1069,7 @@ function openMap({ focus = null, mode = 'door' } = {}) {
   mapBtn.hidden = true;
   renderer.setAnimationLoop(null);
   const back = () => { mapOpen = false; mapBtn.hidden = false; renderer.setAnimationLoop(frame); };
-  mountOverview({ world, manifest: street.manifest, focus, mode, nextMeetup,
+  mountOverview({ world, mobile, manifest: street.manifest, focus, mode, nextMeetup,
     visitor: () => ({ x: player.pos.x, z: player.pos.z, yaw: player.yaw }),
     onVisit: (slug, kind) => footfall.note(slug, kind),
     wayLength: (l) => wayToLot(l)?.length ?? null,
@@ -1202,17 +1213,26 @@ Promise.all([sharedLots.ready, ...street.manifest.lots.map((p) => new Promise((r
   // under the map the loop is stopped: one frame now compiles every shader
   // and uploads every texture, so the first frame of the swoop is not the
   // frame that pays for them
-  if (mapOpen) frame();
+  if (mapOpen && !mobile) frame();
   perf.begin();   // the frame is real from here: start listening to it
 });
 
 // doors and gates: /js/doors.js (plots and venues share it)
 
-addEventListener('resize', () => {
+// iOS sends intermediate sizes during rotation and browser toolbar changes.
+// Keep the current frame stretched until the viewport settles.
+let resizeTimer;
+function resizeCity() {
+  if (!innerWidth || !innerHeight) return;
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
   composer.setSize(innerWidth, innerHeight);
+}
+addEventListener('resize', () => {
+  if (!mobile) return resizeCity();
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(resizeCity, 160);
 });
 
 // One step of the world, shared by the render loop and __step, so a stepped

@@ -431,16 +431,17 @@ const BLADE_CELL = {
 };
 
 // Faces of one sort, any number: one atlas texture and one merged mesh per 64.
-function faceAtlases(parent, interactables, faces, prefix, cell) {
+function faceAtlases(parent, interactables, faces, prefix, cell, scale) {
   const per = ATLAS_COLS * ATLAS_COLS;
   for (let start = 0; start < faces.length; start += per) {
     const chunk = faces.slice(start, start + per);
     const cols = Math.min(ATLAS_COLS, chunk.length);
     const rows = Math.ceil(chunk.length / cols);
     const c = document.createElement('canvas');
-    c.width = cols * cell.w;
-    c.height = rows * cell.h;
+    c.width = cols * cell.w * scale;
+    c.height = rows * cell.h * scale;
     const x = c.getContext('2d');
+    x.scale(scale, scale);
     const quads = chunk.flatMap((b, i) => {
       const col = i % cols;
       const row = Math.floor(i / cols);
@@ -515,7 +516,7 @@ async function latestLines() {
   } catch { return {}; }
 }
 
-export async function loadStreet(scene, { surface = (m) => m } = {}) {
+export async function loadStreet(scene, { atlasScale = 1, surface = (m) => m } = {}) {
   const [manifest, latest] = await Promise.all([
     fetch('/plots/index.json?t=' + Date.now()).then((r) => r.json()),
     latestLines(),
@@ -536,9 +537,9 @@ export async function loadStreet(scene, { surface = (m) => m } = {}) {
   const claimed = claimedBoards(inst, manifest.lots);
   const vac = vacantLots(inst, manifest.vacant || [], surface);
   const meshes = inst.flush();
-  faceAtlases(g, interactables, claimed.faces, 'plot_boards', BOARD_CELL);
-  faceAtlases(g, interactables, vac.faces, 'vacant_boards', BOARD_CELL);
-  faceAtlases(g, interactables, claimed.blades, 'plot_blades', BLADE_CELL);
+  faceAtlases(g, interactables, claimed.faces, 'plot_boards', BOARD_CELL, atlasScale);
+  faceAtlases(g, interactables, vac.faces, 'vacant_boards', BOARD_CELL, atlasScale);
+  faceAtlases(g, interactables, claimed.blades, 'plot_blades', BLADE_CELL, atlasScale);
   const marker = meshes.marker || null;
   const dummy = new THREE.Object3D();
 

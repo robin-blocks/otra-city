@@ -68,10 +68,15 @@ const CSS = `
 #minimap[hidden], body.embed #minimap { display: none; }
 /* a phone's bottom-left is the stick's: the minimap takes the other corner,
    over the mute button */
-@media (pointer: coarse) {
-  #minimap { --mm: clamp(96px, 30vw, 128px); left: auto; right: calc(12px + env(safe-area-inset-right));
-    bottom: calc(60px + env(safe-area-inset-bottom)); }
-  #minimap .mm-road { font-size: 10px; padding: 2px 7px; }
+body.touch-ui #minimap { --mm: clamp(96px, 28vw, 120px); left: auto; right: calc(12px + env(safe-area-inset-right));
+  bottom: calc(60px + env(safe-area-inset-bottom)); }
+body.touch-ui #minimap .mm-open { font-size: 13px; padding: 7px 12px; top: -6px; }
+body.touch-ui #minimap .mm-road { max-width: none; width: max-content; max-inline-size: 42vw; white-space: normal;
+  align-self: flex-end; font-size: 12px; padding: 3px 7px; }
+@media (max-height: 480px) {
+  body.touch-ui #minimap { --mm: 86px; bottom: calc(10px + env(safe-area-inset-bottom)); }
+  body.touch-ui #minimap .mm-road { max-inline-size: 25vw; }
+  body.touch-ui.minimap-on #mute { right: calc(110px + env(safe-area-inset-right)); bottom: calc(56px + env(safe-area-inset-bottom)); }
 }
 `;
 

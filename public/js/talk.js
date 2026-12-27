@@ -146,15 +146,21 @@ body.talk-on:not(.embed) #talk { display: flex; }
 #bubbles .bubble.loud { font-weight: 700; font-size: 15px; }
 #bubbles .bubble.quiet { font-style: italic; opacity: .9; }
 #bubbles .bubble.mention { box-shadow: 0 0 0 2px #ffd84a, 0 0 14px rgba(255, 216, 74, .55); }
-@media (pointer: coarse) {
-  #talk { left: calc(12px + env(safe-area-inset-left)); right: calc(12px + env(safe-area-inset-right));
-    bottom: calc(222px + env(safe-area-inset-bottom)); }
-  /* folded to the box alone until you type: the view is small */
-  #talk .say { padding: 4px; }
-  /* a phone's minimap is on the right, and its view too small for a column */
-  #talk .heard { position: static; width: auto; max-height: 30vh; }
-  #talk .say:not(:focus-within) .vols, #talk .say:not(:focus-within) .note, #talk .say:not(:focus-within) .me { display: none; }
-}
+body.touch-ui #talk { left: calc(12px + env(safe-area-inset-left)); right: calc(12px + env(safe-area-inset-right));
+  bottom: calc(12px + env(safe-area-inset-bottom)); }
+body.touch-ui #talk .chat-toggle { pointer-events: auto; width: 44px; height: 44px; display: grid; place-items: center; flex: 0 0 44px;
+  border-radius: 50%; background: #090d20; border: 1px solid #394263; color: #65e9ff; font-size: 24px; }
+body.touch-ui #talk:not(.chat-open) .box { display: none; }
+body.touch-ui #talk.chat-open { bottom: max(8px, var(--keyboard, 0px)); z-index: 12; gap: 6px; align-items: flex-end; }
+body.touch-ui #talk.chat-open .box { overflow-y: auto; max-height: var(--available, 60dvh); pointer-events: auto; }
+body.touch-ui #talk .say input, body.touch-ui #talk .wear input { font-size: 16px; height: 44px; }
+body.touch-ui #talk .say .me, body.touch-ui #talk .vols button { height: 40px; }
+body.touch-ui #talk.chat-open .say { background: #090d20; }
+/* folded to the box alone until you type: the view is small */
+body.touch-ui #talk .say { padding: 4px; }
+/* a phone's minimap is on the right, and its view too small for a column */
+body.touch-ui #talk .heard { position: static; width: auto; max-height: 30vh; }
+body.touch-ui #talk .say:not(:focus-within) .vols, body.touch-ui #talk .say:not(:focus-within) .note, body.touch-ui #talk .say:not(:focus-within) .me { display: none; }
 `;
 
 const hex = (n) => `#${n.toString(16).padStart(6, '0')}`;
@@ -228,7 +234,41 @@ export function createTalk({ presence, player, camera }) {
   const count = (s) => Array.from(s.trim()).length;
   // On a touch screen you walk with the stick, so the keyboard stays up
   // between lines; with keys, Enter hands them back to walking.
-  const touch = matchMedia('(pointer: coarse)').matches;
+  const touch = document.body.classList.contains('touch-ui') || matchMedia('(pointer: coarse)').matches;
+  if (touch) {
+    const toggle = document.createElement('button');
+    toggle.className = 'chat-toggle';
+    const icon = '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 17H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H11l-6 4Z"/><path d="M7 9h10M7 13h6"/></svg>';
+    root.append(toggle);
+    function positionChat() {
+      const v = window.visualViewport;
+      if (!v || !root.classList.contains('chat-open')) return;
+      root.style.setProperty('--keyboard', (innerHeight - v.height - v.offsetTop + 8) + 'px');
+      root.style.setProperty('--available', (v.height - 16) + 'px');
+    }
+    function setOpen(open) {
+      root.classList.toggle('chat-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Close chat' : 'Open chat');
+      toggle.innerHTML = open ? '×' : icon;
+      if (open) {
+        positionChat();
+        input.focus({ preventScroll: true });
+      } else {
+        input.blur();
+        wearInput.blur();
+        wearForm.hidden = true;
+      }
+    }
+    toggle.onclick = () => setOpen(!root.classList.contains('chat-open'));
+    window.visualViewport?.addEventListener('resize', positionChat);
+    window.visualViewport?.addEventListener('scroll', positionChat);
+    document.addEventListener('pointerdown', e => {
+      if (root.classList.contains('chat-open') && !root.contains(e.target)) setOpen(false);
+    });
+    root.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); }, true);
+    setOpen(false);
+  }
   if (!touch) input.placeholder = 'say something · Enter';
   // a volume button must not take the focus: on a phone the box would fold
   // away under the finger before the tap landed
@@ -318,7 +358,8 @@ export function createTalk({ presence, player, camera }) {
     if (e.target?.closest?.('button, a, [role="button"]')) return;   // Enter presses those
     if (!document.body.classList.contains('talk-on') || document.getElementById('overview')) return;
     e.preventDefault();
-    input.focus();
+    if (touch && !root.classList.contains('chat-open')) root.querySelector('.chat-toggle').click();
+    else input.focus();
   });
 
   // --- hearing --------------------------------------------------------------
