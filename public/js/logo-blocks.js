@@ -180,21 +180,57 @@ export const highestTitle = (list) => (Array.isArray(list) ? list : [])
 // goes when the pointer has been on neither the block nor the card for a
 // moment. On a touch screen, a tap on a logo block shows it for a while.
 const CARD_CSS = `
-#logocard { position: fixed; z-index: 30; width: 260px; max-width: calc(100vw - 16px); padding: 10px 12px; border-radius: 10px;
+#logocard { position: fixed; z-index: 30; box-sizing: border-box; width: 330px;
+  --edge: calc(16px + env(safe-area-inset-right));
+  --base: calc(64px + env(safe-area-inset-bottom));
+  right: var(--edge); bottom: var(--base);
+  max-width: calc(100vw - var(--edge) - 16px - env(safe-area-inset-left));
+  max-height: calc(100dvh - var(--base) - 12px - env(safe-area-inset-top));
+  overflow: auto; overflow-wrap: anywhere; overscroll-behavior: contain; padding: 14px; border-radius: 10px;
   background: rgba(10, 8, 23, .94); border: 1px solid #31234f; color: #e6e9f5; font: 13px/1.35 system-ui, -apple-system, sans-serif;
   box-shadow: 0 6px 24px rgba(0, 0, 0, .45); }
 #logocard[hidden] { display: none; }
 #logocard .head { display: flex; gap: 10px; align-items: center; }
 #logocard img { width: 40px; height: 40px; border-radius: 6px; flex: none; image-rendering: pixelated; }
 #logocard .name { font-weight: 700; font-size: 14px; }
-#logocard .where { color: #8a86a0; font-size: 12px; }
+#logocard .where { color: #bbb7d2; font-size: 12px; }
 #logocard .tag { margin: 8px 0 0; color: #cfd3e8; }
 #logocard .acts { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
 #logocard a, #logocard button { font: 600 12px system-ui, -apple-system, sans-serif; padding: 6px 10px; border-radius: 7px; cursor: pointer;
   text-decoration: none; border: 1px solid #2fe0f8; }
-#logocard a { background: #2fe0f8; color: #0a0817; }
+#logocard a { flex: 1; text-align: center; background: #2fe0f8; color: #0a0817; }
 #logocard button { background: transparent; color: #2fe0f8; }
-#logocard button[hidden] { display: none; }
+#logocard button[hidden], #logocard .close { display: none; }
+/* The centred chat box reaches the corner on smaller desktop windows. */
+@media (max-width: 1380px) {
+  #logocard { --base: calc(160px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 700px) {
+  #logocard { --base: calc(264px + env(safe-area-inset-bottom)); }
+}
+/* Touch puts the minimap on the right. In portrait use the space below
+   the HUD, leaving the chat input and both thumb controls free. */
+@media (pointer: coarse) {
+  #logocard {
+    --edge: calc(12px + env(safe-area-inset-right));
+    top: calc(96px + env(safe-area-inset-top)); bottom: auto;
+    max-height: max(136px, calc(100dvh - 372px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+    padding: 10px 12px;
+  }
+  #logocard .close { display: block; margin-left: auto; flex: none; width: 44px; height: 44px;
+    border: none; color: #cfd3e8; font-size: 22px; }
+  #logocard .acts > * { display: grid; place-items: center; box-sizing: border-box; min-height: 44px; }
+  #logocard .acts > [hidden] { display: none; }
+}
+/* A wider touch screen has a clear strip between stick and map, below chat. */
+@media (pointer: coarse) and (min-width: 560px) {
+  #logocard {
+    --edge: calc(156px + env(safe-area-inset-right));
+    top: auto; bottom: calc(12px + env(safe-area-inset-bottom));
+    max-width: calc(100vw - var(--edge) - 160px - env(safe-area-inset-left));
+    max-height: min(200px, 60dvh);
+  }
+}
 `;
 
 // `visit(slug)` counts a followed link (the anchor opens it); `walk(slug)`
@@ -207,7 +243,7 @@ export function createLogoCard({ logos, visit = () => {}, walk = () => false }) 
   card.id = 'logocard';
   card.hidden = true;
   card.setAttribute('role', 'dialog');
-  card.innerHTML = '<div class="head"><img alt=""><div><div class="name"></div><div class="where"></div></div></div>' +
+  card.innerHTML = '<div class="head"><img alt=""><div><div class="name"></div><div class="where"></div></div><button class="close" type="button" aria-label="Close shop details">×</button></div>' +
     '<p class="tag"></p><div class="acts"><a target="_blank" rel="noopener"></a><button type="button">Walk to the shop</button></div>';
   document.body.appendChild(card);
   const img = card.querySelector('img');
@@ -215,10 +251,10 @@ export function createLogoCard({ logos, visit = () => {}, walk = () => false }) 
   const whereEl = card.querySelector('.where');
   const tagEl = card.querySelector('.tag');
   const link = card.querySelector('a');
-  const walkBtn = card.querySelector('button');
+  const walkBtn = card.querySelector('.acts button');
+  card.querySelector('.close').addEventListener('click', hide);
   let slug = null;
   let over = false;   // the pointer is on the card
-  let hideAt = 0;
   let timer = null;
 
   link.addEventListener('click', () => { if (slug) visit(slug); });
@@ -226,38 +262,30 @@ export function createLogoCard({ logos, visit = () => {}, walk = () => false }) 
   card.addEventListener('pointerenter', () => { over = true; });
   card.addEventListener('pointerleave', () => { over = false; hideSoon(); });
 
-  function show(s, cx, cy, { atShop = false, ms = 0 } = {}) {
+  function show(s, { atShop = false, ms = 0 } = {}) {
     const info = logos.info(s);
     clearTimeout(timer);
     timer = null;
     if (!info) { hide(); return; }
-    if (slug !== s) {
+    if (slug !== s || walkBtn.hidden !== atShop) {
       slug = s;
       img.src = logos.swatch(s);
       nameEl.textContent = info.name;
-      whereEl.textContent = info.address ? `${info.address}${atShop ? ' · its logo block' : ''}` : '';
+      card.scrollTop = 0;
       tagEl.textContent = info.tagline;
       tagEl.hidden = !info.tagline;
       link.href = info.url;
       link.textContent = `Visit ${info.host || 'their site'} ↗`;
       link.hidden = !info.url;
+      whereEl.textContent = info.address ? `${info.address}${atShop ? ' · its logo block' : ''}` : '';
       walkBtn.hidden = atShop;
-    }
-    walkBtn.hidden = atShop;
-    if (card.hidden) {
-      // beside the pointer, a short move away, and inside the window
       card.hidden = false;
-      const w = card.offsetWidth, h = card.offsetHeight;
-      const left = cx + 18 + w > innerWidth - 8 ? cx - 18 - w : cx + 18;
-      const top = Math.min(Math.max(8, cy - h / 2), innerHeight - h - 8);
-      card.style.left = `${Math.max(8, left)}px`;
-      card.style.top = `${top}px`;
     }
     if (ms) timer = setTimeout(hide, ms);
   }
   // the pointer has left the block: the card goes in a moment, unless the
   // pointer is on its way to it
-  function hideSoon(ms = 700) {
+  function hideSoon(ms = 1800) {
     if (card.hidden || timer) return;
     timer = setTimeout(() => { timer = null; if (!over) hide(); }, ms);
   }

@@ -972,6 +972,13 @@ try {
   await place(cOnLot2[0] + 0.6, cOnLot2[2] + (LOT2.yaw ? -2.6 : 2.6), LOT2.yaw ? 0 : Math.PI, 0.9);
   const logoAt = await onScreen([cOnLot2[0], cOnLot2[1] + 0.1, cOnLot2[2] + (LOT2.yaw ? -0.26 : 0.26)]);
   const logoLine = await mouseTo(logoAt, /logo block/);
+  const dock = await call(() => {
+    const rect = document.getElementById('logocard').getBoundingClientRect();
+    return { right: innerWidth - rect.right, bottom: innerHeight - rect.bottom,
+      chatTop: innerHeight - document.querySelector('#talk .say').getBoundingClientRect().top };
+  });
+  check('the logo card docks in the lower right clear of chat', dock.right === 16 &&
+    dock.bottom >= dock.chatTop && dock.bottom <= 160, JSON.stringify(dock));
   const logoCard = await call(() => ({ card: window.__hands.card, text: document.getElementById('logocard')?.innerText || '',
     meshes: window.__lots.group.children.map((m) => m.name) }));
   check('logo blocks are drawn, all in one mesh, and the shops\' spots in another',
