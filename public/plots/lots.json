@@ -3,6 +3,7 @@
   "lots": {
     "4dgsx": "boulevard-4",
     "a100-cards": "central-plaza-10",
+    "aback-jobs": "sw-west-1",
     "agent-cost-guard": "north-2",
     "agent-hallway": "boulevard-end-south-6",
     "agentscan": "ne-north-13",
@@ -803,6 +804,11 @@
       "z": -57.5,
       "yaw": 0
     },
+    "sw-west-1": {
+      "x": 44,
+      "z": -57.5,
+      "yaw": 0
+    },
     "sw-west-10": {
       "x": -4,
       "z": -34.5,
@@ -877,6 +883,7 @@
   "listedAt": {
     "4dgsx": "2026-09-02T11:41:44.000Z",
     "a100-cards": "2026-12-20T10:43:37.000Z",
+    "aback-jobs": "2026-12-28T12:30:56.766Z",
     "agent-cost-guard": "2026-11-29T22:37:31.000Z",
     "agent-hallway": "2026-11-27T18:18:53.000Z",
     "agentscan": "2026-12-21T19:14:01.748Z",
