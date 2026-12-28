@@ -105,6 +105,14 @@
     "boulevard-end-west_end_2_south": [
       -234,
       -84
+    ],
+    "boulevard-end-west-end-2-south_end": [
+      -234,
+      -144
+    ],
+    "sw_west_south": [
+      -36,
+      -142
     ]
   },
   "roads": [
@@ -614,7 +622,40 @@
       "kind": "street",
       "nodes": [
         "boulevard-end-west_end_2",
-        "boulevard-end-west_end_2_south"
+        "boulevard-end-west_end_2_south",
+        "boulevard-end-west-end-2-south_end"
+      ],
+      "width": 8,
+      "pavement": 2.5,
+      "dashes": true,
+      "lamps_every": 12,
+      "lit": true,
+      "lots": {
+        "sides": [
+          "left",
+          "right"
+        ],
+        "from_m": [
+          16,
+          4
+        ],
+        "stop_m": [
+          0,
+          10
+        ]
+      },
+      "comment": "grown by lib/city-growth.mjs on 2026-12-26 for prompt-tools, productivity, data-analysis, other (0 free lots left). Its id is positional (it leaves boulevard-end-west_end_2 heading south) and permanent; rename it freely. Continued 60 m from boulevard-end-west_end_2_south: grown by lib/city-growth.mjs on 2026-12-28 for prompt-tools, productivity, data-analysis, other (0 free lots left)."
+    },
+    {
+      "id": "sw-west-south",
+      "name": "Code assist Street",
+      "categories": [
+        "code-assist"
+      ],
+      "kind": "street",
+      "nodes": [
+        "sw_west",
+        "sw_west_south"
       ],
       "width": 8,
       "pavement": 2.5,
@@ -629,7 +670,7 @@
         "from_m": 16,
         "stop_m": 10
       },
-      "comment": "grown by lib/city-growth.mjs on 2026-12-26 for prompt-tools, productivity, data-analysis, other (0 free lots left). Its id is positional (it leaves boulevard-end-west_end_2 heading south) and permanent; rename it freely."
+      "comment": "grown by lib/city-growth.mjs on 2026-12-28 for code-assist (0 free lots left). Its id is positional (it leaves sw_west heading south) and permanent; rename it freely."
     }
   ],
   "roundabouts": [
@@ -697,6 +738,15 @@
     {
       "id": "boulevard-end-west_end_2",
       "at": "boulevard-end-west_end_2",
+      "island_r": 3,
+      "outer_r": 8,
+      "pavement": 2.5,
+      "lamps": 4,
+      "lit": true
+    },
+    {
+      "id": "sw_west",
+      "at": "sw_west",
       "island_r": 3,
       "outer_r": 8,
       "pavement": 2.5,

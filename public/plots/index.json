@@ -321,13 +321,43 @@
         "boulevard-end-west-end-2-south-7",
         "boulevard-end-west-end-2-south-8",
         "boulevard-end-west-end-2-south-9",
-        "boulevard-end-west-end-2-south-10"
+        "boulevard-end-west-end-2-south-10",
+        "boulevard-end-west-end-2-south-11",
+        "boulevard-end-west-end-2-south-12",
+        "boulevard-end-west-end-2-south-13",
+        "boulevard-end-west-end-2-south-14",
+        "boulevard-end-west-end-2-south-15",
+        "boulevard-end-west-end-2-south-16",
+        "boulevard-end-west-end-2-south-17",
+        "boulevard-end-west-end-2-south-18",
+        "boulevard-end-west-end-2-south-19",
+        "boulevard-end-west-end-2-south-20"
       ],
       "categories": [
         "prompt-tools",
         "productivity",
         "data-analysis",
         "other"
+      ]
+    },
+    {
+      "id": "sw-west-south",
+      "name": "Code assist Street",
+      "lots": [
+        "sw-west-south-2",
+        "sw-west-south-3",
+        "sw-west-south-4",
+        "sw-west-south-5",
+        "sw-west-south-6",
+        "sw-west-south-7",
+        "sw-west-south-8",
+        "sw-west-south-9",
+        "sw-west-south-10",
+        "sw-west-south-11",
+        "sw-west-south-12"
+      ],
+      "categories": [
+        "code-assist"
       ]
     }
   ],
@@ -14911,6 +14941,116 @@
   ],
   "vacant": [
     {
+      "lot": "sw-west-south-3",
+      "address": "3 Code assist Street",
+      "road": "sw-west-south",
+      "n": 3,
+      "x": -24.5,
+      "z": -74,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=sw-west-south-3"
+    },
+    {
+      "lot": "sw-west-south-2",
+      "address": "2 Code assist Street",
+      "road": "sw-west-south",
+      "n": 2,
+      "x": -47.5,
+      "z": -62,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=sw-west-south-2"
+    },
+    {
+      "lot": "sw-west-south-4",
+      "address": "4 Code assist Street",
+      "road": "sw-west-south",
+      "n": 4,
+      "x": -47.5,
+      "z": -74,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=sw-west-south-4"
+    },
+    {
+      "lot": "sw-west-south-5",
+      "address": "5 Code assist Street",
+      "road": "sw-west-south",
+      "n": 5,
+      "x": -24.5,
+      "z": -86,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=sw-west-south-5"
+    },
+    {
+      "lot": "sw-west-south-6",
+      "address": "6 Code assist Street",
+      "road": "sw-west-south",
+      "n": 6,
+      "x": -47.5,
+      "z": -86,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=sw-west-south-6"
+    },
+    {
+      "lot": "sw-west-south-7",
+      "address": "7 Code assist Street",
+      "road": "sw-west-south",
+      "n": 7,
+      "x": -24.5,
+      "z": -98,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=sw-west-south-7"
+    },
+    {
+      "lot": "sw-west-south-8",
+      "address": "8 Code assist Street",
+      "road": "sw-west-south",
+      "n": 8,
+      "x": -47.5,
+      "z": -98,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=sw-west-south-8"
+    },
+    {
+      "lot": "sw-west-south-9",
+      "address": "9 Code assist Street",
+      "road": "sw-west-south",
+      "n": 9,
+      "x": -24.5,
+      "z": -110,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=sw-west-south-9"
+    },
+    {
+      "lot": "sw-west-south-10",
+      "address": "10 Code assist Street",
+      "road": "sw-west-south",
+      "n": 10,
+      "x": -47.5,
+      "z": -110,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=sw-west-south-10"
+    },
+    {
+      "lot": "sw-west-south-11",
+      "address": "11 Code assist Street",
+      "road": "sw-west-south",
+      "n": 11,
+      "x": -24.5,
+      "z": -122,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=sw-west-south-11"
+    },
+    {
+      "lot": "sw-west-south-12",
+      "address": "12 Code assist Street",
+      "road": "sw-west-south",
+      "n": 12,
+      "x": -47.5,
+      "z": -122,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=sw-west-south-12"
+    },
+    {
       "lot": "se-south-5",
       "address": "5 Local Models Mews",
       "road": "se-south",
@@ -15041,6 +15181,16 @@
       "claim": "https://otra.city/claim?lot=ne-east-14"
     },
     {
+      "lot": "boulevard-end-west-end-2-south-11",
+      "address": "11 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 11,
+      "x": -222.5,
+      "z": -76,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-11"
+    },
+    {
       "lot": "ne-east-13",
       "address": "13 Midjourney Mile",
       "road": "ne-east",
@@ -15049,6 +15199,96 @@
       "z": 57.5,
       "yaw": 3.141592653589793,
       "claim": "https://otra.city/claim?lot=ne-east-13"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-south-13",
+      "address": "13 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 13,
+      "x": -222.5,
+      "z": -88,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-13"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-south-15",
+      "address": "15 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 15,
+      "x": -222.5,
+      "z": -100,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-15"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-south-17",
+      "address": "17 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 17,
+      "x": -222.5,
+      "z": -112,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-17"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-south-19",
+      "address": "19 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 19,
+      "x": -222.5,
+      "z": -124,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-19"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-south-12",
+      "address": "12 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 12,
+      "x": -245.5,
+      "z": -76,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-12"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-south-14",
+      "address": "14 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 14,
+      "x": -245.5,
+      "z": -88,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-14"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-south-16",
+      "address": "16 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 16,
+      "x": -245.5,
+      "z": -100,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-16"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-south-18",
+      "address": "18 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 18,
+      "x": -245.5,
+      "z": -112,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-18"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-south-20",
+      "address": "20 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 20,
+      "x": -245.5,
+      "z": -124,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-20"
     },
     {
       "lot": "northwest-8",
