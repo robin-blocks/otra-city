@@ -1,0 +1,132 @@
+{
+  "slug": "aback-jobs",
+  "name": "Aback Jobs",
+  "url": "https://abackjobs.com",
+  "description": "Open jobs and internships in one search, with free interview processes, mock tests, coding practice and timed past papers.",
+  "about": "Aback Jobs brings open jobs and internships into one search, with filters for city, remote work, internships and fresher roles. Apply opens the employer's own page.\n\nAlongside the search there are company interview processes, mock tests and coding practice, plus JEE, NEET, UPSC and other past papers as timed tests. Searching, applying and preparing are free.\n\nAback Jobs was called Dronacharya until December 2026.",
+  "category": "other",
+  "builder": "Claude Code",
+  "pricing": "freemium",
+  "tags": [
+    "jobs",
+    "internships",
+    "education"
+  ],
+  "tagline": "Open jobs and internships in one search, with free interview processes",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 2.979,
+      "depth": 0.35
+    }
+  ],
+  "color": "#3876fa",
+  "logo_block": {
+    "icon": {
+      "palette": [
+        "#feffff",
+        "#039bf9",
+        "#6dc5fc",
+        "#b4e1fd",
+        "#2fadfa",
+        "#92d4fc",
+        "#4ab7fb",
+        "#d9f0fe"
+      ],
+      "rows": [
+        ".........000000.........",
+        "......000000000000......",
+        ".....00000000000000.....",
+        "....0000733300000000....",
+        "...000511111120000000...",
+        "..00061111111140000000..",
+        ".0005111233211120000000.",
+        ".0004113000051140000000.",
+        ".0000000000071110000000.",
+        "000000003552611100350000",
+        "000003611111111144463000",
+        "000051111462211100560000",
+        "000711120000711100000000",
+        "000511600000311133324300",
+        "000211200000411122246500",
+        ".0051147007611110000300.",
+        ".0071111441111110023000.",
+        ".0003111111471114464000.",
+        "..00005262300333002300..",
+        "...000000000000000000...",
+        "....0000000000000000....",
+        ".....00000000000000.....",
+        "......000000000000......",
+        ".........000000........."
+      ]
+    },
+    "from": "logo",
+    "url": "https://abackjobs.com/icons/512.png",
+    "theme": "#fdfbfb"
+  },
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "block",
+    "pictures": "images",
+    "logo": "voxel",
+    "logo_url": "https://abackjobs.com/icons/512.png",
+    "mark": [
+      "........######........",
+      ".....############.....",
+      "....##############....",
+      "...################...",
+      "..##################..",
+      ".####################.",
+      ".####################.",
+      ".####################.",
+      "######################",
+      "######################",
+      "######################",
+      "######################",
+      "######################",
+      "######################",
+      ".####################.",
+      ".####################.",
+      ".####################.",
+      "..##################..",
+      "...################...",
+      "....##############....",
+      ".....############.....",
+      "........######........"
+    ],
+    "accent": "city",
+    "design": {
+      "massing": "block",
+      "mirror": true,
+      "windows": "grid",
+      "scheme": "night",
+      "neon": "outline",
+      "sign": "marquee",
+      "secondary": "tint",
+      "interior": "shop",
+      "setback": 0,
+      "height": 4.6,
+      "offset": true,
+      "canopy": true,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "logo",
+      "spin": false
+    }
+  }
+}
