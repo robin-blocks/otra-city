@@ -2519,6 +2519,95 @@
       "notice": null
     },
     {
+      "slug": "catalog-pair",
+      "name": "Catalog Pair",
+      "url": "https://catalog-pair-furniture.careho-peng.chatgpt.site/",
+      "description": "Explore a furniture supplier CSV mapped to Shopify product drafts, with four interactive chair variants and a sample PDF showing which price and option conflicts to check.",
+      "about": "For merchants and catalog teams preparing product imports. Pick a wood finish and fabric, follow the SKU and price, then compare the draft rows with the rows held for review. Download the two-page PDF to see the example in detail.\n\nThe demo uses fictional products. The optional anonymous survey tests interest in an AI-assisted file preparation service. The page does not accept files, orders or payments.",
+      "category": "productivity",
+      "builder": "Codex",
+      "tags": [
+        "shopify",
+        "csv",
+        "catalog",
+        "variants",
+        "ecommerce"
+      ],
+      "changelog": false,
+      "tagline": "Explore a furniture supplier CSV mapped to Shopify product drafts",
+      "type": "shop",
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.765,
+          "depth": 0.35
+        },
+        {
+          "type": "blinker",
+          "node": "beacon",
+          "on": 1.1,
+          "off": 0.9
+        }
+      ],
+      "color": "#eac18e",
+      "logo_block": {
+        "theme": "#fbfaf5"
+      },
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "arcade",
+        "pictures": "screenshot",
+        "logo": "monogram",
+        "primary": "#445d40",
+        "accent": "listing",
+        "design": {
+          "massing": "arcade",
+          "mirror": false,
+          "windows": "pair",
+          "scheme": "custom",
+          "neon": "outline",
+          "sign": "marquee",
+          "secondary": "tint",
+          "interior": "lab",
+          "setback": 1.5,
+          "height": 4.3,
+          "offset": false,
+          "canopy": true,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "mast",
+          "spin": false
+        }
+      },
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "lot": "se-south-1",
+      "address": "1 Local Models Mews",
+      "road": "se-south",
+      "n": 1,
+      "x": 151.5,
+      "z": -62,
+      "yaw": -1.5707963267948966,
+      "glb": "/plots/catalog-pair/plot.glb",
+      "base": "/plots/catalog-pair/",
+      "poster": "/posters/catalog-pair-fc4a93a42fb5.webp",
+      "card": "/posters/catalog-pair-fc4a93a42fb5.jpg",
+      "notice": null,
+      "reel": "/openings/catalog-pair-9d15bf822f11.mp4"
+    },
+    {
       "category": "productivity",
       "url": "https://printfold-size-check.khw0881.chatgpt.site/lunch",
       "name": "Catering Cost Calculator",
@@ -14608,16 +14697,6 @@
     }
   ],
   "vacant": [
-    {
-      "lot": "se-south-1",
-      "address": "1 Local Models Mews",
-      "road": "se-south",
-      "n": 1,
-      "x": 151.5,
-      "z": -62,
-      "yaw": -1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=se-south-1"
-    },
     {
       "lot": "se-south-3",
       "address": "3 Local Models Mews",

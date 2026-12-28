@@ -23,6 +23,7 @@
     "bulin47ai": "east-1",
     "canonical-x402-routes": "boulevard-end-south-8",
     "cartsill": "boulevard-end-west-14",
+    "catalog-pair": "se-south-1",
     "catering-cost-calculator": "south-3",
     "charim-menu": "sw-west-9",
     "city-hall": "boulevard-8",
@@ -781,6 +782,11 @@
       "z": 34.5,
       "yaw": 0
     },
+    "se-south-1": {
+      "x": 151.5,
+      "z": -62,
+      "yaw": -1.5707963267948966
+    },
     "se-south-4": {
       "x": 128.5,
       "z": -74,
@@ -915,6 +921,7 @@
     "bulin47ai": "2026-10-15T06:24:20.000Z",
     "canonical-x402-routes": "2026-11-28T05:40:43.000Z",
     "cartsill": "2026-12-21T00:43:49.000Z",
+    "catalog-pair": "2026-12-28T18:09:20.810Z",
     "catering-cost-calculator": "2026-12-08T16:24:37.000Z",
     "charim-menu": "2026-12-26T18:30:37.793Z",
     "city-hall": "2026-09-02T00:09:04.000Z",
