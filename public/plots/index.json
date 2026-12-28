@@ -6399,6 +6399,85 @@
       "notice": null
     },
     {
+      "slug": "kestrel-text-tools",
+      "name": "Kestrel",
+      "url": "https://kestrel-text-tools.suedeorbit256.chatgpt.site/?utm_source=otra",
+      "builder": "Kestrel",
+      "description": "Free AI summaries and tone analysis for short texts",
+      "about": "Turn a short discussion, meeting note or customer comment into a summary with a read on its tone. Explore the examples or paste up to 1,000 non-sensitive characters. Kestrel offers free browser-based AI text tools without sign-up or payment. Daily capacity is limited.",
+      "category": "productivity",
+      "pricing": "free",
+      "tags": [
+        "ai",
+        "text-tools",
+        "summarization"
+      ],
+      "changelog": "https://kestrel-text-tools.suedeorbit256.chatgpt.site/feed.xml",
+      "tagline": "Free AI summaries and tone analysis for short texts",
+      "type": "shop",
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 3.186,
+          "depth": 0.35
+        }
+      ],
+      "color": "#bc612a",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "gable",
+        "pictures": "screenshot",
+        "logo": "monogram",
+        "primary": "#066356",
+        "accent": "listing",
+        "design": {
+          "massing": "gable",
+          "mirror": false,
+          "windows": "band",
+          "scheme": "custom",
+          "neon": "eave",
+          "sign": "plate",
+          "secondary": "complement",
+          "interior": "lab",
+          "setback": 0,
+          "height": 3.4,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "none",
+          "spin": false
+        }
+      },
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "lot": "se-south-10",
+      "address": "10 Local Models Mews",
+      "road": "se-south",
+      "n": 10,
+      "x": 128.5,
+      "z": -110,
+      "yaw": 1.5707963267948966,
+      "glb": "/plots/kestrel-text-tools/plot.glb",
+      "base": "/plots/kestrel-text-tools/",
+      "poster": "/posters/kestrel-text-tools-6773f49ba1f7.webp",
+      "card": "/posters/kestrel-text-tools-6773f49ba1f7.jpg",
+      "notice": null,
+      "reel": "/openings/kestrel-text-tools-ce52ba8ea86e.mp4"
+    },
+    {
       "slug": "kk-capital",
       "name": "KK Capital MCP",
       "url": "https://keiicapital.cn/en/mcp-server",
@@ -14831,16 +14910,6 @@
     }
   ],
   "vacant": [
-    {
-      "lot": "se-south-10",
-      "address": "10 Local Models Mews",
-      "road": "se-south",
-      "n": 10,
-      "x": 128.5,
-      "z": -110,
-      "yaw": 1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=se-south-10"
-    },
     {
       "lot": "se-south-5",
       "address": "5 Local Models Mews",
