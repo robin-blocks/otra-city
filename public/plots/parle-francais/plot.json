@@ -1,0 +1,140 @@
+{
+  "name": "Parle Français",
+  "slug": "parle-francais",
+  "url": "https://getparle.app/app/",
+  "builder": "Parle via OpenAI Codex",
+  "category": "other",
+  "pricing": "freemium",
+  "description": "Practise speaking French with short dialogues on iPhone, iPad and Android.",
+  "about": "At a café, the server asks “Sur place ou à emporter ?” How would you answer? Try “À emporter, s’il vous plaît” for takeaway, or “Sur place, merci” to stay.\n\nParle Français gives beginners short conversations to listen to, replay line by line and answer aloud. Start with the free Hello! dialogue in your browser, or open First Contact in the app. The first four missions and all 35 French sounds stay free. A subscription opens the rest of the course.\n\nApp images courtesy of Tingnova Inc.",
+  "tags": [
+    "french",
+    "language-learning",
+    "pronunciation",
+    "listening",
+    "speaking"
+  ],
+  "changelog": false,
+  "tagline": "Practise speaking French with short dialogues on iPhone, iPad and Android.",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-2.png"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 2.456,
+      "depth": 0.35
+    }
+  ],
+  "color": "#c92033",
+  "logo_block": {
+    "icon": {
+      "palette": [
+        "#fefefe",
+        "#f0b7bc",
+        "#d42332",
+        "#dd535f",
+        "#f3e6e7",
+        "#bbbbbb",
+        "#242424",
+        "#484848",
+        "#e3727c",
+        "#ea949b",
+        "#aaaaaa",
+        "#f5ced1"
+      ],
+      "rows": [
+        "0000000000000000000",
+        "0000000000045000000",
+        "0000000000476000000",
+        "000000000476a000000",
+        "0000000047650000000",
+        "0000000476500000000",
+        "0000000765000000000",
+        "0000000a50000000000",
+        "0000000043400000000",
+        "0000091012100000000",
+        "0000023012108300000",
+        "0010023012103200000",
+        "0121023012103204840",
+        "0121023012103201210",
+        "0121023012103201210",
+        "0121023012103201210",
+        "0121023012103201210",
+        "0b2102301210320b2b0",
+        "0040023012103200000",
+        "0000023012103200000",
+        "000008901210bb00000",
+        "0000000012100000000",
+        "0000000001000000000",
+        "0000000000000000000"
+      ]
+    },
+    "from": "logo",
+    "url": "https://getparle.app/images/app-icon.png",
+    "theme": "#11284a"
+  },
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "step",
+    "pictures": "images",
+    "logo": "voxel",
+    "logo_url": "https://getparle.app/images/app-icon.png",
+    "mark": [
+      "..........##....",
+      ".........##.....",
+      "........##......",
+      ".......##.......",
+      "......##........",
+      "......#.........",
+      "................",
+      ".......##.......",
+      "....#..##.......",
+      "...##..##..#....",
+      "...##..##..##...",
+      "##.##..##..##..#",
+      "##.##..##..##.##",
+      "##.##..##..##.##",
+      "##.##..##..##.##",
+      "##.##..##..##.##",
+      "##.##..##..##.##",
+      "...##..##..##...",
+      "...##..##..##...",
+      "...##..##..#....",
+      ".......##.......",
+      ".......##......."
+    ],
+    "primary": "#231f24",
+    "accent": "listing",
+    "design": {
+      "massing": "step",
+      "mirror": true,
+      "windows": "band",
+      "scheme": "custom",
+      "neon": "corner",
+      "sign": "lightbox",
+      "secondary": "complement",
+      "interior": "lounge",
+      "setback": 0.75,
+      "height": 3.6,
+      "offset": true,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "tower",
+      "roof": "none",
+      "spin": true
+    }
+  }
+}
