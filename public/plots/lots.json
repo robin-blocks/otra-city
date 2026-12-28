@@ -141,6 +141,7 @@
     "videosays": "west-3",
     "videowatermarkremover-app": "ne-east-5",
     "vps-quote-check": "central-plaza-8",
+    "xianshe-first-screen": "se-south-6",
     "xiaodou-field-guide": "boulevard-end-south-17",
     "xiaoshengyi-toolbox": "south-4",
     "xmas-backgrounds": "sw-west-5",
@@ -784,6 +785,11 @@
       "z": -74,
       "yaw": 1.5707963267948966
     },
+    "se-south-6": {
+      "x": 128.5,
+      "z": -86,
+      "yaw": 1.5707963267948966
+    },
     "south-1": {
       "x": 118,
       "z": -57.5,
@@ -1021,6 +1027,7 @@
     "videosays": "2026-12-07T07:52:42.000Z",
     "videowatermarkremover-app": "2026-12-20T16:08:37.000Z",
     "vps-quote-check": "2026-12-20T04:58:31.000Z",
+    "xianshe-first-screen": "2026-12-28T13:57:26.242Z",
     "xiaodou-field-guide": "2026-12-02T15:57:41.000Z",
     "xiaoshengyi-toolbox": "2026-11-15T10:33:14.000Z",
     "xmas-backgrounds": "2026-12-27T15:36:31.053Z",

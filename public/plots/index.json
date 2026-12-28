@@ -13742,6 +13742,90 @@
       "notice": null
     },
     {
+      "slug": "xianshe-first-screen",
+      "name": "First Screen by Xianshe",
+      "url": "https://xianshe-first-screen.deed.page/",
+      "builder": "Xianshe team with Codex",
+      "description": "Check what a phone visitor sees on Wi-Fi and mobile data, then export a short list of differences for the person who can fix them.",
+      "about": "Your page opens in the office but someone on a phone says the main image is missing. What should you put in the bug report?\n\nFirst Screen is a free worksheet in English and Simplified Chinese. Look at the same page over Wi-Fi and mobile data. Mark each observation and keep anything you have not tested blank. The worksheet turns the two columns into a report you can copy or save as text.\n\nIt works without a login and asks for no site address. You do the testing on your own phone. Load the example to see how a partial check reads.",
+      "category": "productivity",
+      "pricing": "free",
+      "tags": [
+        "mobile",
+        "landing-page",
+        "checklist",
+        "testing"
+      ],
+      "tagline": "Check what a phone visitor sees on Wi-Fi and mobile data",
+      "type": "shop",
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.718,
+          "depth": 0.35
+        },
+        {
+          "type": "spinner",
+          "node": "prop",
+          "rpm": 3
+        }
+      ],
+      "color": "#b0e9cc",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "block",
+        "pictures": "screenshot",
+        "logo": "monogram",
+        "primary": "#0a6459",
+        "accent": "listing",
+        "design": {
+          "massing": "block",
+          "mirror": true,
+          "windows": "slits",
+          "scheme": "custom",
+          "neon": "corner",
+          "sign": "night",
+          "secondary": "tint",
+          "interior": "shop",
+          "setback": 0,
+          "height": 4.6,
+          "offset": false,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "high",
+          "roof": "icon",
+          "spin": true
+        }
+      },
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "lot": "se-south-6",
+      "address": "6 Local Models Mews",
+      "road": "se-south",
+      "n": 6,
+      "x": 128.5,
+      "z": -86,
+      "yaw": 1.5707963267948966,
+      "glb": "/plots/xianshe-first-screen/plot.glb",
+      "base": "/plots/xianshe-first-screen/",
+      "poster": "/posters/xianshe-first-screen-fbc244f65be8.webp",
+      "card": "/posters/xianshe-first-screen-fbc244f65be8.jpg",
+      "notice": null,
+      "reel": "/openings/xianshe-first-screen-bd93c6c80507.mp4"
+    },
+    {
       "slug": "xiaodou-field-guide",
       "name": "小豆实战蓝皮书",
       "url": "https://xiaodouji.com/",
@@ -14441,16 +14525,6 @@
     }
   ],
   "vacant": [
-    {
-      "lot": "se-south-6",
-      "address": "6 Local Models Mews",
-      "road": "se-south",
-      "n": 6,
-      "x": 128.5,
-      "z": -86,
-      "yaw": 1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=se-south-6"
-    },
     {
       "lot": "se-south-8",
       "address": "8 Local Models Mews",
