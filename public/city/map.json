@@ -105,6 +105,14 @@
     "boulevard-end-west_end_2_south": [
       -234,
       -84
+    ],
+    "boulevard-end-west_end_2_south_east": [
+      -138,
+      -84
+    ],
+    "sw_west_south": [
+      -36,
+      -142
     ]
   },
   "roads": [
@@ -630,6 +638,62 @@
         "stop_m": 10
       },
       "comment": "grown by lib/city-growth.mjs on 2026-12-26 for prompt-tools, productivity, data-analysis, other (0 free lots left). Its id is positional (it leaves boulevard-end-west_end_2 heading south) and permanent; rename it freely."
+    },
+    {
+      "id": "boulevard-end-west-end-2-south-east",
+      "name": "Prompt Engineering Place",
+      "sub": "r/PromptEngineering",
+      "categories": [
+        "prompt-tools",
+        "productivity",
+        "data-analysis",
+        "other"
+      ],
+      "kind": "street",
+      "nodes": [
+        "boulevard-end-west_end_2_south",
+        "boulevard-end-west_end_2_south_east"
+      ],
+      "width": 8,
+      "pavement": 2.5,
+      "dashes": true,
+      "lamps_every": 12,
+      "lit": true,
+      "lots": {
+        "sides": [
+          "left",
+          "right"
+        ],
+        "from_m": 16,
+        "stop_m": 10
+      },
+      "comment": "grown by lib/city-growth.mjs on 2026-12-28 for prompt-tools, productivity, data-analysis, other (0 free lots left). Its id is positional (it leaves boulevard-end-west_end_2_south heading east) and permanent; rename it freely."
+    },
+    {
+      "id": "sw-west-south",
+      "name": "Code assist Street",
+      "categories": [
+        "code-assist"
+      ],
+      "kind": "street",
+      "nodes": [
+        "sw_west",
+        "sw_west_south"
+      ],
+      "width": 8,
+      "pavement": 2.5,
+      "dashes": true,
+      "lamps_every": 12,
+      "lit": true,
+      "lots": {
+        "sides": [
+          "left",
+          "right"
+        ],
+        "from_m": 16,
+        "stop_m": 10
+      },
+      "comment": "grown by lib/city-growth.mjs on 2026-12-28 for code-assist (0 free lots left). Its id is positional (it leaves sw_west heading south) and permanent; rename it freely."
     }
   ],
   "roundabouts": [
@@ -697,6 +761,24 @@
     {
       "id": "boulevard-end-west_end_2",
       "at": "boulevard-end-west_end_2",
+      "island_r": 3,
+      "outer_r": 8,
+      "pavement": 2.5,
+      "lamps": 4,
+      "lit": true
+    },
+    {
+      "id": "boulevard-end-west_end_2_south",
+      "at": "boulevard-end-west_end_2_south",
+      "island_r": 3,
+      "outer_r": 8,
+      "pavement": 2.5,
+      "lamps": 4,
+      "lit": true
+    },
+    {
+      "id": "sw_west",
+      "at": "sw_west",
       "island_r": 3,
       "outer_r": 8,
       "pavement": 2.5,
@@ -931,7 +1013,7 @@
   ],
   "reserved": [],
   "growth": {
-    "comment": "lib/city-growth.mjs reads this. When the roads a TEMPLATE listing of some category may use have `headroom` free lots or fewer, .github/workflows/city-growth.yml opens a pull request adding a road for that district. `names` are the display names it picks from, by the district's most-listed category first (subreddit names, like the rest of the map); a name is display only — rename freely, the road id is what lasts. A road is continued straight on until it would leave a dead end longer than `max_dead_end` (150 m) from its junction; after that it grows through a new roundabout.",
+    "comment": "lib/city-growth.mjs reads this. When the roads a TEMPLATE listing of some category may use have `headroom` free lots or fewer, .github/workflows/city-growth.yml opens a pull request adding a road for that district. `names` are the display names it picks from, by the district's most-listed category first (subreddit names, like the rest of the map); a name is display only — rename freely, the road id is what lasts. Growth favors infill and nearby frontages over extending outward, while preserving every existing lot. A continuation keeps its frontage, and no dead end can exceed `max_dead_end` (150 m) from its junction.",
     "headroom": 2,
     "min_lots": 6,
     "names": {

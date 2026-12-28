@@ -335,6 +335,49 @@
         "data-analysis",
         "other"
       ]
+    },
+    "boulevard-end-west-end-2-south-east": {
+      "id": "boulevard-end-west-end-2-south-east",
+      "name": "Prompt Engineering Place",
+      "lots": [
+        "boulevard-end-west-end-2-south-east-2",
+        "boulevard-end-west-end-2-south-east-3",
+        "boulevard-end-west-end-2-south-east-4",
+        "boulevard-end-west-end-2-south-east-5",
+        "boulevard-end-west-end-2-south-east-6",
+        "boulevard-end-west-end-2-south-east-7",
+        "boulevard-end-west-end-2-south-east-8",
+        "boulevard-end-west-end-2-south-east-9",
+        "boulevard-end-west-end-2-south-east-10",
+        "boulevard-end-west-end-2-south-east-11",
+        "boulevard-end-west-end-2-south-east-12"
+      ],
+      "categories": [
+        "prompt-tools",
+        "productivity",
+        "data-analysis",
+        "other"
+      ]
+    },
+    "sw-west-south": {
+      "id": "sw-west-south",
+      "name": "Code assist Street",
+      "lots": [
+        "sw-west-south-2",
+        "sw-west-south-3",
+        "sw-west-south-4",
+        "sw-west-south-5",
+        "sw-west-south-6",
+        "sw-west-south-7",
+        "sw-west-south-8",
+        "sw-west-south-9",
+        "sw-west-south-10",
+        "sw-west-south-11",
+        "sw-west-south-12"
+      ],
+      "categories": [
+        "code-assist"
+      ]
     }
   },
   "lots": {
@@ -1857,6 +1900,204 @@
       "address": "10 Data Science Drive",
       "x": -245.5,
       "z": -64,
+      "yaw": 1.5707963267948966
+    },
+    "boulevard-end-west-end-2-south-east-2": {
+      "id": "boulevard-end-west-end-2-south-east-2",
+      "road": "boulevard-end-west-end-2-south-east",
+      "n": 2,
+      "address": "2 Prompt Engineering Place",
+      "x": -218,
+      "z": -95.5,
+      "yaw": 0
+    },
+    "boulevard-end-west-end-2-south-east-3": {
+      "id": "boulevard-end-west-end-2-south-east-3",
+      "road": "boulevard-end-west-end-2-south-east",
+      "n": 3,
+      "address": "3 Prompt Engineering Place",
+      "x": -206,
+      "z": -72.5,
+      "yaw": 3.141592653589793
+    },
+    "boulevard-end-west-end-2-south-east-4": {
+      "id": "boulevard-end-west-end-2-south-east-4",
+      "road": "boulevard-end-west-end-2-south-east",
+      "n": 4,
+      "address": "4 Prompt Engineering Place",
+      "x": -206,
+      "z": -95.5,
+      "yaw": 0
+    },
+    "boulevard-end-west-end-2-south-east-5": {
+      "id": "boulevard-end-west-end-2-south-east-5",
+      "road": "boulevard-end-west-end-2-south-east",
+      "n": 5,
+      "address": "5 Prompt Engineering Place",
+      "x": -194,
+      "z": -72.5,
+      "yaw": 3.141592653589793
+    },
+    "boulevard-end-west-end-2-south-east-6": {
+      "id": "boulevard-end-west-end-2-south-east-6",
+      "road": "boulevard-end-west-end-2-south-east",
+      "n": 6,
+      "address": "6 Prompt Engineering Place",
+      "x": -194,
+      "z": -95.5,
+      "yaw": 0
+    },
+    "boulevard-end-west-end-2-south-east-7": {
+      "id": "boulevard-end-west-end-2-south-east-7",
+      "road": "boulevard-end-west-end-2-south-east",
+      "n": 7,
+      "address": "7 Prompt Engineering Place",
+      "x": -182,
+      "z": -72.5,
+      "yaw": 3.141592653589793
+    },
+    "boulevard-end-west-end-2-south-east-8": {
+      "id": "boulevard-end-west-end-2-south-east-8",
+      "road": "boulevard-end-west-end-2-south-east",
+      "n": 8,
+      "address": "8 Prompt Engineering Place",
+      "x": -182,
+      "z": -95.5,
+      "yaw": 0
+    },
+    "boulevard-end-west-end-2-south-east-9": {
+      "id": "boulevard-end-west-end-2-south-east-9",
+      "road": "boulevard-end-west-end-2-south-east",
+      "n": 9,
+      "address": "9 Prompt Engineering Place",
+      "x": -170,
+      "z": -72.5,
+      "yaw": 3.141592653589793
+    },
+    "boulevard-end-west-end-2-south-east-10": {
+      "id": "boulevard-end-west-end-2-south-east-10",
+      "road": "boulevard-end-west-end-2-south-east",
+      "n": 10,
+      "address": "10 Prompt Engineering Place",
+      "x": -170,
+      "z": -95.5,
+      "yaw": 0
+    },
+    "boulevard-end-west-end-2-south-east-11": {
+      "id": "boulevard-end-west-end-2-south-east-11",
+      "road": "boulevard-end-west-end-2-south-east",
+      "n": 11,
+      "address": "11 Prompt Engineering Place",
+      "x": -158,
+      "z": -72.5,
+      "yaw": 3.141592653589793
+    },
+    "boulevard-end-west-end-2-south-east-12": {
+      "id": "boulevard-end-west-end-2-south-east-12",
+      "road": "boulevard-end-west-end-2-south-east",
+      "n": 12,
+      "address": "12 Prompt Engineering Place",
+      "x": -158,
+      "z": -95.5,
+      "yaw": 0
+    },
+    "sw-west-south-2": {
+      "id": "sw-west-south-2",
+      "road": "sw-west-south",
+      "n": 2,
+      "address": "2 Code assist Street",
+      "x": -47.5,
+      "z": -62,
+      "yaw": 1.5707963267948966
+    },
+    "sw-west-south-3": {
+      "id": "sw-west-south-3",
+      "road": "sw-west-south",
+      "n": 3,
+      "address": "3 Code assist Street",
+      "x": -24.5,
+      "z": -74,
+      "yaw": -1.5707963267948966
+    },
+    "sw-west-south-4": {
+      "id": "sw-west-south-4",
+      "road": "sw-west-south",
+      "n": 4,
+      "address": "4 Code assist Street",
+      "x": -47.5,
+      "z": -74,
+      "yaw": 1.5707963267948966
+    },
+    "sw-west-south-5": {
+      "id": "sw-west-south-5",
+      "road": "sw-west-south",
+      "n": 5,
+      "address": "5 Code assist Street",
+      "x": -24.5,
+      "z": -86,
+      "yaw": -1.5707963267948966
+    },
+    "sw-west-south-6": {
+      "id": "sw-west-south-6",
+      "road": "sw-west-south",
+      "n": 6,
+      "address": "6 Code assist Street",
+      "x": -47.5,
+      "z": -86,
+      "yaw": 1.5707963267948966
+    },
+    "sw-west-south-7": {
+      "id": "sw-west-south-7",
+      "road": "sw-west-south",
+      "n": 7,
+      "address": "7 Code assist Street",
+      "x": -24.5,
+      "z": -98,
+      "yaw": -1.5707963267948966
+    },
+    "sw-west-south-8": {
+      "id": "sw-west-south-8",
+      "road": "sw-west-south",
+      "n": 8,
+      "address": "8 Code assist Street",
+      "x": -47.5,
+      "z": -98,
+      "yaw": 1.5707963267948966
+    },
+    "sw-west-south-9": {
+      "id": "sw-west-south-9",
+      "road": "sw-west-south",
+      "n": 9,
+      "address": "9 Code assist Street",
+      "x": -24.5,
+      "z": -110,
+      "yaw": -1.5707963267948966
+    },
+    "sw-west-south-10": {
+      "id": "sw-west-south-10",
+      "road": "sw-west-south",
+      "n": 10,
+      "address": "10 Code assist Street",
+      "x": -47.5,
+      "z": -110,
+      "yaw": 1.5707963267948966
+    },
+    "sw-west-south-11": {
+      "id": "sw-west-south-11",
+      "road": "sw-west-south",
+      "n": 11,
+      "address": "11 Code assist Street",
+      "x": -24.5,
+      "z": -122,
+      "yaw": -1.5707963267948966
+    },
+    "sw-west-south-12": {
+      "id": "sw-west-south-12",
+      "road": "sw-west-south",
+      "n": 12,
+      "address": "12 Code assist Street",
+      "x": -47.5,
+      "z": -122,
       "yaw": 1.5707963267948966
     }
   }

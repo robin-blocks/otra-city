@@ -329,6 +329,49 @@
         "data-analysis",
         "other"
       ]
+    },
+    {
+      "id": "boulevard-end-west-end-2-south-east",
+      "name": "Prompt Engineering Place",
+      "lots": [
+        "boulevard-end-west-end-2-south-east-2",
+        "boulevard-end-west-end-2-south-east-3",
+        "boulevard-end-west-end-2-south-east-4",
+        "boulevard-end-west-end-2-south-east-5",
+        "boulevard-end-west-end-2-south-east-6",
+        "boulevard-end-west-end-2-south-east-7",
+        "boulevard-end-west-end-2-south-east-8",
+        "boulevard-end-west-end-2-south-east-9",
+        "boulevard-end-west-end-2-south-east-10",
+        "boulevard-end-west-end-2-south-east-11",
+        "boulevard-end-west-end-2-south-east-12"
+      ],
+      "categories": [
+        "prompt-tools",
+        "productivity",
+        "data-analysis",
+        "other"
+      ]
+    },
+    {
+      "id": "sw-west-south",
+      "name": "Code assist Street",
+      "lots": [
+        "sw-west-south-2",
+        "sw-west-south-3",
+        "sw-west-south-4",
+        "sw-west-south-5",
+        "sw-west-south-6",
+        "sw-west-south-7",
+        "sw-west-south-8",
+        "sw-west-south-9",
+        "sw-west-south-10",
+        "sw-west-south-11",
+        "sw-west-south-12"
+      ],
+      "categories": [
+        "code-assist"
+      ]
     }
   ],
   "lots": [
@@ -14526,6 +14569,116 @@
   ],
   "vacant": [
     {
+      "lot": "sw-west-south-3",
+      "address": "3 Code assist Street",
+      "road": "sw-west-south",
+      "n": 3,
+      "x": -24.5,
+      "z": -74,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=sw-west-south-3"
+    },
+    {
+      "lot": "sw-west-south-2",
+      "address": "2 Code assist Street",
+      "road": "sw-west-south",
+      "n": 2,
+      "x": -47.5,
+      "z": -62,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=sw-west-south-2"
+    },
+    {
+      "lot": "sw-west-south-4",
+      "address": "4 Code assist Street",
+      "road": "sw-west-south",
+      "n": 4,
+      "x": -47.5,
+      "z": -74,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=sw-west-south-4"
+    },
+    {
+      "lot": "sw-west-south-5",
+      "address": "5 Code assist Street",
+      "road": "sw-west-south",
+      "n": 5,
+      "x": -24.5,
+      "z": -86,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=sw-west-south-5"
+    },
+    {
+      "lot": "sw-west-south-6",
+      "address": "6 Code assist Street",
+      "road": "sw-west-south",
+      "n": 6,
+      "x": -47.5,
+      "z": -86,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=sw-west-south-6"
+    },
+    {
+      "lot": "sw-west-south-7",
+      "address": "7 Code assist Street",
+      "road": "sw-west-south",
+      "n": 7,
+      "x": -24.5,
+      "z": -98,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=sw-west-south-7"
+    },
+    {
+      "lot": "sw-west-south-8",
+      "address": "8 Code assist Street",
+      "road": "sw-west-south",
+      "n": 8,
+      "x": -47.5,
+      "z": -98,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=sw-west-south-8"
+    },
+    {
+      "lot": "sw-west-south-9",
+      "address": "9 Code assist Street",
+      "road": "sw-west-south",
+      "n": 9,
+      "x": -24.5,
+      "z": -110,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=sw-west-south-9"
+    },
+    {
+      "lot": "sw-west-south-10",
+      "address": "10 Code assist Street",
+      "road": "sw-west-south",
+      "n": 10,
+      "x": -47.5,
+      "z": -110,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=sw-west-south-10"
+    },
+    {
+      "lot": "sw-west-south-11",
+      "address": "11 Code assist Street",
+      "road": "sw-west-south",
+      "n": 11,
+      "x": -24.5,
+      "z": -122,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=sw-west-south-11"
+    },
+    {
+      "lot": "sw-west-south-12",
+      "address": "12 Code assist Street",
+      "road": "sw-west-south",
+      "n": 12,
+      "x": -47.5,
+      "z": -122,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=sw-west-south-12"
+    },
+    {
       "lot": "se-south-8",
       "address": "8 Local Models Mews",
       "road": "se-south",
@@ -14566,6 +14719,16 @@
       "claim": "https://otra.city/claim?lot=se-south-10"
     },
     {
+      "lot": "boulevard-end-west-end-2-south-east-11",
+      "address": "11 Prompt Engineering Place",
+      "road": "boulevard-end-west-end-2-south-east",
+      "n": 11,
+      "x": -158,
+      "z": -72.5,
+      "yaw": 3.141592653589793,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-east-11"
+    },
+    {
       "lot": "se-south-5",
       "address": "5 Local Models Mews",
       "road": "se-south",
@@ -14594,6 +14757,26 @@
       "z": -98,
       "yaw": -1.5707963267948966,
       "claim": "https://otra.city/claim?lot=se-south-7"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-south-east-12",
+      "address": "12 Prompt Engineering Place",
+      "road": "boulevard-end-west-end-2-south-east",
+      "n": 12,
+      "x": -158,
+      "z": -95.5,
+      "yaw": 0,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-east-12"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-south-east-9",
+      "address": "9 Prompt Engineering Place",
+      "road": "boulevard-end-west-end-2-south-east",
+      "n": 9,
+      "x": -170,
+      "z": -72.5,
+      "yaw": 3.141592653589793,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-east-9"
     },
     {
       "lot": "ne-north-10",
@@ -14636,6 +14819,26 @@
       "claim": "https://otra.city/claim?lot=se-south-11"
     },
     {
+      "lot": "boulevard-end-west-end-2-south-east-10",
+      "address": "10 Prompt Engineering Place",
+      "road": "boulevard-end-west-end-2-south-east",
+      "n": 10,
+      "x": -170,
+      "z": -95.5,
+      "yaw": 0,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-east-10"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-south-east-7",
+      "address": "7 Prompt Engineering Place",
+      "road": "boulevard-end-west-end-2-south-east",
+      "n": 7,
+      "x": -182,
+      "z": -72.5,
+      "yaw": 3.141592653589793,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-east-7"
+    },
+    {
       "lot": "ne-north-14",
       "address": "14 AI Agents Alley",
       "road": "ne-north",
@@ -14644,6 +14847,16 @@
       "z": 130,
       "yaw": -1.5707963267948966,
       "claim": "https://otra.city/claim?lot=ne-north-14"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-south-east-8",
+      "address": "8 Prompt Engineering Place",
+      "road": "boulevard-end-west-end-2-south-east",
+      "n": 8,
+      "x": -182,
+      "z": -95.5,
+      "yaw": 0,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-east-8"
     },
     {
       "lot": "ne-east-10",
@@ -14656,6 +14869,16 @@
       "claim": "https://otra.city/claim?lot=ne-east-10"
     },
     {
+      "lot": "boulevard-end-west-end-2-south-east-5",
+      "address": "5 Prompt Engineering Place",
+      "road": "boulevard-end-west-end-2-south-east",
+      "n": 5,
+      "x": -194,
+      "z": -72.5,
+      "yaw": 3.141592653589793,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-east-5"
+    },
+    {
       "lot": "ne-east-9",
       "address": "9 Midjourney Mile",
       "road": "ne-east",
@@ -14664,6 +14887,26 @@
       "z": 57.5,
       "yaw": 3.141592653589793,
       "claim": "https://otra.city/claim?lot=ne-east-9"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-south-east-6",
+      "address": "6 Prompt Engineering Place",
+      "road": "boulevard-end-west-end-2-south-east",
+      "n": 6,
+      "x": -194,
+      "z": -95.5,
+      "yaw": 0,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-east-6"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-south-east-3",
+      "address": "3 Prompt Engineering Place",
+      "road": "boulevard-end-west-end-2-south-east",
+      "n": 3,
+      "x": -206,
+      "z": -72.5,
+      "yaw": 3.141592653589793,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-east-3"
     },
     {
       "lot": "ne-east-12",
@@ -14686,6 +14929,16 @@
       "claim": "https://otra.city/claim?lot=ne-east-11"
     },
     {
+      "lot": "boulevard-end-west-end-2-south-east-4",
+      "address": "4 Prompt Engineering Place",
+      "road": "boulevard-end-west-end-2-south-east",
+      "n": 4,
+      "x": -206,
+      "z": -95.5,
+      "yaw": 0,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-east-4"
+    },
+    {
       "lot": "ne-east-14",
       "address": "14 Midjourney Mile",
       "road": "ne-east",
@@ -14704,6 +14957,16 @@
       "z": 57.5,
       "yaw": 3.141592653589793,
       "claim": "https://otra.city/claim?lot=ne-east-13"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-south-east-2",
+      "address": "2 Prompt Engineering Place",
+      "road": "boulevard-end-west-end-2-south-east",
+      "n": 2,
+      "x": -218,
+      "z": -95.5,
+      "yaw": 0,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-east-2"
     },
     {
       "lot": "northwest-8",

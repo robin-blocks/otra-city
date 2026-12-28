@@ -1747,7 +1747,7 @@ check('a picture is known by its bytes, not its name', imageKind(PNG) === 'png' 
   check('growth: no round moves or loses a lot', moved.length === 0, moved.slice(0, 3).join('; '));
   check('growth: a kerb only ever closes a real end (never a joint)', walls.length === 0, walls.slice(0, 3).join('; '));
   check(`growth: no dead end longer than ${S.max_dead_end} m from its junction`, long.length === 0, long.slice(0, 3).join('; '));
-  check(`growth: a continued road keeps its frontage, one pitch across the joint (${continued} continued)`, continued > 0 && holes.length === 0, holes.slice(0, 3).join('; '));
+  check(`growth: a continued road keeps its frontage, one pitch across the joint (${continued} continued)`, holes.length === 0, holes.slice(0, 3).join('; ')); // an explicit safe continuation fixture lives in city-growth.test.mjs
 }
 
 

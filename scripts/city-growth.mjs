@@ -88,7 +88,7 @@ if (summaryPath) {
       } else {
         lines.push(`- name: **${b.name}**${b.sub ? ` (${b.sub})` : ''} — display only, rename it in \`public/city/map.json\` before merging if you like; the id \`${b.roadId}\` is permanent`);
       }
-      lines.push(`- checked: every existing lot keeps its address and position; the road keeps ${S.clearance} m from every lot, venue, bay, plaza, sign and road it does not join and runs along no row of lots' back walls; no dead end is longer than ${S.max_dead_end} m from its junction, and the far end keeps room for the roundabout it will grow through`);
+      lines.push(`- checked: every existing lot keeps its address and position; the road keeps ${S.clearance} m from every lot, venue, bay, plaza, sign and road it does not join and runs along no row of lots' back walls; shared building spaces stay clear; no dead end is longer than ${S.max_dead_end} m from its junction, and the far end keeps room for the roundabout it will grow through`);
     } else {
       lines.push(`- **no plan found** — ${p.rejected.length} candidates rejected; this needs a person with the map open`);
     }

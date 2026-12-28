@@ -2,41 +2,20 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { allLamps } from '../public/js/city-map.mjs';
-import { SIDE, sideLayout, PILES } from '../public/js/build-spaces.mjs';
+import { sideLayout, PILES } from '../public/js/build-spaces.mjs';
+import { buildSpaceCollision } from '../lib/build-space-geometry.mjs';
 import { createBuilding, cellCentre, RESTOCK_MS } from '../server/blocks.mjs';
 import manifest from '../public/plots/index.json' with { type: 'json' };
 import plat from '../public/city/lots.json' with { type: 'json' };
 import map from '../public/city/map.json' with { type: 'json' };
 
-// The map currently has cardinal roads. Include the pickup apron in each test.
-const boxes = [];
-function reserve(id, x, z, w, d, yaw = 0) {
-  if (Math.abs(Math.sin(yaw)) > 0.5) [w, d] = [d, w];
-  for (const b of boxes) {
-    assert(Math.abs(b.x - x) >= w + b.w - 1e-6 || Math.abs(b.z - z) >= d + b.d - 1e-6, id + ' overlaps ' + b.id);
-  }
-  boxes.push({ id, x, z, w, d });
-}
-for (const l of Object.values(plat.lots)) reserve(l.id, l.x, l.z, 5, 5);
-const lamps = allLamps(map);
-const start = boxes.length;
+const collision = buildSpaceCollision(map, plat);
+assert.equal(collision, null, collision || undefined);
 for (const l of Object.values(plat.lots)) {
-  const {pad, pickup} = sideLayout(l);
-  reserve('side/' + l.id, pad.x + Math.sin(pad.yaw) * 0.5, pad.z + Math.cos(pad.yaw) * 0.5, SIDE.half, 2.5, pad.yaw);
-  assert(!lamps.some(p => Math.hypot(p.x - pickup.x, p.z - pickup.z) < 1), l.id + ' pickup behind lamp');
+  const { pad, pickup } = sideLayout(l);
   assert(Math.abs(Math.hypot(pickup.x - pad.x, pickup.z - pad.z) - 2.5) < 1e-6);
 }
-for (const p of PILES) reserve(p.id, p.x, p.z, 1.8, 1.8);
-for (const r of map.roads) for (let i = 1; i < r.nodes.length; i++) {
-  const [x, z] = map.nodes[r.nodes[i - 1]], [u, v] = map.nodes[r.nodes[i]];
-  const half = r.width / 2 + r.pavement;
-  for (const b of boxes.slice(start)) {
-    assert(Math.abs(b.x - (x + u) / 2) >= (Math.abs(x - u) / 2 || half) + b.w - 1e-6 ||
-      Math.abs(b.z - (z + v) / 2) >= (Math.abs(z - v) / 2 || half) + b.d - 1e-6, b.id + ' overlaps ' + r.name);
-  }
-}
-console.log(start, 'spaces and', PILES.length, 'supplies clear of roads and plots');
+console.log(Object.keys(plat.lots).length, 'spaces and', PILES.length, 'supplies clear of roads and plots');
 let now = Date.now();
 const dir = mkdtempSync(join(tmpdir(), 'build-spaces-'));
 function startServer() {

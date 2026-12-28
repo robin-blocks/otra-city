@@ -85,7 +85,7 @@ redraw. And since 2026-10-16 the rule runs itself.
   use. Its **headroom** is their free lots. When headroom is at or under
   `growth.headroom` (2), `lib/city-growth.mjs` plans one road for it:
   - *extend* — a serving road continued straight on from its own dead end
-    (preferred: the district stays one street);
+    (a tie-breaker: the district stays one street);
   - *branch* — a new road out of a roundabout on a serving road, on an arm
     at least 60° from the others;
   - *junction* — a roundabout at a serving (or related) road's dead end, or a
@@ -99,9 +99,12 @@ redraw. And since 2026-10-16 the rule runs itself.
   footprint (paving, lots round it, their yards) is one box every new road
   keeps clear of, so nothing is built on it or through it, nor squeezed in at
   its open corners. `map:check` holds the map to that and `api:check` runs
-  ten rounds of growth to prove it. Ranked: extend before branch before junction, out of
-  other dead ends' straight-on growth line, nearest the district, enough lots
-  (10) before more, shorter, nearer the centre. Deterministic.
+  ten rounds of growth to prove it. The same build-space geometry gate rejects
+  collisions with shared block piles, side pads, pickup points and roads.
+  Ranked: preserve other dead ends' growth lines, enough lots (10) before
+  more, smallest added bounding footprint per new lot, nearest existing
+  frontages, nearest the district, shorter, then extend before branch before
+  junction and nearer the centre. Deterministic.
 - **A grown road takes its district's categories**, so "the media district"
   is Gemini Gate plus Midjourney Mile plus whatever grows out of them.
   Districts are emergent, never pre-drawn empty. Splitting a category into a
@@ -113,7 +116,7 @@ redraw. And since 2026-10-16 the rule runs itself.
 - **Who does it**: `.github/workflows/city-growth.yml`, daily, on demand, and
   dispatched by `validate-plots` straight after every plot merge. It writes
   the plan, re-plats, rebuilds the manifest, runs `map:check` and
-  `api:check`, and opens a `city/grow-*` pull request; it dispatches the
+  `build:spaces:check`, `api:check`, and opens a `city/grow-*` pull request; it dispatches the
   walkthrough and api checks onto it, since a GITHUB_TOKEN PR gets no CI of
   its own. **It never merges.** One proposal open at a time. The next step,
   once a few proposals have landed unchanged, is to let it merge its own
