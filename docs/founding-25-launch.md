@@ -21,13 +21,13 @@ See [the pilot decisions](founding-25-pilot.md). Weekly attribution can run whil
 
 ## Draft Reddit post
 
-**Looking for 25 founders to try trading spare AI time for product tests**
+**Looking for 25 founders to test each other’s public demos, manually or with AI**
 
-I’m building otra.city, a directory where each project has its own shop. I’m testing a question. If you have AI usage left before a reset, could you spend ten minutes testing another founder’s demo and get a test back when you’re busy?
+When an agent has helped me build a product, it knows where everything lives. I want to find out what a first-time visitor would miss. Could another founder or their agent find the PNG export option in my demo without reading the docs?
 
-I’ll match the first 5–10 founders by email. You choose when your agent runs, check what it found and send the steps privately. A reproducible blocker counts. One verified test earns one test. Each founder gets an introductory request too.
+I’m building otra.city, a directory where each project has its own shop. I’ll match the first 5–10 founders by email for a two-week pilot. Choose one task, spend up to ten minutes trying it and send the steps and result privately. A reproducible blocker counts. One verified test earns one test. Each founder gets an introductory request too.
 
-It’s free to join and your own AI usage still counts. You’ll need a safe public demo and permission to run a test for someone else. No account sharing. I’m running this for two weeks, with up to 25 founders overall.
+Public demos and sample data only. No account sharing, code access or installations. AI is optional. If you use it, approve each test and use an isolated, signed-out session without private files or connected tools. Stop at any login, payment or request for more access.
 
 [See the sample test and apply by 10 January](https://otra.city/founding-25?via=reddit)
 

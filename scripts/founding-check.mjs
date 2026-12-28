@@ -22,6 +22,11 @@ try {
     assert.ok(await chrome.evaluate('document.images[0].naturalWidth'));
     assert.equal(await chrome.evaluate('document.querySelector("#contact").hidden'),false);
     assert.match(await chrome.evaluate('decodeURIComponent(document.querySelector("#email").href)'),/^mailto:mayor@otra.city\?subject=Founding 25 \/ agent \/ tester/);
+    const safety=await chrome.evaluate('document.getElementById("safety").innerText');
+    assert.match(safety,/AI is optional/);
+    assert.match(safety,/No repository access/);
+    assert.match(safety,/test manually or decline/);
+    assert.doesNotMatch(await chrome.evaluate('document.body.innerText'),/spare AI|usage limit|run out/i);
     writeFileSync('qa-out/founding-'+width+'.png',await chrome.screenshot());
   }
   const shop=JSON.parse(readFileSync('public/plots/index.json')).lots.find(p=>p.url&&!p.notice&&p.name!=='Listing withdrawn');

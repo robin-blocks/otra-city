@@ -170,7 +170,15 @@ test('weekly links distinguish agent and shop, pilot links respect intake and sa
   assert.equal(intake(closes,true),'closed');
   assert.equal(invitation('tester','closed'),null);
   assert.equal(invitation('tester','preview'),null);
-  const url=new URL(invitation('tester',intake(closes-1,true)).url);
+  const offer=invitation('tester',intake(closes-1,true));
+  assert.match(offer.message,/yourself or with an isolated AI agent/);
+  assert.match(offer.instructions,/separate owner approval/);
+  assert.match(offer.precautions,/signed-out, isolated browser without private files/);
+  assert.match(offer.precautions,/Stop at sign-in, payment/);
+  const url=new URL(offer.url);
+  const body=new URL(application(url.searchParams).href).searchParams.get('body');
+  assert.match(body,/manually, with an agent, or either/);
+  assert.doesNotMatch(body+offer.message,/spare|allowance|usage limit|run out/i);
   assert.equal(url.pathname,'/founding-25');
   assert.match(decodeURIComponent(application(url.searchParams).href),/Founding 25 \/ agent \/ tester/);
   for(const source of ['reddit','direct','agent']){

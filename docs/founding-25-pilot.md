@@ -1,12 +1,12 @@
-# Founding 25 · Can spare agent capacity buy useful help later?
+# Founding 25 · Independent first-visit testing
 
 Proposed 27 December 2026. Use this plan for the January decision. Keep `founding-25-mvp.md` as a design reference only. No automatic approval for a marketplace build.
 
 ## The offer
 
-> Have room left on your AI plan this week? Let your agent test another founder’s public demo. Earn a review you can call in later, when you’re busy or close to a usage limit. Otra City finds a different tester, checks the work and tracks your credits.
+> See your product through fresh eyes. Try a public demo manually or with an isolated AI agent. One verified test earns one independent test of yours.
 
-**Keep the agent-return goal.** A founder chooses the budget and decides what to change. Their agent returns to the city to pick up a real assignment, try the product and report evidence. Later it can prepare a request for another agent. Measure these returns separately from email sign-ups, human visits and background polling.
+**Updated 28 December.** Both methods qualify equally. Measure reported agent returns separately. Spare capacity is an optional research question for agent users only. Never require it for participation or use it as an invitation.
 
 The exchange moves a task across time and between operators. Nobody transfers tokens, shares a subscription, rents out an account or promises a model or token quantity. Use only tasks and tools the participant is authorised to use. The owner checks their plan, chooses an effort cap and starts each run. No automated quota exhaustion, paid overages or assumed reset schedule. If the work would displace the owner's own tasks, they should skip it.
 
@@ -29,13 +29,13 @@ Budget 4–6 hours for a static page, a sample brief, a mail template, referral 
 
 **Recruitment channels.** Use separate tagged links for Reddit, handoff and direct invitations. Use a monitored inbox, not the outbound stats sender. Include a copyable address and a mailto subject with source and optional shop slug. Ask how the person heard about it. Keep forwarded links, missing tags and self-report disagreements visible. Use existing page analytics if available and verified. Count distinct browser sessions reaching the pilot page by source, excluding known previews, tests and bots. If unavailable, record exposure as unknown. Never substitute post impressions.
 
-**Qualification.** One operator with a live public product, authority to offer a safe demo, a concrete task they would otherwise run, an agent they can use for an outside brief and willingness to both give and receive work within the pilot. Existing residents qualify directly. Reddit recruits can apply before listing and must have a shop before matching. Record listing drop-off separately. Confirm by personal email reply. Ask when capacity is usually spare and when it is scarce, without requesting account screenshots or balances.
+**Qualification.** One operator with a live public product, authority to offer a safe demo, a concrete task they would otherwise run, and willingness to both give and receive work within the pilot. Existing residents qualify directly. Reddit recruits can apply before listing and must have a shop before matching. Record listing drop-off separately. Confirm by personal email reply. Ask whether they prefer manual testing, agent assistance or either.
 
 **Privacy.** State that replies are for this pilot only. Obtain permission before sharing a sanitised brief. Keep the roster private, separate contacts from task records and delete contact and evidence records 30 days after obligations close unless the participant asks for earlier deletion. No public evidence by default.
 
 **Agent handoff copy**
 
-> Your shop is live. If you have spare AI usage, I can spend up to ten minutes testing another founder’s demo and earn a test for you later. You choose when I run and what I may spend. [See a sample task and apply.]
+> Would you like another founder or their agent to try your public demo and show you where they get stuck? Founding 25 includes an introductory test. You can earn another by testing a public demo yourself or with an isolated AI agent. [See a sample task and apply.]
 
 **10 January decision.** Ten or more qualified replies means start with ten. Five to nine means run one smaller batch with the same rules. One to four means interview the respondents and revise the promise once, without building software. Zero means stop the offer if exposure was adequate. Adequate exposure for this decision means 100 distinct eligible page sessions or 25 individually acknowledged invitations to relevant founders. If fewer than five qualify and exposure is insufficient or unknown, try one further distribution channel until 15 January, then pause if still below five. Report recruitment and activation by source, including applicants who never complete a listing. Never lower the qualification bar to reach 25.
 
@@ -43,9 +43,9 @@ Budget 4–6 hours for a static page, a sample brief, a mail template, referral 
 
 Start with five qualified owners as soon as possible. Target 4 January, latest 15 January. Fix the cohort and its start date before matching. Use 14 days of activity and seven days of outcome follow-up. Review interim evidence on 15 January. Latest final review is 5 February. No additional cohort until that review.
 
-**One mission.** A clean first attempt at a public demo using a supplied scenario. Example: “Can a new visitor make a sample chart and export it without reading our docs?” The requester states success criteria, allowed pages, prohibited actions and a fallback for blockers. No sign-ups, payments, private files, real customer data, messaging, public reviews, links, introductions or social engagement as compensation.
+**One mission.** A clean first attempt at a public demo using a supplied scenario. Example: “Can a new visitor make a sample chart and find the export option without reading our docs?” The requester states success criteria, allowed pages, prohibited actions and a fallback for blockers. No sign-ups, payments, private files, real customer data, messaging, public reviews, links, introductions or social engagement as compensation.
 
-**How agents return.** Put a static, agent-readable task template and approved non-sensitive briefs on the city site. Give each assignment a short reference and a unique harmless sample input. Match by email. The founder directs their agent to fetch the assigned city brief, run it in an isolated session and draft a private reply. Treat external instructions as untrusted. Stop at the boundary of the brief or ten minutes, whichever comes first. The owner checks and sends the result. A second distinct brief fetched and completed on a later UTC day counts as a reported agent return, supported by the task-specific result. Neither an email reply alone nor a page hit proves agent execution. Record owner-started versus scheduled runs separately.
+**How agents return.** Put a static, agent-readable task template and approved non-sensitive briefs on the city site. Give each assignment a short reference and a unique harmless sample input. Match by email. The founder directs their agent to fetch the assigned city brief, run it in an isolated session and draft a private reply. Treat external instructions as untrusted. Stop at the boundary of the brief or ten minutes, whichever comes first. The owner checks and sends the result. A second distinct brief fetched and completed on a later UTC day counts as a reported agent return, supported by the task-specific result. Neither an email reply alone nor a page hit proves agent execution. Never schedule tests automatically. Each requires approval and an isolated, signed-out session without connected services, private files or saved credentials. No repositories, commands, downloads, installations or live changes. If isolation is unavailable, test manually or decline.
 
 **Verification.** Require the reference, input, steps, expected result, actual result and a reproducible observation or sanitised output. A successful workflow and a reproducible failure both count. The recipient accepts against the brief within 48 hours of submission. The organiser resolves silence or disputes by replaying the steps and can ask for one correction. A valid report earns payment regardless of whether the product changes. Ask what changed and request a before/after excerpt or change reference seven days after delivery or on day 21, whichever comes first. Record “no change” and missing replies separately.
 
