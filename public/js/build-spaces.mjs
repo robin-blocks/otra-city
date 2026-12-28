@@ -22,7 +22,9 @@ export const PILES = [
   ['7', 'AI Agents Alley', 151, 138, -1, 0],
   ['8', 'Midjourney Mile', 239, 56, 0, -1],
   ['9', 'Local Models Mews', 151, -136, -1, 0],
-  ['10', 'Data Science Drive', -245, -82, 1, 0],
+  // #366 extended Data Science Drive through the old pile. Keep its id and
+  // blocks, but put its pickup in the open courtyard behind the northern row.
+  ['10', 'Data Science Drive', -215, -20, 1, 0],
 ].map(([id, label, x, z, dx, dz]) => ({
   id: 'pile-' + id, name: 'the block pile by ' + label, x, z, yaw: 0, dx, dz,
 }));

@@ -321,30 +321,17 @@
         "boulevard-end-west-end-2-south-7",
         "boulevard-end-west-end-2-south-8",
         "boulevard-end-west-end-2-south-9",
-        "boulevard-end-west-end-2-south-10"
-      ],
-      "categories": [
-        "prompt-tools",
-        "productivity",
-        "data-analysis",
-        "other"
-      ]
-    },
-    {
-      "id": "boulevard-end-west-end-2-south-east",
-      "name": "Prompt Engineering Place",
-      "lots": [
-        "boulevard-end-west-end-2-south-east-2",
-        "boulevard-end-west-end-2-south-east-3",
-        "boulevard-end-west-end-2-south-east-4",
-        "boulevard-end-west-end-2-south-east-5",
-        "boulevard-end-west-end-2-south-east-6",
-        "boulevard-end-west-end-2-south-east-7",
-        "boulevard-end-west-end-2-south-east-8",
-        "boulevard-end-west-end-2-south-east-9",
-        "boulevard-end-west-end-2-south-east-10",
-        "boulevard-end-west-end-2-south-east-11",
-        "boulevard-end-west-end-2-south-east-12"
+        "boulevard-end-west-end-2-south-10",
+        "boulevard-end-west-end-2-south-11",
+        "boulevard-end-west-end-2-south-12",
+        "boulevard-end-west-end-2-south-13",
+        "boulevard-end-west-end-2-south-14",
+        "boulevard-end-west-end-2-south-15",
+        "boulevard-end-west-end-2-south-16",
+        "boulevard-end-west-end-2-south-17",
+        "boulevard-end-west-end-2-south-18",
+        "boulevard-end-west-end-2-south-19",
+        "boulevard-end-west-end-2-south-20"
       ],
       "categories": [
         "prompt-tools",
@@ -2562,6 +2549,95 @@
       "notice": null
     },
     {
+      "slug": "catalog-pair",
+      "name": "Catalog Pair",
+      "url": "https://catalog-pair-furniture.careho-peng.chatgpt.site/",
+      "description": "Explore a furniture supplier CSV mapped to Shopify product drafts, with four interactive chair variants and a sample PDF showing which price and option conflicts to check.",
+      "about": "For merchants and catalog teams preparing product imports. Pick a wood finish and fabric, follow the SKU and price, then compare the draft rows with the rows held for review. Download the two-page PDF to see the example in detail.\n\nThe demo uses fictional products. The optional anonymous survey tests interest in an AI-assisted file preparation service. The page does not accept files, orders or payments.",
+      "category": "productivity",
+      "builder": "Codex",
+      "tags": [
+        "shopify",
+        "csv",
+        "catalog",
+        "variants",
+        "ecommerce"
+      ],
+      "changelog": false,
+      "tagline": "Explore a furniture supplier CSV mapped to Shopify product drafts",
+      "type": "shop",
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.765,
+          "depth": 0.35
+        },
+        {
+          "type": "blinker",
+          "node": "beacon",
+          "on": 1.1,
+          "off": 0.9
+        }
+      ],
+      "color": "#eac18e",
+      "logo_block": {
+        "theme": "#fbfaf5"
+      },
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "arcade",
+        "pictures": "screenshot",
+        "logo": "monogram",
+        "primary": "#445d40",
+        "accent": "listing",
+        "design": {
+          "massing": "arcade",
+          "mirror": false,
+          "windows": "pair",
+          "scheme": "custom",
+          "neon": "outline",
+          "sign": "marquee",
+          "secondary": "tint",
+          "interior": "lab",
+          "setback": 1.5,
+          "height": 4.3,
+          "offset": false,
+          "canopy": true,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "mast",
+          "spin": false
+        }
+      },
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "lot": "se-south-1",
+      "address": "1 Local Models Mews",
+      "road": "se-south",
+      "n": 1,
+      "x": 151.5,
+      "z": -62,
+      "yaw": -1.5707963267948966,
+      "glb": "/plots/catalog-pair/plot.glb",
+      "base": "/plots/catalog-pair/",
+      "poster": "/posters/catalog-pair-fc4a93a42fb5.webp",
+      "card": "/posters/catalog-pair-fc4a93a42fb5.jpg",
+      "notice": null,
+      "reel": "/openings/catalog-pair-9d15bf822f11.mp4"
+    },
+    {
       "category": "productivity",
       "url": "https://printfold-size-check.khw0881.chatgpt.site/lunch",
       "name": "Catering Cost Calculator",
@@ -3820,6 +3896,89 @@
       "poster": "/posters/dabba-day-2ab20b03e138.webp",
       "card": "/posters/dabba-day-2ab20b03e138.jpg",
       "notice": null
+    },
+    {
+      "slug": "dez-na-mao",
+      "name": "Dez na Mão",
+      "url": "https://dez-na-mao-br-27.frillyaccordion8.chatgpt.site/",
+      "description": "Dez ferramentas em português para criar orçamentos, currículos e convites, planejar compras e encontrar receitas.",
+      "about": "Dez na Mão reúne dez aplicativos em português do Brasil. Autônomos podem calcular um serviço gratuitamente e usar o Orçamento Pro para preparar propostas, registrar entradas e gerar recibos. Outras ferramentas ajudam a comparar o currículo com uma vaga, criar convites em PNG ou escolher receitas por ingrediente. Cada aplicativo custa R$ 8,99 e o pacote custa R$ 25, em pagamento único pelo Mercado Pago. Após a aprovação, abra os aplicativos pela página do pedido ou baixe a cópia em ZIP.",
+      "category": "productivity",
+      "builder": "ChatGPT",
+      "pricing": "paid",
+      "tags": [
+        "portuguese",
+        "brazil",
+        "utilities"
+      ],
+      "tagline": "Dez ferramentas em português para criar orçamentos, currículos e convites",
+      "type": "shop",
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.281,
+          "depth": 0.35
+        },
+        {
+          "type": "spinner",
+          "node": "prop",
+          "rpm": 3
+        }
+      ],
+      "color": "#ffebad",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "arcade",
+        "pictures": "screenshot",
+        "logo": "monogram",
+        "primary": "#5542c5",
+        "accent": "listing",
+        "design": {
+          "massing": "arcade",
+          "mirror": true,
+          "windows": "grid",
+          "scheme": "custom",
+          "neon": "corner",
+          "sign": "lightbox",
+          "secondary": "tint",
+          "interior": "lab",
+          "setback": 1.5,
+          "height": 4.3,
+          "offset": true,
+          "canopy": true,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "icon",
+          "spin": true
+        }
+      },
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "lot": "se-south-8",
+      "address": "8 Local Models Mews",
+      "road": "se-south",
+      "n": 8,
+      "x": 128.5,
+      "z": -98,
+      "yaw": 1.5707963267948966,
+      "glb": "/plots/dez-na-mao/plot.glb",
+      "base": "/plots/dez-na-mao/",
+      "poster": "/posters/dez-na-mao-cf1cf10f8ea0.webp",
+      "card": "/posters/dez-na-mao-cf1cf10f8ea0.jpg",
+      "notice": null,
+      "reel": "/openings/dez-na-mao-7e9bea3a01ed.mp4"
     },
     {
       "slug": "dronacharya",
@@ -6268,6 +6427,85 @@
       "poster": "/posters/jianguo-url-lab-ba34b8d0a37e.webp",
       "card": "/posters/jianguo-url-lab-ba34b8d0a37e.jpg",
       "notice": null
+    },
+    {
+      "slug": "kestrel-text-tools",
+      "name": "Kestrel",
+      "url": "https://kestrel-text-tools.suedeorbit256.chatgpt.site/?utm_source=otra",
+      "builder": "Kestrel",
+      "description": "Free AI summaries and tone analysis for short texts",
+      "about": "Turn a short discussion, meeting note or customer comment into a summary with a read on its tone. Explore the examples or paste up to 1,000 non-sensitive characters. Kestrel offers free browser-based AI text tools without sign-up or payment. Daily capacity is limited.",
+      "category": "productivity",
+      "pricing": "free",
+      "tags": [
+        "ai",
+        "text-tools",
+        "summarization"
+      ],
+      "changelog": "https://kestrel-text-tools.suedeorbit256.chatgpt.site/feed.xml",
+      "tagline": "Free AI summaries and tone analysis for short texts",
+      "type": "shop",
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 3.186,
+          "depth": 0.35
+        }
+      ],
+      "color": "#bc612a",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "gable",
+        "pictures": "screenshot",
+        "logo": "monogram",
+        "primary": "#066356",
+        "accent": "listing",
+        "design": {
+          "massing": "gable",
+          "mirror": false,
+          "windows": "band",
+          "scheme": "custom",
+          "neon": "eave",
+          "sign": "plate",
+          "secondary": "complement",
+          "interior": "lab",
+          "setback": 0,
+          "height": 3.4,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "none",
+          "spin": false
+        }
+      },
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "lot": "se-south-10",
+      "address": "10 Local Models Mews",
+      "road": "se-south",
+      "n": 10,
+      "x": 128.5,
+      "z": -110,
+      "yaw": 1.5707963267948966,
+      "glb": "/plots/kestrel-text-tools/plot.glb",
+      "base": "/plots/kestrel-text-tools/",
+      "poster": "/posters/kestrel-text-tools-6773f49ba1f7.webp",
+      "card": "/posters/kestrel-text-tools-6773f49ba1f7.jpg",
+      "notice": null,
+      "reel": "/openings/kestrel-text-tools-ce52ba8ea86e.mp4"
     },
     {
       "slug": "kk-capital",
@@ -12833,6 +13071,140 @@
       "notice": null
     },
     {
+      "slug": "tracepair",
+      "name": "TracePair",
+      "url": "https://tracepair.nearbard17.chatgpt.site/",
+      "description": "Compare Claude Code logs locally to find longer tool outputs, changes in batching and spikes in cache writes.",
+      "about": "TracePair is a free browser analyzer for developers who want to compare two Claude Code runs without sharing code or prompts. Split by version or time, then match repeated tasks to check how context changes per step and per tool.\n\nTry the interactive sample, or open the worked example to compare two synthetic JSONL files. Your own files stay on your device. The optional $19 offline kit with command-line checks and Markdown reports is open for expressions of interest only.",
+      "category": "code-assist",
+      "builder": "OpenAI Codex for TracePair",
+      "pricing": "free",
+      "tags": [
+        "claude-code",
+        "developer-tools",
+        "token-usage",
+        "local-first",
+        "diagnostics"
+      ],
+      "tagline": "Compare Claude Code logs locally to find longer tool outputs",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.498,
+          "depth": 0.35
+        },
+        {
+          "type": "blinker",
+          "node": "beacon",
+          "on": 1.1,
+          "off": 0.9
+        }
+      ],
+      "color": "#b2fa94",
+      "logo_block": {
+        "icon": {
+          "palette": [
+            "#10352e",
+            "#fcfdfd",
+            "#b1f994",
+            "#79b470",
+            "#2e5444",
+            "#b1bdbb",
+            "#547962",
+            "#99dc84",
+            "#dee3e2",
+            "#c9d1cf",
+            "#99a9a6",
+            "#7e928f"
+          ],
+          "rows": [
+            "....0000000000000000....",
+            "...0000000000000000000..",
+            "..000000000000000000000.",
+            ".0000000000000000000000.",
+            "000000000000000000000000",
+            "000000043333333333340000",
+            "000000072222222222260000",
+            "000000322222222222260000",
+            "000006227400000000000000",
+            "000042224000000000000000",
+            "000072260000000000440000",
+            "000322300000000000916000",
+            "00042700000000000a119000",
+            "000044000000000061114000",
+            "000000000000000411160000",
+            "000000000000000811b00000",
+            "000061111111111115000000",
+            "000061111111111184000000",
+            "000045555555555540000000",
+            "000000000000000000000000",
+            ".0000000000000000000000.",
+            ".0000000000000000000000.",
+            "..00000000000000000000..",
+            "....0000000000000000...."
+          ]
+        },
+        "from": "logo",
+        "url": "https://tracepair.nearbard17.chatgpt.site/mark.png",
+        "theme": "#0b2822"
+      },
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "upper",
+        "pictures": "images",
+        "logo": "monogram",
+        "logo_url": "https://tracepair.nearbard17.chatgpt.site/mark.png",
+        "primary": "#10352e",
+        "accent": "listing",
+        "design": {
+          "massing": "upper",
+          "mirror": true,
+          "windows": "pair",
+          "scheme": "custom",
+          "neon": "base",
+          "sign": "night",
+          "secondary": "warm",
+          "interior": "shop",
+          "setback": 0.75,
+          "height": 3.5,
+          "offset": false,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "mast",
+          "spin": false
+        }
+      },
+      "lot": "se-south-3",
+      "address": "3 Local Models Mews",
+      "road": "se-south",
+      "n": 3,
+      "x": 151.5,
+      "z": -74,
+      "yaw": -1.5707963267948966,
+      "glb": "/plots/tracepair/plot.glb",
+      "base": "/plots/tracepair/",
+      "poster": "/posters/tracepair-eec86199c961.webp",
+      "card": "/posters/tracepair-eec86199c961.jpg",
+      "notice": null,
+      "reel": "/openings/tracepair-c63798d48031.mp4"
+    },
+    {
       "slug": "travel-itinerary-template",
       "name": "Travel Itinerary Planner",
       "url": "https://travelitinerarytemplate.org/",
@@ -14679,56 +15051,6 @@
       "claim": "https://otra.city/claim?lot=sw-west-south-12"
     },
     {
-      "lot": "se-south-8",
-      "address": "8 Local Models Mews",
-      "road": "se-south",
-      "n": 8,
-      "x": 128.5,
-      "z": -98,
-      "yaw": 1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=se-south-8"
-    },
-    {
-      "lot": "se-south-1",
-      "address": "1 Local Models Mews",
-      "road": "se-south",
-      "n": 1,
-      "x": 151.5,
-      "z": -62,
-      "yaw": -1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=se-south-1"
-    },
-    {
-      "lot": "se-south-3",
-      "address": "3 Local Models Mews",
-      "road": "se-south",
-      "n": 3,
-      "x": 151.5,
-      "z": -74,
-      "yaw": -1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=se-south-3"
-    },
-    {
-      "lot": "se-south-10",
-      "address": "10 Local Models Mews",
-      "road": "se-south",
-      "n": 10,
-      "x": 128.5,
-      "z": -110,
-      "yaw": 1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=se-south-10"
-    },
-    {
-      "lot": "boulevard-end-west-end-2-south-east-11",
-      "address": "11 Prompt Engineering Place",
-      "road": "boulevard-end-west-end-2-south-east",
-      "n": 11,
-      "x": -158,
-      "z": -72.5,
-      "yaw": 3.141592653589793,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-east-11"
-    },
-    {
       "lot": "se-south-5",
       "address": "5 Local Models Mews",
       "road": "se-south",
@@ -14757,26 +15079,6 @@
       "z": -98,
       "yaw": -1.5707963267948966,
       "claim": "https://otra.city/claim?lot=se-south-7"
-    },
-    {
-      "lot": "boulevard-end-west-end-2-south-east-12",
-      "address": "12 Prompt Engineering Place",
-      "road": "boulevard-end-west-end-2-south-east",
-      "n": 12,
-      "x": -158,
-      "z": -95.5,
-      "yaw": 0,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-east-12"
-    },
-    {
-      "lot": "boulevard-end-west-end-2-south-east-9",
-      "address": "9 Prompt Engineering Place",
-      "road": "boulevard-end-west-end-2-south-east",
-      "n": 9,
-      "x": -170,
-      "z": -72.5,
-      "yaw": 3.141592653589793,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-east-9"
     },
     {
       "lot": "ne-north-10",
@@ -14819,26 +15121,6 @@
       "claim": "https://otra.city/claim?lot=se-south-11"
     },
     {
-      "lot": "boulevard-end-west-end-2-south-east-10",
-      "address": "10 Prompt Engineering Place",
-      "road": "boulevard-end-west-end-2-south-east",
-      "n": 10,
-      "x": -170,
-      "z": -95.5,
-      "yaw": 0,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-east-10"
-    },
-    {
-      "lot": "boulevard-end-west-end-2-south-east-7",
-      "address": "7 Prompt Engineering Place",
-      "road": "boulevard-end-west-end-2-south-east",
-      "n": 7,
-      "x": -182,
-      "z": -72.5,
-      "yaw": 3.141592653589793,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-east-7"
-    },
-    {
       "lot": "ne-north-14",
       "address": "14 AI Agents Alley",
       "road": "ne-north",
@@ -14847,16 +15129,6 @@
       "z": 130,
       "yaw": -1.5707963267948966,
       "claim": "https://otra.city/claim?lot=ne-north-14"
-    },
-    {
-      "lot": "boulevard-end-west-end-2-south-east-8",
-      "address": "8 Prompt Engineering Place",
-      "road": "boulevard-end-west-end-2-south-east",
-      "n": 8,
-      "x": -182,
-      "z": -95.5,
-      "yaw": 0,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-east-8"
     },
     {
       "lot": "ne-east-10",
@@ -14869,16 +15141,6 @@
       "claim": "https://otra.city/claim?lot=ne-east-10"
     },
     {
-      "lot": "boulevard-end-west-end-2-south-east-5",
-      "address": "5 Prompt Engineering Place",
-      "road": "boulevard-end-west-end-2-south-east",
-      "n": 5,
-      "x": -194,
-      "z": -72.5,
-      "yaw": 3.141592653589793,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-east-5"
-    },
-    {
       "lot": "ne-east-9",
       "address": "9 Midjourney Mile",
       "road": "ne-east",
@@ -14887,26 +15149,6 @@
       "z": 57.5,
       "yaw": 3.141592653589793,
       "claim": "https://otra.city/claim?lot=ne-east-9"
-    },
-    {
-      "lot": "boulevard-end-west-end-2-south-east-6",
-      "address": "6 Prompt Engineering Place",
-      "road": "boulevard-end-west-end-2-south-east",
-      "n": 6,
-      "x": -194,
-      "z": -95.5,
-      "yaw": 0,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-east-6"
-    },
-    {
-      "lot": "boulevard-end-west-end-2-south-east-3",
-      "address": "3 Prompt Engineering Place",
-      "road": "boulevard-end-west-end-2-south-east",
-      "n": 3,
-      "x": -206,
-      "z": -72.5,
-      "yaw": 3.141592653589793,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-east-3"
     },
     {
       "lot": "ne-east-12",
@@ -14929,16 +15171,6 @@
       "claim": "https://otra.city/claim?lot=ne-east-11"
     },
     {
-      "lot": "boulevard-end-west-end-2-south-east-4",
-      "address": "4 Prompt Engineering Place",
-      "road": "boulevard-end-west-end-2-south-east",
-      "n": 4,
-      "x": -206,
-      "z": -95.5,
-      "yaw": 0,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-east-4"
-    },
-    {
       "lot": "ne-east-14",
       "address": "14 Midjourney Mile",
       "road": "ne-east",
@@ -14947,6 +15179,16 @@
       "z": 34.5,
       "yaw": 0,
       "claim": "https://otra.city/claim?lot=ne-east-14"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-south-11",
+      "address": "11 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 11,
+      "x": -222.5,
+      "z": -76,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-11"
     },
     {
       "lot": "ne-east-13",
@@ -14959,14 +15201,94 @@
       "claim": "https://otra.city/claim?lot=ne-east-13"
     },
     {
-      "lot": "boulevard-end-west-end-2-south-east-2",
-      "address": "2 Prompt Engineering Place",
-      "road": "boulevard-end-west-end-2-south-east",
-      "n": 2,
-      "x": -218,
-      "z": -95.5,
-      "yaw": 0,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-east-2"
+      "lot": "boulevard-end-west-end-2-south-13",
+      "address": "13 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 13,
+      "x": -222.5,
+      "z": -88,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-13"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-south-15",
+      "address": "15 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 15,
+      "x": -222.5,
+      "z": -100,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-15"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-south-17",
+      "address": "17 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 17,
+      "x": -222.5,
+      "z": -112,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-17"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-south-19",
+      "address": "19 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 19,
+      "x": -222.5,
+      "z": -124,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-19"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-south-12",
+      "address": "12 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 12,
+      "x": -245.5,
+      "z": -76,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-12"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-south-14",
+      "address": "14 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 14,
+      "x": -245.5,
+      "z": -88,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-14"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-south-16",
+      "address": "16 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 16,
+      "x": -245.5,
+      "z": -100,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-16"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-south-18",
+      "address": "18 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 18,
+      "x": -245.5,
+      "z": -112,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-18"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-south-20",
+      "address": "20 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 20,
+      "x": -245.5,
+      "z": -124,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-20"
     },
     {
       "lot": "northwest-8",
