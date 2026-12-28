@@ -148,6 +148,7 @@ jobs:
           check map            # writes public/city/lots.json and the home page's road list; refuses if a held lot would move
           check validate       # rebuilds public/plots/index.json (vacant[]) and the sitemap
           check map:check      # the plat on disk agrees with the map, and every post is placed
+          check build:spaces:check # shared piles and pickup points; browser build check runs in walkthrough
           check api:check      # the allocator and the growth rules, against the new map
 
       - name: write the commit and the pull request's text
@@ -174,7 +175,7 @@ jobs:
             cat growth.md
             echo
             echo "---"
-            echo "Checks run in this job before it opened: \`npm run map\`, \`validate\`, \`map:check\`, \`api:check\`. A PR opened with GITHUB_TOKEN gets no CI of its own, so this job dispatches **city walkthrough** and **api** onto the branch; their runs show on the head commit."
+            echo "Checks run in this job before it opened: \`npm run map\`, \`validate\`, \`map:check\`, \`build:spaces:check\`, \`api:check\`. A PR opened with GITHUB_TOKEN gets no CI of its own, so this job dispatches **city walkthrough** and **api** onto the branch; their runs show on the head commit."
             echo
             echo "While this is open, the job checks it after every listing and rebuilds it on main if it stops merging or the plan changes, as long as every commit on the branch is the bot's. A commit of your own (a new name, say) stops that."
           } > body.md

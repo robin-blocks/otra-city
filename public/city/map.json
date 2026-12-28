@@ -981,7 +981,7 @@
   ],
   "reserved": [],
   "growth": {
-    "comment": "lib/city-growth.mjs reads this. When the roads a TEMPLATE listing of some category may use have `headroom` free lots or fewer, .github/workflows/city-growth.yml opens a pull request adding a road for that district. `names` are the display names it picks from, by the district's most-listed category first (subreddit names, like the rest of the map); a name is display only — rename freely, the road id is what lasts. A road is continued straight on until it would leave a dead end longer than `max_dead_end` (150 m) from its junction; after that it grows through a new roundabout.",
+    "comment": "lib/city-growth.mjs reads this. When the roads a TEMPLATE listing of some category may use have `headroom` free lots or fewer, .github/workflows/city-growth.yml opens a pull request adding a road for that district. `names` are the display names it picks from, by the district's most-listed category first (subreddit names, like the rest of the map); a name is display only — rename freely, the road id is what lasts. Growth favors infill and nearby frontages over extending outward, while preserving every existing lot. A continuation keeps its frontage, and no dead end can exceed `max_dead_end` (150 m) from its junction.",
     "headroom": 2,
     "min_lots": 6,
     "names": {
