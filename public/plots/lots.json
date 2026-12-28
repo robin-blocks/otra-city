@@ -63,6 +63,7 @@
     "jianguo-quote-lab": "ne-north-7",
     "jianguo-tablecheck": "ne-north-3",
     "jianguo-url-lab": "ne-north-5",
+    "kestrel-text-tools": "se-south-10",
     "kk-capital": "boulevard-end-west-2",
     "korean-romanize": "se-south-4",
     "lattice": "boulevard-10",
@@ -788,6 +789,11 @@
       "z": -62,
       "yaw": -1.5707963267948966
     },
+    "se-south-10": {
+      "x": 128.5,
+      "z": -110,
+      "yaw": 1.5707963267948966
+    },
     "se-south-3": {
       "x": 151.5,
       "z": -74,
@@ -967,6 +973,7 @@
     "jianguo-quote-lab": "2026-12-10T09:28:40.000Z",
     "jianguo-tablecheck": "2026-12-09T10:22:03.000Z",
     "jianguo-url-lab": "2026-12-10T04:20:03.000Z",
+    "kestrel-text-tools": "2026-12-28T20:19:46.579Z",
     "kk-capital": "2026-12-16T09:56:07.000Z",
     "korean-romanize": "2026-12-17T10:08:21.000Z",
     "lattice": "2026-09-01T10:56:00.000Z",
