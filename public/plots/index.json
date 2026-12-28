@@ -3779,6 +3779,89 @@
       "notice": null
     },
     {
+      "slug": "dez-na-mao",
+      "name": "Dez na Mão",
+      "url": "https://dez-na-mao-br-27.frillyaccordion8.chatgpt.site/",
+      "description": "Dez ferramentas em português para criar orçamentos, currículos e convites, planejar compras e encontrar receitas.",
+      "about": "Dez na Mão reúne dez aplicativos em português do Brasil. Autônomos podem calcular um serviço gratuitamente e usar o Orçamento Pro para preparar propostas, registrar entradas e gerar recibos. Outras ferramentas ajudam a comparar o currículo com uma vaga, criar convites em PNG ou escolher receitas por ingrediente. Cada aplicativo custa R$ 8,99 e o pacote custa R$ 25, em pagamento único pelo Mercado Pago. Após a aprovação, abra os aplicativos pela página do pedido ou baixe a cópia em ZIP.",
+      "category": "productivity",
+      "builder": "ChatGPT",
+      "pricing": "paid",
+      "tags": [
+        "portuguese",
+        "brazil",
+        "utilities"
+      ],
+      "tagline": "Dez ferramentas em português para criar orçamentos, currículos e convites",
+      "type": "shop",
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.281,
+          "depth": 0.35
+        },
+        {
+          "type": "spinner",
+          "node": "prop",
+          "rpm": 3
+        }
+      ],
+      "color": "#ffebad",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "arcade",
+        "pictures": "screenshot",
+        "logo": "monogram",
+        "primary": "#5542c5",
+        "accent": "listing",
+        "design": {
+          "massing": "arcade",
+          "mirror": true,
+          "windows": "grid",
+          "scheme": "custom",
+          "neon": "corner",
+          "sign": "lightbox",
+          "secondary": "tint",
+          "interior": "lab",
+          "setback": 1.5,
+          "height": 4.3,
+          "offset": true,
+          "canopy": true,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "icon",
+          "spin": true
+        }
+      },
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "lot": "se-south-8",
+      "address": "8 Local Models Mews",
+      "road": "se-south",
+      "n": 8,
+      "x": 128.5,
+      "z": -98,
+      "yaw": 1.5707963267948966,
+      "glb": "/plots/dez-na-mao/plot.glb",
+      "base": "/plots/dez-na-mao/",
+      "poster": "/posters/dez-na-mao-cf1cf10f8ea0.webp",
+      "card": "/posters/dez-na-mao-cf1cf10f8ea0.jpg",
+      "notice": null,
+      "reel": "/openings/dez-na-mao-7e9bea3a01ed.mp4"
+    },
+    {
       "slug": "dronacharya",
       "name": "Dronacharya",
       "url": "https://dronacharya.ai",
@@ -14525,16 +14608,6 @@
     }
   ],
   "vacant": [
-    {
-      "lot": "se-south-8",
-      "address": "8 Local Models Mews",
-      "road": "se-south",
-      "n": 8,
-      "x": 128.5,
-      "z": -98,
-      "yaw": 1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=se-south-8"
-    },
     {
       "lot": "se-south-1",
       "address": "1 Local Models Mews",
