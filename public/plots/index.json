@@ -12962,6 +12962,140 @@
       "notice": null
     },
     {
+      "slug": "tracepair",
+      "name": "TracePair",
+      "url": "https://tracepair.nearbard17.chatgpt.site/",
+      "description": "Compare Claude Code logs locally to find longer tool outputs, changes in batching and spikes in cache writes.",
+      "about": "TracePair is a free browser analyzer for developers who want to compare two Claude Code runs without sharing code or prompts. Split by version or time, then match repeated tasks to check how context changes per step and per tool.\n\nTry the interactive sample, or open the worked example to compare two synthetic JSONL files. Your own files stay on your device. The optional $19 offline kit with command-line checks and Markdown reports is open for expressions of interest only.",
+      "category": "code-assist",
+      "builder": "OpenAI Codex for TracePair",
+      "pricing": "free",
+      "tags": [
+        "claude-code",
+        "developer-tools",
+        "token-usage",
+        "local-first",
+        "diagnostics"
+      ],
+      "tagline": "Compare Claude Code logs locally to find longer tool outputs",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.498,
+          "depth": 0.35
+        },
+        {
+          "type": "blinker",
+          "node": "beacon",
+          "on": 1.1,
+          "off": 0.9
+        }
+      ],
+      "color": "#b2fa94",
+      "logo_block": {
+        "icon": {
+          "palette": [
+            "#10352e",
+            "#fcfdfd",
+            "#b1f994",
+            "#79b470",
+            "#2e5444",
+            "#b1bdbb",
+            "#547962",
+            "#99dc84",
+            "#dee3e2",
+            "#c9d1cf",
+            "#99a9a6",
+            "#7e928f"
+          ],
+          "rows": [
+            "....0000000000000000....",
+            "...0000000000000000000..",
+            "..000000000000000000000.",
+            ".0000000000000000000000.",
+            "000000000000000000000000",
+            "000000043333333333340000",
+            "000000072222222222260000",
+            "000000322222222222260000",
+            "000006227400000000000000",
+            "000042224000000000000000",
+            "000072260000000000440000",
+            "000322300000000000916000",
+            "00042700000000000a119000",
+            "000044000000000061114000",
+            "000000000000000411160000",
+            "000000000000000811b00000",
+            "000061111111111115000000",
+            "000061111111111184000000",
+            "000045555555555540000000",
+            "000000000000000000000000",
+            ".0000000000000000000000.",
+            ".0000000000000000000000.",
+            "..00000000000000000000..",
+            "....0000000000000000...."
+          ]
+        },
+        "from": "logo",
+        "url": "https://tracepair.nearbard17.chatgpt.site/mark.png",
+        "theme": "#0b2822"
+      },
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "upper",
+        "pictures": "images",
+        "logo": "monogram",
+        "logo_url": "https://tracepair.nearbard17.chatgpt.site/mark.png",
+        "primary": "#10352e",
+        "accent": "listing",
+        "design": {
+          "massing": "upper",
+          "mirror": true,
+          "windows": "pair",
+          "scheme": "custom",
+          "neon": "base",
+          "sign": "night",
+          "secondary": "warm",
+          "interior": "shop",
+          "setback": 0.75,
+          "height": 3.5,
+          "offset": false,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "mast",
+          "spin": false
+        }
+      },
+      "lot": "se-south-3",
+      "address": "3 Local Models Mews",
+      "road": "se-south",
+      "n": 3,
+      "x": 151.5,
+      "z": -74,
+      "yaw": -1.5707963267948966,
+      "glb": "/plots/tracepair/plot.glb",
+      "base": "/plots/tracepair/",
+      "poster": "/posters/tracepair-eec86199c961.webp",
+      "card": "/posters/tracepair-eec86199c961.jpg",
+      "notice": null,
+      "reel": "/openings/tracepair-c63798d48031.mp4"
+    },
+    {
       "slug": "travel-itinerary-template",
       "name": "Travel Itinerary Planner",
       "url": "https://travelitinerarytemplate.org/",
@@ -14697,16 +14831,6 @@
     }
   ],
   "vacant": [
-    {
-      "lot": "se-south-3",
-      "address": "3 Local Models Mews",
-      "road": "se-south",
-      "n": 3,
-      "x": 151.5,
-      "z": -74,
-      "yaw": -1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=se-south-3"
-    },
     {
       "lot": "se-south-10",
       "address": "10 Local Models Mews",
