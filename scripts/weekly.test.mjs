@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {cityStore} from '../lib/city-store.mjs';
-import {register,change,sweep} from '../lib/weekly.mjs';
+import {handoffReport} from './handoff-report.mjs';
+import {register,change,sweep,attributionPrefix} from '../lib/weekly.mjs';
 
 const input={email:'test@example.org',slug:'demo',consent:true};
 const monday=Date.parse('2026-12-28');
@@ -58,4 +59,57 @@ test('cap confirmation requests per source and allow retry after provider failur
   await register(ctx,input);
   for(let i=0;i<9;i++) assert.equal((await register(ctx,{...input,email:i+input.email})).status,i===8?429:202);
   assert.equal(ctx.mail.length,9);
+});
+
+const totals=async ctx=>JSON.parse(await ctx.store.read(attributionPrefix+'demo.json'));
+
+test('original via survives retries, concurrent confirmations, unsubscribe and a later signup',async t=>{
+  const ctx=await setup(t);
+  for(const [email,via] of [['a@b.co','agent'],['b@b.co','shop'],['c@b.co','not-an-email-tag']]){
+    await register(ctx,{...input,email,via});
+    await register(ctx,{...input,email,via:'shop'});
+  }
+  assert.equal(await totals(ctx),null);
+  const first=ctx.now;
+  await Promise.all([...ctx.mail,ctx.mail[0]].map(({token})=>change(ctx,{action:'confirm',token})));
+  const expected={agent:first,shop:first,unknown:first};
+  assert.deepEqual(await totals(ctx),expected);
+  ctx.now=monday;
+  await sweep(ctx);
+  await change(ctx,{action:'unsubscribe',token:ctx.mail.find(m=>m.to==='a@b.co'&&m.text.includes('#unsubscribe')).token});
+  await register(ctx,{...input,email:'a@b.co',via:'agent'});
+  await change(ctx,{action:'confirm',token:ctx.mail.at(-1).token});
+  assert.deepEqual(await totals(ctx),expected);
+});
+
+test('failed rollup never blocks confirmation or unsubscribe and sweep repairs it',async t=>{
+  const ctx=await setup(t);
+  const offline={...ctx,store:{...ctx.store,writeIfMatch:(path,...args)=>{
+    if(path.startsWith(attributionPrefix))throw Error('offline');
+    return ctx.store.writeIfMatch(path,...args);
+  }}};
+  await register(ctx,{...input,via:'agent'});
+  const first=ctx.now;
+  assert.equal((await change(offline,{action:'confirm',token:ctx.mail[0].token})).status,200);
+  ctx.now=monday;
+  offline.now=monday; await sweep(offline);
+  assert.equal((await change(offline,{action:'unsubscribe',token:ctx.mail[1].token})).status,200);
+  const path=(await ctx.store.list('reports/shops/'))[0];
+  assert.deepEqual(Object.keys(JSON.parse(await ctx.store.read(path))),['pendingAttribution']);
+  await sweep(ctx);
+  assert.deepEqual(await totals(ctx),{agent:first});
+  assert.equal(await ctx.store.read(path),'{}');
+});
+
+test('handoff cohort freezes eligibility, caps at 40 and uses exact seven-day windows',async t=>{
+  const ctx=await setup(t), shop=ctx.shops[0], end=monday+7*86400000;
+  const history=[{at:monday-1,lots:[{...shop,slug:'old'}]},
+    {at:monday,lots:[{...shop,slug:'notice',notice:true},{...shop,slug:'old'},shop]},
+    {at:monday+1,lots:[{...shop,slug:'notice'},...Array.from({length:42},(_,i)=>({...shop,slug:'test'+i}))]}];
+  await ctx.store.write(attributionPrefix+'demo.json',JSON.stringify({agent:monday,shop:end-1,unknown:end}));
+  const run=now=>handoffReport(ctx.store,monday,now,history);
+  assert.equal((await run(end-1)).agentRate,null);
+  const r=await run(end);
+  assert.deepEqual([r.cohort,r.mature,r.pending,r.agent,r.shop,r.unknown,r.any],[40,1,39,1,1,0,1]);
+  assert.equal((await run(end+1)).agentRate,1/40);
 });

@@ -135,7 +135,9 @@
   <h2 id="reports">Weekly shop reports</h2>
   <p>Anyone can subscribe to a shop’s public activity totals. Confirm your email
     within 24 hours. This verifies your inbox and gives no control over the shop.
-    We store the email, shop and subscription dates privately in Vercel Blob.
+    We store the email, shop, link source and subscription dates privately in Vercel Blob.
+    We keep the first confirmation time per shop and link source after unsubscribe,
+    without an email address, to measure which invitations work.
     Amazon SES delivers confirmation and weekly reports. We use your address
     only for those messages. Each report has an unsubscribe link that removes
     your address from that subscription. Our scheduled cleanup clears expired

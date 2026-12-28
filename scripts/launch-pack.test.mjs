@@ -158,3 +158,25 @@ test('weekly owner card separates adjacent UTC weeks and counts today once',asyn
   assert.deepEqual([report.last_7_days.followed,report.prior_7_days.followed,report.last_30_days.followed],[2,5,11]);
   forgetCache();
 });
+
+test('weekly links distinguish agent and shop, pilot links respect intake and sanitise sources',async()=>{
+  const {ownerHandoff}=await import('../lib/owner.mjs');
+  const {application,invitation,intake,closes}=await import('../public/js/founding-25.mjs');
+  const owner=ownerHandoff(lot,launchPack(lot));
+  assert.deepEqual(owner.founding_25,invitation(lot.slug) ?? undefined);
+  assert.equal(owner.weekly_email.signup_url,'https://otra.city/weekly.html?shop=tester&via=agent');
+  assert.match(render(lot),/weekly.html\?shop=tester&amp;via=shop/);
+  assert.equal(intake(closes-1,false),'preview');
+  assert.equal(intake(closes,true),'closed');
+  assert.equal(invitation('tester','closed'),null);
+  assert.equal(invitation('tester','preview'),null);
+  const url=new URL(invitation('tester',intake(closes-1,true)).url);
+  assert.equal(url.pathname,'/founding-25');
+  assert.match(decodeURIComponent(application(url.searchParams).href),/Founding 25 \/ agent \/ tester/);
+  for(const source of ['reddit','direct','agent']){
+    assert.equal(application(new URLSearchParams({via:source})).via,source);
+  }
+  const bad=application(new URLSearchParams('via=foo&shop=abc%0Abcc:someone'));
+  assert.equal(bad.via,'unknown');
+  assert.doesNotMatch(bad.href,/bcc|someone|foo/);
+});

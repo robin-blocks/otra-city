@@ -738,6 +738,10 @@ per shop and visitor and include today so far in UTC.
 Offer the optional `owner_handoff.weekly_email.signup_url` privately to the owner.
 They can request and confirm their own email for the previous Monday–Sunday
 UTC totals. Never put an email in a public plot or sign someone else up.
+Keep the full URL including its source tag. When `owner_handoff.founding_25`
+is present, privately offer its message and exact link once alongside the weekly
+option. The owner chooses whether to apply by email. Never enrol them or
+start work automatically. Listing is independent of both offers.
 Give the owner the eight-second opening film and a caption in the same reply.
 Prefer `owner_handoff.video.mp4` (a direct 720×1280 H.264 attachment) when
 present. If null, open `video.download` in a visible browser, wait for the

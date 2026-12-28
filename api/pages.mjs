@@ -413,7 +413,7 @@ ${p.description ? `<p>${esc(p.description)}</p>` : ''}
 ${isFacebook(p.facebook) ? `<p class="meta"><b>Facebook</b> <a href="${esc(p.facebook)}" rel="noopener nofollow">${esc(p.facebook.slice(12))} ↗</a></p>` : ''}
 ${isLinkedIn(p.linkedin) ? `<p class="meta"><b>LinkedIn</b> <a href="${esc(p.linkedin)}" rel="noopener">${esc(linkedInLabel(p.linkedin))} ↗</a></p>` : ''}
 <div id="stats">${liveSection(p, live)}${live.visits ? '' : '<p class="meta">Shop activity is temporarily unavailable. Refresh to retry.</p>'}
-${launchPack(p) ? `<a id="weekly" class="cta alt" href="/weekly.html?shop=${esc(p.slug)}">Get weekly stats by email</a>` : ''}
+${launchPack(p) ? `<a id="weekly" class="cta alt" href="/weekly.html?shop=${esc(p.slug)}&amp;via=shop">Get weekly stats by email</a>` : ''}
 ${launchPack(p) ? '<a class="cta alt" href="#launch">Share shop · image &amp; video</a>' : ''}</div>
 <p class="meta"><b>Address</b> ${esc(lot.address)}, otra.city · <a href="/s/${esc(p.slug)}">otra.city/s/${esc(p.slug)}</a></p>
 <p class="meta"><b>Built by</b> ${esc(p.builder || 'unknown')}${p.template ? ` · shopfront by the city (${esc(p.template.id)}/${esc(p.template.variant)} v${esc(p.template.version)})` : ''}</p>

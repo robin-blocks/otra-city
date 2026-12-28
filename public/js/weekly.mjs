@@ -3,7 +3,8 @@ const el = id => document.getElementById(id);
 const form = document.querySelector('form');
 const button = form.querySelector('button');
 const title = document.querySelector('h1');
-const slug = new URLSearchParams(location.search).get('shop');
+const query = new URLSearchParams(location.search);
+const slug = query.get('shop');
 const params = new URLSearchParams(location.hash.slice(1));
 const notice = text => {el('message').textContent = text};
 async function init() {
@@ -33,7 +34,7 @@ async function init() {
     button.disabled=true;
     notice('Working…');
     try{
-      const body=payload||{action:'subscribe',slug,email:el('email').value,consent:el('agree').checked};
+      const body=payload||{action:'subscribe',slug,via:query.get('via'),email:el('email').value,consent:el('agree').checked};
       const res=await fetch('/api/weekly',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
       const data=await res.json();
       notice(data.message);

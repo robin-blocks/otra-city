@@ -1,0 +1,44 @@
+# Founding 25 · opening checklist
+
+See [the pilot decisions](founding-25-pilot.md). Weekly attribution can run while recruitment is closed. There is no new account service, API function, application database or automatic email campaign.
+
+## Weekly handoff
+
+1. Record the UTC rollout time when both the live status and lot page links include their respective tags. Verify that production accepts weekly requests, a consenting tester can confirm from another device and the confirmed report can be unsubscribed. The local tests stub mail.
+2. With full updated main history and the private production Blob reader configured, run `node scripts/handoff-report.mjs <rollout-ISO> [as-of-ISO]`. For local fixtures set CITY_STORE_DIR instead. Use a timestamp including Z. Never point a published web page at this report.
+3. Check logs for “Weekly attribution pending retry”. The first confirmed subscription per shop and source records its timestamp independently of future unsubscribes. Failed writes remain pending for the scheduled weekly sweep. Investigate persistent warnings before interpreting missing outcomes.
+4. Report agent / mature, shop / mature, unknown / mature and any / mature. A shop can appear under more than one source. The union counts it once. A forwarded link retains its original tag. One confirmed mailbox does not establish shop ownership, human identity or that an agent displayed an invitation.
+5. First appearance in the first-parent manifest is the proxy for go-live. The commit time can precede production availability. Freeze eligibility and membership at first appearance, skipping project updates, internal owners and ineligible launch packs. Use the first 40 and wait until each has 168 hours. Keep the actual cohort counts and rollout time with the January review.
+
+## Opening applications
+
+* Confirm inbound routing to **mayor@otra.city** and a monitored reply path with an authorised round trip. Outgoing SES delivery for weekly reports alone does not establish inbound delivery. Keep `inboxReady` false in `public/js/founding-25.mjs` until verified. Set true and release to enable both the page contact and the optional live owner handoff. Set false to pause. They close automatically on 11 January 2027 at 00:00 UTC. If the cohort fills early, close intake and update the status text. Keep the copy and the closing time in sync if extending.
+* Check a public live status response for `owner_handoff.founding_25`. Its invitation carries the agent source and slug. Verify a draft opens with that subject. Confirm no invitation on a pending shop. Agents should pass the offer on once and leave the decision to the owner.
+* Use [the Reddit link](https://otra.city/founding-25?via=reddit) and [the direct invitation link](https://otra.city/founding-25?via=direct) in their respective channels. Publish only with approval. Avoid emailing existing weekly subscribers without separate permission.
+* In GA4 verify a production page view using the page path and query string. Expect only the allowed via value on /founding-25. Use sessions containing the page, segment by source and exclude staff and known automation. If delivery or filtering cannot be verified, mark exposure unknown. A mailto click or page view is never an application.
+* Count personal replies by distinct operator in a private roster. Keep source from subject, self-reported first contact, eligibility, shop listed, confirmation date, accepted or waiting, and minutes spent. Record stripped or conflicting attribution separately. Use the qualifying questions on the page. No passwords, tokens, account screenshots or private task data. Obtain permission to share a sanitised brief. Honour the deletion schedule in the pilot.
+* Review recruitment on 10 January and handoffs on 15 January. Apply the thresholds in the pilot plan independently.
+
+## Draft Reddit post
+
+**Looking for 25 founders to try trading spare AI time for product tests**
+
+I’m building otra.city, a directory where each project has its own shop. I’m testing a question. If you have AI usage left before a reset, could you spend ten minutes testing another founder’s demo and get a test back when you’re busy?
+
+I’ll match the first 5–10 founders by email. You choose when your agent runs, check what it found and send the steps privately. A reproducible blocker counts. One verified test earns one test. Each founder gets an introductory request too.
+
+It’s free to join and your own AI usage still counts. You’ll need a safe public demo and permission to run a test for someone else. No account sharing. I’m running this for two weeks, with up to 25 founders overall.
+
+[See the sample test and apply by 10 January](https://otra.city/founding-25?via=reddit)
+
+## Local checks
+
+Run `npm run api:check`, `node scripts/founding-check.mjs` and `node scripts/opening-check.mjs`. The founding browser check opens a local fixture with intake enabled and captures four screenshots under qa-out. It does not send mail or change production.
+
+## Operating the mayor address
+
+The CloudFormation stack `otra-mayor-forwarding` in eu-west-2 manages a single SES receipt rule in the existing active rule set. See [the template](../infra/mayor-forwarding.yml). The root domain MX and SES domain verification records live separately in Route 53. Leave the weekly sender's subdomain intact. The destination is a private stack parameter. Keep its previous value on updates and never commit the real address.
+
+Only mayor@otra.city is routed. SES stages original messages in private S3 with a three-day expiration policy. Lambda forwards to the fixed inbox, preserves MIME content and sets Reply-To to the original reply address or sender. The forwarding address in From does not authenticate the applicant. Treat attachments and reply addresses as untrusted. Sending as mayor from a mail client requires separate setup.
+
+For delivery trouble check the rule, the Lambda log group /aws/lambda/otra-mayor-forwarder (seven days) and the receiving spam folder promptly. Messages with a failed virus verdict are blocked. Pausing pilot applications does not turn off the mailbox.

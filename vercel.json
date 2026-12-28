@@ -19,6 +19,10 @@
   },
   "rewrites": [
     {
+      "source": "/founding-25",
+      "destination": "/founding-25.html"
+    },
+    {
       "source": "/s/:slug",
       "destination": "/api/pages?page=share&id=:slug"
     },
