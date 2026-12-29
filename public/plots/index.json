@@ -5725,6 +5725,87 @@
       "notice": null
     },
     {
+      "slug": "heju-api-labs",
+      "name": "Heju API Field Guide",
+      "url": "https://heju-labs.deed.page/",
+      "builder": "Heju API via Codex",
+      "description": "Check a model API integration with 12 synthetic exercises. Mark results, inspect missed deadlines and save a Markdown checklist in English or Chinese.",
+      "about": "A team can receive the first byte in 60 ms and still miss a 300 ms target for visible text. The opening example shows where those extra milliseconds go.\n\nChoose an application, retail, reliability or sourcing checklist. Compare expected behavior with the linked sample, mark any differences and download your review notes. Exercises cover chat URLs, streaming, queueing, failover, retry receipts and business rules. The guide is free and needs no key. The examples do not measure a live provider.\n\nPublished by Heju API. The linked model service is billed separately and the optional sign-up uses a referral code.",
+      "category": "productivity",
+      "pricing": "free",
+      "tags": [
+        "developer-tools",
+        "model-api",
+        "quality-assurance",
+        "testing",
+        "procurement"
+      ],
+      "changelog": false,
+      "tagline": "Check a model API integration with 12 synthetic exercises. Mark results",
+      "type": "shop",
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.862,
+          "depth": 0.35
+        }
+      ],
+      "color": "#ff9464",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "step",
+        "pictures": "screenshot",
+        "logo": "monogram",
+        "primary": "#0a3a40",
+        "accent": "listing",
+        "design": {
+          "massing": "step",
+          "mirror": true,
+          "windows": "slits",
+          "scheme": "custom",
+          "neon": "columns",
+          "sign": "night",
+          "secondary": "warm",
+          "interior": "gallery",
+          "setback": 0,
+          "height": 3.6,
+          "offset": true,
+          "canopy": true,
+          "signAt": "fascia",
+          "pic": "tower",
+          "roof": "none",
+          "spin": true
+        }
+      },
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "lot": "boulevard-end-west-end-2-south-15",
+      "address": "15 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 15,
+      "x": -222.5,
+      "z": -100,
+      "yaw": -1.5707963267948966,
+      "glb": "/plots/heju-api-labs/plot.glb",
+      "base": "/plots/heju-api-labs/",
+      "poster": "/posters/heju-api-labs-3e88b16732ce.webp",
+      "card": "/posters/heju-api-labs-3e88b16732ce.jpg",
+      "notice": null,
+      "reel": "/openings/heju-api-labs-d4ce8d5f7855.mp4"
+    },
+    {
       "slug": "hourweave",
       "name": "HourWeave",
       "url": "https://hourweave.mforman32.chatgpt.site/",
@@ -15391,16 +15472,6 @@
       "z": 57.5,
       "yaw": 3.141592653589793,
       "claim": "https://otra.city/claim?lot=ne-east-13"
-    },
-    {
-      "lot": "boulevard-end-west-end-2-south-15",
-      "address": "15 Data Science Drive",
-      "road": "boulevard-end-west-end-2-south",
-      "n": 15,
-      "x": -222.5,
-      "z": -100,
-      "yaw": -1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-15"
     },
     {
       "lot": "boulevard-end-west-end-2-south-17",
