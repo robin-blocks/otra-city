@@ -1,10 +1,10 @@
 {
   "slug": "kestrel-text-tools",
-  "name": "Kestrel",
+  "name": "AURIX",
+  "builder": "AURIX",
   "url": "https://kestrel-text-tools.suedeorbit256.chatgpt.site/?utm_source=otra",
-  "builder": "Kestrel",
+  "about": "Turn a short discussion, meeting note or customer comment into a summary with a read on its tone. Explore the examples or paste up to 1,000 non-sensitive characters. AURIX offers free browser-based AI text tools without sign-up or payment. Daily capacity is limited.",
   "description": "Free AI summaries and tone analysis for short texts",
-  "about": "Turn a short discussion, meeting note or customer comment into a summary with a read on its tone. Explore the examples or paste up to 1,000 non-sensitive characters. Kestrel offers free browser-based AI text tools without sign-up or payment. Daily capacity is limited.",
   "category": "productivity",
   "pricing": "free",
   "tags": [
@@ -12,7 +12,7 @@
     "text-tools",
     "summarization"
   ],
-  "changelog": "https://kestrel-text-tools.suedeorbit256.chatgpt.site/feed.xml",
+  "changelog": "https://aurix-text-tools.suedeorbit256.chatgpt.site/feed.xml",
   "tagline": "Free AI summaries and tone analysis for short texts",
   "type": "shop",
   "anims": [
@@ -28,7 +28,7 @@
     "id": "shopfront",
     "version": 3,
     "variant": "gable",
-    "pictures": "screenshot",
+    "pictures": "none",
     "logo": "monogram",
     "primary": "#066356",
     "accent": "listing",
@@ -50,17 +50,5 @@
       "roof": "none",
       "spin": false
     }
-  },
-  "media": {
-    "pictures": [
-      {
-        "node": "pic_1",
-        "file": "media/pic-1.png"
-      },
-      {
-        "node": "pic_2",
-        "file": "media/pic-1.png"
-      }
-    ]
   }
 }
