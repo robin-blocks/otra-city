@@ -54,6 +54,7 @@
     "har-file-viewer": "boulevard-end-west-end-2-south-10",
     "harbour-desk": "north-3",
     "headbop": "boulevard-end-west-end-2-south-2",
+    "heju-api-labs": "boulevard-end-west-end-2-south-15",
     "hourweave": "boulevard-end-west-13",
     "indievoice": "ne-north-9",
     "january-pet-calendar": "ne-north-6",
@@ -551,6 +552,11 @@
       "z": -88,
       "yaw": -1.5707963267948966
     },
+    "boulevard-end-west-end-2-south-15": {
+      "x": -222.5,
+      "z": -100,
+      "yaw": -1.5707963267948966
+    },
     "boulevard-end-west-end-2-south-2": {
       "x": -245.5,
       "z": -16,
@@ -976,6 +982,7 @@
     "har-file-viewer": "2026-12-27T15:36:11.179Z",
     "harbour-desk": "2026-11-30T03:45:26.000Z",
     "headbop": "2026-12-27T15:35:05.807Z",
+    "heju-api-labs": "2026-12-29T20:34:58.463Z",
     "hourweave": "2026-12-20T17:08:32.000Z",
     "indievoice": "2026-12-10T18:28:33.000Z",
     "january-pet-calendar": "2026-12-15T13:23:07.000Z",
