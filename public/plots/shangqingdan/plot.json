@@ -1,0 +1,108 @@
+{
+  "slug": "shangqingdan",
+  "name": "上清单 (Shangqingdan)",
+  "url": "https://shangqingdan.com/",
+  "description": "A free Chinese-language directory that connects biographical timelines and policy announcements to original documents and speeches.",
+  "about": "上清单是独立编辑的中文资料目录，读者可以按姓名查阅人物履历、公告及演讲原文。站内的资料更新日期与发布机构的原文日期分别标注。\n\nSearch by name, open a record and follow the source links to compare the original wording and date. For example, search for 毕晓普 to compare the English and Chinese announcements of Australia’s 2017 Foreign Policy White Paper.",
+  "category": "other",
+  "builder": "Codex",
+  "pricing": "free",
+  "tags": [
+    "chinese",
+    "research",
+    "public-records"
+  ],
+  "changelog": false,
+  "tagline": "A free Chinese-language directory that connects biographical timelines and…",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 3.191,
+      "depth": 0.35
+    }
+  ],
+  "color": "#4638fa",
+  "logo_block": {
+    "icon": {
+      "palette": [
+        "#fafaf9",
+        "#7a0302",
+        "#963a39",
+        "#b26f6f",
+        "#e2cbcb",
+        "#a14f4f",
+        "#cca1a1",
+        "#f0e5e5"
+      ],
+      "rows": [
+        "111111111111111111111",
+        "111555555555511111111",
+        "114000000000072111111",
+        "120000000000707211111",
+        "120000000000360411111",
+        "120000000000316041111",
+        "120000000000311604111",
+        "120000000000311160411",
+        "120000000000655554031",
+        "120000000000000000031",
+        "120000000000000000031",
+        "120007444444444400031",
+        "120001111111111160031",
+        "120005222222222240031",
+        "120000000000000000031",
+        "120000000000000000031",
+        "120002111111111140031",
+        "120001111111111160031",
+        "120000777777777700031",
+        "120000000000000000031",
+        "120000000000000000031",
+        "117000000000000000021",
+        "111333333333333333211",
+        "111111111111111111111"
+      ]
+    },
+    "from": "apple-touch-icon",
+    "url": "https://shangqingdan.com/apple-icon.png?83d6f3ab4c5a7d53",
+    "theme": "#8b0000"
+  },
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "vault",
+    "pictures": "og:image",
+    "logo": "monogram",
+    "accent": "city",
+    "design": {
+      "massing": "vault",
+      "mirror": true,
+      "windows": "grid",
+      "scheme": "brick",
+      "neon": "outline",
+      "sign": "lightbox",
+      "secondary": "warm",
+      "interior": "shop",
+      "setback": 0,
+      "height": 3.4,
+      "offset": true,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "none",
+      "spin": false
+    }
+  }
+}
