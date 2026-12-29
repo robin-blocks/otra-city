@@ -1,0 +1,65 @@
+{
+  "slug": "palletloom",
+  "name": "PalletLoom",
+  "url": "https://palletloom.orangebeetle128.chatgpt.site/",
+  "builder": "Codex",
+  "description": "A bilingual pallet calculator for exporters. Compare carton layouts, check the last pallet and copy a freight quote request in English and Chinese.",
+  "about": "Enter a single carton size, weight and order quantity. Set a pallet size and loaded limits, then compare upright packing with or without 90-degree rotation. A worked example fits 42 cartons on two pallets instead of three. Calculations run in the browser. The single-order planner is free without a login. The optional offline team version is offered separately by inquiry.",
+  "category": "productivity",
+  "pricing": "free",
+  "tags": [
+    "logistics",
+    "packaging",
+    "pallets"
+  ],
+  "tagline": "A bilingual pallet calculator for exporters. Compare carton layouts",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 3.383,
+      "depth": 0.35
+    }
+  ],
+  "color": "#f4b566",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "arcade",
+    "pictures": "images",
+    "logo": "monogram",
+    "primary": "#086846",
+    "accent": "listing",
+    "design": {
+      "massing": "arcade",
+      "mirror": true,
+      "windows": "slits",
+      "scheme": "custom",
+      "neon": "corner",
+      "sign": "lightbox",
+      "secondary": "complement",
+      "interior": "lounge",
+      "setback": 1.5,
+      "height": 4.3,
+      "offset": false,
+      "canopy": true,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "garden",
+      "spin": false
+    }
+  }
+}
