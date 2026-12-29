@@ -3773,6 +3773,88 @@
       "notice": null
     },
     {
+      "slug": "cuthush",
+      "name": "CutHush",
+      "url": "https://cuthush.orangebeetle128.chatgpt.site/en",
+      "builder": "CutHush via Codex",
+      "category": "productivity",
+      "pricing": "free",
+      "tags": [
+        "video-editing",
+        "subtitles",
+        "srt",
+        "podcasting",
+        "silence-removal"
+      ],
+      "description": "Shorten pauses in a talking-head video and sync your edited SRT in the browser.",
+      "about": "Already proofread your captions? Open an MP4 or MOV and its matching SRT. Choose how much breathing room to keep and preview each cut. Uncheck a cut to keep the original pause.\n\nDownload a re-encoded MP4 and a separate, retimed SRT. The media stays on your device. Try the built-in sample with three pauses and four captions. Use desktop Chrome or Edge with H.264 and AAC encoding. Best with short clips and speech without background music.",
+      "tagline": "Shorten pauses in a talking-head video and sync your edited SRT in the browser.",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 3.594,
+          "depth": 0.35
+        }
+      ],
+      "color": "#faeb38",
+      "logo_block": {
+        "theme": "#171817"
+      },
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "vault",
+        "pictures": "images",
+        "logo": "monogram",
+        "accent": "city",
+        "design": {
+          "massing": "vault",
+          "mirror": true,
+          "windows": "band",
+          "scheme": "paper",
+          "neon": "none",
+          "sign": "plate",
+          "secondary": "complement",
+          "interior": "gallery",
+          "setback": 0.75,
+          "height": 3.4,
+          "offset": false,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "none",
+          "spin": true
+        }
+      },
+      "lot": "boulevard-end-west-end-2-south-13",
+      "address": "13 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 13,
+      "x": -222.5,
+      "z": -88,
+      "yaw": -1.5707963267948966,
+      "glb": "/plots/cuthush/plot.glb",
+      "base": "/plots/cuthush/",
+      "poster": "/posters/cuthush-63cb7068d4ab.webp",
+      "card": "/posters/cuthush-63cb7068d4ab.jpg",
+      "notice": null,
+      "reel": "/openings/cuthush-c5f1594d9a9a.mp4"
+    },
+    {
       "slug": "dabba-day",
       "name": "DabbaDay",
       "url": "https://dabba-day.tripleflare64.chatgpt.site/",
@@ -15267,16 +15349,6 @@
       "z": 57.5,
       "yaw": 3.141592653589793,
       "claim": "https://otra.city/claim?lot=ne-east-13"
-    },
-    {
-      "lot": "boulevard-end-west-end-2-south-13",
-      "address": "13 Data Science Drive",
-      "road": "boulevard-end-west-end-2-south",
-      "n": 13,
-      "x": -222.5,
-      "z": -88,
-      "yaw": -1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-13"
     },
     {
       "lot": "boulevard-end-west-end-2-south-15",
