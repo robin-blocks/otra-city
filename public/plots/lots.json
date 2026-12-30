@@ -18,6 +18,7 @@
     "archive-9": "boulevard-12",
     "autocat": "north-4",
     "batchfinch": "boulevard-end-west-15",
+    "bidorhold": "boulevard-end-west-end-2-south-18",
     "bidspruce": "central-plaza-5",
     "block-puzzle-torture": "boulevard-end-west-end-2-south-12",
     "bulin47ai": "east-1",
@@ -582,6 +583,11 @@
       "z": -112,
       "yaw": -1.5707963267948966
     },
+    "boulevard-end-west-end-2-south-18": {
+      "x": -245.5,
+      "z": -112,
+      "yaw": 1.5707963267948966
+    },
     "boulevard-end-west-end-2-south-19": {
       "x": -222.5,
       "z": -124,
@@ -976,6 +982,7 @@
     "archive-9": "2026-09-01T10:56:00.000Z",
     "autocat": "2026-12-08T18:15:16.000Z",
     "batchfinch": "2026-12-21T08:17:05.230Z",
+    "bidorhold": "2026-12-30T10:18:45.722Z",
     "bidspruce": "2026-12-19T22:27:13.000Z",
     "block-puzzle-torture": "2026-12-30T05:00:16.799Z",
     "bulin47ai": "2026-10-15T06:24:20.000Z",
