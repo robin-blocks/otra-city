@@ -10,6 +10,12 @@ import { metric } from './launch-metrics.mjs';
   },'listing');
   const track = kind => metric(slug, kind);
   const tags = new URLSearchParams(location.search);
+  const via = tags.get('viaPack');
+  if (tags.has('pack') && via) {
+    for (const field of pack.querySelectorAll('textarea')) field.value += '&viaPack=' + encodeURIComponent(via);
+    const film = pack.querySelector('a[href*="opening.html"]');
+    if (film) film.href += '&' + new URLSearchParams({pack:tags.get('pack'),viaPack:via});
+  }
   const source = referral(location.search, document.referrer);
   const fromGroup = source === 'facebook' && tags.get('utm_campaign') === 'group_showcase';
   const channel = ['linkedin','facebook'].includes(source) ? source : null;
@@ -41,6 +47,7 @@ import { metric } from './launch-metrics.mjs';
         params.set('utm_medium','social');
         if (['agent','film','listing'].includes(tags.get('utm_content'))) params.set('utm_content',tags.get('utm_content'));
       }
+      if (via) params.set('viaPack',via);
       walk.search = params.toString();
     }
     const arrive = () => {

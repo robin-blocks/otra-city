@@ -20,14 +20,14 @@ function ready(blob, ext) {
   video.src=save.href=URL.createObjectURL(file);
   save.download=file.name;
   save.textContent='Download '+ext.toUpperCase();
-  save.addEventListener('click',()=>metric(slug,'videodownload'));
+  save.addEventListener('click',e=>metric(slug,e.isTrusted?'videodownload':'videoauto'));
   canvas.hidden=true;
   video.hidden=save.hidden=false;
   status.textContent='Your film is ready. Copy the caption before sharing if your app accepts video only.';
   if (navigator.share && navigator.canShare?.({files:[file]})) {
     share.hidden=false;
     share.onclick=async()=>{
-      try { await navigator.share({files:[file],text:caption.value}); }
+      try { await navigator.share({files:[file],text:caption.value}); metric(slug,'videoshare'); }
       catch(e) { if(e.name!=='AbortError') status.textContent='Download the film and attach it in your app.'; }
     };
   }
@@ -52,6 +52,14 @@ async function film() {
     canvas.parentElement.style.aspectRatio='9/16';
   }
   caption.value=options.caption;
+  if(params.has('pack') && params.has('viaPack')) {
+    const viaPack=params.get('viaPack');
+    const tags=new URLSearchParams({pack:params.get('pack'),viaPack});
+    back.href='/lot/'+p.lot+'?'+tags+'#launch';
+    for(const key of ['feed','reel']) document.getElementById(key).href+='&'+tags;
+    caption.value+='&viaPack='+encodeURIComponent(viaPack);
+    document.querySelector('#group-post').value+='&viaPack='+encodeURIComponent(viaPack);
+  }
   const copy=document.querySelector('#copy');
   copy.onclick=async()=>{
     try {await navigator.clipboard.writeText(caption.value);copy.textContent='Copied';metric(slug,'copy');}

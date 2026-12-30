@@ -1,3 +1,5 @@
+import { cityStore } from '../lib/city-store.mjs';
+import { issueHandoff } from '../lib/marketing.mjs';
 import { proofFor } from '../lib/owner.mjs';
 import { normaliseFacebook } from '../lib/facebook.mjs';
 // POST /api/plots/submit — the no-fork submission path (ai-directory model).
@@ -1024,8 +1026,8 @@ const CONTRACT_EXAMPLE = {
 // otra.city/s/<slug> now previews as the listing itself. Written so that no
 // agent can read it as a step: nothing in the contract asks for a post, and
 // the note says so in the response, where it will be read.
-export function shareLine(plot, lotId) {
-  const url = `${ORIGIN}/s/${plot.slug}?launch=${plot.slug}&utm_source=owner&utm_medium=referral&utm_campaign=shop_opening`;
+export function shareLine(plot, lotId, share = null) {
+  const url = `${ORIGIN}/s/${plot.slug}?launch=${plot.slug}&utm_source=owner&utm_medium=referral&utm_campaign=shop_opening` + (share ? '&viaPack=' + share : '');
   const address = PLAT.lots[lotId]?.address;
   return {
     url,
@@ -1503,6 +1505,9 @@ export default async function handler(req, res) {
     });
 
     if (ref && upgrade?.body) upgrade.body.ref = ref;
+    const tracking = !dry && !req[INTERNAL] && (accepted || held)
+      ? await issueHandoff(cityStore(),plot.slug) : null;
+    const statusUrl = tracking?.url || ORIGIN + '/api/plots/' + plot.slug;
     res.statusCode = accepted ? 200 : pending ? 202 : 422;
     res.end(JSON.stringify({
       accepted,
@@ -1511,11 +1516,11 @@ export default async function handler(req, res) {
       pending,
       submit_url: submitUrl(ref),
       handoff: accepted && !dry ? {
-        status_url: ORIGIN + '/api/plots/' + plot.slug,
-        next: 'When live:true, show owner_handoff and launch_pack to the owner. Use the final address. Do not post automatically.',
+        status_url: statusUrl,
+        next: 'Keep the full status_url including its query. When live:true, follow owner_handoff.next and give the owner the launch link. Use the final address. Do not post automatically.',
       } : null,
       proof: result.backlink?.missing && SLUG_RE.test(plot.slug || '') ?
-        { ...proofFor(plot.slug, plot.url, held?.expires), ...(!held || body.dry === true ? { verify:null, expires:null } : {}) } : null,
+        { ...proofFor(plot.slug, plot.url, held?.expires), status_url: statusUrl, ...(!held || body.dry === true ? { verify:null, expires:null } : {}) } : null,
       pending_listing: held && body.dry !== true ? {
         ...publicView(held),
         rechecked: 'every few hours, and on POST https://otra.city/api/pending?slug=' + plot.slug,
@@ -1533,14 +1538,14 @@ export default async function handler(req, res) {
       // what the city derived: tagline, colour, the pictures it bound, `template`
       plot,
       map: 'https://otra.city/map',
-      status_url: `https://otra.city/api/plots/${plot.slug}`,
+      status_url: statusUrl,
       embed_url: `https://otra.city/embed?plot=${plot.slug}`,
       // the permalink the backlink check wants, ready to paste as a badge
       badge: SLUG_RE.test(plot.slug || '') ? badgeSnippets(plot.slug) : null,
       // for the project's owner, once it is in: a line to post, whose link
       // previews as this listing rather than as the city (api/pages.mjs)
       launch_pack_note: accepted && !dry ? 'Wait for live:true at status_url. Offer its launch_pack to the owner for optional sharing. Use the final address there.' : null,
-      share: accepted && SLUG_RE.test(plot.slug || '') ? shareLine(plot, result.lot?.lot) : null,
+      share: accepted && SLUG_RE.test(plot.slug || '') ? shareLine(plot, result.lot?.lot, tracking?.share) : null,
       // and, for whoever the agent is working for: the rule on listing more
       // than one project, which nothing else in the response states
       other_projects: accepted ? otherProjects() : null,

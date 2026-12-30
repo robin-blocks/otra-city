@@ -1,3 +1,4 @@
+import { mark, trackPack, verify } from '../lib/marketing.mjs';
 import { ownerHandoff, proofFor } from '../lib/owner.mjs';
 // GET /api/plots/<slug> — machine-readable plot status, so agents can check
 // slug availability before building and "am I live yet" after submitting,
@@ -148,6 +149,8 @@ export default async function handler(req, res) {
     res.end(JSON.stringify({ error: 'invalid slug' }));
     return;
   }
+  const token = url.searchParams.get('handoff');
+  if (token) res.setHeader('cache-control','private, no-store');
   const host = req.headers['x-forwarded-host'] || req.headers.host;
   const base = `https://${host}`;
   try {
@@ -178,7 +181,9 @@ export default async function handler(req, res) {
       const claim = await awaitingBacklink(slug);
       if (claim) {
         res.statusCode = 202;
-        res.end(JSON.stringify(heldSlug(slug, claim), null, 2));
+        const held = heldSlug(slug, claim);
+      if (verify(slug,token,'agent')) held.proof.status_url += '?handoff=' + token;
+      res.end(JSON.stringify(held, null, 2));
         return;
       }
       res.statusCode = 404;
@@ -199,6 +204,13 @@ export default async function handler(req, res) {
     ]);
     const news = lot && registry?.listedAt ? cityNews({ slug, manifest: index, listedAt: registry.listedAt, lots }) : null;
     const pack = launchPack(lot);
+    const tracking = trackPack(pack,slug,token);
+    const handoff = ownerHandoff(lot, pack, visits, news);
+    if (tracking) {
+      handoff.next += ' Give the owner the full launch link with its query intact. Follow redirects for attachments. Only after presenting the pack, optionally POST once to acknowledge_url with no body. This self-report is optional. Do not open the owner link to test it.';
+      handoff.acknowledge_url = tracking.acknowledge;
+      if (req.method === 'GET') await mark(store,slug,tracking.id,'retrieved');
+    }
     res.statusCode = 200;
     res.end(JSON.stringify({
       slug,
@@ -209,7 +221,7 @@ export default async function handler(req, res) {
       pending: false,
       // where it stands: the lot id and address are the city's word, whatever
       // the submission asked for (a taken lot falls back to the nearest free)
-      owner_handoff: ownerHandoff(lot, pack, visits, news),
+      owner_handoff: handoff,
       position: lot ? { lot: lot.lot, address: lot.address, road: lot.road, x: lot.x, z: lot.z, yaw: lot.yaw } : null,
       // the city's next meet-up (lib/events.mjs), for the owner to hear of
       next_event: nextEventNote(),

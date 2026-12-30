@@ -17,6 +17,11 @@ try {
   chrome.onConsole((type,msg)=>{if(type==='error'||type==='warning') console.warn(msg.slice(0,200))});
   await chrome.goto(origin+'/claim.html?utm_source=promptfrenzy');
   assert.equal(await chrome.evaluate('document.getElementById("contract").search'),'?ref=promptfrenzy.com');
+  await chrome.goto(origin+'/fixture?pack=owner&viaPack=shared#launch');
+  assert.ok(await chrome.evaluate(`[...document.querySelectorAll('#launch textarea')].every(el=>el.value.endsWith('&viaPack=shared')&&!el.value.includes('pack=owner'))`));
+  assert.match(await chrome.evaluate(`document.querySelector('#launch a[href*="opening.html"]').search`),/pack=owner&viaPack=shared/);
+  await chrome.goto(origin+'/fixture?launch=test-shop&viaPack=shared');
+  assert.match(await chrome.evaluate(`document.querySelector('a[href*="/walk"]').search`),/viaPack=shared/);
   await chrome.goto(origin+'/fixture?launch=test-shop&utm_source=facebook#launch');
   assert.deepEqual(await chrome.evaluate(`[
     document.querySelectorAll('[data-copy]:not([hidden])').length,
@@ -68,7 +73,7 @@ try {
   assert.deepEqual(result.slice(0,2),[720,900]);
   assert.match(result[2],/^fixux-opening\.(mp4|webm)$/);
   assert.ok(result[3]>50000);
-  await chrome.goto(origin+'/opening.html?plot=fixux&format=reel');
+  await chrome.goto(origin+'/opening.html?plot=fixux&format=reel&pack=owner&viaPack=shared');
   const reel=await chrome.evaluate(`(async()=>{
     const v=document.querySelector('video');
     for(let i=0;i<500 && !v.videoWidth;i++) await new Promise(r=>setTimeout(r,200));
@@ -76,6 +81,8 @@ try {
       document.querySelector('#caption').value.includes('launch=fixux')];
   })()`,{timeoutMs:110000});
   assert.match(await chrome.evaluate(`document.querySelector('#group-post').value`),/launch=fixux.*utm_content=film/);
+  assert.match(await chrome.evaluate(`document.querySelector('#caption').value`),/viaPack=shared$/);
+  assert.match(await chrome.evaluate(`document.querySelector('#back').href`),/pack=owner&viaPack=shared#launch$/);
   console.log(reel);
   assert.deepEqual(reel,[720,1280,'fixux-reel.mp4',true]);
   await chrome.goto(origin+'/?embed=1&headless=1&opening=1&plot=fixux');
