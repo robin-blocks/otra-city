@@ -1,0 +1,58 @@
+{
+  "slug": "folio-taller",
+  "name": "Folio Taller",
+  "url": "https://folio-taller.reliablecoati2048.chatgpt.site/",
+  "description": "Calcula materiales, mano de obra y margen para entregar una cotización en PDF.",
+  "about": "Cotizador en español para talleres y profesionales independientes. Prueba un ejemplo de carpintería o crea tu propio presupuesto. Calcula el precio a partir de los costos y el margen, ajusta el descuento y el impuesto y guarda la propuesta para el cliente en PDF. Los costos internos quedan fuera del documento.\n\nLa demo se usa gratis en el navegador. La edición Pro para un taller cuesta US$119 en un único pago e incluye un archivo para trabajar sin conexión, personalizar la marca, mantener un catálogo de precios y guardar el historial en el equipo.",
+  "builder": "OpenAI Codex",
+  "category": "productivity",
+  "pricing": "freemium",
+  "tags": [
+    "cotizaciones",
+    "presupuestos",
+    "talleres",
+    "pdf",
+    "spanish"
+  ],
+  "tagline": "Calcula materiales, mano de obra y margen para entregar una cotización en PDF.",
+  "type": "shop",
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 2.316,
+      "depth": 0.35
+    }
+  ],
+  "color": "#d7fa88",
+  "logo_block": {
+    "theme": "#103c34"
+  },
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "upper",
+    "pictures": "none",
+    "logo": "monogram",
+    "primary": "#103c34",
+    "accent": "listing",
+    "design": {
+      "massing": "upper",
+      "mirror": false,
+      "windows": "grid",
+      "scheme": "custom",
+      "neon": "frames",
+      "sign": "marquee",
+      "secondary": "tint",
+      "interior": "gallery",
+      "setback": 0,
+      "height": 3.5,
+      "offset": true,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "tank",
+      "spin": false
+    }
+  }
+}
