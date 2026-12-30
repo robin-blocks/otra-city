@@ -4814,6 +4814,89 @@
       "reel": "/openings/fixux-819d137d9833.mp4"
     },
     {
+      "slug": "folio-taller",
+      "name": "Folio Taller",
+      "url": "https://folio-taller.reliablecoati2048.chatgpt.site/",
+      "description": "Calcula materiales, mano de obra y margen para entregar una cotización en PDF.",
+      "about": "Cotizador en español para talleres y profesionales independientes. Prueba un ejemplo de carpintería o crea tu propio presupuesto. Calcula el precio a partir de los costos y el margen, ajusta el descuento y el impuesto y guarda la propuesta para el cliente en PDF. Los costos internos quedan fuera del documento.\n\nLa demo se usa gratis en el navegador. La edición Pro para un taller cuesta US$119 en un único pago e incluye un archivo para trabajar sin conexión, personalizar la marca, mantener un catálogo de precios y guardar el historial en el equipo.",
+      "builder": "OpenAI Codex",
+      "category": "productivity",
+      "pricing": "freemium",
+      "tags": [
+        "cotizaciones",
+        "presupuestos",
+        "talleres",
+        "pdf",
+        "spanish"
+      ],
+      "tagline": "Calcula materiales, mano de obra y margen para entregar una cotización en PDF.",
+      "type": "shop",
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.316,
+          "depth": 0.35
+        }
+      ],
+      "color": "#d7fa88",
+      "logo_block": {
+        "theme": "#103c34"
+      },
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "upper",
+        "pictures": "screenshot",
+        "logo": "monogram",
+        "primary": "#103c34",
+        "accent": "listing",
+        "design": {
+          "massing": "upper",
+          "mirror": false,
+          "windows": "grid",
+          "scheme": "custom",
+          "neon": "frames",
+          "sign": "marquee",
+          "secondary": "tint",
+          "interior": "gallery",
+          "setback": 0,
+          "height": 3.5,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "tank",
+          "spin": false
+        }
+      },
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "lot": "boulevard-end-west-end-2-south-14",
+      "address": "14 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 14,
+      "x": -245.5,
+      "z": -88,
+      "yaw": 1.5707963267948966,
+      "glb": "/plots/folio-taller/plot.glb",
+      "base": "/plots/folio-taller/",
+      "poster": "/posters/folio-taller-df704741532b.webp",
+      "card": "/posters/folio-taller-df704741532b.jpg",
+      "notice": null,
+      "reel": "/openings/folio-taller-07ecc759aaa7.mp4"
+    },
+    {
       "slug": "foliofox",
       "name": "Foliofox",
       "url": "https://foliofox.outstandinghyssop1024.chatgpt.site/",
@@ -15753,16 +15836,6 @@
       "z": 57.5,
       "yaw": 3.141592653589793,
       "claim": "https://otra.city/claim?lot=ne-east-13"
-    },
-    {
-      "lot": "boulevard-end-west-end-2-south-14",
-      "address": "14 Data Science Drive",
-      "road": "boulevard-end-west-end-2-south",
-      "n": 14,
-      "x": -245.5,
-      "z": -88,
-      "yaw": 1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-14"
     },
     {
       "lot": "boulevard-end-west-end-2-south-16",

@@ -45,6 +45,7 @@
     "fernseed": "boulevard-6",
     "fintant-payout-worksheet": "boulevard-end-south-13",
     "fixux": "boulevard-end-south-9",
+    "folio-taller": "boulevard-end-west-end-2-south-14",
     "foliofox": "central-plaza-11",
     "framekestrel": "ne-east-7",
     "freeai-go": "boulevard-end-south-14",
@@ -560,6 +561,11 @@
       "z": -88,
       "yaw": -1.5707963267948966
     },
+    "boulevard-end-west-end-2-south-14": {
+      "x": -245.5,
+      "z": -88,
+      "yaw": 1.5707963267948966
+    },
     "boulevard-end-west-end-2-south-15": {
       "x": -222.5,
       "z": -100,
@@ -991,6 +997,7 @@
     "fernseed": "2026-09-01T10:56:00.000Z",
     "fintant-payout-worksheet": "2026-12-01T07:12:12.000Z",
     "fixux": "2026-11-27T17:15:38.000Z",
+    "folio-taller": "2026-12-30T06:03:14.653Z",
     "foliofox": "2026-12-20T11:34:36.000Z",
     "framekestrel": "2026-12-26T05:12:36.962Z",
     "freeai-go": "2026-12-02T07:27:29.000Z",
