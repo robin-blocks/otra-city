@@ -359,6 +359,29 @@
       "categories": [
         "code-assist"
       ]
+    },
+    {
+      "id": "boulevard-end-west-end-2-north-end-east",
+      "name": "Prompt Engineering Place",
+      "lots": [
+        "boulevard-end-west-end-2-north-end-east-1",
+        "boulevard-end-west-end-2-north-end-east-3",
+        "boulevard-end-west-end-2-north-end-east-4",
+        "boulevard-end-west-end-2-north-end-east-5",
+        "boulevard-end-west-end-2-north-end-east-6",
+        "boulevard-end-west-end-2-north-end-east-7",
+        "boulevard-end-west-end-2-north-end-east-8",
+        "boulevard-end-west-end-2-north-end-east-9",
+        "boulevard-end-west-end-2-north-end-east-10",
+        "boulevard-end-west-end-2-north-end-east-11",
+        "boulevard-end-west-end-2-north-end-east-12"
+      ],
+      "categories": [
+        "prompt-tools",
+        "productivity",
+        "data-analysis",
+        "other"
+      ]
     }
   ],
   "lots": [
@@ -16094,6 +16117,16 @@
       "claim": "https://otra.city/claim?lot=se-south-11"
     },
     {
+      "lot": "boulevard-end-west-end-2-north-end-east-12",
+      "address": "12 Prompt Engineering Place",
+      "road": "boulevard-end-west-end-2-north-end-east",
+      "n": 12,
+      "x": -158,
+      "z": 120.5,
+      "yaw": 0,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-end-east-12"
+    },
+    {
       "lot": "ne-north-14",
       "address": "14 AI Agents Alley",
       "road": "ne-north",
@@ -16114,6 +16147,16 @@
       "claim": "https://otra.city/claim?lot=ne-east-10"
     },
     {
+      "lot": "boulevard-end-west-end-2-north-end-east-10",
+      "address": "10 Prompt Engineering Place",
+      "road": "boulevard-end-west-end-2-north-end-east",
+      "n": 10,
+      "x": -170,
+      "z": 120.5,
+      "yaw": 0,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-end-east-10"
+    },
+    {
       "lot": "ne-east-9",
       "address": "9 Midjourney Mile",
       "road": "ne-east",
@@ -16122,6 +16165,26 @@
       "z": 57.5,
       "yaw": 3.141592653589793,
       "claim": "https://otra.city/claim?lot=ne-east-9"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-north-end-east-11",
+      "address": "11 Prompt Engineering Place",
+      "road": "boulevard-end-west-end-2-north-end-east",
+      "n": 11,
+      "x": -158,
+      "z": 143.5,
+      "yaw": 3.141592653589793,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-end-east-11"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-north-end-east-8",
+      "address": "8 Prompt Engineering Place",
+      "road": "boulevard-end-west-end-2-north-end-east",
+      "n": 8,
+      "x": -182,
+      "z": 120.5,
+      "yaw": 0,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-end-east-8"
     },
     {
       "lot": "ne-east-12",
@@ -16134,6 +16197,16 @@
       "claim": "https://otra.city/claim?lot=ne-east-12"
     },
     {
+      "lot": "boulevard-end-west-end-2-north-end-east-9",
+      "address": "9 Prompt Engineering Place",
+      "road": "boulevard-end-west-end-2-north-end-east",
+      "n": 9,
+      "x": -170,
+      "z": 143.5,
+      "yaw": 3.141592653589793,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-end-east-9"
+    },
+    {
       "lot": "ne-east-11",
       "address": "11 Midjourney Mile",
       "road": "ne-east",
@@ -16142,6 +16215,16 @@
       "z": 57.5,
       "yaw": 3.141592653589793,
       "claim": "https://otra.city/claim?lot=ne-east-11"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-north-end-east-6",
+      "address": "6 Prompt Engineering Place",
+      "road": "boulevard-end-west-end-2-north-end-east",
+      "n": 6,
+      "x": -194,
+      "z": 120.5,
+      "yaw": 0,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-end-east-6"
     },
     {
       "lot": "ne-east-14",
@@ -16154,6 +16237,16 @@
       "claim": "https://otra.city/claim?lot=ne-east-14"
     },
     {
+      "lot": "boulevard-end-west-end-2-north-end-east-7",
+      "address": "7 Prompt Engineering Place",
+      "road": "boulevard-end-west-end-2-north-end-east",
+      "n": 7,
+      "x": -182,
+      "z": 143.5,
+      "yaw": 3.141592653589793,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-end-east-7"
+    },
+    {
       "lot": "ne-east-13",
       "address": "13 Midjourney Mile",
       "road": "ne-east",
@@ -16162,6 +16255,46 @@
       "z": 57.5,
       "yaw": 3.141592653589793,
       "claim": "https://otra.city/claim?lot=ne-east-13"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-north-end-east-4",
+      "address": "4 Prompt Engineering Place",
+      "road": "boulevard-end-west-end-2-north-end-east",
+      "n": 4,
+      "x": -206,
+      "z": 120.5,
+      "yaw": 0,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-end-east-4"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-north-end-east-5",
+      "address": "5 Prompt Engineering Place",
+      "road": "boulevard-end-west-end-2-north-end-east",
+      "n": 5,
+      "x": -194,
+      "z": 143.5,
+      "yaw": 3.141592653589793,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-end-east-5"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-north-end-east-3",
+      "address": "3 Prompt Engineering Place",
+      "road": "boulevard-end-west-end-2-north-end-east",
+      "n": 3,
+      "x": -206,
+      "z": 143.5,
+      "yaw": 3.141592653589793,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-end-east-3"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-north-end-east-1",
+      "address": "1 Prompt Engineering Place",
+      "road": "boulevard-end-west-end-2-north-end-east",
+      "n": 1,
+      "x": -218,
+      "z": 143.5,
+      "yaw": 3.141592653589793,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-end-east-1"
     },
     {
       "lot": "northwest-8",
