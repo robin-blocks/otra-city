@@ -6847,6 +6847,81 @@
       "notice": null
     },
     {
+      "slug": "kkultem-calculators",
+      "name": "kkultem Picks",
+      "url": "https://kkultem.github.io/en/",
+      "description": "13 free everyday calculators in 11 languages — margins, VAT, bills, car costs, pay and loans, no sign-up.",
+      "builder": "kkultem",
+      "about": "kkultem Picks is a hub of 13 free online calculators and practical tools in 11 languages: profit margin and VAT reverse calculation, electricity bills, car running costs, hourly rate, take-home pay, severance, loans and savings.\n\nEvery tool runs entirely in the browser with no sign-up, no ads, and nothing typed leaving the device. Built for freelancers, small businesses and households who want a quick, honest number.",
+      "category": "productivity",
+      "pricing": "free",
+      "tagline": "13 free everyday calculators in 11 languages — margins, VAT, bills, car costs",
+      "type": "shop",
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 3.373,
+          "depth": 0.35
+        }
+      ],
+      "color": "#fad638",
+      "logo_block": {
+        "theme": "#f8fafc"
+      },
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "vault",
+        "pictures": "screenshot",
+        "logo": "monogram",
+        "accent": "city",
+        "design": {
+          "massing": "vault",
+          "mirror": false,
+          "windows": "band",
+          "scheme": "night",
+          "neon": "corner",
+          "sign": "plate",
+          "secondary": "tint",
+          "interior": "lounge",
+          "setback": 0.75,
+          "height": 3.4,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "skylight",
+          "spin": false
+        }
+      },
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "lot": "boulevard-end-west-end-2-south-19",
+      "address": "19 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 19,
+      "x": -222.5,
+      "z": -124,
+      "yaw": -1.5707963267948966,
+      "glb": "/plots/kkultem-calculators/plot.glb",
+      "base": "/plots/kkultem-calculators/",
+      "poster": "/posters/kkultem-calculators-8b7b6552de0d.webp",
+      "card": "/posters/kkultem-calculators-8b7b6552de0d.jpg",
+      "notice": null,
+      "reel": "/openings/kkultem-calculators-cceab6ccc5a0.mp4"
+    },
+    {
       "slug": "korean-romanize",
       "name": "korean-romanize",
       "url": "https://korean-romanize.pages.dev",
@@ -15599,16 +15674,6 @@
       "z": 57.5,
       "yaw": 3.141592653589793,
       "claim": "https://otra.city/claim?lot=ne-east-13"
-    },
-    {
-      "lot": "boulevard-end-west-end-2-south-19",
-      "address": "19 Data Science Drive",
-      "road": "boulevard-end-west-end-2-south",
-      "n": 19,
-      "x": -222.5,
-      "z": -124,
-      "yaw": -1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-19"
     },
     {
       "lot": "boulevard-end-west-end-2-south-12",
