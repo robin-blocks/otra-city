@@ -1,0 +1,114 @@
+{
+  "slug": "drento",
+  "name": "Drento",
+  "url": "https://drento.app",
+  "description": "Drento turns a one-sentence brief into editable web or mobile screens with a consistent design across pages.",
+  "about": "Drento is an AI UI design tool for apps and websites. Describe your idea in one sentence and get the full design for web or mobile, with every page in one consistent look.\n\nDesigners and founders can edit a screen or redo just that one. Pages added later keep the same look. The result is HTML and CSS that you can hand to a developer.\n\nThe first design is free. Plans start at $20 a month. One-time credit packs start at $10 and need no plan.",
+  "category": "productivity",
+  "builder": "OpenAI Codex for Drento",
+  "pricing": "paid",
+  "tags": [
+    "ui-design",
+    "web-design",
+    "mobile-design",
+    "wireframes",
+    "prototyping"
+  ],
+  "changelog": false,
+  "tagline": "Drento turns a one-sentence brief into editable web or mobile screens with a…",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.jpg"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-2.jpg"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 3.179,
+      "depth": 0.35
+    }
+  ],
+  "color": "#fac038",
+  "logo_block": {
+    "icon": {
+      "palette": [
+        "#0b1220",
+        "#e0a24a",
+        "#fdfdfd",
+        "#898d93",
+        "#27272a",
+        "#adb0b4",
+        "#ab7e3f",
+        "#dbdcde",
+        "#454a55",
+        "#5d4a30",
+        "#2f3541",
+        "#826237"
+      ],
+      "rows": [
+        "...000000000000000000...",
+        ".0000000000000000000000.",
+        ".0000000000000000000000.",
+        "000000000000000000000000",
+        "000000000000000000000000",
+        "000000000000000000000000",
+        "000000000373000000000000",
+        "000000000323000000000000",
+        "000000000323000000000000",
+        "000043558323000044000000",
+        "000a72222723004611190000",
+        "0005278a3223041111119000",
+        "0002280005230b1111111000",
+        "000224000323061111111400",
+        "00022a000523061111111400",
+        "000525408223091111116000",
+        "000822222723006111114000",
+        "000085773858000966b40000",
+        "000000000000000000000000",
+        "000000000000000000000000",
+        "000000000000000000000000",
+        ".0000000000000000000000.",
+        ".0000000000000000000000.",
+        "...000000000000000000..."
+      ]
+    },
+    "from": "apple-touch-icon",
+    "url": "https://drento.app/apple-icon.png",
+    "theme": "#0b1220"
+  },
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "pavilion",
+    "pictures": "images",
+    "logo": "monogram",
+    "accent": "city",
+    "design": {
+      "massing": "pavilion",
+      "mirror": false,
+      "windows": "pair",
+      "scheme": "paper",
+      "neon": "corner",
+      "sign": "marquee",
+      "secondary": "complement",
+      "interior": "gallery",
+      "setback": 0,
+      "height": 3.6,
+      "offset": false,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "totem",
+      "roof": "units",
+      "spin": true
+    }
+  }
+}
