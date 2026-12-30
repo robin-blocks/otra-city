@@ -21,6 +21,7 @@
     "bidspruce": "central-plaza-5",
     "block-puzzle-torture": "boulevard-end-west-end-2-south-12",
     "bulin47ai": "east-1",
+    "calmbody-28": "boulevard-end-west-end-2-south-16",
     "canonical-x402-routes": "boulevard-end-south-8",
     "cartsill": "boulevard-end-west-14",
     "catalog-pair": "se-south-1",
@@ -571,6 +572,11 @@
       "z": -100,
       "yaw": -1.5707963267948966
     },
+    "boulevard-end-west-end-2-south-16": {
+      "x": -245.5,
+      "z": -100,
+      "yaw": 1.5707963267948966
+    },
     "boulevard-end-west-end-2-south-17": {
       "x": -222.5,
       "z": -112,
@@ -973,6 +979,7 @@
     "bidspruce": "2026-12-19T22:27:13.000Z",
     "block-puzzle-torture": "2026-12-30T05:00:16.799Z",
     "bulin47ai": "2026-10-15T06:24:20.000Z",
+    "calmbody-28": "2026-12-30T07:15:35.904Z",
     "canonical-x402-routes": "2026-11-28T05:40:43.000Z",
     "cartsill": "2026-12-21T00:43:49.000Z",
     "catalog-pair": "2026-12-28T18:09:20.810Z",
