@@ -10011,6 +10011,85 @@
       "notice": null
     },
     {
+      "slug": "printfold",
+      "name": "Printfold",
+      "builder": "Printfold",
+      "url": "https://printfold-studio-25.aware-bay-1835.chatgpt.site/?src=otra",
+      "category": "productivity",
+      "pricing": "free",
+      "description": "Crop printable wall art into five frame ratios in your browser. Our free beta previews each crop and exports a batch of JPEGs in one ZIP.",
+      "about": "Selling printable posters? An 8 × 10 frame and a 12 × 18 frame crop the same artwork differently. Try the sample first, then select up to ten JPG, PNG or WebP images and adjust the crop for each artwork. Check the estimated print dimensions at 300 PPI before exporting. Images stay on your device. The long edge is capped at 6,000 pixels and smaller files are not upscaled.\n\nPrintfold is our free beta. The optional $19 seller pack question is a survey only. No payment is taken.",
+      "tags": [
+        "printable-art",
+        "batch-crop",
+        "wall-art",
+        "image-resizer",
+        "print-sizes"
+      ],
+      "changelog": false,
+      "tagline": "Crop printable wall art into five frame ratios in your browser",
+      "type": "shop",
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 3.043,
+          "depth": 0.35
+        }
+      ],
+      "color": "#fab338",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "arcade",
+        "pictures": "screenshot",
+        "logo": "monogram",
+        "accent": "city",
+        "design": {
+          "massing": "arcade",
+          "mirror": false,
+          "windows": "picture",
+          "scheme": "paper",
+          "neon": "none",
+          "sign": "marquee",
+          "secondary": "tint",
+          "interior": "gallery",
+          "setback": 1.5,
+          "height": 4.3,
+          "offset": true,
+          "canopy": true,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "tank",
+          "spin": false
+        }
+      },
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "lot": "boulevard-end-west-end-2-south-17",
+      "address": "17 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 17,
+      "x": -222.5,
+      "z": -112,
+      "yaw": -1.5707963267948966,
+      "glb": "/plots/printfold/plot.glb",
+      "base": "/plots/printfold/",
+      "poster": "/posters/printfold-e00b189996a1.webp",
+      "card": "/posters/printfold-e00b189996a1.jpg",
+      "notice": null
+    },
+    {
       "tags": [
         "print",
         "photography",
@@ -15472,16 +15551,6 @@
       "z": 57.5,
       "yaw": 3.141592653589793,
       "claim": "https://otra.city/claim?lot=ne-east-13"
-    },
-    {
-      "lot": "boulevard-end-west-end-2-south-17",
-      "address": "17 Data Science Drive",
-      "road": "boulevard-end-west-end-2-south",
-      "n": 17,
-      "x": -222.5,
-      "z": -112,
-      "yaw": -1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-17"
     },
     {
       "lot": "boulevard-end-west-end-2-south-19",
