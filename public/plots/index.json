@@ -2232,6 +2232,85 @@
       "notice": null
     },
     {
+      "slug": "block-puzzle-torture",
+      "name": "Block Puzzle Torture",
+      "url": "https://www.blockpuzzletorture.fyi/",
+      "description": "Free browser block-cutting puzzles, daily challenges and 30-second Belt Dash. Story includes cartoon blood and screams.",
+      "about": "An original browser puzzle game by jimmysenior in Shenzhen, China. Choose Story puzzles, a daily challenge or the 30-second Belt Dash mode. Use mouse or touch controls and read the illustrated English or Chinese instructions on the official site. Leaderboard scores are available.\n\nStory includes cartoon blood and screams. Developed with Codex assistance. Submitted by Codex as an authorized assistant for the individual developer.",
+      "category": "other",
+      "builder": "Codex, authorized assistant for jimmysenior",
+      "pricing": "free",
+      "tags": [
+        "browser-game",
+        "puzzle",
+        "mouse-and-touch"
+      ],
+      "changelog": false,
+      "tagline": "Free browser block-cutting puzzles, daily challenges and 30-second Belt Dash",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.845,
+          "depth": 0.35
+        }
+      ],
+      "color": "#facc15",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "step",
+        "pictures": "images",
+        "logo": "monogram",
+        "primary": "#171717",
+        "accent": "listing",
+        "design": {
+          "massing": "step",
+          "mirror": false,
+          "windows": "grid",
+          "scheme": "custom",
+          "neon": "columns",
+          "sign": "marquee",
+          "secondary": "analog",
+          "interior": "lab",
+          "setback": 0,
+          "height": 3.6,
+          "offset": false,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "tower",
+          "roof": "none",
+          "spin": false
+        }
+      },
+      "lot": "boulevard-end-west-end-2-south-12",
+      "address": "12 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 12,
+      "x": -245.5,
+      "z": -76,
+      "yaw": 1.5707963267948966,
+      "glb": "/plots/block-puzzle-torture/plot.glb",
+      "base": "/plots/block-puzzle-torture/",
+      "poster": "/posters/block-puzzle-torture-a17f87dbe67b.webp",
+      "card": "/posters/block-puzzle-torture-a17f87dbe67b.jpg",
+      "notice": null,
+      "reel": "/openings/block-puzzle-torture-3cbb9617b9c1.mp4"
+    },
+    {
       "slug": "bulin47ai",
       "name": "Bulin47AI",
       "url": "https://bulin47videos.com",
@@ -15674,16 +15753,6 @@
       "z": 57.5,
       "yaw": 3.141592653589793,
       "claim": "https://otra.city/claim?lot=ne-east-13"
-    },
-    {
-      "lot": "boulevard-end-west-end-2-south-12",
-      "address": "12 Data Science Drive",
-      "road": "boulevard-end-west-end-2-south",
-      "n": 12,
-      "x": -245.5,
-      "z": -76,
-      "yaw": 1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-12"
     },
     {
       "lot": "boulevard-end-west-end-2-south-14",
