@@ -2150,6 +2150,90 @@
       "notice": null
     },
     {
+      "slug": "bidorhold",
+      "name": "BidOrHold",
+      "url": "https://bidorhold.courteousturtle256.chatgpt.site/",
+      "description": "A free used car calculator that compares a wholesale offer today with the expected return from waiting for a retail buyer.",
+      "about": "For used car managers reviewing inventory. Enter the current wholesale bid, expected net retail proceeds, fallback bid and daily holding cost. Set the number of days and your own chance of a retail sale to see the break-even probability and downside if the car stays unsold.\n\nVehicle numbers stay in the browser. English, French and Chinese are available. The calculator and a five-car Excel sample are free. An optional 150-car workbook costs USD 49 by invoice request.",
+      "category": "data-analysis",
+      "pricing": "freemium",
+      "builder": "OpenAI Codex",
+      "tags": [
+        "automotive",
+        "inventory",
+        "calculator"
+      ],
+      "tagline": "A free used car calculator that compares a wholesale offer today with the…",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.469,
+          "depth": 0.35
+        },
+        {
+          "type": "blinker",
+          "node": "beacon",
+          "on": 1.1,
+          "off": 0.9
+        }
+      ],
+      "color": "#d1fa8d",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "arcade",
+        "pictures": "images",
+        "logo": "monogram",
+        "primary": "#073e34",
+        "accent": "listing",
+        "design": {
+          "massing": "arcade",
+          "mirror": true,
+          "windows": "band",
+          "scheme": "custom",
+          "neon": "outline",
+          "sign": "night",
+          "secondary": "complement",
+          "interior": "lounge",
+          "setback": 1.5,
+          "height": 4.3,
+          "offset": false,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "mast",
+          "spin": false
+        }
+      },
+      "lot": "boulevard-end-west-end-2-south-18",
+      "address": "18 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 18,
+      "x": -245.5,
+      "z": -112,
+      "yaw": 1.5707963267948966,
+      "glb": "/plots/bidorhold/plot.glb",
+      "base": "/plots/bidorhold/",
+      "poster": "/posters/bidorhold-5522b1560aaf.webp",
+      "card": "/posters/bidorhold-5522b1560aaf.jpg",
+      "notice": null,
+      "reel": "/openings/bidorhold-8954cea21e72.mp4"
+    },
+    {
       "slug": "bidspruce",
       "name": "BidSpruce",
       "url": "https://bidspruce.timelymoon34.chatgpt.site/",
@@ -15956,16 +16040,6 @@
       "z": 57.5,
       "yaw": 3.141592653589793,
       "claim": "https://otra.city/claim?lot=ne-east-13"
-    },
-    {
-      "lot": "boulevard-end-west-end-2-south-18",
-      "address": "18 Data Science Drive",
-      "road": "boulevard-end-west-end-2-south",
-      "n": 18,
-      "x": -245.5,
-      "z": -112,
-      "yaw": 1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-18"
     },
     {
       "lot": "boulevard-end-west-end-2-south-20",
