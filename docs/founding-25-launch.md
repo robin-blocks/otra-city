@@ -19,6 +19,28 @@ See [the pilot decisions](founding-25-pilot.md). Weekly attribution can run whil
 * Count personal replies by distinct operator in a private roster. Keep source from subject, self-reported first contact, eligibility, shop listed, confirmation date, accepted or waiting, and minutes spent. Record stripped or conflicting attribution separately. Use the qualifying questions on the page. No passwords, tokens, account screenshots or private task data. Obtain permission to share a sanitised brief. Honour the deletion schedule in the pilot.
 * Review recruitment on 10 January and handoffs on 15 January. Apply the thresholds in the pilot plan independently.
 
+## 29 December 2026 · r/FounderFeedback launch log
+
+We launched [r/FounderFeedback](https://www.reddit.com/r/FounderFeedback/) to test whether founders will give each other useful first impressions when they can participate entirely on Reddit. The founder disclosed the Otra City connection. Participation is free and independent of Founding 25.
+
+The [SideProject invitation](https://www.reddit.com/r/SideProject/comments/1yw04sh/get_external_feedback_for_your_project_im_looking/) had 161 views and no outside replies after 18 hours. Moderators removed the [indiehackers thread](https://www.reddit.com/r/indiehackers/comments/1ywm7ol/post_your_website_without_telling_me_what_it_does/), so it tells us little about demand. The new approach lets someone try a single task before considering a two-week commitment.
+
+### What went live
+
+- Added the speech-bubble icon and desktop and mobile banners. Confirmed that members can reply with screenshots.
+- Enabled Fresh Eyes, Landing Page, Pricing, Product Test, Retest and Before & After post flairs. Moderators can use Start Here and award Helpful Reviewer for specific contributions. Votes carry no credits or entitlement to a review.
+- Kept the civility and spam rules. Added three rules covering one focused question, specific feedback with AI disclosure, and safe public tests. Reviewers can work manually or check an AI-assisted answer themselves. Use screenshots or signed-out public pages only. Keep agents isolated from accounts and files. No downloads, installs, credentials or repository access.
+
+### Opening threads
+
+1. [Pinned welcome](https://www.reddit.com/r/FounderFeedback/comments/1ywnbbw/welcome_to_rfounderfeedback_can_someone_work_out/) shows how to report what you expected, saw and struggled with.
+2. [What am I selling?](https://www.reddit.com/r/FounderFeedback/comments/1ywnd7n/what_am_i_selling_share_a_screenshot_without/) asks visitors to infer the offer and audience from a screenshot in ten seconds, before reading other replies.
+3. [Otra City product test](https://www.reddit.com/r/FounderFeedback/comments/1ywndng/ill_go_first_can_you_work_out_how_to_get_your/) asks visitors to find the first click, cost and listing steps, stopping before submission.
+
+### First review
+
+All three posts were moderator-authored and showed zero comments at launch. Share the screenshot challenge where permitted, answer early requests and ask founders what they changed. At the 10 January recruitment review, record distinct non-moderator submitters, requests receiving a specific peer reply, time to first such reply, repeat reviewers and changes or retests reported by founders. Count a peer reply when another non-moderator identifies a concrete page detail and explains what they inferred or where they hesitated. Track confirmed Founding 25 applications separately.
+
 ## Draft Reddit post
 
 **Looking for 25 founders to test each other’s public demos, manually or with AI**
