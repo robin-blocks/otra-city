@@ -1,0 +1,109 @@
+{
+  "slug": "pagesnug",
+  "name": "PageSnug",
+  "url": "https://pagesnug.courteousturtle256.chatgpt.site/",
+  "description": "Combine photos and PDFs into one file under an upload limit, with document processing in your browser.",
+  "about": "Need to send six receipts in one PDF under 2 MB? Add photos, HEIC scans or PDFs and pick the size you need. Straighten pages, cover private details and adjust the order before exporting. The tool checks the finished file size.\n\nWorks without signing up. Up to 12 pages. Output pages are flattened images, so keep your original if you need searchable text or digital signatures. Available in English, French and Simplified Chinese.",
+  "category": "productivity",
+  "builder": "OpenAI Codex",
+  "pricing": "free",
+  "tags": [
+    "pdf",
+    "photos",
+    "compression",
+    "privacy"
+  ],
+  "tagline": "Combine photos and PDFs into one file under an upload limit",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 3.49,
+      "depth": 0.35
+    }
+  ],
+  "color": "#f35828",
+  "logo_block": {
+    "icon": {
+      "palette": [
+        "#fa562d",
+        "#fffcfc",
+        "#fb8161",
+        "#fdc0b1",
+        "#fedcd4",
+        "#fca18a",
+        "#fb6d48"
+      ],
+      "rows": [
+        ".....00000000000000.....",
+        "...000000000000000000...",
+        "..00000000000000000000..",
+        ".0000000000000000000000.",
+        ".0000000000000000000000.",
+        "000000000005500000000000",
+        "000000000541145000000000",
+        "000000024111111420000000",
+        "000002411111111114200000",
+        "000005111111111111500000",
+        "000000631111111136000000",
+        "000062006311113600260000",
+        "000051420063460024130000",
+        "000063114200002411360000",
+        "000000631136631136000000",
+        "000051502411114205150000",
+        "000021115024420511120000",
+        "000000511420024115000000",
+        "000000063114411360000000",
+        ".0000000063113600000000.",
+        ".0000000000660000000000.",
+        "..00000000000000000000..",
+        "...000000000000000000...",
+        ".....00000000000000....."
+      ]
+    },
+    "from": "logo",
+    "url": "https://pagesnug.courteousturtle256.chatgpt.site/icon.png",
+    "theme": "#f8f8f5"
+  },
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "block",
+    "pictures": "images",
+    "logo": "monogram",
+    "logo_url": "https://pagesnug.courteousturtle256.chatgpt.site/icon.png",
+    "primary": "#222321",
+    "accent": "listing",
+    "design": {
+      "massing": "block",
+      "mirror": false,
+      "windows": "band",
+      "scheme": "custom",
+      "neon": "frames",
+      "sign": "marquee",
+      "secondary": "analog",
+      "interior": "lab",
+      "setback": 0,
+      "height": 4.6,
+      "offset": true,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "high",
+      "roof": "garden",
+      "spin": false
+    }
+  }
+}
