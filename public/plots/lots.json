@@ -36,6 +36,7 @@
     "cuthush": "boulevard-end-west-end-2-south-13",
     "dabba-day": "central-plaza-6",
     "dez-na-mao": "se-south-8",
+    "drento": "boulevard-end-west-end-2-south-17",
     "dronacharya": "boulevard-end-west-end-2-north-14",
     "duidanjiang": "boulevard-end-west-3",
     "duozzle-quiz": "boulevard-end-west-end-2-south-6",
@@ -557,6 +558,11 @@
       "z": -100,
       "yaw": -1.5707963267948966
     },
+    "boulevard-end-west-end-2-south-17": {
+      "x": -222.5,
+      "z": -112,
+      "yaw": -1.5707963267948966
+    },
     "boulevard-end-west-end-2-south-2": {
       "x": -245.5,
       "z": -16,
@@ -964,6 +970,7 @@
     "cuthush": "2026-12-29T07:46:06.330Z",
     "dabba-day": "2026-12-19T23:02:12.000Z",
     "dez-na-mao": "2026-12-28T17:46:42.774Z",
+    "drento": "2026-12-29T23:58:16.863Z",
     "dronacharya": "2026-12-25T12:31:27.097Z",
     "duidanjiang": "2026-12-16T15:12:07.000Z",
     "duozzle-quiz": "2026-12-27T15:35:55.739Z",
