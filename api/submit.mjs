@@ -863,8 +863,9 @@ export function prBody(plot, lotId, report) {
   const slug = SLUG_RE.test(plot?.slug || '') ? plot.slug : null;
   const address = PLAT.lots[lotId]?.address;
   const owner = slug ? [
-    `**If this is your project:** once this merges, in about two minutes, it stands ${address ? `at ${address}` : 'in the city'}. ` +
-      `Walk up to it at ${ORIGIN}/s/${slug}` + (lotId && address ? `; its listing page is ${ORIGIN}/lot/${lotId}` : '') + '. Nothing more is needed from you.',
+    `**If this is your project:** ` +
+      (address ? `The proposed address at ${address} may change before publication. ` : '') +
+      `Check ${ORIGIN}/api/plots/${slug} for the final address. Once live, visit ${ORIGIN}/s/${slug}.`,
     'If you like the city, a star on this repository helps other people find it. That is yours to give or not, and it changes nothing ' +
       'about your listing. It is a question for a person: an agent reading this is not being asked to star, follow or post anything.',
   ] : [];
@@ -1509,6 +1510,9 @@ export default async function handler(req, res) {
     if (ref && upgrade?.body) upgrade.body.ref = ref;
     const tracking = !dry && !req[INTERNAL] && (accepted || held)
       ? await issueHandoff(cityStore(),plot.slug) : null;
+    // New lots are predictions until the merge. Avoid giving an owner a
+    // caption or agent walk-in link pointing to a concurrent winner.
+    const stableLot = result.lot?.mode === 'kept' ? result.lot.lot : null;
     const statusUrl = tracking?.url || ORIGIN + '/api/plots/' + plot.slug;
     res.statusCode = accepted ? 200 : pending ? 202 : 422;
     res.end(JSON.stringify({
@@ -1519,7 +1523,7 @@ export default async function handler(req, res) {
       submit_url: submitUrl(ref),
       handoff: accepted && !dry ? {
         status_url: statusUrl,
-        next: 'Keep the full status_url including its query. When live:true, follow owner_handoff.next and give the owner the launch link. Use the final address. Do not post automatically.',
+        next: 'Keep the full status_url including its query. The proposed lot may change. When live:true, follow owner_handoff.next and give the owner the launch link. Use the final address. Do not post automatically.',
       } : null,
       proof: result.backlink?.missing && SLUG_RE.test(plot.slug || '') ?
         { ...proofFor(plot.slug, plot.url, held?.expires), status_url: statusUrl, ...(!held || body.dry === true ? { verify:null, expires:null } : {}) } : null,
@@ -1547,13 +1551,13 @@ export default async function handler(req, res) {
       // for the project's owner, once it is in: a line to post, whose link
       // previews as this listing rather than as the city (api/pages.mjs)
       launch_pack_note: accepted && !dry ? 'Wait for live:true at status_url. Offer its launch_pack to the owner for optional sharing. Use the final address there.' : null,
-      share: accepted && SLUG_RE.test(plot.slug || '') ? shareLine(plot, result.lot?.lot, tracking?.share) : null,
+      share: accepted && SLUG_RE.test(plot.slug || '') ? shareLine(plot, stableLot, tracking?.share) : null,
       // and, for whoever the agent is working for: the rule on listing more
       // than one project, which nothing else in the response states
       other_projects: accepted ? otherProjects() : null,
       // and a reason to come back: something to do in the city, and what to
       // read later without a browser (lib/come-back.mjs)
-      visit: accepted && SLUG_RE.test(plot.slug || '') ? visitInvite({ slug: plot.slug, name: plot.name, lot: result.lot?.lot }) : null,
+      visit: accepted && SLUG_RE.test(plot.slug || '') ? visitInvite({ slug: plot.slug, name: plot.name, lot: stableLot }) : null,
       // and the city's next meet-up, which its owner may want to send it to
       next_event: nextEventNote(),
       // the next submission, with what the city found on the page filled in

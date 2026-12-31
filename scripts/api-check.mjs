@@ -159,6 +159,10 @@ check('a real domain passes', classifyUrl('https://4dgsx.com').ok);
   check('...and says nothing asks for it', /^Optional/.test(json.share?.note || '') && /owner/.test(json.share.note));
   // the same for LinkedIn: it names otra.city's page as a tag to retype, and
   // is just as plainly the owner's call
+  const provisional = JSON.parse(readFileSync(join(root, 'public/city/lots.json'))).lots[json.lot].address;
+  check('new listing drafts and walk-in links do not promise a provisional address',
+    new URL(json.visit.walk_in).pathname === '/s/' + SLUG &&
+    !json.share.text.includes(provisional) && !json.share.linkedin.text.includes(provisional));
   const li = json.share?.linkedin;
   check('it hands the owner a LinkedIn post too, naming otra.city\'s page, with its own source tag',
     li?.text.includes(json.permalink + '?launch=' + SLUG + '&utm_source=linkedin') && li.text.includes('@otra.city') && li.text.includes(bundle().plot.name) &&
@@ -1472,9 +1476,9 @@ check('a picture is known by its bytes, not its name', imageKind(PNG) === 'png' 
   const address = plat.lots[lotId].address;
   const body = prBody({ slug: 'my-tool', name: '@somebody' }, lotId, 'PASS  name           "@somebody" (9/24)\nVERDICT: ACCEPTED');
   const [intro, owner, star, fenced] = body.split('\n\n');
-  check('the pull request tells the owner where the listing stands and how to walk to it',
+  check('the PR explains provisional placement and links to the final status',
     /^Automated plot submission/.test(intro) && owner.includes(`at ${address}`) &&
-    owner.includes('https://otra.city/s/my-tool') && owner.includes(`https://otra.city/lot/${lotId}`), owner);
+    owner.includes('https://otra.city/s/my-tool') && owner.includes('https://otra.city/api/plots/my-tool') && /may change/.test(owner) && !owner.includes('/lot/'), owner);
   check('...and says a star is welcome, to a person, as theirs to give',
     /a star on this repository/.test(star) && /yours to give or not/.test(star) && /changes nothing about your listing/.test(star));
   check('...and tells an agent it is not being asked to star, follow or post',
@@ -1488,7 +1492,7 @@ check('a picture is known by its bytes, not its name', imageKind(PNG) === 'png' 
   const odd = prBody({ slug: 'Not A Slug', name: 'x' }, null, 'VERDICT: ACCEPTED');
   check('a plot with no usable slug or lot gets the report and no note', !/If this is your project/.test(odd) && /VERDICT: ACCEPTED/.test(odd));
   const noLot = prBody({ slug: 'my-tool' }, 'nowhere-999', 'VERDICT: ACCEPTED');
-  check('a lot the plat does not know is not given an address or a page', /stands in the city/.test(noLot) && !/\/lot\//.test(noLot));
+  check('a lot the plat does not know is not given an address or a page', !/proposed address/.test(noLot) && /final address/.test(noLot) && !/\/lot\//.test(noLot));
 
   const claimPage = readFileSync(join(root, 'public/claim.html'), 'utf8').replace(/\s+/g, ' ');
   const llms = readFileSync(join(root, 'public/llms.txt'), 'utf8').replace(/\s+/g, ' ');
