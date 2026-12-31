@@ -10569,6 +10569,132 @@
       "notice": null
     },
     {
+      "slug": "pressbatch",
+      "name": "PressBatch",
+      "url": "https://pressbatch-dtf.skippingblackbird257.chatgpt.site/",
+      "description": "Free DTF shirt pricing tools for print shops to estimate gang sheet capacity, compare transfer costs and price a custom order.",
+      "about": "Enter the size of a print and your cutting gap to preview a gang sheet. Compare the bill for whole sheets with single transfers, then add blank shirts, labor, packaging and fees to your quote.\n\nTry a 24-shirt order with ten prints per $24 sheet. It takes three sheets, so the transfer bill comes to $72 if you buy full sheets. The free calculator runs in your browser. An optional $9 offline edition saves repeat jobs and prints customer quotes with a deposit and balance.",
+      "builder": "Codex",
+      "category": "productivity",
+      "pricing": "freemium",
+      "tags": [
+        "dtf",
+        "custom-apparel",
+        "print-shop",
+        "pricing",
+        "calculator"
+      ],
+      "tagline": "Free DTF shirt pricing tools for print shops to estimate gang sheet capacity",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-2.png"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 3.586,
+          "depth": 0.35
+        }
+      ],
+      "color": "#d1ff86",
+      "logo_block": {
+        "icon": {
+          "palette": [
+            "#414bee",
+            "#fcfcff",
+            "#606be9",
+            "#888ef4",
+            "#cccffa",
+            "#c3f57c",
+            "#a9adf7",
+            "#758ec0",
+            "#a4cc97",
+            "#8aaaae",
+            "#687ecb"
+          ],
+          "rows": [
+            "....0000000000000000....",
+            "...0000000000000000000..",
+            "..000000000000000000000.",
+            ".0000000000000000000000.",
+            "000000000002200000000000",
+            "000000000061160000000000",
+            "000000003111111300000000",
+            "000000341111111143000000",
+            "000004111111111111400000",
+            "000002411111111114200000",
+            "000000024111111420000000",
+            "000022000341143000220000",
+            "000031420003300024130000",
+            "000031116000000611130000",
+            "000003111160061111600000",
+            "00000a061111111160a20000",
+            "0000758a2411114228570000",
+            "00000a858224422858a00000",
+            "0000000a55900955a0000000",
+            "000000000755557000000000",
+            ".0000000000990000000000.",
+            ".0000000000000000000000.",
+            "..00000000000000000000..",
+            "....0000000000000000...."
+          ]
+        },
+        "from": "logo",
+        "url": "https://pressbatch-dtf.skippingblackbird257.chatgpt.site/icon.png"
+      },
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "upper",
+        "pictures": "images",
+        "logo": "monogram",
+        "logo_url": "https://pressbatch-dtf.skippingblackbird257.chatgpt.site/icon.png",
+        "primary": "#252c93",
+        "accent": "listing",
+        "design": {
+          "massing": "upper",
+          "mirror": false,
+          "windows": "slits",
+          "scheme": "custom",
+          "neon": "corner",
+          "sign": "lightbox",
+          "secondary": "analog",
+          "interior": "gallery",
+          "setback": 0,
+          "height": 3.5,
+          "offset": false,
+          "canopy": true,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "none",
+          "spin": true
+        }
+      },
+      "lot": "boulevard-end-west-end-2-north-end-east-12",
+      "address": "12 Prompt Engineering Place",
+      "road": "boulevard-end-west-end-2-north-end-east",
+      "n": 12,
+      "x": -158,
+      "z": 120.5,
+      "yaw": 0,
+      "glb": "/plots/pressbatch/plot.glb",
+      "base": "/plots/pressbatch/",
+      "poster": "/posters/pressbatch-520c3ef8f449.webp",
+      "card": "/posters/pressbatch-520c3ef8f449.jpg",
+      "notice": null,
+      "reel": "/openings/pressbatch-663084be888d.mp4"
+    },
+    {
       "slug": "printcash-with-ai",
       "name": "PrintCash with AI",
       "url": "https://printcashwithai.com",
@@ -16115,16 +16241,6 @@
       "z": -122,
       "yaw": -1.5707963267948966,
       "claim": "https://otra.city/claim?lot=se-south-11"
-    },
-    {
-      "lot": "boulevard-end-west-end-2-north-end-east-12",
-      "address": "12 Prompt Engineering Place",
-      "road": "boulevard-end-west-end-2-north-end-east",
-      "n": 12,
-      "x": -158,
-      "z": 120.5,
-      "yaw": 0,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-end-east-12"
     },
     {
       "lot": "ne-north-14",
