@@ -86,9 +86,16 @@ test('status waits for the manifest and uses the final deployed lot', async t =>
   const pending = await read();
   assert.equal(pending.stage,'deploying');
   assert.equal(pending.launch_pack,null);
+  assert.equal(pending.verification,undefined);
+  assert.match(pending.badge.note,/Paste/);
   lots = [lot];
   const published = await read();
   assert.equal(published.live,true);
+  assert.equal(published.verification.action_required,false);
+  assert.equal(published.verification.complete,true);
+  assert.match(published.badge.note,/badge is optional/);
+  assert.doesNotMatch(published.badge.note,/Paste/);
+  assert.match(published.owner_handoff.next,/first reply.*scout three nearby shops.*approval/);
   assert.equal(published.launch_pack.pack_url,published.lot_url+'#launch');
   lots = [{ ...lot, name:'Listing withdrawn' }];
   assert.equal((await read()).launch_pack,null);
@@ -187,4 +194,34 @@ test('weekly links distinguish agent and shop, pilot links respect intake and sa
   const bad=application(new URLSearchParams('via=foo&shop=abc%0Abcc:someone'));
   assert.equal(bad.via,'unknown');
   assert.doesNotMatch(bad.href,/bcc|someone|foo/);
+});
+
+test('published details are used in every draft without inventing a maker or a result', () => {
+  const p = { ...lot, description:'Compare walking routes by distance and shade.' };
+  const pack = launchPack(p);
+  for (const text of [pack.announcement, pack.facebook_group.text, pack.facebook_post.text,
+    pack.video.caption, pack.linkedin_post.text]) {
+    assert.ok(text.includes(p.description));
+    assert.ok(text.includes(p.address));
+    assert.ok(text.includes(pack.share_url));
+    assert.doesNotMatch(text,/I built|\[what /);
+  }
+  assert.ok(launchPack({...lot,tagline:'Map your route'}).announcement.includes('Map your route.'));
+  assert.doesNotMatch(launchPack(lot).facebook_group.text,/undefined|I built|\[what /);
+});
+
+test('portable owner summary is escaped, uses the public pack and handles missing assets', () => {
+  const page = render({...lot, description:'</textarea><script>alert(1)</script>',reel:'/openings/tester-123456789abc.mp4'});
+  assert.match(page,/data-copy="owner-summary".*Copy owner handoff/);
+  const summary = page.match(/<textarea id="owner-summary"[^>]*>([\s\S]*?)<\/textarea>/)[1];
+  assert.match(summary,/verification is complete/);
+  assert.match(summary,/scout three nearby shops/);
+  assert.match(summary,/tester-123456789abc.mp4/);
+  assert.match(summary,/tester-123.webp/);
+  assert.ok(summary.includes('&lt;script&gt;'));
+  assert.doesNotMatch(summary,/handoff=|viaPack=|[?&]pack=|<script>/);
+  const fallback = render({...lot,poster:null});
+  assert.match(fallback,/Video maker · https:/);
+  assert.doesNotMatch(fallback,/Poster · null/);
+  assert.doesNotMatch(render({...lot,notice:{}}),/owner-summary/);
 });

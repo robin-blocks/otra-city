@@ -6,13 +6,13 @@ import { metric } from './launch-metrics.mjs';
   const slug = pack.dataset.slug;
   const status = pack.querySelector(':scope > [role=status]');
   mountCommunity(pack.querySelector('[data-community]'), {
-    slug, name:pack.dataset.shop, address:pack.dataset.address, lot:pack.dataset.lot,
+    slug, description:pack.dataset.description, tagline:pack.dataset.tagline, name:pack.dataset.shop, address:pack.dataset.address, lot:pack.dataset.lot,
   },'listing');
   const track = kind => metric(slug, kind);
   const tags = new URLSearchParams(location.search);
   const via = tags.get('viaPack');
   if (tags.has('pack') && via) {
-    for (const field of pack.querySelectorAll('textarea')) field.value += '&viaPack=' + encodeURIComponent(via);
+    for (const field of pack.querySelectorAll('textarea:not(#owner-summary)')) field.value += '&viaPack=' + encodeURIComponent(via);
     const film = pack.querySelector('a[href*="opening.html"]');
     if (film) film.href += '&' + new URLSearchParams({pack:tags.get('pack'),viaPack:via});
   }
@@ -71,16 +71,19 @@ import { metric } from './launch-metrics.mjs';
     button.addEventListener('click', async e => {
       const field = document.getElementById(button.dataset.copy);
       if (!field.value.trim()) return;
+      const feedback = button.closest('.handoff')?.querySelector('[role=status]') || status;
       try {
         await navigator.clipboard.writeText(field.value);
       } catch {
         track('copyfailed');
+        const preview = field.closest('details');
+        if (preview) preview.open = true;
         field.focus();
         field.select();
-        status.textContent = 'Text selected. Use your device’s Copy command.';
+        feedback.textContent = 'Text selected. Use your device’s Copy command.';
         return;
       }
-      status.textContent = button.dataset.copied || (field.readOnly ? 'Link copied.' : 'Announcement copied.');
+      feedback.textContent = button.dataset.copied || (field.readOnly ? 'Link copied.' : 'Announcement copied.');
       if (e.isTrusted) track('copy');
     });
   }

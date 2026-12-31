@@ -27,6 +27,7 @@ import { isFacebook } from '../lib/facebook.mjs';
 // would put markup in, and a plain link is the one thing a listing is for.
 import { readFileSync } from 'node:fs';
 import { CATEGORIES, categoryOf, categoryColor, DEFAULT_CATEGORY } from '../public/js/categories.mjs';
+import { ownerSummary } from '../lib/owner.mjs';
 import { launchPack } from '../lib/launch-pack.mjs';
 import { badgeSnippets, SLUG_RE } from '../lib/badge.mjs';
 import { CARD_SIZE } from '../lib/poster-paths.mjs';
@@ -82,6 +83,11 @@ const CSS = `
   #launch { margin-top: 36px; padding: clamp(14px, 3vw, 24px); border-radius: 16px; background: #15102b; border: 1px solid #39285f; scroll-margin-top: 16px; }
   #launch h2 { margin-top: 0; }
   #launch .poster { display: block; margin: 0; box-sizing: border-box; }
+  #launch .handoff { padding: 16px; margin: 16px 0; background: #100c25; border: 1px solid #564778; border-radius: 12px; }
+  #launch .handoff p { margin-top: 5px; font-size: 15px; }
+  #launch .handoff button { color: #100c25; background: #65f6ea; font-weight: 700; min-height: 44px; }
+  #launch .handoff summary { cursor: pointer; color: #65f6ea; font-size: 14px; margin: 12px 0 6px; }
+  #launch .handoff [role=status] { display: block; font-size: 14px; }
   #launch label { display: block; margin: 20px 0 6px; }
   #launch textarea { width: 100%; padding: 10px; box-sizing: border-box; border-radius: 8px; background: #0a0817; color: white; border: 1px solid #564778; font: inherit; font-size: 16px; }
   #launch #share-link { color: #2fe0f8; height: 5em; font-size: 14px; }
@@ -342,13 +348,23 @@ export function liveSection(p, { visits = null, latest = null } = {}, now = Date
   return out.join('\n');
 }
 
-function launchSection(p) {
+function launchSection(p, visits) {
   const pack = launchPack(p);
   if (!pack) return '';
   const event = nextEvent();
   return `${event ? `<p class="meta"><a href="/meetup">${isOn(event) ? 'Meet other builders now on Central Plaza' : 'Join the 15-minute introductions · ' + esc(when(event).split('–')[0]) + ' UTC'}</a> · Public recording</p>` : ''}
-<section id="launch" data-slug="${esc(p.slug)}" data-shop="${esc(p.name)}" data-address="${esc(p.address)}" data-lot="${esc(p.lot)}">
+<section id="launch" data-description="${esc(p.description || '')}" data-tagline="${esc(p.tagline || '')}" data-slug="${esc(p.slug)}" data-shop="${esc(p.name)}" data-address="${esc(p.address)}" data-lot="${esc(p.lot)}">
 <h2>Share this shop</h2>
+<div class="handoff">
+<strong>Listing live · Ownership verified</strong>
+<p>No further verification is needed. The badge is optional.</p>
+<p>Paste the handoff into your chat to share the launch materials, stats and optional next steps.</p>
+<button hidden data-copy="owner-summary" data-copied="Owner handoff copied. Paste it into your chat.">Copy owner handoff</button>
+<span role="status" aria-live="polite"></span>
+<details><summary>Preview handoff</summary>
+<textarea id="owner-summary" aria-label="Owner handoff" rows="9" readonly>${esc(ownerSummary(p, pack, visits))}</textarea>
+</details>
+</div>
 ${pack.image_url ? `<img class="poster" loading="lazy" src="${esc(p.poster)}" alt="${esc(p.name)} at night">
 <a class="cta" download="${esc(p.slug)}.webp" href="${esc(p.poster)}">Download your shop image</a>` :
     '<p>The shop is live. No image is available yet. You can still share the link.</p>'}
@@ -420,10 +436,10 @@ ${launchPack(p) ? '<a class="cta alt" href="#launch">Share shop · image &amp; v
 <p class="meta"><b>Licence</b> ${p.license ? `${esc(p.license)} — the submitter's terms for these files` : 'all rights reserved by the submitter'} · otra.city hosts and displays them, it does not own them (<a href="/docs/submission.md">terms</a>)</p>
 <a class="cta" href="${walk}">Walk there</a> <a class="cta alt" href="/embed?plot=${esc(p.slug)}">Frontage only</a>
 ${typeof p.about === 'string' && p.about.trim() ? `<h2>About ${esc(p.name)}</h2>\n${paragraphs(p.about)}` : ''}
-${launchSection(p)}
+${launchSection(p, live.visits)}
 <h2>Show it on your site</h2>
 <p><img src="/badge/${esc(p.slug)}.svg" alt="${esc(p.slug)} on otra.city" height="28" style="vertical-align:middle;max-width:100%;height:auto"></p>
-<p class="meta">A badge with your address, linking here. It carries the same permalink as your ownership proof, so it can stand in for the plain-text one. Optional; taking it down changes nothing. Markdown, for a README:</p>
+<p class="meta">This optional badge links to your shop and shows your address. You do not need it to keep your listing live. Markdown, for a README:</p>
 <pre>${esc(badge.markdown)}</pre>
 <p class="meta">HTML:</p>
 <pre>${esc(badge.html)}</pre>

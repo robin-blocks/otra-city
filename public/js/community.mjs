@@ -1,3 +1,4 @@
+import { shopCaption } from './shop-copy.mjs';
 import { metric } from './launch-metrics.mjs';
 
 export const groupUrl = 'https://www.facebook.com/groups/1820076075733910/';
@@ -7,10 +8,8 @@ export function groupPost(p, placement = 'agent') {
     '&utm_source=facebook&utm_medium=social&utm_campaign=group_showcase&utm_content=' + placement;
   return {
     url: groupUrl,
-    text: 'I built ' + p.name + '. Here’s one way to use it.\n\n' +
-      'Goal — [what you wanted to do]\nSteps — [what others can try]\nResult — [what happened]\n\n' +
-      'Visit the shop at ' + p.address + ' in otra.city. ' + link,
-    instructions: 'Replace the prompts with a real example and check the maker disclosure. Attach the film or poster on Facebook. Only publish with the owner’s approval.',
+    text: shopCaption(p) + ' ' + link,
+    instructions: 'Check the project details and add any relevant disclosure before sharing. Attach the film or poster. Only publish with the owner’s approval.',
   };
 }
 
@@ -24,7 +23,7 @@ export function mountCommunity(root, p, placement) {
 [data-community] textarea{display:block;margin:8px 0;line-height:1.4}
 </style>
 <summary>Share with the Facebook group</summary>
-<p>Show AI Tools &amp; Workflows how you used this tool. Download the film or poster first, then edit the example and check the maker disclosure.</p>
+<p>Show AI Tools &amp; Workflows how you used this tool. Download the film or poster first, then check the draft and add any relevant disclosure.</p>
 <label for="group-post">Your public group post</label>
 <textarea id="group-post" rows="8"></textarea>
 <button type="button">Copy post and open group ↗</button>

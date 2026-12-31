@@ -1,5 +1,5 @@
 import { mark, trackPack, verify } from '../lib/marketing.mjs';
-import { ownerHandoff, proofFor } from '../lib/owner.mjs';
+import { ownerHandoff, proofFor, verifiedNote } from '../lib/owner.mjs';
 // GET /api/plots/<slug> — machine-readable plot status, so agents can check
 // slug availability before building and "am I live yet" after submitting,
 // without scraping the SPA (which returns 200 for every /s/ URL).
@@ -238,6 +238,7 @@ export default async function handler(req, res) {
       pending: false,
       // where it stands: the lot id and address are the city's word, whatever
       // the submission asked for (a taken lot falls back to the nearest free)
+      ...(handoff ? { verification: { complete: true, action_required: false, note: verifiedNote } } : {}),
       owner_handoff: handoff,
       position: lot ? { lot: lot.lot, address: lot.address, road: lot.road, x: lot.x, z: lot.z, yaw: lot.yaw } : null,
       // the city's next meet-up (lib/events.mjs), for the owner to hear of
@@ -246,7 +247,7 @@ export default async function handler(req, res) {
       permalink: `https://otra.city/s/${slug}`,
       embed: `https://otra.city/embed?plot=${slug}`,
       // the permalink as a badge showing this address — see lib/badge.mjs
-      badge: badgeSnippets(slug),
+      badge: handoff ? { ...badgeSnippets(slug), note: verifiedNote } : badgeSnippets(slug),
       // absolute here, unlike the root-relative path in the street manifest,
       // because everything else in this response is a link you can follow
       poster: lot?.poster ? `https://otra.city${lot.poster}` : null,
