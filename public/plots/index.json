@@ -13700,6 +13700,76 @@
       "notice": null
     },
     {
+      "slug": "sudba-dating",
+      "name": "Sudba Dating",
+      "url": "https://sudba-dating.perkysage32768.chatgpt.site/",
+      "builder": "Sudba Dating",
+      "description": "Interest-based dating for adults 18+ in five languages. Use a nickname, match through mutual likes and send up to three free messages a day across chats.",
+      "category": "other",
+      "pricing": "freemium",
+      "tagline": "Interest-based dating for adults 18+ in five languages. Use a nickname",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.jpg"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.jpg"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 3.426,
+          "depth": 0.35
+        }
+      ],
+      "color": "#5438fa",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "step",
+        "pictures": "og:image",
+        "logo": "monogram",
+        "accent": "city",
+        "design": {
+          "massing": "step",
+          "mirror": false,
+          "windows": "pair",
+          "scheme": "paper",
+          "neon": "corner",
+          "sign": "plate",
+          "secondary": "complement",
+          "interior": "shop",
+          "setback": 0,
+          "height": 3.6,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "tower",
+          "roof": "none",
+          "spin": false
+        }
+      },
+      "lot": "boulevard-end-west-end-2-north-end-east-6",
+      "address": "6 Prompt Engineering Place",
+      "road": "boulevard-end-west-end-2-north-end-east",
+      "n": 6,
+      "x": -194,
+      "z": 120.5,
+      "yaw": 0,
+      "glb": "/plots/sudba-dating/plot.glb",
+      "base": "/plots/sudba-dating/",
+      "poster": "/posters/sudba-dating-c11dcb7dc174.webp",
+      "card": "/posters/sudba-dating-c11dcb7dc174.jpg",
+      "notice": null
+    },
+    {
       "slug": "supplier-statement-review-csv",
       "name": "Supplier CSV Review",
       "url": "https://supplier-cost-review-98dcc89f.deed.page/supplier-statement-match.html",
@@ -16606,16 +16676,6 @@
       "z": 57.5,
       "yaw": 3.141592653589793,
       "claim": "https://otra.city/claim?lot=ne-east-11"
-    },
-    {
-      "lot": "boulevard-end-west-end-2-north-end-east-6",
-      "address": "6 Prompt Engineering Place",
-      "road": "boulevard-end-west-end-2-north-end-east",
-      "n": 6,
-      "x": -194,
-      "z": 120.5,
-      "yaw": 0,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-end-east-6"
     },
     {
       "lot": "ne-east-14",
