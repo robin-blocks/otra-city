@@ -1,0 +1,52 @@
+{
+  "slug": "ttt-kim-01",
+  "name": "TTT Studio · 김기사가 죽었다",
+  "url": "https://ttt-kim-01.crownk.chatgpt.site/?s=club",
+  "description": "Free 48-second Korean mystery with AI illustrations for Korean readers aged 19+. 만 19세 이상 한국어 관객을 무료 시사회에 초대합니다.",
+  "about": "김기사가 죽었다. 그날 밤, 내가 그를 해고했다. 무음 자막극으로 죽음과 흉기를 암시합니다. 회원가입 없이 감상할 수 있으며 관람 기록 참여 및 감상 작성은 선택입니다.",
+  "category": "other",
+  "builder": "OpenAI Codex",
+  "pricing": "free",
+  "tags": [
+    "korean",
+    "film",
+    "mystery"
+  ],
+  "tagline": "Free 48-second Korean mystery with AI illustrations for Korean readers aged…",
+  "type": "shop",
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 2.697,
+      "depth": 0.35
+    }
+  ],
+  "color": "#3885fa",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "pavilion",
+    "pictures": "none",
+    "logo": "monogram",
+    "accent": "city",
+    "design": {
+      "massing": "pavilion",
+      "mirror": true,
+      "windows": "band",
+      "scheme": "night",
+      "neon": "outline",
+      "sign": "plate",
+      "secondary": "tint",
+      "interior": "lab",
+      "setback": 0,
+      "height": 3.6,
+      "offset": true,
+      "canopy": true,
+      "signAt": "fascia",
+      "pic": "totem",
+      "roof": "tank",
+      "spin": false
+    }
+  }
+}
