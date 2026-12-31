@@ -30,7 +30,7 @@ import { needs, plan, districts, settings, deadEndRun, candidates, applyCandidat
 import drain, { selectRecords, parseBatch } from '../api/log-drain.mjs';
 import { apexHost, sameSite, ownerKey, classifyUrl } from '../lib/submitter-host.mjs';
 import badgeHandler, { addressFor } from '../api/badge.mjs';
-import { freeSlug, heldSlug } from '../api/plot-status.mjs';
+import { freeSlug, heldSlug, publicationState } from '../api/plot-status.mjs';
 import pendingHandler from '../api/pending.mjs';
 import { pendingStore, fileClaim, readClaim, sweep, PENDING_DAYS, PENDING_PER_OWNER } from '../lib/pending.mjs';
 import { badgeSnippets, renderBadge } from '../lib/badge.mjs';
@@ -181,6 +181,25 @@ const postRaw = async (body, type) => {
   check('a flat body (no `plot`) is rejected', json.accepted === false && status === 422);
   check('...with a hint naming the `plot` wrapper and the docs',
     /`plot` object/.test(json.hint || '') && /otra\.city\/docs\/submission\.md/.test(json.hint || ''));
+  const claim = readFileSync(join(root, 'public/claim.html'), 'utf8');
+  const minimal = JSON.parse(claim.match(/<pre id="minimal-example">([^<]+)<\/pre>/)[1]);
+  const hint = JSON.parse(json.hint.match(/\{.*\}/)[0]);
+  for (const [source, sample] of [['claim', minimal], ['422 hint', hint]]) {
+    const retry = await post({ ...sample, plot: { ...sample.plot, slug: SLUG, url: plot.url } });
+    check(source + ' gives a working dry run after filling in the site and slug',
+      sample.dry === true && retry.json.accepted === true);
+  }
+  const schema = JSON.parse(readFileSync(join(root, 'public/openapi.json'))).components.schemas.Listing;
+  check('contract and OpenAPI require a description or tagline',
+    JSON.stringify(submissionContract().body.plot.required_one_of) === '["description","tagline"]' &&
+    JSON.stringify(schema.anyOf) === JSON.stringify([{ required: ['description'] }, { required: ['tagline'] }]));
+  const pr = { number: 380, html_url: 'https://example.com/380' };
+  check('a preview success cannot hide a merge conflict',
+    publicationState({ ...pr, mergeable: false }, 'passed').stage === 'stalled');
+  check('a failed validation workflow survives a new head with green checks',
+    publicationState(pr, 'passed', { status: 'completed', conclusion: 'failure' }).stage === 'stalled');
+  check('active validation remains pending',
+    publicationState(pr, 'passed', { status: 'in_progress' }).checks === 'running');
   check('...and the report says which fields belong under it',
     /^FAIL {2}plot .*slug, name, url, tagline, builder were sent at the top level/m.test(json.report || ''),
     (json.report || '').split('\n')[0]);

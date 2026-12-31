@@ -218,7 +218,7 @@ async function readBody(req) {
 // without this, nothing in the report says why — fourteen of those between
 // 12 Sep and 10 Oct, and not one of the submitters came back.
 const PLOT_HINT = 'The listing fields (slug, name, url, description, category, builder, …) go inside a `plot` object: ' +
-  '{"plot": {"slug": "…", "name": "…", "url": "https://…", "builder": "…"}, "dry": true}. ' +
+  '{"plot": {"slug": "…", "name": "…", "url": "https://…", "description": "What it does.", "builder": "…"}, "dry": true}. ' +
   'Only glb_base64, glb_url, media, media_urls, ref, discovery_source and dry sit at the top level. ' +
   'See https://otra.city/docs/submission.md';
 const isObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -1066,7 +1066,7 @@ export function submissionContract(ref = null) {
     steps: [
       'Put your permalink on the page at plot.url, as plain text or a link: otra.city/s/<slug> (the badge at ' +
         `${ORIGIN}/badge/<slug>.svg is the same proof). This is the one rule that rejects most submissions.`,
-      'POST the body below with "dry": true. Nothing is published; the response has a line-by-line `report` and a verdict.',
+      'POST the example with "dry": true at the top level. Nest slug, name, url, description and builder inside plot. A tagline can replace description. Nothing is published; the response has a line-by-line `report` and a verdict.',
       'Use submit.url including its optional ref for the dry run and every retry. A dry run never holds or publishes a listing.',
       'Fix anything marked FAIL, then POST again without "dry". An accepted submission opens a pull request that merges itself within minutes.',
       `Cannot edit that page yourself? If authorised to publish when proof appears, POST without "dry". A listing that passes everything except the permalink is held for ${PENDING_DAYS} days ` +
@@ -1081,8 +1081,10 @@ export function submissionContract(ref = null) {
           url: 'https URL of your site; its page must contain otra.city/s/<slug>',
           builder: '<= 60 chars, who made the listing',
         },
+        required_one_of: ['description', 'tagline'],
         optional: {
-          description: '<= 200 chars; a tagline (<= 80) is derived from it',
+          description: '<= 200 chars, required unless you send a tagline. We derive the tagline from this.',
+          tagline: '<= 80 chars, required without a description',
           about: `<= ${ABOUT_MAX} chars of plain text, blank line between paragraphs: what it does, who it is for, how to start. ` +
             'Shown on your listing page under the description; never on the building',
           facebook: "Optional public Facebook Page or profile URL for this project. Confirm with its owner before listing for tagging.",
@@ -1093,7 +1095,7 @@ export function submissionContract(ref = null) {
           category: CATEGORY_IDS,
           category_note: 'anything else is read as the nearest id, with a WARN in the report; unset means "other"',
           pricing: ['free', 'freemium', 'paid', 'subscription'],
-          tags: 'up to 5, lowercase-hyphen, <= 24 chars each',
+          tags: 'optional array of up to 5 strings, each 1–24 lowercase letters, digits or hyphens, starting with a letter or digit. Omit if unsure.',
           images: 'up to 6 https png/jpg/webp — screenshots go on the billboard and the wall inside',
           logo: 'https png (ideally transparent) or your favicon .ico — built as a solid mark on your shop, and worn on your shop\'s logo block, ' +
             'which visitors carry to the shared lots (the three highest are featured at the top of /directory). ' +
@@ -1128,7 +1130,7 @@ export function submissionContract(ref = null) {
     after: {
       launch_pack: 'Once live, show owner_handoff and launch_pack from status_url, including the poster and video maker. Sharing is optional. Never post automatically.',
       status: `${ORIGIN}/api/plots/<slug>`,
-      publication: 'After a real submission check status_url. Only live:true confirms publication. For awaiting-backlink, give the owner the note. For stalled, review the failure. For validating or deploying, wait and check again.',
+      publication: 'After a real submission poll the exact status_url including its query. Keep the query private. Only live:true confirms publication. For awaiting-backlink, give the owner the note. For stalled, review the failure. For validating or deploying, wait and check again.',
       listing: `${ORIGIN}/lot/<lot id>`,
       walk: `${ORIGIN}/s/<slug>`,
       visits: `${ORIGIN}/api/plots/<slug> → visits: people who came by your shop this week and this month, also on your badge`,

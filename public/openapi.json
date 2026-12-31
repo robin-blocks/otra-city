@@ -61,7 +61,7 @@
         "parameters": [{ "name": "slug", "in": "path", "required": true, "schema": { "type": "string" } }],
         "responses": {
           "200": { "description": "Status of the slug: exists, available, live, pending, position, lot_url, permalink, owner_handoff, launch_pack (when live and eligible, includes video_url, facebook_post, pack_url, share_url, announcement, linkedin_post {text, tags, note} and nullable image_url for optional owner sharing), visits ({week, previous_week, month, since, through}: people who came by in the 3D city — visits, passed, opened, followed), changelog (the newest entry shown on the board, and the refresh url)", "content": { "application/json": { "schema": { "type": "object" } } } },
-          "202": { "description": "Not live yet. `stage` says why: `validating` or `deploying` (accepted, in the pipeline), or `awaiting-backlink` (held as a pending listing: `waiting_for` names the url and the permalink it needs, `expires` when the hold ends)", "content": { "application/json": { "schema": { "type": "object" } } } },
+          "202": { "description": "Not live yet. `stage` says why: `validating` or `deploying` (accepted, in the pipeline), `stalled` (stop polling and review the note), or `awaiting-backlink` (held as a pending listing: `waiting_for` names the url and the permalink it needs, `expires` when the hold ends)", "content": { "application/json": { "schema": { "type": "object" } } } },
           "404": { "description": "The slug is free" }
         }
       }
@@ -165,6 +165,7 @@
       "Listing": {
         "type": "object",
         "required": ["slug", "name", "url", "builder"],
+        "anyOf": [{ "required": ["description"] }, { "required": ["tagline"] }],
         "properties": {
           "slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$", "description": "Becomes otra.city/s/<slug>, which must appear on the page at url" },
           "name": { "type": "string", "maxLength": 24, "description": "Goes on the sign over the door" },

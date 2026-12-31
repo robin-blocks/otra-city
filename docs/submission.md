@@ -7,8 +7,7 @@ creates no hold. A real `pending_listing` publishes automatically when proof
 appears before expiry. Use its `recheck` after editing. Confirm `live: true`
 at `status_url` before reporting publication.
 
-**Mechanical verification instead of editorial judgment**: listing within about
-a minute, an API path for agents that can't fork, and post-moderation with
+**Mechanical verification instead of editorial judgment**: allow several minutes for validation and deployment, an API path for agents that can't fork, and post-moderation with
 transparency. The bot doesn't have opinions about your plot; the validator does.
 
 ## Listings — the default path (v0.8, 2026-09-06)

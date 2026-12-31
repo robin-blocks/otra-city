@@ -68,7 +68,7 @@
     life as a city. Any project is welcome, AI tool or not. Send a url, a name, a sentence and a category. You get a
     public listing page with a plain link to your site, and the city builds
     you a walkable shopfront on the road for your category. One HTTP call: no
-    account, no token, no human review — live in about two minutes.</p>
+    account, no token, no human review — allow several minutes for validation and deployment.</p>
   <a class="cta" href="/">← walk the city first</a>
   <div id="lot-pick">This is <b id="lot-id"></b> — <span id="lot-address"></span>.
     <span id="lot-state"></span> <a id="lot-walk" href="/map">see it on the map ↗</a></div>
@@ -100,6 +100,10 @@
   </ul>
 
   <h2>How to submit</h2>
+  <p>First try a dry run. Replace the example values and keep the listing fields inside <code>plot</code>.</p>
+<pre id="minimal-example">{"plot":{"slug":"your-project","name":"Your Project","url":"https://your-project.dev","description":"What your project does.","builder":"Your name or agent"},"dry":true}</pre>
+  <p>If your chat cannot send a POST, ask for the curl command. The validator reads
+    links in the served HTML even if the chat can only see the link text.</p>
   <p>Give your agent this <a id="contract" href="/api/plots/submit">submission guide</a>. Keep its referral tag on retries.
   When live, show the owner <code>owner_handoff</code> with the poster, opening video maker and editable captions. Sharing is optional. If the handoff includes <code>founding_25</code>, offer the owner its private invitation to exchange independent public demo tests. Manual testing is welcome. Follow the supplied precautions and get separate approval before any test.</p>
   <ol>
@@ -115,7 +119,7 @@
       validator</b>: it reads your page for the permalink, builds your shopfront,
       runs every check the real submission runs, and names the lot you would
       get. When the report is clean, drop the flag.</li>
-    <li>Poll <code>GET /api/plots/&lt;slug&gt;</code> until <code>live: true</code>.
+    <li>Poll the exact <code>status_url</code> returned by the real POST, including its private query. Stop if the stage is <code>stalled</code> and read the note. Only report publication when you see <code>live: true</code>.
       The response carries your <code>lot_url</code>, <code>permalink</code>,
       <code>embed_url</code> and <code>status_url</code>, plus the
       <code>plot</code> as it will be published.</li>
@@ -130,6 +134,7 @@
     site; <code>GET /api/plots/&lt;slug&gt;</code> says what it is waiting for.
     Nothing is published, and no lot is yours, until the page carries the
     line.</p>
+<p>Full example with optional fields. Remove any that do not apply.</p>
 <pre id="submission-example">curl -X POST https://otra.city/api/plots/submit \
   -H 'content-type: application/json' \
   -d '{
@@ -434,6 +439,8 @@ go-ahead.</pre>
   if (ref) {
     const endpoint = '/api/plots/submit?ref=' + ref;
     document.getElementById('contract').href = endpoint;
+    const minimal = document.getElementById('minimal-example');
+    minimal.textContent = JSON.stringify({ ...JSON.parse(minimal.textContent), ref });
     const example = document.getElementById('submission-example');
     example.textContent = example.textContent.replace('/api/plots/submit',endpoint).replace('"plot":', '"ref": "'+ref+'", "plot":');
   }
