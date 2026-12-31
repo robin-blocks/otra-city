@@ -10420,6 +10420,84 @@
       "notice": null
     },
     {
+      "url": "https://robin-blocks.github.io/pocket-pace-demo/",
+      "name": "Pocket Pace",
+      "slug": "pocket-pace",
+      "builder": "Otra QA",
+      "description": "Free running pace calculator. Pick a race and enter a finish time to see your pace per kilometre and mile. An otra.city submission demo.",
+      "category": "other",
+      "pricing": "free",
+      "tags": [
+        "running",
+        "calculator"
+      ],
+      "tagline": "Free running pace calculator. Pick a race and enter a finish time to see your…",
+      "type": "shop",
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 3.413,
+          "depth": 0.35
+        }
+      ],
+      "color": "#3e38fa",
+      "logo_block": {
+        "theme": "#16483d"
+      },
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "gable",
+        "pictures": "screenshot",
+        "logo": "monogram",
+        "accent": "city",
+        "design": {
+          "massing": "gable",
+          "mirror": true,
+          "windows": "picture",
+          "scheme": "paint",
+          "neon": "none",
+          "sign": "marquee",
+          "secondary": "analog",
+          "interior": "gallery",
+          "setback": 0,
+          "height": 3.4,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "none",
+          "spin": false
+        }
+      },
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "lot": "boulevard-end-west-end-2-north-end-east-8",
+      "address": "8 Prompt Engineering Place",
+      "road": "boulevard-end-west-end-2-north-end-east",
+      "n": 8,
+      "x": -182,
+      "z": 120.5,
+      "yaw": 0,
+      "glb": "/plots/pocket-pace/plot.glb",
+      "base": "/plots/pocket-pace/",
+      "poster": "/posters/pocket-pace-875ef08e216c.webp",
+      "card": "/posters/pocket-pace-875ef08e216c.jpg",
+      "notice": null,
+      "reel": "/openings/pocket-pace-e07cea09c981.mp4"
+    },
+    {
       "slug": "porter-ai-receptionist",
       "name": "Porter",
       "url": "https://ukaireceptionist.com",
@@ -16428,16 +16506,6 @@
       "z": 57.5,
       "yaw": 3.141592653589793,
       "claim": "https://otra.city/claim?lot=ne-east-9"
-    },
-    {
-      "lot": "boulevard-end-west-end-2-north-end-east-8",
-      "address": "8 Prompt Engineering Place",
-      "road": "boulevard-end-west-end-2-north-end-east",
-      "n": 8,
-      "x": -182,
-      "z": 120.5,
-      "yaw": 0,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-end-east-8"
     },
     {
       "lot": "ne-east-12",
