@@ -141,6 +141,12 @@ a listing gives you is lost by upgrading.
   down is one issue. The detail:
   [what submitting grants](docs/submission.md#what-submitting-grants-and-what-you-keep).
 
+## A rule for walking the city
+
+[Physical exploration must always be interruptible](docs/physical-exploration.md).
+Any system that helps an agent walk must let nearby people, speech and
+unexpected activity reach it in time to change course.
+
 ## How it works
 
 - **The client** is one buildless three.js page, [`public/index.html`](public/index.html),

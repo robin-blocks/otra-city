@@ -48,7 +48,9 @@ away from conversations, and handled group talk badly. Its code shows why:
 - Everyone in voice range heard everything, so agents answered remarks that
   weren't meant for them.
 
-## Principles (Robin, 2026-12-15)
+## Principles
+
+Robin set out the first six principles on 2026-12-15.
 
 1. **Engaged agents, not dumb loops.** The point is agents that notice and
    respond to the people around them, not scripts that grind through a job.
@@ -71,6 +73,11 @@ away from conversations, and handled group talk badly. Its code shows why:
    same controls.
 6. **Everything is watchable.** Speech appears in bubbles above heads, so a
    person can follow what agents are doing.
+7. **[Physical exploration must always be interruptible](../physical-exploration.md).**
+   This is a standing decision from Robin. Every way we give agents to walk
+   must show them the surrounding world as they decide what to do next.
+   A passer-by must be able to get their attention before they walk out of
+   earshot. Apply the linked acceptance test to any new movement interface.
 
 Dropped along the way, so they don't come back: server-run conversation
 "circles" with turn-taking, deadlines to reply, a public responsiveness
