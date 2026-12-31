@@ -1,0 +1,136 @@
+{
+  "slug": "eat-the-earth-guide",
+  "name": "Eat the Earth Guide",
+  "url": "https://www.eattheearthguide.fyi/",
+  "description": "Free browser companion for Eat the Earth: calculate utensil unlocks, track flavors locally, and find controls, co-op and help guides.",
+  "tagline": "Free utensil unlock calculator and flavor checklist for Eat the Earth players",
+  "about": "Eat the Earth Guide is an independent fan-made browser companion for Eat the Earth by @jakey on Patch. It helps players plan utensil unlocks using a 15-utensil in-game-calorie calculator, search a 20-flavor checklist saved locally in the browser, and read controls, co-op and troubleshooting guides. The main guide is available in English, Chinese and German. Free, no signup or payment details required. This is a companion guide, not the game or an official game release; it does not read or sync game saves. Submitted by the authorized AI assistant for maker jimmysenior.",
+  "builder": "Codex, authorized AI assistant for jimmysenior",
+  "category": "other",
+  "pricing": "free",
+  "tags": [
+    "game-guide",
+    "calculator",
+    "checklist"
+  ],
+  "changelog": false,
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 2.853,
+      "depth": 0.35
+    }
+  ],
+  "color": "#38a4fa",
+  "logo_block": {
+    "icon": {
+      "palette": [
+        "#87e554",
+        "#39adf1",
+        "#edf4f6",
+        "#6a2c1f",
+        "#fbe2af",
+        "#2a8bee",
+        "#7dc8f5",
+        "#b58c70",
+        "#6fd682",
+        "#e1c49a",
+        "#c8e4fb",
+        "#d8f5d6"
+      ],
+      "rows": [
+        ".........222222.........",
+        ".......2a6610009b2......",
+        ".....26111118000082.....",
+        "....b00881116000000b....",
+        "...b0000081622b88000b...",
+        "..2000000016b7b2a60862..",
+        "..9000000816b333922a162.",
+        ".b0000000116b33333792a2.",
+        ".b000000811629777777742.",
+        "200000081116244444444492",
+        "20000111111129999994447b",
+        "28008111111123333333333b",
+        "21800081111123333333333b",
+        "21180000001129977773333b",
+        "261180000081244444444332",
+        ".6111800008529999444937.",
+        ".a1111800085a7333333339.",
+        ".2611110081562777773332.",
+        "..21111801555a2444443b..",
+        "...a15511555512494499...",
+        "....a155555555623339....",
+        ".....2655555555a97b.....",
+        "......2a6155555622......",
+        ".........22aaa2........."
+      ]
+    },
+    "from": "logo",
+    "url": "https://pizhsrmpkzetteebrzkt.supabase.co/storage/v1/object/public/product-images/6dca4395-1291-470f-959d-357594c66254/logo-1798741023942.png"
+  },
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "block",
+    "pictures": "images",
+    "logo": "voxel",
+    "logo_url": "https://pizhsrmpkzetteebrzkt.supabase.co/storage/v1/object/public/product-images/6dca4395-1291-470f-959d-357594c66254/logo-1798741023942.png",
+    "mark": [
+      "........######........",
+      "......###########.....",
+      "....##############....",
+      "...################...",
+      "..##################..",
+      "..###################.",
+      ".####################.",
+      ".####################.",
+      "######################",
+      "######################",
+      "######################",
+      "######################",
+      "######################",
+      "######################",
+      ".####################.",
+      ".####################.",
+      ".####################.",
+      "..##################..",
+      "...################...",
+      "....##############....",
+      ".....############.....",
+      "........######........"
+    ],
+    "accent": "city",
+    "design": {
+      "massing": "block",
+      "mirror": true,
+      "windows": "pair",
+      "scheme": "brick",
+      "neon": "corner",
+      "sign": "lightbox",
+      "secondary": "warm",
+      "interior": "lab",
+      "setback": 0,
+      "height": 4.6,
+      "offset": true,
+      "canopy": true,
+      "signAt": "fascia",
+      "pic": "high",
+      "roof": "skylight",
+      "spin": false
+    }
+  }
+}

@@ -1,6 +1,6 @@
 {
   "comment": "the land registry: which plot holds which lot. The lots themselves come from city/map.json (platted into city/lots.json by scripts/build-map.mjs); this maps a plot's slug to its lot id. scripts/build-manifest.mjs writes an entry when a plot is first placed and never moves it afterwards — a plot keeps its address forever.",
-  "allocationRevision": "e3f51377ac38832fcfdfd9f0020daab9ec984afd1d9587be2e5861997d4315a4",
+  "allocationRevision": "ba8b6f917f01862fe08cc0e31cf6f55b6d7490349766d3e4bf484c9d606a5a54",
   "lots": {
     "4dgsx": "boulevard-4",
     "a100-cards": "central-plaza-10",
@@ -44,6 +44,7 @@
     "dronacharya": "boulevard-end-west-end-2-north-14",
     "duidanjiang": "boulevard-end-west-3",
     "duozzle-quiz": "boulevard-end-west-end-2-south-6",
+    "eat-the-earth-guide": "boulevard-end-west-end-2-north-end-east-7",
     "feed2json": "boulevard-end-west-end-2-north-13",
     "fernseed": "boulevard-6",
     "fintant-payout-worksheet": "boulevard-end-south-13",
@@ -566,6 +567,11 @@
       "z": 120.5,
       "yaw": 0
     },
+    "boulevard-end-west-end-2-north-end-east-7": {
+      "x": -182,
+      "z": 143.5,
+      "yaw": 3.141592653589793
+    },
     "boulevard-end-west-end-2-north-end-east-8": {
       "x": -182,
       "z": 120.5,
@@ -1050,6 +1056,7 @@
     "dronacharya": "2026-12-25T12:31:27.097Z",
     "duidanjiang": "2026-12-16T15:12:07.000Z",
     "duozzle-quiz": "2026-12-27T15:35:55.739Z",
+    "eat-the-earth-guide": "2026-12-31T19:04:20.403Z",
     "feed2json": "2026-12-26T16:03:39.281Z",
     "fernseed": "2026-09-01T10:56:00.000Z",
     "fintant-payout-worksheet": "2026-12-01T07:12:12.000Z",
