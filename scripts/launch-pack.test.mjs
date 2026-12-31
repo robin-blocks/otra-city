@@ -225,3 +225,48 @@ test('portable owner summary is escaped, uses the public pack and handles missin
   assert.doesNotMatch(fallback,/Poster · null/);
   assert.doesNotMatch(render({...lot,notice:{}}),/owner-summary/);
 });
+
+test('scouting follows the in-game compass, filters inactive shops and pages by distance', async () => {
+  const { nearby } = await import('../lib/scouting.mjs');
+  const shop = (slug,x,z,extra={}) => ({...lot, slug, name:slug, lot:slug, road:'lane', x,z, ...extra});
+  const city = { lots: [
+    shop('home',0,0), shop('west',-3,0), shop('east',3,0), shop('north',0,-1),
+    shop('south',0,2), shop('other',3,4,{road:'other'}), shop('far',8,1),
+    shop('closed',0,1,{notice:{}}), shop('gone',1,1,{name:'Listing withdrawn'}),
+    shop('missing',null,0)
+  ] };
+  const result = nearby(city,'home');
+  assert.deepEqual(result.shops.map(s => [s.direction,s.distance_m]), [['N',1],['S',2],['E',3],['W',3],['SE',5]]);
+  assert.equal(result.shops.at(-1).same_road,false);
+  assert.match(result.more,/home\/nearby\?offset=5$/);
+  assert.deepEqual(nearby(city,'home',5).shops.map(s => s.slug),['far']);
+  assert.equal(nearby(city,'home',5).more,null);
+  assert.equal(nearby(city,'gone'),null);
+  assert.equal(nearby(city,'north').shops[0].slug,'home');
+  assert.match(result.shops[0].explore_from_here,/north\/nearby$/);
+});
+
+test('public scouting route is read only and does not require a visitor', async () => {
+  const { default: pages } = await import('../api/pages.mjs');
+  const { readFileSync } = await import('node:fs');
+  const manifest = JSON.parse(readFileSync(new URL('../public/plots/index.json',import.meta.url)));
+  const p = manifest.lots.find(l => launchPack(l));
+  async function request(method, id, offset='0') {
+    const res = { setHeader(){}, end(body){ this.data = body && JSON.parse(body); } };
+    await pages({method,url:'/api/pages?page=nearby&id='+id+'&offset='+offset},res);
+    return res;
+  }
+  assert.equal((await request('POST',p.slug)).statusCode,405);
+  assert.equal((await request('GET',p.slug,'-1')).statusCode,400);
+  assert.equal((await request('GET','missing-scouting-fixture-9999')).statusCode,404);
+  const {data,statusCode} = await request('GET',p.slug);
+  assert.equal(statusCode,200);
+  assert.equal(data.source,'directory');
+  assert.equal(data.from.slug,p.slug);
+  const first = data.shops[0];
+  assert.equal((await request('GET',first.slug)).data.from.slug,first.slug);
+  const page = renderLot(p.lot, manifest, {lots:{[p.lot]:p}});
+  assert.ok(page.includes(data.from.explore_from_here));
+  assert.ok(page.includes(first.listing));
+  assert.match(page,/supplied data, directory lookup or observed 3D visit/);
+});

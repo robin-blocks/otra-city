@@ -14,6 +14,7 @@ import { ownerHandoff, proofFor, verifiedNote } from '../lib/owner.mjs';
 // And a fourth since 2026-11-27: a listing that passed everything except the
 // backlink is held (lib/pending.mjs), and answers 202 with stage
 // `awaiting-backlink` and the one thing it is waiting for.
+import { nearby } from '../lib/scouting.mjs';
 import { launchPack } from '../lib/launch-pack.mjs';
 import { badgeSnippets } from '../lib/badge.mjs';
 import { pendingStore, readClaim, publicView } from '../lib/pending.mjs';
@@ -240,6 +241,7 @@ export default async function handler(req, res) {
       // the submission asked for (a taken lot falls back to the nearest free)
       ...(handoff ? { verification: { complete: true, action_required: false, note: verifiedNote } } : {}),
       owner_handoff: handoff,
+      nearby: lot ? nearby(index, slug) : null,
       position: lot ? { lot: lot.lot, address: lot.address, road: lot.road, x: lot.x, z: lot.z, yaw: lot.yaw } : null,
       // the city's next meet-up (lib/events.mjs), for the owner to hear of
       next_event: nextEventNote(),

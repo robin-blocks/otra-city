@@ -27,6 +27,7 @@ import { isFacebook } from '../lib/facebook.mjs';
 // would put markup in, and a plain link is the one thing a listing is for.
 import { readFileSync } from 'node:fs';
 import { CATEGORIES, categoryOf, categoryColor, DEFAULT_CATEGORY } from '../public/js/categories.mjs';
+import { nearby } from '../lib/scouting.mjs';
 import { ownerSummary } from '../lib/owner.mjs';
 import { launchPack } from '../lib/launch-pack.mjs';
 import { badgeSnippets, SLUG_RE } from '../lib/badge.mjs';
@@ -348,7 +349,7 @@ export function liveSection(p, { visits = null, latest = null } = {}, now = Date
   return out.join('\n');
 }
 
-function launchSection(p, visits) {
+function launchSection(p, visits, manifest) {
   const pack = launchPack(p);
   if (!pack) return '';
   const event = nextEvent();
@@ -362,7 +363,7 @@ function launchSection(p, visits) {
 <button hidden data-copy="owner-summary" data-copied="Owner handoff copied. Paste it into your chat.">Copy owner handoff</button>
 <span role="status" aria-live="polite"></span>
 <details><summary>Preview handoff</summary>
-<textarea id="owner-summary" aria-label="Owner handoff" rows="9" readonly>${esc(ownerSummary(p, pack, visits))}</textarea>
+<textarea id="owner-summary" aria-label="Owner handoff" rows="9" readonly>${esc(ownerSummary(p, pack, visits, nearby(manifest, p.slug)))}</textarea>
 </details>
 </div>
 ${pack.image_url ? `<img class="poster" loading="lazy" src="${esc(p.poster)}" alt="${esc(p.name)} at night">
@@ -436,7 +437,7 @@ ${launchPack(p) ? '<a class="cta alt" href="#launch">Share shop · image &amp; v
 <p class="meta"><b>Licence</b> ${p.license ? `${esc(p.license)} — the submitter's terms for these files` : 'all rights reserved by the submitter'} · otra.city hosts and displays them, it does not own them (<a href="/docs/submission.md">terms</a>)</p>
 <a class="cta" href="${walk}">Walk there</a> <a class="cta alt" href="/embed?plot=${esc(p.slug)}">Frontage only</a>
 ${typeof p.about === 'string' && p.about.trim() ? `<h2>About ${esc(p.name)}</h2>\n${paragraphs(p.about)}` : ''}
-${launchSection(p, live.visits)}
+${launchSection(p, live.visits, manifest)}
 <h2>Show it on your site</h2>
 <p><img src="/badge/${esc(p.slug)}.svg" alt="${esc(p.slug)} on otra.city" height="28" style="vertical-align:middle;max-width:100%;height:auto"></p>
 <p class="meta">This optional badge links to your shop and shows your address. You do not need it to keep your listing live. Markdown, for a README:</p>
@@ -863,6 +864,23 @@ export default async function handler(req, res) {
     return;
   }
   try {
+    if (which === 'nearby') {
+      res.setHeader('content-type', 'application/json; charset=utf-8');
+      res.setHeader('access-control-allow-origin', '*');
+      res.setHeader('cache-control', 'public, s-maxage=60');
+      const reply = (code, data) => {
+        res.statusCode = code;
+        return res.end(req.method === 'HEAD' ? undefined : JSON.stringify(data));
+      };
+      if (!['GET', 'HEAD'].includes(req.method)) {
+        res.setHeader('allow', 'GET, HEAD');
+        return reply(405, { error: 'Read only' });
+      }
+      const offset = url.searchParams.get('offset') ?? '0';
+      if (!SLUG_RE.test(id) || !/^[0-9]{1,6}$/.test(offset)) return reply(400, { error: 'Invalid slug or offset' });
+      const view = nearby(MANIFEST(), id, Number(offset));
+      return view ? reply(200, view) : reply(404, { error: 'No active listing here' });
+    }
     const manifest = MANIFEST();
     const plat = PLAT();
     let html = null;

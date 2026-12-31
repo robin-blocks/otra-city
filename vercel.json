@@ -111,6 +111,10 @@
       "destination": "/api/changelog?slug=:slug"
     },
     {
+      "source": "/api/plots/:slug/nearby",
+      "destination": "/api/pages?page=nearby&id=:slug"
+    },
+    {
       "source": "/api/plots/:slug",
       "destination": "/api/plot-status?slug=:slug"
     },

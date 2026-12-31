@@ -30,6 +30,12 @@ createServer((req, res) => {
     return pages(req, res);
   }
   let m;
+  if ((m = /^\/api\/plots\/([^/]+)\/nearby$/.exec(url.pathname))) {
+    url.searchParams.set('page', 'nearby');
+    url.searchParams.set('id', m[1]);
+    req.url = '/api/pages' + url.search;
+    return pages(req, res);
+  }
   // the shared lots: run with CITY_STORE_DIR=<dir> to have somewhere to keep them
   if (url.pathname === '/api/lot') return lot(req, res);
   if ((m = /^\/api\/lot\/(\d+)(?:\/(view|log))?$/.exec(url.pathname))) {
