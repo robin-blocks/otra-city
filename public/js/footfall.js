@@ -43,7 +43,9 @@ export function createFootfall({ embed = false, headless = false } = {}) {
     sent.add(key);
     if (!enabled) return;
     if (kind === 'opened' || kind === 'followed') window.gtag?.('event', 'shop_' + kind, { shop_slug:slug });
-    const url = `/api/footfall?slug=${encodeURIComponent(slug)}&kind=${kind}`;
+    let url = `/api/footfall?slug=${encodeURIComponent(slug)}&kind=${kind}`;
+    if ((kind === 'referred' || kind === 'launchfollow') && tags.has('viaPack'))
+      url += '&pack=' + encodeURIComponent(tags.get('viaPack'));
     try {
       if (!navigator.sendBeacon?.(url)) fetch(url, { method: 'POST', keepalive: true }).catch(() => {});
     } catch { /* a count is never worth an error */ }

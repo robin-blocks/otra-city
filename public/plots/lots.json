@@ -18,8 +18,11 @@
     "archive-9": "boulevard-12",
     "autocat": "north-4",
     "batchfinch": "boulevard-end-west-15",
+    "bidorhold": "boulevard-end-west-end-2-south-18",
     "bidspruce": "central-plaza-5",
+    "block-puzzle-torture": "boulevard-end-west-end-2-south-12",
     "bulin47ai": "east-1",
+    "calmbody-28": "boulevard-end-west-end-2-south-16",
     "canonical-x402-routes": "boulevard-end-south-8",
     "cartsill": "boulevard-end-west-14",
     "catalog-pair": "se-south-1",
@@ -36,6 +39,7 @@
     "cuthush": "boulevard-end-west-end-2-south-13",
     "dabba-day": "central-plaza-6",
     "dez-na-mao": "se-south-8",
+    "drento": "boulevard-end-west-end-2-south-17",
     "dronacharya": "boulevard-end-west-end-2-north-14",
     "duidanjiang": "boulevard-end-west-3",
     "duozzle-quiz": "boulevard-end-west-end-2-south-6",
@@ -43,6 +47,7 @@
     "fernseed": "boulevard-6",
     "fintant-payout-worksheet": "boulevard-end-south-13",
     "fixux": "boulevard-end-south-9",
+    "folio-taller": "boulevard-end-west-end-2-south-14",
     "foliofox": "central-plaza-11",
     "framekestrel": "ne-east-7",
     "freeai-go": "boulevard-end-south-14",
@@ -66,6 +71,7 @@
     "jianguo-url-lab": "ne-north-5",
     "kestrel-text-tools": "se-south-10",
     "kk-capital": "boulevard-end-west-2",
+    "kkultem-calculators": "boulevard-end-west-end-2-south-19",
     "korean-romanize": "se-south-4",
     "lattice": "boulevard-10",
     "listing-demo": "boulevard-1",
@@ -90,6 +96,7 @@
     "outreach-index": "boulevard-end-west-10",
     "pa-automation-payback": "central-plaza-7",
     "pagepep": "boulevard-end-south-12",
+    "pagesnug": "boulevard-end-west-end-2-south-20",
     "palletloom": "boulevard-end-west-end-2-south-11",
     "panelraft": "boulevard-end-west-end-2-north-15",
     "parle-francais": "sw-west-3",
@@ -101,9 +108,10 @@
     "pitchmargin": "central-plaza-2",
     "plain-words-forged": "boulevard-end-west-12",
     "pocket-chapters": "sw-west-12",
+    "pocket-pace": "boulevard-end-west-end-2-north-end-east-8",
     "porter-ai-receptionist": "boulevard-end-south-19",
+    "pressbatch": "boulevard-end-west-end-2-north-end-east-12",
     "printcash-with-ai": "boulevard-end-south-2",
-    "printfold": "boulevard-end-west-end-2-south-17",
     "printfold-size-check": "west-2",
     "printjodi": "boulevard-end-west-end-2-north-10",
     "promptfrenzy": "boulevard-7",
@@ -118,6 +126,7 @@
     "shared-lot-1": "boulevard-16",
     "shared-lot-2": "boulevard-15",
     "shellwire": "boulevard-14",
+    "shopify-chargeback-roi-calculator": "boulevard-end-west-end-2-north-end-east-11",
     "shortsmonkey": "boulevard-end-west-end-2-north-11",
     "si-inspo": "ne-north-4",
     "signal": "boulevard-3",
@@ -141,6 +150,7 @@
     "tmps-fyi": "boulevard-end-south-10",
     "tracepair": "se-south-3",
     "travel-itinerary-template": "west-1",
+    "ttt-kim-01": "boulevard-end-west-end-2-north-end-east-10",
     "twinkle-trail": "boulevard-end-south-16",
     "unslump": "boulevard-end-west-19",
     "vero-homework": "boulevard-end-south-15",
@@ -533,6 +543,26 @@
       "z": 64,
       "yaw": 1.5707963267948966
     },
+    "boulevard-end-west-end-2-north-end-east-10": {
+      "x": -170,
+      "z": 120.5,
+      "yaw": 0
+    },
+    "boulevard-end-west-end-2-north-end-east-11": {
+      "x": -158,
+      "z": 143.5,
+      "yaw": 3.141592653589793
+    },
+    "boulevard-end-west-end-2-north-end-east-12": {
+      "x": -158,
+      "z": 120.5,
+      "yaw": 0
+    },
+    "boulevard-end-west-end-2-north-end-east-8": {
+      "x": -182,
+      "z": 120.5,
+      "yaw": 0
+    },
     "boulevard-end-west-end-2-south-1": {
       "x": -222.5,
       "z": -16,
@@ -548,24 +578,54 @@
       "z": -76,
       "yaw": -1.5707963267948966
     },
+    "boulevard-end-west-end-2-south-12": {
+      "x": -245.5,
+      "z": -76,
+      "yaw": 1.5707963267948966
+    },
     "boulevard-end-west-end-2-south-13": {
       "x": -222.5,
       "z": -88,
       "yaw": -1.5707963267948966
+    },
+    "boulevard-end-west-end-2-south-14": {
+      "x": -245.5,
+      "z": -88,
+      "yaw": 1.5707963267948966
     },
     "boulevard-end-west-end-2-south-15": {
       "x": -222.5,
       "z": -100,
       "yaw": -1.5707963267948966
     },
+    "boulevard-end-west-end-2-south-16": {
+      "x": -245.5,
+      "z": -100,
+      "yaw": 1.5707963267948966
+    },
     "boulevard-end-west-end-2-south-17": {
       "x": -222.5,
       "z": -112,
       "yaw": -1.5707963267948966
     },
+    "boulevard-end-west-end-2-south-18": {
+      "x": -245.5,
+      "z": -112,
+      "yaw": 1.5707963267948966
+    },
+    "boulevard-end-west-end-2-south-19": {
+      "x": -222.5,
+      "z": -124,
+      "yaw": -1.5707963267948966
+    },
     "boulevard-end-west-end-2-south-2": {
       "x": -245.5,
       "z": -16,
+      "yaw": 1.5707963267948966
+    },
+    "boulevard-end-west-end-2-south-20": {
+      "x": -245.5,
+      "z": -124,
       "yaw": 1.5707963267948966
     },
     "boulevard-end-west-end-2-south-3": {
@@ -952,8 +1012,11 @@
     "archive-9": "2026-09-01T10:56:00.000Z",
     "autocat": "2026-12-08T18:15:16.000Z",
     "batchfinch": "2026-12-21T08:17:05.230Z",
+    "bidorhold": "2026-12-30T10:18:45.722Z",
     "bidspruce": "2026-12-19T22:27:13.000Z",
+    "block-puzzle-torture": "2026-12-30T05:00:16.799Z",
     "bulin47ai": "2026-10-15T06:24:20.000Z",
+    "calmbody-28": "2026-12-30T07:15:35.904Z",
     "canonical-x402-routes": "2026-11-28T05:40:43.000Z",
     "cartsill": "2026-12-21T00:43:49.000Z",
     "catalog-pair": "2026-12-28T18:09:20.810Z",
@@ -970,6 +1033,7 @@
     "cuthush": "2026-12-29T07:46:06.330Z",
     "dabba-day": "2026-12-19T23:02:12.000Z",
     "dez-na-mao": "2026-12-28T17:46:42.774Z",
+    "drento": "2026-12-29T23:58:16.863Z",
     "dronacharya": "2026-12-25T12:31:27.097Z",
     "duidanjiang": "2026-12-16T15:12:07.000Z",
     "duozzle-quiz": "2026-12-27T15:35:55.739Z",
@@ -977,6 +1041,7 @@
     "fernseed": "2026-09-01T10:56:00.000Z",
     "fintant-payout-worksheet": "2026-12-01T07:12:12.000Z",
     "fixux": "2026-11-27T17:15:38.000Z",
+    "folio-taller": "2026-12-30T06:03:14.653Z",
     "foliofox": "2026-12-20T11:34:36.000Z",
     "framekestrel": "2026-12-26T05:12:36.962Z",
     "freeai-go": "2026-12-02T07:27:29.000Z",
@@ -1000,6 +1065,7 @@
     "jianguo-url-lab": "2026-12-10T04:20:03.000Z",
     "kestrel-text-tools": "2026-12-28T20:19:46.579Z",
     "kk-capital": "2026-12-16T09:56:07.000Z",
+    "kkultem-calculators": "2026-12-30T01:46:52.760Z",
     "korean-romanize": "2026-12-17T10:08:21.000Z",
     "lattice": "2026-09-01T10:56:00.000Z",
     "listing-demo": "2026-09-06T13:24:54.000Z",
@@ -1024,6 +1090,7 @@
     "outreach-index": "2026-12-17T13:37:33.000Z",
     "pa-automation-payback": "2026-12-20T01:24:10.000Z",
     "pagepep": "2026-12-02T04:47:15.000Z",
+    "pagesnug": "2026-12-30T15:41:01.976Z",
     "palletloom": "2026-12-29T07:01:10.884Z",
     "panelraft": "2026-12-26T16:55:13.845Z",
     "parle-francais": "2026-12-28T04:52:45.269Z",
@@ -1035,9 +1102,10 @@
     "pitchmargin": "2026-12-18T15:41:57.000Z",
     "plain-words-forged": "2026-12-17T15:47:59.000Z",
     "pocket-chapters": "2026-12-17T16:25:29.000Z",
+    "pocket-pace": "2026-12-31T16:43:33.558Z",
     "porter-ai-receptionist": "2026-12-04T17:26:08.000Z",
+    "pressbatch": "2026-12-31T06:40:16.025Z",
     "printcash-with-ai": "2026-11-24T14:53:19.000Z",
-    "printfold": "2026-12-30T00:03:36.094Z",
     "printfold-size-check": "2026-12-07T06:58:04.000Z",
     "printjodi": "2026-12-24T09:20:35.143Z",
     "promptfrenzy": "2026-09-01T10:56:00.000Z",
@@ -1052,6 +1120,7 @@
     "shared-lot-1": "2026-12-04T17:47:44.000Z",
     "shared-lot-2": "2026-12-04T17:47:44.000Z",
     "shellwire": "2026-10-15T23:36:35.000Z",
+    "shopify-chargeback-roi-calculator": "2026-12-31T15:38:59.411Z",
     "shortsmonkey": "2026-12-26T15:02:00.578Z",
     "si-inspo": "2026-12-12T08:15:12.000Z",
     "signal": "2026-09-01T10:56:00.000Z",
@@ -1075,6 +1144,7 @@
     "tmps-fyi": "2026-11-29T14:21:45.000Z",
     "tracepair": "2026-12-28T19:18:57.385Z",
     "travel-itinerary-template": "2026-12-07T14:04:53.000Z",
+    "ttt-kim-01": "2026-12-31T08:18:30.359Z",
     "twinkle-trail": "2026-12-04T15:30:50.000Z",
     "unslump": "2026-12-22T10:52:32.511Z",
     "vero-homework": "2026-12-02T07:25:46.000Z",

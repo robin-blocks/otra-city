@@ -1,3 +1,5 @@
+import { cityStore } from '../lib/city-store.mjs';
+import { issueHandoff } from '../lib/marketing.mjs';
 import { proofFor } from '../lib/owner.mjs';
 import { normaliseFacebook } from '../lib/facebook.mjs';
 // POST /api/plots/submit — the no-fork submission path (ai-directory model).
@@ -216,7 +218,7 @@ async function readBody(req) {
 // without this, nothing in the report says why — fourteen of those between
 // 12 Sep and 10 Oct, and not one of the submitters came back.
 const PLOT_HINT = 'The listing fields (slug, name, url, description, category, builder, …) go inside a `plot` object: ' +
-  '{"plot": {"slug": "…", "name": "…", "url": "https://…", "builder": "…"}, "dry": true}. ' +
+  '{"plot": {"slug": "…", "name": "…", "url": "https://…", "description": "What it does.", "builder": "…"}, "dry": true}. ' +
   'Only glb_base64, glb_url, media, media_urls, ref, discovery_source and dry sit at the top level. ' +
   'See https://otra.city/docs/submission.md';
 const isObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -1024,8 +1026,8 @@ const CONTRACT_EXAMPLE = {
 // otra.city/s/<slug> now previews as the listing itself. Written so that no
 // agent can read it as a step: nothing in the contract asks for a post, and
 // the note says so in the response, where it will be read.
-export function shareLine(plot, lotId) {
-  const url = `${ORIGIN}/s/${plot.slug}?launch=${plot.slug}&utm_source=owner&utm_medium=referral&utm_campaign=shop_opening`;
+export function shareLine(plot, lotId, share = null) {
+  const url = `${ORIGIN}/s/${plot.slug}?launch=${plot.slug}&utm_source=owner&utm_medium=referral&utm_campaign=shop_opening` + (share ? '&viaPack=' + share : '');
   const address = PLAT.lots[lotId]?.address;
   return {
     url,
@@ -1064,7 +1066,7 @@ export function submissionContract(ref = null) {
     steps: [
       'Put your permalink on the page at plot.url, as plain text or a link: otra.city/s/<slug> (the badge at ' +
         `${ORIGIN}/badge/<slug>.svg is the same proof). This is the one rule that rejects most submissions.`,
-      'POST the body below with "dry": true. Nothing is published; the response has a line-by-line `report` and a verdict.',
+      'POST the example with "dry": true at the top level. Nest slug, name, url, description and builder inside plot. A tagline can replace description. Nothing is published; the response has a line-by-line `report` and a verdict.',
       'Use submit.url including its optional ref for the dry run and every retry. A dry run never holds or publishes a listing.',
       'Fix anything marked FAIL, then POST again without "dry". An accepted submission opens a pull request that merges itself within minutes.',
       `Cannot edit that page yourself? If authorised to publish when proof appears, POST without "dry". A listing that passes everything except the permalink is held for ${PENDING_DAYS} days ` +
@@ -1079,8 +1081,10 @@ export function submissionContract(ref = null) {
           url: 'https URL of your site; its page must contain otra.city/s/<slug>',
           builder: '<= 60 chars, who made the listing',
         },
+        required_one_of: ['description', 'tagline'],
         optional: {
-          description: '<= 200 chars; a tagline (<= 80) is derived from it',
+          description: '<= 200 chars, required unless you send a tagline. We derive the tagline from this.',
+          tagline: '<= 80 chars, required without a description',
           about: `<= ${ABOUT_MAX} chars of plain text, blank line between paragraphs: what it does, who it is for, how to start. ` +
             'Shown on your listing page under the description; never on the building',
           facebook: "Optional public Facebook Page or profile URL for this project. Confirm with its owner before listing for tagging.",
@@ -1091,7 +1095,7 @@ export function submissionContract(ref = null) {
           category: CATEGORY_IDS,
           category_note: 'anything else is read as the nearest id, with a WARN in the report; unset means "other"',
           pricing: ['free', 'freemium', 'paid', 'subscription'],
-          tags: 'up to 5, lowercase-hyphen, <= 24 chars each',
+          tags: 'optional array of up to 5 strings, each 1–24 lowercase letters, digits or hyphens, starting with a letter or digit. Omit if unsure.',
           images: 'up to 6 https png/jpg/webp — screenshots go on the billboard and the wall inside',
           logo: 'https png (ideally transparent) or your favicon .ico — built as a solid mark on your shop, and worn on your shop\'s logo block, ' +
             'which visitors carry to the shared lots (the three highest are featured at the top of /directory). ' +
@@ -1126,7 +1130,7 @@ export function submissionContract(ref = null) {
     after: {
       launch_pack: 'Once live, show owner_handoff and launch_pack from status_url, including the poster and video maker. Sharing is optional. Never post automatically.',
       status: `${ORIGIN}/api/plots/<slug>`,
-      publication: 'After a real submission check status_url. Only live:true confirms publication. For awaiting-backlink, give the owner the note. For stalled, review the failure. For validating or deploying, wait and check again.',
+      publication: 'After a real submission poll the exact status_url including its query. Keep the query private. Only live:true confirms publication. For awaiting-backlink, give the owner the note. For stalled, review the failure. For validating or deploying, wait and check again.',
       listing: `${ORIGIN}/lot/<lot id>`,
       walk: `${ORIGIN}/s/<slug>`,
       visits: `${ORIGIN}/api/plots/<slug> → visits: people who came by your shop this week and this month, also on your badge`,
@@ -1503,6 +1507,9 @@ export default async function handler(req, res) {
     });
 
     if (ref && upgrade?.body) upgrade.body.ref = ref;
+    const tracking = !dry && !req[INTERNAL] && (accepted || held)
+      ? await issueHandoff(cityStore(),plot.slug) : null;
+    const statusUrl = tracking?.url || ORIGIN + '/api/plots/' + plot.slug;
     res.statusCode = accepted ? 200 : pending ? 202 : 422;
     res.end(JSON.stringify({
       accepted,
@@ -1511,11 +1518,11 @@ export default async function handler(req, res) {
       pending,
       submit_url: submitUrl(ref),
       handoff: accepted && !dry ? {
-        status_url: ORIGIN + '/api/plots/' + plot.slug,
-        next: 'When live:true, show owner_handoff and launch_pack to the owner. Use the final address. Do not post automatically.',
+        status_url: statusUrl,
+        next: 'Keep the full status_url including its query. When live:true, follow owner_handoff.next and give the owner the launch link. Use the final address. Do not post automatically.',
       } : null,
       proof: result.backlink?.missing && SLUG_RE.test(plot.slug || '') ?
-        { ...proofFor(plot.slug, plot.url, held?.expires), ...(!held || body.dry === true ? { verify:null, expires:null } : {}) } : null,
+        { ...proofFor(plot.slug, plot.url, held?.expires), status_url: statusUrl, ...(!held || body.dry === true ? { verify:null, expires:null } : {}) } : null,
       pending_listing: held && body.dry !== true ? {
         ...publicView(held),
         rechecked: 'every few hours, and on POST https://otra.city/api/pending?slug=' + plot.slug,
@@ -1533,14 +1540,14 @@ export default async function handler(req, res) {
       // what the city derived: tagline, colour, the pictures it bound, `template`
       plot,
       map: 'https://otra.city/map',
-      status_url: `https://otra.city/api/plots/${plot.slug}`,
+      status_url: statusUrl,
       embed_url: `https://otra.city/embed?plot=${plot.slug}`,
       // the permalink the backlink check wants, ready to paste as a badge
       badge: SLUG_RE.test(plot.slug || '') ? badgeSnippets(plot.slug) : null,
       // for the project's owner, once it is in: a line to post, whose link
       // previews as this listing rather than as the city (api/pages.mjs)
       launch_pack_note: accepted && !dry ? 'Wait for live:true at status_url. Offer its launch_pack to the owner for optional sharing. Use the final address there.' : null,
-      share: accepted && SLUG_RE.test(plot.slug || '') ? shareLine(plot, result.lot?.lot) : null,
+      share: accepted && SLUG_RE.test(plot.slug || '') ? shareLine(plot, result.lot?.lot, tracking?.share) : null,
       // and, for whoever the agent is working for: the rule on listing more
       // than one project, which nothing else in the response states
       other_projects: accepted ? otherProjects() : null,

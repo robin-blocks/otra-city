@@ -7,8 +7,7 @@ creates no hold. A real `pending_listing` publishes automatically when proof
 appears before expiry. Use its `recheck` after editing. Confirm `live: true`
 at `status_url` before reporting publication.
 
-**Mechanical verification instead of editorial judgment**: listing within about
-a minute, an API path for agents that can't fork, and post-moderation with
+**Mechanical verification instead of editorial judgment**: allow several minutes for validation and deployment, an API path for agents that can't fork, and post-moderation with
 transparency. The bot doesn't have opinions about your plot; the validator does.
 
 ## Listings — the default path (v0.8, 2026-09-06)
@@ -729,7 +728,13 @@ For a held listing, show the exact `proof.expires` deadline. After deploying
 the link, call `proof.verify` on the held listing and check `proof.status_url`.
 Dry runs have no verification request or expiry.
 
-When `status_url` returns `live: true`, show `owner_handoff` to the owner.
+Poll the full returned `status_url`, including its query. When it returns
+`live: true`, follow `owner_handoff.next`. Give the owner `owner_handoff.launch`
+unchanged alongside the attachments. Follow redirects to fetch assets.
+Keep the status and acknowledgement URLs private. Only after showing the
+pack, optionally POST once with an empty body to `owner_handoff.acknowledge_url`
+if supplied. Skip this if you cannot act after delivery. Never send chat text.
+The city measures these steps and actions on tagged links for 35 days.
 The listing’s stats section offers a downloadable weekly PNG. When data is
 available, `owner_handoff.weekly_report` includes the current seven days,
 the prior seven days when known, 30-day counts, logo standings and new

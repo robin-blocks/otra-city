@@ -1,0 +1,67 @@
+{
+  "slug": "shopify-chargeback-roi-calculator",
+  "name": "Shopify Chargeback Calc",
+  "url": "https://getfeedrail.com/store/tools/shopify-chargeback-roi-calculator",
+  "description": "Free browser calculator estimates annual Shopify chargeback loss, target recovery and net exposure from monthly disputes, average order value and win rate, with formula, worked example and sample CSV.",
+  "about": "Made by FeedRail, an independent tool maker that publishes free browser calculators and sample CSV datasets for e-commerce operators. Not affiliated with or endorsed by Shopify.\n\nEnter monthly disputes, average order value and target win rate to estimate annual Shopify chargeback loss, target recovery and net exposure. The page shows the formula: annual loss = monthly disputes x (average order value + $15 dispute fee) x 12; target recovery = monthly disputes x average order value x 12 x win rate; net exposure = max(0, loss - recovery). It also includes a worked example, four FAQs and a free 3-row synthetic sample CSV. Results update in the browser with no account or email. The fixed $15 fee assumption excludes payment processor percentage fees, shipping losses and product cost.",
+  "category": "productivity",
+  "builder": "FeedRail",
+  "pricing": "free",
+  "tags": [
+    "shopify",
+    "chargeback",
+    "calculator",
+    "ecommerce",
+    "finance"
+  ],
+  "tagline": "Free browser calculator estimates annual Shopify chargeback loss",
+  "type": "shop",
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 3.326,
+      "depth": 0.35
+    }
+  ],
+  "color": "#10b981",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "gable",
+    "pictures": "screenshot",
+    "logo": "monogram",
+    "primary": "#0b1120",
+    "accent": "listing",
+    "design": {
+      "massing": "gable",
+      "mirror": false,
+      "windows": "grid",
+      "scheme": "custom",
+      "neon": "eave",
+      "sign": "lightbox",
+      "secondary": "complement",
+      "interior": "lab",
+      "setback": 0.75,
+      "height": 3.4,
+      "offset": true,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "icon",
+      "spin": false
+    }
+  },
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
+  }
+}

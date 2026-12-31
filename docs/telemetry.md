@@ -276,3 +276,37 @@ git log --diff-filter=A --format=%cd --date=short -- 'public/plots/*/plot.json' 
 
 Check an event without recording it:
 `node scripts/ga-plot-added.mjs --from <sha>~1 --to <sha> --validate`.
+
+## Marketing handoff report
+
+From a current main checkout with the private city store configured, run
+`node scripts/marketing-report.mjs` or add a UTC start date, for example
+`node scripts/marketing-report.mjs 2026-12-30`. The report includes today.
+It counts distinct external shops and individual submissions separately.
+Details show each submission's shop, issue date and observed stages. No
+receipt URL or signature appears in the report.
+
+* Issued counts real submissions accepted or held for proof whose shop is
+  currently live and eligible in this checkout. It includes updates.
+  Dry runs and internal retries are excluded. Removed shops drop out.
+* Retrieved means the tagged status URL returned a live pack. Public status
+  lookups and requests missing the query are invisible. Asset requested
+  means an MP4 or poster redirect or an automatic browser download.
+* Acknowledged means the agent voluntarily reported presenting the pack.
+  It cannot establish delivery. A missing acknowledgement is inconclusive.
+* Pack visible means the share panel heading entered a visible viewport.
+  Action counts clipboard copies, poster clicks, manual video downloads or
+  completion of the native share dialog on tagged pages. See individual
+  stages for film starts, readiness, failures and automatic downloads.
+* Referred means a visible visit via a tagged caption or link. Website click
+  means an outbound click from that visit. Forwarded links, self-clicks,
+  agent browsers and automated checks can trigger events. These observations
+  cannot establish identity, authorship or whether a post was published.
+
+Each stage counts once per handoff regardless of retries. Stages can be
+skipped or observed out of order. A caption may be used without visiting
+the panel. Missing beacons, stripped tags and failed writes can undercount.
+The scheduled footfall sweep removes old private marketing paths after 35
+days. The report needs the issue event within that window. Signing uses
+MARKETING_SECRET when set and otherwise the existing private Blob token.
+Rotating that key stops attribution on previously issued links.

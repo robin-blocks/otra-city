@@ -11,6 +11,8 @@
 //
 // What is counted and what is kept is in lib/footfall.mjs, and published at
 // /about#visits.
+import { actions, mark, pruneMarketing, verify } from '../lib/marketing.mjs';
+import { launchPack } from '../lib/launch-pack.mjs';
 import { readFileSync } from 'node:fs';
 import { cityStore, readJson } from '../lib/city-store.mjs';
 import { record, rollup, isBot, KINDS } from '../lib/footfall.mjs';
@@ -55,6 +57,28 @@ export function fromTheCity(headers) {
 export default async function handler(req, res, { store = cityStore(), manifest = null, now = Date.now() } = {}) {
   res.setHeader('cache-control', 'no-store');
   const url = new URL(req.url, 'http://x');
+  const params = url.searchParams;
+  if (params.has('asset') || params.has('ack')) {
+    const asset = params.get('asset');
+    const slug = params.get('slug');
+    const id = verify(slug, params.get('handoff'), asset ? 'asset' : 'agent');
+    const pack = slug && launchPack((manifest || MANIFEST()).lots.find(l => l.slug === slug));
+    const target = asset === 'mp4' ? pack?.video.mp4 : asset === 'poster' ? pack?.image_url : null;
+    if (!pack || (asset ? !target : !id || params.get('ack') !== '1')) {
+      res.statusCode = 404;
+    } else if (asset ? !['GET','HEAD'].includes(req.method) : req.method !== 'POST') {
+      res.statusCode = 405;
+    } else {
+      // Even an expired tracking signature must not break a saved asset URL.
+      if (asset) res.setHeader('location',target);
+      res.statusCode = asset ? 307 : 204;
+      const preview = /preview|bot|crawl|spider|unfurl/i.test(req.headers['user-agent'] || '');
+      if (id && req.method !== 'HEAD' && !preview && fromTheCity(req.headers) && !overLimit(addressOf(req),now))
+        await mark(store,slug,id,asset || 'acknowledged',now);
+    }
+    res.end();
+    return;
+  }
   if (req.method !== 'POST') {
     res.statusCode = 405;
     res.setHeader('allow', 'POST');
@@ -74,6 +98,7 @@ export default async function handler(req, res, { store = cityStore(), manifest 
         return;
       }
       const out = await rollup(store, { now });
+      await pruneMarketing(store,now).catch(() => console.warn('Marketing cleanup failed'));
       console.log('VISITS ' + JSON.stringify({ at: new Date(now).toISOString(), ...out }));
       res.statusCode = 200;
       res.end(JSON.stringify(out));
@@ -89,12 +114,17 @@ export default async function handler(req, res, { store = cityStore(), manifest 
     const slug = (url.searchParams.get('slug') || '').toLowerCase();
     const kind = url.searchParams.get('kind') || '';
     const ua = String(req.headers['user-agent'] || '');
-    if (!store || !KINDS.includes(kind) || isBot(ua) || !fromTheCity(req.headers)) { res.end(); return; }
+    if (!store || (!KINDS.includes(kind) && !actions.includes(kind)) || isBot(ua) || !fromTheCity(req.headers)) { res.end(); return; }
     const live = (manifest || MANIFEST()).lots?.some((l) => l.slug === slug);
     if (!live) { res.end(); return; }
     const ip = addressOf(req);
     if (overLimit(ip, now)) { res.end(); return; }
-    await record(store, { slug, kind, ip, ua, now });
+    const scope = ['referred','launchfollow'].includes(kind) ? 'share' : 'owner';
+    const id = actions.includes(kind) && verify(slug, params.get('pack'), scope);
+    await Promise.all([
+      KINDS.includes(kind) && record(store, { slug, kind, ip, ua, now }),
+      id && mark(store,slug,id,kind,now),
+    ]);
   } catch (e) {
     console.error('visit not recorded:', e.message || e);
   }

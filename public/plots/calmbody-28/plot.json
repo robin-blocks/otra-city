@@ -1,0 +1,107 @@
+{
+  "slug": "calmbody-28",
+  "name": "CalmBody 28",
+  "url": "https://calm.heldandtold.com/",
+  "builder": "Ben (benthepythondev00)",
+  "description": "28-day seated somatic and chair-yoga program for women 45+: 5–12 minute routines, live Day 1 preview, one-time $39, no subscription.",
+  "about": "CalmBody 28 is a 28-day seated somatic and chair-yoga browser program for women 45+ with stiff necks, lower-back tension, tight hips, or 3 AM waking. All 28 routines run 5-12 minutes in a sturdy chair with an animated breathing pacer, a printable 28-day wall calendar, and a free 3-minute SOS cortisol reset.\n\nTry the live 6-minute Day 1 preview free on the homepage before paying. Pricing is one-time: $39 Standard Core or $58 Complete Bundle with the Deep Sleep Audio Vault, Vagus Sleep Handbook, and Anti-Inflammatory Meal Guide. 60-day money-back guarantee, no recurring subscription.\n\nBuyer comparisons and a 12-month subscription cost calculator: https://calm.heldandtold.com/ai-landing/",
+  "category": "other",
+  "pricing": "paid",
+  "tags": [
+    "wellness",
+    "chair-yoga",
+    "somatic",
+    "breathwork",
+    "women-45-plus"
+  ],
+  "tagline": "28-day seated somatic and chair-yoga program for women 45+: 5–12 minute…",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.png"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.png"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 2.81,
+      "depth": 0.35
+    }
+  ],
+  "color": "#5f38fa",
+  "logo_block": {
+    "icon": {
+      "palette": [
+        "#b45339",
+        "#fbf9f7",
+        "#5e7d6e",
+        "#d8a698",
+        "#adbbb3",
+        "#c67d69"
+      ],
+      "rows": [
+        "..........00000.........",
+        ".......00000000000......",
+        ".....00000000000000.....",
+        ".....000000000000000....",
+        "....00000000000000000...",
+        "..000003311111113500000.",
+        "..000011111111111100000.",
+        ".00003111112221111100000",
+        ".00003111222222211100000",
+        ".00001112222222221110000",
+        "000001112222222221110000",
+        "000001122222222224110000",
+        "000001122222222224110000",
+        "000001122222222224110000",
+        "000001112222222221110000",
+        ".00001112222222221110000",
+        ".00003111222222211100000",
+        ".0000511111444111130000.",
+        "..000001111111111300000.",
+        "...0000001111111000000..",
+        "....00000000000000000...",
+        ".....000000000000000....",
+        ".....00000000000000.....",
+        ".......0000000000......."
+      ]
+    },
+    "from": "favicon",
+    "url": "https://calm.heldandtold.com/favicon.ico",
+    "theme": "#ffffff"
+  },
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "gable",
+    "pictures": "images",
+    "logo": "monogram",
+    "accent": "city",
+    "design": {
+      "massing": "gable",
+      "mirror": true,
+      "windows": "grid",
+      "scheme": "paper",
+      "neon": "eave",
+      "sign": "night",
+      "secondary": "tint",
+      "interior": "gallery",
+      "setback": 0,
+      "height": 3.4,
+      "offset": true,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "skylight",
+      "spin": true
+    }
+  }
+}

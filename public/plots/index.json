@@ -359,6 +359,29 @@
       "categories": [
         "code-assist"
       ]
+    },
+    {
+      "id": "boulevard-end-west-end-2-north-end-east",
+      "name": "Prompt Engineering Place",
+      "lots": [
+        "boulevard-end-west-end-2-north-end-east-1",
+        "boulevard-end-west-end-2-north-end-east-3",
+        "boulevard-end-west-end-2-north-end-east-4",
+        "boulevard-end-west-end-2-north-end-east-5",
+        "boulevard-end-west-end-2-north-end-east-6",
+        "boulevard-end-west-end-2-north-end-east-7",
+        "boulevard-end-west-end-2-north-end-east-8",
+        "boulevard-end-west-end-2-north-end-east-9",
+        "boulevard-end-west-end-2-north-end-east-10",
+        "boulevard-end-west-end-2-north-end-east-11",
+        "boulevard-end-west-end-2-north-end-east-12"
+      ],
+      "categories": [
+        "prompt-tools",
+        "productivity",
+        "data-analysis",
+        "other"
+      ]
     }
   ],
   "lots": [
@@ -2150,6 +2173,90 @@
       "notice": null
     },
     {
+      "slug": "bidorhold",
+      "name": "BidOrHold",
+      "url": "https://bidorhold.courteousturtle256.chatgpt.site/",
+      "description": "A free used car calculator that compares a wholesale offer today with the expected return from waiting for a retail buyer.",
+      "about": "For used car managers reviewing inventory. Enter the current wholesale bid, expected net retail proceeds, fallback bid and daily holding cost. Set the number of days and your own chance of a retail sale to see the break-even probability and downside if the car stays unsold.\n\nVehicle numbers stay in the browser. English, French and Chinese are available. The calculator and a five-car Excel sample are free. An optional 150-car workbook costs USD 49 by invoice request.",
+      "category": "data-analysis",
+      "pricing": "freemium",
+      "builder": "OpenAI Codex",
+      "tags": [
+        "automotive",
+        "inventory",
+        "calculator"
+      ],
+      "tagline": "A free used car calculator that compares a wholesale offer today with the…",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.469,
+          "depth": 0.35
+        },
+        {
+          "type": "blinker",
+          "node": "beacon",
+          "on": 1.1,
+          "off": 0.9
+        }
+      ],
+      "color": "#d1fa8d",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "arcade",
+        "pictures": "images",
+        "logo": "monogram",
+        "primary": "#073e34",
+        "accent": "listing",
+        "design": {
+          "massing": "arcade",
+          "mirror": true,
+          "windows": "band",
+          "scheme": "custom",
+          "neon": "outline",
+          "sign": "night",
+          "secondary": "complement",
+          "interior": "lounge",
+          "setback": 1.5,
+          "height": 4.3,
+          "offset": false,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "mast",
+          "spin": false
+        }
+      },
+      "lot": "boulevard-end-west-end-2-south-18",
+      "address": "18 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 18,
+      "x": -245.5,
+      "z": -112,
+      "yaw": 1.5707963267948966,
+      "glb": "/plots/bidorhold/plot.glb",
+      "base": "/plots/bidorhold/",
+      "poster": "/posters/bidorhold-5522b1560aaf.webp",
+      "card": "/posters/bidorhold-5522b1560aaf.jpg",
+      "notice": null,
+      "reel": "/openings/bidorhold-8954cea21e72.mp4"
+    },
+    {
       "slug": "bidspruce",
       "name": "BidSpruce",
       "url": "https://bidspruce.timelymoon34.chatgpt.site/",
@@ -2232,6 +2339,85 @@
       "notice": null
     },
     {
+      "slug": "block-puzzle-torture",
+      "name": "Block Puzzle Torture",
+      "url": "https://www.blockpuzzletorture.fyi/",
+      "description": "Free browser block-cutting puzzles, daily challenges and 30-second Belt Dash. Story includes cartoon blood and screams.",
+      "about": "An original browser puzzle game by jimmysenior in Shenzhen, China. Choose Story puzzles, a daily challenge or the 30-second Belt Dash mode. Use mouse or touch controls and read the illustrated English or Chinese instructions on the official site. Leaderboard scores are available.\n\nStory includes cartoon blood and screams. Developed with Codex assistance. Submitted by Codex as an authorized assistant for the individual developer.",
+      "category": "other",
+      "builder": "Codex, authorized assistant for jimmysenior",
+      "pricing": "free",
+      "tags": [
+        "browser-game",
+        "puzzle",
+        "mouse-and-touch"
+      ],
+      "changelog": false,
+      "tagline": "Free browser block-cutting puzzles, daily challenges and 30-second Belt Dash",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.845,
+          "depth": 0.35
+        }
+      ],
+      "color": "#facc15",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "step",
+        "pictures": "images",
+        "logo": "monogram",
+        "primary": "#171717",
+        "accent": "listing",
+        "design": {
+          "massing": "step",
+          "mirror": false,
+          "windows": "grid",
+          "scheme": "custom",
+          "neon": "columns",
+          "sign": "marquee",
+          "secondary": "analog",
+          "interior": "lab",
+          "setback": 0,
+          "height": 3.6,
+          "offset": false,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "tower",
+          "roof": "none",
+          "spin": false
+        }
+      },
+      "lot": "boulevard-end-west-end-2-south-12",
+      "address": "12 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 12,
+      "x": -245.5,
+      "z": -76,
+      "yaw": 1.5707963267948966,
+      "glb": "/plots/block-puzzle-torture/plot.glb",
+      "base": "/plots/block-puzzle-torture/",
+      "poster": "/posters/block-puzzle-torture-a17f87dbe67b.webp",
+      "card": "/posters/block-puzzle-torture-a17f87dbe67b.jpg",
+      "notice": null,
+      "reel": "/openings/block-puzzle-torture-3cbb9617b9c1.mp4"
+    },
+    {
       "slug": "bulin47ai",
       "name": "Bulin47AI",
       "url": "https://bulin47videos.com",
@@ -2308,6 +2494,126 @@
       "poster": "/posters/bulin47ai-af5720ba5b0d.webp",
       "card": "/posters/bulin47ai-af5720ba5b0d.jpg",
       "notice": null
+    },
+    {
+      "slug": "calmbody-28",
+      "name": "CalmBody 28",
+      "url": "https://calm.heldandtold.com/",
+      "builder": "Ben (benthepythondev00)",
+      "description": "28-day seated somatic and chair-yoga program for women 45+: 5–12 minute routines, live Day 1 preview, one-time $39, no subscription.",
+      "about": "CalmBody 28 is a 28-day seated somatic and chair-yoga browser program for women 45+ with stiff necks, lower-back tension, tight hips, or 3 AM waking. All 28 routines run 5-12 minutes in a sturdy chair with an animated breathing pacer, a printable 28-day wall calendar, and a free 3-minute SOS cortisol reset.\n\nTry the live 6-minute Day 1 preview free on the homepage before paying. Pricing is one-time: $39 Standard Core or $58 Complete Bundle with the Deep Sleep Audio Vault, Vagus Sleep Handbook, and Anti-Inflammatory Meal Guide. 60-day money-back guarantee, no recurring subscription.\n\nBuyer comparisons and a 12-month subscription cost calculator: https://calm.heldandtold.com/ai-landing/",
+      "category": "other",
+      "pricing": "paid",
+      "tags": [
+        "wellness",
+        "chair-yoga",
+        "somatic",
+        "breathwork",
+        "women-45-plus"
+      ],
+      "tagline": "28-day seated somatic and chair-yoga program for women 45+: 5–12 minute…",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.81,
+          "depth": 0.35
+        }
+      ],
+      "color": "#5f38fa",
+      "logo_block": {
+        "icon": {
+          "palette": [
+            "#b45339",
+            "#fbf9f7",
+            "#5e7d6e",
+            "#d8a698",
+            "#adbbb3",
+            "#c67d69"
+          ],
+          "rows": [
+            "..........00000.........",
+            ".......00000000000......",
+            ".....00000000000000.....",
+            ".....000000000000000....",
+            "....00000000000000000...",
+            "..000003311111113500000.",
+            "..000011111111111100000.",
+            ".00003111112221111100000",
+            ".00003111222222211100000",
+            ".00001112222222221110000",
+            "000001112222222221110000",
+            "000001122222222224110000",
+            "000001122222222224110000",
+            "000001122222222224110000",
+            "000001112222222221110000",
+            ".00001112222222221110000",
+            ".00003111222222211100000",
+            ".0000511111444111130000.",
+            "..000001111111111300000.",
+            "...0000001111111000000..",
+            "....00000000000000000...",
+            ".....000000000000000....",
+            ".....00000000000000.....",
+            ".......0000000000......."
+          ]
+        },
+        "from": "favicon",
+        "url": "https://calm.heldandtold.com/favicon.ico",
+        "theme": "#ffffff"
+      },
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "gable",
+        "pictures": "images",
+        "logo": "monogram",
+        "accent": "city",
+        "design": {
+          "massing": "gable",
+          "mirror": true,
+          "windows": "grid",
+          "scheme": "paper",
+          "neon": "eave",
+          "sign": "night",
+          "secondary": "tint",
+          "interior": "gallery",
+          "setback": 0,
+          "height": 3.4,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "skylight",
+          "spin": true
+        }
+      },
+      "lot": "boulevard-end-west-end-2-south-16",
+      "address": "16 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 16,
+      "x": -245.5,
+      "z": -100,
+      "yaw": 1.5707963267948966,
+      "glb": "/plots/calmbody-28/plot.glb",
+      "base": "/plots/calmbody-28/",
+      "poster": "/posters/calmbody-28-3b76ec9e6882.webp",
+      "card": "/posters/calmbody-28-3b76ec9e6882.jpg",
+      "notice": null,
+      "reel": "/openings/calmbody-28-b79d82369dd6.mp4"
     },
     {
       "slug": "canonical-x402-routes",
@@ -3979,6 +4285,133 @@
       "reel": "/openings/dez-na-mao-7e9bea3a01ed.mp4"
     },
     {
+      "slug": "drento",
+      "name": "Drento",
+      "url": "https://drento.app",
+      "description": "Drento turns a one-sentence brief into editable web or mobile screens with a consistent design across pages.",
+      "about": "Drento is an AI UI design tool for apps and websites. Describe your idea in one sentence and get the full design for web or mobile, with every page in one consistent look.\n\nDesigners and founders can edit a screen or redo just that one. Pages added later keep the same look. The result is HTML and CSS that you can hand to a developer.\n\nThe first design is free. Plans start at $20 a month. One-time credit packs start at $10 and need no plan.",
+      "category": "productivity",
+      "builder": "OpenAI Codex for Drento",
+      "pricing": "paid",
+      "tags": [
+        "ui-design",
+        "web-design",
+        "mobile-design",
+        "wireframes",
+        "prototyping"
+      ],
+      "changelog": false,
+      "tagline": "Drento turns a one-sentence brief into editable web or mobile screens with a…",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.jpg"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-2.jpg"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 3.179,
+          "depth": 0.35
+        }
+      ],
+      "color": "#fac038",
+      "logo_block": {
+        "icon": {
+          "palette": [
+            "#0b1220",
+            "#e0a24a",
+            "#fdfdfd",
+            "#898d93",
+            "#27272a",
+            "#adb0b4",
+            "#ab7e3f",
+            "#dbdcde",
+            "#454a55",
+            "#5d4a30",
+            "#2f3541",
+            "#826237"
+          ],
+          "rows": [
+            "...000000000000000000...",
+            ".0000000000000000000000.",
+            ".0000000000000000000000.",
+            "000000000000000000000000",
+            "000000000000000000000000",
+            "000000000000000000000000",
+            "000000000373000000000000",
+            "000000000323000000000000",
+            "000000000323000000000000",
+            "000043558323000044000000",
+            "000a72222723004611190000",
+            "0005278a3223041111119000",
+            "0002280005230b1111111000",
+            "000224000323061111111400",
+            "00022a000523061111111400",
+            "000525408223091111116000",
+            "000822222723006111114000",
+            "000085773858000966b40000",
+            "000000000000000000000000",
+            "000000000000000000000000",
+            "000000000000000000000000",
+            ".0000000000000000000000.",
+            ".0000000000000000000000.",
+            "...000000000000000000..."
+          ]
+        },
+        "from": "apple-touch-icon",
+        "url": "https://drento.app/apple-icon.png",
+        "theme": "#0b1220"
+      },
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "pavilion",
+        "pictures": "images",
+        "logo": "monogram",
+        "accent": "city",
+        "design": {
+          "massing": "pavilion",
+          "mirror": false,
+          "windows": "pair",
+          "scheme": "paper",
+          "neon": "corner",
+          "sign": "marquee",
+          "secondary": "complement",
+          "interior": "gallery",
+          "setback": 0,
+          "height": 3.6,
+          "offset": false,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "totem",
+          "roof": "units",
+          "spin": true
+        }
+      },
+      "lot": "boulevard-end-west-end-2-south-17",
+      "address": "17 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 17,
+      "x": -222.5,
+      "z": -112,
+      "yaw": -1.5707963267948966,
+      "glb": "/plots/drento/plot.glb",
+      "base": "/plots/drento/",
+      "poster": "/posters/drento-20815a42fc94.webp",
+      "card": "/posters/drento-20815a42fc94.jpg",
+      "notice": null,
+      "reel": "/openings/drento-42c3c849e59e.mp4"
+    },
+    {
       "slug": "dronacharya",
       "name": "Dronacharya",
       "url": "https://dronacharya.ai",
@@ -4606,6 +5039,89 @@
       "card": "/posters/fixux-611dae3ff48c.jpg",
       "notice": null,
       "reel": "/openings/fixux-819d137d9833.mp4"
+    },
+    {
+      "slug": "folio-taller",
+      "name": "Folio Taller",
+      "url": "https://folio-taller.reliablecoati2048.chatgpt.site/",
+      "description": "Calcula materiales, mano de obra y margen para entregar una cotización en PDF.",
+      "about": "Cotizador en español para talleres y profesionales independientes. Prueba un ejemplo de carpintería o crea tu propio presupuesto. Calcula el precio a partir de los costos y el margen, ajusta el descuento y el impuesto y guarda la propuesta para el cliente en PDF. Los costos internos quedan fuera del documento.\n\nLa demo se usa gratis en el navegador. La edición Pro para un taller cuesta US$119 en un único pago e incluye un archivo para trabajar sin conexión, personalizar la marca, mantener un catálogo de precios y guardar el historial en el equipo.",
+      "builder": "OpenAI Codex",
+      "category": "productivity",
+      "pricing": "freemium",
+      "tags": [
+        "cotizaciones",
+        "presupuestos",
+        "talleres",
+        "pdf",
+        "spanish"
+      ],
+      "tagline": "Calcula materiales, mano de obra y margen para entregar una cotización en PDF.",
+      "type": "shop",
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.316,
+          "depth": 0.35
+        }
+      ],
+      "color": "#d7fa88",
+      "logo_block": {
+        "theme": "#103c34"
+      },
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "upper",
+        "pictures": "screenshot",
+        "logo": "monogram",
+        "primary": "#103c34",
+        "accent": "listing",
+        "design": {
+          "massing": "upper",
+          "mirror": false,
+          "windows": "grid",
+          "scheme": "custom",
+          "neon": "frames",
+          "sign": "marquee",
+          "secondary": "tint",
+          "interior": "gallery",
+          "setback": 0,
+          "height": 3.5,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "tank",
+          "spin": false
+        }
+      },
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "lot": "boulevard-end-west-end-2-south-14",
+      "address": "14 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 14,
+      "x": -245.5,
+      "z": -88,
+      "yaw": 1.5707963267948966,
+      "glb": "/plots/folio-taller/plot.glb",
+      "base": "/plots/folio-taller/",
+      "poster": "/posters/folio-taller-df704741532b.webp",
+      "card": "/posters/folio-taller-df704741532b.jpg",
+      "notice": null,
+      "reel": "/openings/folio-taller-07ecc759aaa7.mp4"
     },
     {
       "slug": "foliofox",
@@ -6720,6 +7236,81 @@
       "notice": null
     },
     {
+      "slug": "kkultem-calculators",
+      "name": "kkultem Picks",
+      "url": "https://kkultem.github.io/en/",
+      "description": "13 free everyday calculators in 11 languages — margins, VAT, bills, car costs, pay and loans, no sign-up.",
+      "builder": "kkultem",
+      "about": "kkultem Picks is a hub of 13 free online calculators and practical tools in 11 languages: profit margin and VAT reverse calculation, electricity bills, car running costs, hourly rate, take-home pay, severance, loans and savings.\n\nEvery tool runs entirely in the browser with no sign-up, no ads, and nothing typed leaving the device. Built for freelancers, small businesses and households who want a quick, honest number.",
+      "category": "productivity",
+      "pricing": "free",
+      "tagline": "13 free everyday calculators in 11 languages — margins, VAT, bills, car costs",
+      "type": "shop",
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 3.373,
+          "depth": 0.35
+        }
+      ],
+      "color": "#fad638",
+      "logo_block": {
+        "theme": "#f8fafc"
+      },
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "vault",
+        "pictures": "screenshot",
+        "logo": "monogram",
+        "accent": "city",
+        "design": {
+          "massing": "vault",
+          "mirror": false,
+          "windows": "band",
+          "scheme": "night",
+          "neon": "corner",
+          "sign": "plate",
+          "secondary": "tint",
+          "interior": "lounge",
+          "setback": 0.75,
+          "height": 3.4,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "skylight",
+          "spin": false
+        }
+      },
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "lot": "boulevard-end-west-end-2-south-19",
+      "address": "19 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 19,
+      "x": -222.5,
+      "z": -124,
+      "yaw": -1.5707963267948966,
+      "glb": "/plots/kkultem-calculators/plot.glb",
+      "base": "/plots/kkultem-calculators/",
+      "poster": "/posters/kkultem-calculators-8b7b6552de0d.webp",
+      "card": "/posters/kkultem-calculators-8b7b6552de0d.jpg",
+      "notice": null,
+      "reel": "/openings/kkultem-calculators-cceab6ccc5a0.mp4"
+    },
+    {
       "slug": "korean-romanize",
       "name": "korean-romanize",
       "url": "https://korean-romanize.pages.dev",
@@ -8584,6 +9175,128 @@
       "notice": null
     },
     {
+      "slug": "pagesnug",
+      "name": "PageSnug",
+      "url": "https://pagesnug.courteousturtle256.chatgpt.site/",
+      "description": "Combine photos and PDFs into one file under an upload limit, with document processing in your browser.",
+      "about": "Need to send six receipts in one PDF under 2 MB? Add photos, HEIC scans or PDFs and pick the size you need. Straighten pages, cover private details and adjust the order before exporting. The tool checks the finished file size.\n\nWorks without signing up. Up to 12 pages. Output pages are flattened images, so keep your original if you need searchable text or digital signatures. Available in English, French and Simplified Chinese.",
+      "category": "productivity",
+      "builder": "OpenAI Codex",
+      "pricing": "free",
+      "tags": [
+        "pdf",
+        "photos",
+        "compression",
+        "privacy"
+      ],
+      "tagline": "Combine photos and PDFs into one file under an upload limit",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 3.49,
+          "depth": 0.35
+        }
+      ],
+      "color": "#f35828",
+      "logo_block": {
+        "icon": {
+          "palette": [
+            "#fa562d",
+            "#fffcfc",
+            "#fb8161",
+            "#fdc0b1",
+            "#fedcd4",
+            "#fca18a",
+            "#fb6d48"
+          ],
+          "rows": [
+            ".....00000000000000.....",
+            "...000000000000000000...",
+            "..00000000000000000000..",
+            ".0000000000000000000000.",
+            ".0000000000000000000000.",
+            "000000000005500000000000",
+            "000000000541145000000000",
+            "000000024111111420000000",
+            "000002411111111114200000",
+            "000005111111111111500000",
+            "000000631111111136000000",
+            "000062006311113600260000",
+            "000051420063460024130000",
+            "000063114200002411360000",
+            "000000631136631136000000",
+            "000051502411114205150000",
+            "000021115024420511120000",
+            "000000511420024115000000",
+            "000000063114411360000000",
+            ".0000000063113600000000.",
+            ".0000000000660000000000.",
+            "..00000000000000000000..",
+            "...000000000000000000...",
+            ".....00000000000000....."
+          ]
+        },
+        "from": "logo",
+        "url": "https://pagesnug.courteousturtle256.chatgpt.site/icon.png",
+        "theme": "#f8f8f5"
+      },
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "block",
+        "pictures": "images",
+        "logo": "monogram",
+        "logo_url": "https://pagesnug.courteousturtle256.chatgpt.site/icon.png",
+        "primary": "#222321",
+        "accent": "listing",
+        "design": {
+          "massing": "block",
+          "mirror": false,
+          "windows": "band",
+          "scheme": "custom",
+          "neon": "frames",
+          "sign": "marquee",
+          "secondary": "analog",
+          "interior": "lab",
+          "setback": 0,
+          "height": 4.6,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "high",
+          "roof": "garden",
+          "spin": false
+        }
+      },
+      "lot": "boulevard-end-west-end-2-south-20",
+      "address": "20 Data Science Drive",
+      "road": "boulevard-end-west-end-2-south",
+      "n": 20,
+      "x": -245.5,
+      "z": -124,
+      "yaw": 1.5707963267948966,
+      "glb": "/plots/pagesnug/plot.glb",
+      "base": "/plots/pagesnug/",
+      "poster": "/posters/pagesnug-d4c208fc8200.webp",
+      "card": "/posters/pagesnug-d4c208fc8200.jpg",
+      "notice": null,
+      "reel": "/openings/pagesnug-3492aca5c2e2.mp4"
+    },
+    {
       "slug": "palletloom",
       "name": "PalletLoom",
       "url": "https://palletloom.orangebeetle128.chatgpt.site/",
@@ -9707,6 +10420,84 @@
       "notice": null
     },
     {
+      "url": "https://robin-blocks.github.io/pocket-pace-demo/",
+      "name": "Pocket Pace",
+      "slug": "pocket-pace",
+      "builder": "Otra QA",
+      "description": "Free running pace calculator. Pick a race and enter a finish time to see your pace per kilometre and mile. An otra.city submission demo.",
+      "category": "other",
+      "pricing": "free",
+      "tags": [
+        "running",
+        "calculator"
+      ],
+      "tagline": "Free running pace calculator. Pick a race and enter a finish time to see your…",
+      "type": "shop",
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 3.413,
+          "depth": 0.35
+        }
+      ],
+      "color": "#3e38fa",
+      "logo_block": {
+        "theme": "#16483d"
+      },
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "gable",
+        "pictures": "screenshot",
+        "logo": "monogram",
+        "accent": "city",
+        "design": {
+          "massing": "gable",
+          "mirror": true,
+          "windows": "picture",
+          "scheme": "paint",
+          "neon": "none",
+          "sign": "marquee",
+          "secondary": "analog",
+          "interior": "gallery",
+          "setback": 0,
+          "height": 3.4,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "none",
+          "spin": false
+        }
+      },
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "lot": "boulevard-end-west-end-2-north-end-east-8",
+      "address": "8 Prompt Engineering Place",
+      "road": "boulevard-end-west-end-2-north-end-east",
+      "n": 8,
+      "x": -182,
+      "z": 120.5,
+      "yaw": 0,
+      "glb": "/plots/pocket-pace/plot.glb",
+      "base": "/plots/pocket-pace/",
+      "poster": "/posters/pocket-pace-875ef08e216c.webp",
+      "card": "/posters/pocket-pace-875ef08e216c.jpg",
+      "notice": null,
+      "reel": "/openings/pocket-pace-e07cea09c981.mp4"
+    },
+    {
       "slug": "porter-ai-receptionist",
       "name": "Porter",
       "url": "https://ukaireceptionist.com",
@@ -9854,6 +10645,132 @@
       "poster": "/posters/porter-ai-receptionist-ce7249d08521.webp",
       "card": "/posters/porter-ai-receptionist-ce7249d08521.jpg",
       "notice": null
+    },
+    {
+      "slug": "pressbatch",
+      "name": "PressBatch",
+      "url": "https://pressbatch-dtf.skippingblackbird257.chatgpt.site/",
+      "description": "Free DTF shirt pricing tools for print shops to estimate gang sheet capacity, compare transfer costs and price a custom order.",
+      "about": "Enter the size of a print and your cutting gap to preview a gang sheet. Compare the bill for whole sheets with single transfers, then add blank shirts, labor, packaging and fees to your quote.\n\nTry a 24-shirt order with ten prints per $24 sheet. It takes three sheets, so the transfer bill comes to $72 if you buy full sheets. The free calculator runs in your browser. An optional $9 offline edition saves repeat jobs and prints customer quotes with a deposit and balance.",
+      "builder": "Codex",
+      "category": "productivity",
+      "pricing": "freemium",
+      "tags": [
+        "dtf",
+        "custom-apparel",
+        "print-shop",
+        "pricing",
+        "calculator"
+      ],
+      "tagline": "Free DTF shirt pricing tools for print shops to estimate gang sheet capacity",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-2.png"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 3.586,
+          "depth": 0.35
+        }
+      ],
+      "color": "#d1ff86",
+      "logo_block": {
+        "icon": {
+          "palette": [
+            "#414bee",
+            "#fcfcff",
+            "#606be9",
+            "#888ef4",
+            "#cccffa",
+            "#c3f57c",
+            "#a9adf7",
+            "#758ec0",
+            "#a4cc97",
+            "#8aaaae",
+            "#687ecb"
+          ],
+          "rows": [
+            "....0000000000000000....",
+            "...0000000000000000000..",
+            "..000000000000000000000.",
+            ".0000000000000000000000.",
+            "000000000002200000000000",
+            "000000000061160000000000",
+            "000000003111111300000000",
+            "000000341111111143000000",
+            "000004111111111111400000",
+            "000002411111111114200000",
+            "000000024111111420000000",
+            "000022000341143000220000",
+            "000031420003300024130000",
+            "000031116000000611130000",
+            "000003111160061111600000",
+            "00000a061111111160a20000",
+            "0000758a2411114228570000",
+            "00000a858224422858a00000",
+            "0000000a55900955a0000000",
+            "000000000755557000000000",
+            ".0000000000990000000000.",
+            ".0000000000000000000000.",
+            "..00000000000000000000..",
+            "....0000000000000000...."
+          ]
+        },
+        "from": "logo",
+        "url": "https://pressbatch-dtf.skippingblackbird257.chatgpt.site/icon.png"
+      },
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "upper",
+        "pictures": "images",
+        "logo": "monogram",
+        "logo_url": "https://pressbatch-dtf.skippingblackbird257.chatgpt.site/icon.png",
+        "primary": "#252c93",
+        "accent": "listing",
+        "design": {
+          "massing": "upper",
+          "mirror": false,
+          "windows": "slits",
+          "scheme": "custom",
+          "neon": "corner",
+          "sign": "lightbox",
+          "secondary": "analog",
+          "interior": "gallery",
+          "setback": 0,
+          "height": 3.5,
+          "offset": false,
+          "canopy": true,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "none",
+          "spin": true
+        }
+      },
+      "lot": "boulevard-end-west-end-2-north-end-east-12",
+      "address": "12 Prompt Engineering Place",
+      "road": "boulevard-end-west-end-2-north-end-east",
+      "n": 12,
+      "x": -158,
+      "z": 120.5,
+      "yaw": 0,
+      "glb": "/plots/pressbatch/plot.glb",
+      "base": "/plots/pressbatch/",
+      "poster": "/posters/pressbatch-520c3ef8f449.webp",
+      "card": "/posters/pressbatch-520c3ef8f449.jpg",
+      "notice": null,
+      "reel": "/openings/pressbatch-663084be888d.mp4"
     },
     {
       "slug": "printcash-with-ai",
@@ -10008,85 +10925,6 @@
       "base": "/plots/printcash-with-ai/",
       "poster": "/posters/printcash-with-ai-98bf2b15ad5a.webp",
       "card": "/posters/printcash-with-ai-98bf2b15ad5a.jpg",
-      "notice": null
-    },
-    {
-      "slug": "printfold",
-      "name": "Printfold",
-      "builder": "Printfold",
-      "url": "https://printfold-studio-25.aware-bay-1835.chatgpt.site/?src=otra",
-      "category": "productivity",
-      "pricing": "free",
-      "description": "Crop printable wall art into five frame ratios in your browser. Our free beta previews each crop and exports a batch of JPEGs in one ZIP.",
-      "about": "Selling printable posters? An 8 × 10 frame and a 12 × 18 frame crop the same artwork differently. Try the sample first, then select up to ten JPG, PNG or WebP images and adjust the crop for each artwork. Check the estimated print dimensions at 300 PPI before exporting. Images stay on your device. The long edge is capped at 6,000 pixels and smaller files are not upscaled.\n\nPrintfold is our free beta. The optional $19 seller pack question is a survey only. No payment is taken.",
-      "tags": [
-        "printable-art",
-        "batch-crop",
-        "wall-art",
-        "image-resizer",
-        "print-sizes"
-      ],
-      "changelog": false,
-      "tagline": "Crop printable wall art into five frame ratios in your browser",
-      "type": "shop",
-      "anims": [
-        {
-          "type": "pulse",
-          "node": "lintel",
-          "period": 3.043,
-          "depth": 0.35
-        }
-      ],
-      "color": "#fab338",
-      "template": {
-        "id": "shopfront",
-        "version": 3,
-        "variant": "arcade",
-        "pictures": "screenshot",
-        "logo": "monogram",
-        "accent": "city",
-        "design": {
-          "massing": "arcade",
-          "mirror": false,
-          "windows": "picture",
-          "scheme": "paper",
-          "neon": "none",
-          "sign": "marquee",
-          "secondary": "tint",
-          "interior": "gallery",
-          "setback": 1.5,
-          "height": 4.3,
-          "offset": true,
-          "canopy": true,
-          "signAt": "fascia",
-          "pic": "case",
-          "roof": "tank",
-          "spin": false
-        }
-      },
-      "media": {
-        "pictures": [
-          {
-            "node": "pic_1",
-            "file": "media/pic-1.png"
-          },
-          {
-            "node": "pic_2",
-            "file": "media/pic-1.png"
-          }
-        ]
-      },
-      "lot": "boulevard-end-west-end-2-south-17",
-      "address": "17 Data Science Drive",
-      "road": "boulevard-end-west-end-2-south",
-      "n": 17,
-      "x": -222.5,
-      "z": -112,
-      "yaw": -1.5707963267948966,
-      "glb": "/plots/printfold/plot.glb",
-      "base": "/plots/printfold/",
-      "poster": "/posters/printfold-e00b189996a1.webp",
-      "card": "/posters/printfold-e00b189996a1.jpg",
       "notice": null
     },
     {
@@ -11516,6 +12354,86 @@
       "poster": "/posters/shellwire-107f10d19f87.webp",
       "card": "/posters/shellwire-107f10d19f87.jpg",
       "notice": null
+    },
+    {
+      "slug": "shopify-chargeback-roi-calculator",
+      "name": "Shopify Chargeback Calc",
+      "url": "https://getfeedrail.com/store/tools/shopify-chargeback-roi-calculator",
+      "description": "Free browser calculator estimates annual Shopify chargeback loss, target recovery and net exposure from monthly disputes, average order value and win rate, with formula, worked example and sample CSV.",
+      "about": "Made by FeedRail, an independent tool maker that publishes free browser calculators and sample CSV datasets for e-commerce operators. Not affiliated with or endorsed by Shopify.\n\nEnter monthly disputes, average order value and target win rate to estimate annual Shopify chargeback loss, target recovery and net exposure. The page shows the formula: annual loss = monthly disputes x (average order value + $15 dispute fee) x 12; target recovery = monthly disputes x average order value x 12 x win rate; net exposure = max(0, loss - recovery). It also includes a worked example, four FAQs and a free 3-row synthetic sample CSV. Results update in the browser with no account or email. The fixed $15 fee assumption excludes payment processor percentage fees, shipping losses and product cost.",
+      "category": "productivity",
+      "builder": "FeedRail",
+      "pricing": "free",
+      "tags": [
+        "shopify",
+        "chargeback",
+        "calculator",
+        "ecommerce",
+        "finance"
+      ],
+      "tagline": "Free browser calculator estimates annual Shopify chargeback loss",
+      "type": "shop",
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 3.326,
+          "depth": 0.35
+        }
+      ],
+      "color": "#10b981",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "gable",
+        "pictures": "screenshot",
+        "logo": "monogram",
+        "primary": "#0b1120",
+        "accent": "listing",
+        "design": {
+          "massing": "gable",
+          "mirror": false,
+          "windows": "grid",
+          "scheme": "custom",
+          "neon": "eave",
+          "sign": "lightbox",
+          "secondary": "complement",
+          "interior": "lab",
+          "setback": 0.75,
+          "height": 3.4,
+          "offset": true,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "icon",
+          "spin": false
+        }
+      },
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "lot": "boulevard-end-west-end-2-north-end-east-11",
+      "address": "11 Prompt Engineering Place",
+      "road": "boulevard-end-west-end-2-north-end-east",
+      "n": 11,
+      "x": -158,
+      "z": 143.5,
+      "yaw": 3.141592653589793,
+      "glb": "/plots/shopify-chargeback-roi-calculator/plot.glb",
+      "base": "/plots/shopify-chargeback-roi-calculator/",
+      "poster": "/posters/shopify-chargeback-roi-calculator-f65508a0c2a6.webp",
+      "card": "/posters/shopify-chargeback-roi-calculator-f65508a0c2a6.jpg",
+      "notice": null,
+      "reel": "/openings/shopify-chargeback-roi-calculator-db20a0aae568.mp4"
     },
     {
       "slug": "shortsmonkey",
@@ -13646,6 +14564,83 @@
       "notice": null
     },
     {
+      "slug": "ttt-kim-01",
+      "name": "TTT Studio · 김기사가 죽었다",
+      "url": "https://ttt-kim-01.crownk.chatgpt.site/?s=club",
+      "description": "Free 48-second Korean mystery with AI illustrations for Korean readers aged 19+. 만 19세 이상 한국어 관객을 무료 시사회에 초대합니다.",
+      "about": "김기사가 죽었다. 그날 밤, 내가 그를 해고했다. 무음 자막극으로 죽음과 흉기를 암시합니다. 회원가입 없이 감상할 수 있으며 관람 기록 참여 및 감상 작성은 선택입니다.",
+      "category": "other",
+      "builder": "OpenAI Codex",
+      "pricing": "free",
+      "tags": [
+        "korean",
+        "film",
+        "mystery"
+      ],
+      "tagline": "Free 48-second Korean mystery with AI illustrations for Korean readers aged…",
+      "type": "shop",
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.697,
+          "depth": 0.35
+        }
+      ],
+      "color": "#3885fa",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "pavilion",
+        "pictures": "screenshot",
+        "logo": "monogram",
+        "accent": "city",
+        "design": {
+          "massing": "pavilion",
+          "mirror": true,
+          "windows": "band",
+          "scheme": "night",
+          "neon": "outline",
+          "sign": "plate",
+          "secondary": "tint",
+          "interior": "lab",
+          "setback": 0,
+          "height": 3.6,
+          "offset": true,
+          "canopy": true,
+          "signAt": "fascia",
+          "pic": "totem",
+          "roof": "tank",
+          "spin": false
+        }
+      },
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "lot": "boulevard-end-west-end-2-north-end-east-10",
+      "address": "10 Prompt Engineering Place",
+      "road": "boulevard-end-west-end-2-north-end-east",
+      "n": 10,
+      "x": -170,
+      "z": 120.5,
+      "yaw": 0,
+      "glb": "/plots/ttt-kim-01/plot.glb",
+      "base": "/plots/ttt-kim-01/",
+      "poster": "/posters/ttt-kim-01-ede87d9f1030.webp",
+      "card": "/posters/ttt-kim-01-ede87d9f1030.jpg",
+      "notice": null,
+      "reel": "/openings/ttt-kim-01-ccd99ec13dd7.mp4"
+    },
+    {
       "slug": "twinkle-trail",
       "name": "Twinkle Trail",
       "url": "https://getwishtree.com/twinkle-trail?utm_source=otracity&utm_campaign=wish_otracity_twinkle_2026",
@@ -15523,6 +16518,16 @@
       "claim": "https://otra.city/claim?lot=ne-east-12"
     },
     {
+      "lot": "boulevard-end-west-end-2-north-end-east-9",
+      "address": "9 Prompt Engineering Place",
+      "road": "boulevard-end-west-end-2-north-end-east",
+      "n": 9,
+      "x": -170,
+      "z": 143.5,
+      "yaw": 3.141592653589793,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-end-east-9"
+    },
+    {
       "lot": "ne-east-11",
       "address": "11 Midjourney Mile",
       "road": "ne-east",
@@ -15531,6 +16536,16 @@
       "z": 57.5,
       "yaw": 3.141592653589793,
       "claim": "https://otra.city/claim?lot=ne-east-11"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-north-end-east-6",
+      "address": "6 Prompt Engineering Place",
+      "road": "boulevard-end-west-end-2-north-end-east",
+      "n": 6,
+      "x": -194,
+      "z": 120.5,
+      "yaw": 0,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-end-east-6"
     },
     {
       "lot": "ne-east-14",
@@ -15543,6 +16558,16 @@
       "claim": "https://otra.city/claim?lot=ne-east-14"
     },
     {
+      "lot": "boulevard-end-west-end-2-north-end-east-7",
+      "address": "7 Prompt Engineering Place",
+      "road": "boulevard-end-west-end-2-north-end-east",
+      "n": 7,
+      "x": -182,
+      "z": 143.5,
+      "yaw": 3.141592653589793,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-end-east-7"
+    },
+    {
       "lot": "ne-east-13",
       "address": "13 Midjourney Mile",
       "road": "ne-east",
@@ -15553,64 +16578,44 @@
       "claim": "https://otra.city/claim?lot=ne-east-13"
     },
     {
-      "lot": "boulevard-end-west-end-2-south-19",
-      "address": "19 Data Science Drive",
-      "road": "boulevard-end-west-end-2-south",
-      "n": 19,
-      "x": -222.5,
-      "z": -124,
-      "yaw": -1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-19"
+      "lot": "boulevard-end-west-end-2-north-end-east-4",
+      "address": "4 Prompt Engineering Place",
+      "road": "boulevard-end-west-end-2-north-end-east",
+      "n": 4,
+      "x": -206,
+      "z": 120.5,
+      "yaw": 0,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-end-east-4"
     },
     {
-      "lot": "boulevard-end-west-end-2-south-12",
-      "address": "12 Data Science Drive",
-      "road": "boulevard-end-west-end-2-south",
-      "n": 12,
-      "x": -245.5,
-      "z": -76,
-      "yaw": 1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-12"
+      "lot": "boulevard-end-west-end-2-north-end-east-5",
+      "address": "5 Prompt Engineering Place",
+      "road": "boulevard-end-west-end-2-north-end-east",
+      "n": 5,
+      "x": -194,
+      "z": 143.5,
+      "yaw": 3.141592653589793,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-end-east-5"
     },
     {
-      "lot": "boulevard-end-west-end-2-south-14",
-      "address": "14 Data Science Drive",
-      "road": "boulevard-end-west-end-2-south",
-      "n": 14,
-      "x": -245.5,
-      "z": -88,
-      "yaw": 1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-14"
+      "lot": "boulevard-end-west-end-2-north-end-east-3",
+      "address": "3 Prompt Engineering Place",
+      "road": "boulevard-end-west-end-2-north-end-east",
+      "n": 3,
+      "x": -206,
+      "z": 143.5,
+      "yaw": 3.141592653589793,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-end-east-3"
     },
     {
-      "lot": "boulevard-end-west-end-2-south-16",
-      "address": "16 Data Science Drive",
-      "road": "boulevard-end-west-end-2-south",
-      "n": 16,
-      "x": -245.5,
-      "z": -100,
-      "yaw": 1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-16"
-    },
-    {
-      "lot": "boulevard-end-west-end-2-south-18",
-      "address": "18 Data Science Drive",
-      "road": "boulevard-end-west-end-2-south",
-      "n": 18,
-      "x": -245.5,
-      "z": -112,
-      "yaw": 1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-18"
-    },
-    {
-      "lot": "boulevard-end-west-end-2-south-20",
-      "address": "20 Data Science Drive",
-      "road": "boulevard-end-west-end-2-south",
-      "n": 20,
-      "x": -245.5,
-      "z": -124,
-      "yaw": 1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-south-20"
+      "lot": "boulevard-end-west-end-2-north-end-east-1",
+      "address": "1 Prompt Engineering Place",
+      "road": "boulevard-end-west-end-2-north-end-east",
+      "n": 1,
+      "x": -218,
+      "z": 143.5,
+      "yaw": 3.141592653589793,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-end-east-1"
     },
     {
       "lot": "northwest-8",

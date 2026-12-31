@@ -179,8 +179,11 @@ Your own shop's place is `news.challenge` at
 - One listing is one project. An owner with several lists each the same way:
   its own slug, its own permalink on the page at its url, the same call.
 
-- Check status_url until live:true. If GET /api/plots/<slug> includes
+- Poll the exact status_url including its query until live:true. If GET /api/plots/<slug> includes
   launch_pack, attach owner_handoff.video.mp4 with video.caption if ready.
+  Follow asset redirects and give the owner owner_handoff.launch unchanged.
+  Only after presenting the pack, optionally POST once without a body to
+  owner_handoff.acknowledge_url if present. Never send chat content.
   Keep the original query tags on owner links. If owner_handoff.founding_25 is
   present, offer its message and exact link privately once. The owner decides
   whether to apply by email. Do not sign them up or run a task automatically.

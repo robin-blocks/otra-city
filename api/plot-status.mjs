@@ -1,3 +1,4 @@
+import { mark, trackPack, verify } from '../lib/marketing.mjs';
 import { ownerHandoff, proofFor } from '../lib/owner.mjs';
 // GET /api/plots/<slug> — machine-readable plot status, so agents can check
 // slug availability before building and "am I live yet" after submitting,
@@ -36,6 +37,23 @@ async function gh(path, token) {
 
 // Is this slug somewhere between "accepted" and "on the street"? Two places to
 // look: merged onto main but not deployed yet, and an open bot PR carrying it.
+// The bot pushes generated files with [skip ci]. Preview checks on the new
+// head cannot tell us whether the original validation job merged the PR.
+export function publicationState(pr, checks, run) {
+  const failed = run?.status === 'completed' && run.conclusion !== 'success';
+  const blocked = pr.mergeable === false || failed || (!run && checks === 'failed');
+  if (blocked) return {
+    stage: 'stalled', pr_url: pr.html_url, checks: 'failed',
+    detail: 'PR #' + pr.number + (pr.mergeable === false ? ' has a merge conflict' : ' failed validation or publication') +
+      '. Stop polling and give the PR link to the city maintainer. Do not resubmit.',
+  };
+  const state = run && run.status !== 'completed' ? 'running' : checks;
+  return {
+    stage: 'validating', pr_url: pr.html_url, checks: state,
+    detail: 'PR #' + pr.number + ' is awaiting publication. Keep polling this URL until live:true.',
+  };
+}
+
 async function inFlight(slug) {
   const token = process.env.GITHUB_TOKEN;
   const repo = process.env.GITHUB_REPO;
@@ -43,10 +61,10 @@ async function inFlight(slug) {
   try {
     const merged = await gh(`/repos/${repo}/contents/public/plots/${slug}/plot.json?ref=main`, token);
     if (merged) {
-      return { stage: 'deploying', detail: 'merged to main; the deploy usually lands within a minute' };
+      return { stage: 'deploying', detail: 'Merged to main. Keep polling until live:true.' };
     }
     const prs = await gh(`/repos/${repo}/pulls?state=open&per_page=100`, token);
-    const pr = (prs || []).find((p) => p.head?.ref?.startsWith(`plot/${slug}-`));
+    const pr = (prs || []).find((p) => p.head?.ref?.slice(0, p.head.ref.lastIndexOf('-')) === 'plot/' + slug);
     if (!pr) return null;
     let checks = null;
     try {
@@ -58,12 +76,12 @@ async function inFlight(slug) {
             : 'running')
         : 'queued';
     } catch { /* check-runs is a nicety, never the answer */ }
-    return {
-      stage: 'validating',
-      pr_url: pr.html_url,
-      checks,
-      detail: `submission accepted; PR #${pr.number} is in CI${checks ? ` (checks ${checks})` : ''}`,
-    };
+    const [details, history] = await Promise.all([
+      gh(`/repos/${repo}/pulls/${pr.number}`, token).catch(() => null),
+      gh(`/repos/${repo}/actions/workflows/validate-plots.yml/runs?branch=${encodeURIComponent(pr.head.ref)}&event=pull_request&per_page=1`, token).catch(() => null),
+    ]);
+    if (details?.merged) return { stage: 'deploying', detail: 'Merged. Keep polling until live:true.' };
+    return publicationState(details || pr, checks, history?.workflow_runs?.[0]);
   } catch {
     return null;   // GitHub being unreachable must not turn a free slug into an error
   }
@@ -148,6 +166,8 @@ export default async function handler(req, res) {
     res.end(JSON.stringify({ error: 'invalid slug' }));
     return;
   }
+  const token = url.searchParams.get('handoff');
+  if (token) res.setHeader('cache-control','private, no-store');
   const host = req.headers['x-forwarded-host'] || req.headers.host;
   const base = `https://${host}`;
   try {
@@ -171,14 +191,16 @@ export default async function handler(req, res) {
           checks: pending.checks ?? null,
           permalink: `https://otra.city/s/${slug}`,
           badge: badgeSnippets(slug),
-          note: `${pending.detail} — keep polling this URL; it turns into the live status when the deploy lands`,
+          note: pending.detail,
         }, null, 2));
         return;
       }
       const claim = await awaitingBacklink(slug);
       if (claim) {
         res.statusCode = 202;
-        res.end(JSON.stringify(heldSlug(slug, claim), null, 2));
+        const held = heldSlug(slug, claim);
+      if (verify(slug,token,'agent')) held.proof.status_url += '?handoff=' + token;
+      res.end(JSON.stringify(held, null, 2));
         return;
       }
       res.statusCode = 404;
@@ -199,6 +221,13 @@ export default async function handler(req, res) {
     ]);
     const news = lot && registry?.listedAt ? cityNews({ slug, manifest: index, listedAt: registry.listedAt, lots }) : null;
     const pack = launchPack(lot);
+    const tracking = trackPack(pack,slug,token);
+    const handoff = ownerHandoff(lot, pack, visits, news);
+    if (tracking) {
+      handoff.next += ' Give the owner the full launch link with its query intact. Follow redirects for attachments. Only after presenting the pack, optionally POST once to acknowledge_url with no body. This self-report is optional. Do not open the owner link to test it.';
+      handoff.acknowledge_url = tracking.acknowledge;
+      if (req.method === 'GET') await mark(store,slug,tracking.id,'retrieved');
+    }
     res.statusCode = 200;
     res.end(JSON.stringify({
       slug,
@@ -209,7 +238,7 @@ export default async function handler(req, res) {
       pending: false,
       // where it stands: the lot id and address are the city's word, whatever
       // the submission asked for (a taken lot falls back to the nearest free)
-      owner_handoff: ownerHandoff(lot, pack, visits, news),
+      owner_handoff: handoff,
       position: lot ? { lot: lot.lot, address: lot.address, road: lot.road, x: lot.x, z: lot.z, yaw: lot.yaw } : null,
       // the city's next meet-up (lib/events.mjs), for the owner to hear of
       next_event: nextEventNote(),
