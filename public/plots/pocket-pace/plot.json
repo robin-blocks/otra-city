@@ -1,0 +1,53 @@
+{
+  "url": "https://robin-blocks.github.io/pocket-pace-demo/",
+  "name": "Pocket Pace",
+  "slug": "pocket-pace",
+  "builder": "Otra QA",
+  "description": "Free running pace calculator. Pick a race and enter a finish time to see your pace per kilometre and mile. An otra.city submission demo.",
+  "category": "other",
+  "pricing": "free",
+  "tags": [
+    "running",
+    "calculator"
+  ],
+  "tagline": "Free running pace calculator. Pick a race and enter a finish time to see your…",
+  "type": "shop",
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 3.413,
+      "depth": 0.35
+    }
+  ],
+  "color": "#3e38fa",
+  "logo_block": {
+    "theme": "#16483d"
+  },
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "gable",
+    "pictures": "none",
+    "logo": "monogram",
+    "accent": "city",
+    "design": {
+      "massing": "gable",
+      "mirror": true,
+      "windows": "picture",
+      "scheme": "paint",
+      "neon": "none",
+      "sign": "marquee",
+      "secondary": "analog",
+      "interior": "gallery",
+      "setback": 0,
+      "height": 3.4,
+      "offset": true,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "case",
+      "roof": "none",
+      "spin": false
+    }
+  }
+}
