@@ -4876,7 +4876,8 @@
       "base": "/plots/eat-the-earth-guide/",
       "poster": "/posters/eat-the-earth-guide-add9335a9712.webp",
       "card": "/posters/eat-the-earth-guide-add9335a9712.jpg",
-      "notice": null
+      "notice": null,
+      "reel": "/openings/eat-the-earth-guide-8fcd965d5b09.mp4"
     },
     {
       "slug": "feed2json",
