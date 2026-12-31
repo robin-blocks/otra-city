@@ -112,6 +112,7 @@
     "porter-ai-receptionist": "boulevard-end-south-19",
     "pressbatch": "boulevard-end-west-end-2-north-end-east-12",
     "printcash-with-ai": "boulevard-end-south-2",
+    "printfold": "boulevard-end-west-end-2-north-end-east-9",
     "printfold-size-check": "west-2",
     "printjodi": "boulevard-end-west-end-2-north-10",
     "promptfrenzy": "boulevard-7",
@@ -562,6 +563,11 @@
       "x": -182,
       "z": 120.5,
       "yaw": 0
+    },
+    "boulevard-end-west-end-2-north-end-east-9": {
+      "x": -170,
+      "z": 143.5,
+      "yaw": 3.141592653589793
     },
     "boulevard-end-west-end-2-south-1": {
       "x": -222.5,
@@ -1106,6 +1112,7 @@
     "porter-ai-receptionist": "2026-12-04T17:26:08.000Z",
     "pressbatch": "2026-12-31T06:40:16.025Z",
     "printcash-with-ai": "2026-11-24T14:53:19.000Z",
+    "printfold": "2026-12-31T17:02:31.242Z",
     "printfold-size-check": "2026-12-07T06:58:04.000Z",
     "printjodi": "2026-12-24T09:20:35.143Z",
     "promptfrenzy": "2026-09-01T10:56:00.000Z",
