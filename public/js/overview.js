@@ -52,6 +52,12 @@ const CSS = `
   padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
   pointer-events: none; }
 #overview .ov-brand { pointer-events: auto; background: rgba(5, 8, 22, .72); border: 1px solid #1f2545; border-radius: 10px; padding: 10px 14px; }
+#overview .ov-feedback { position: absolute; left: max(16px, env(safe-area-inset-left)); top: calc(100% + 8px);
+  pointer-events: auto; color: #74edff; font: 600 14px/1.4 system-ui; text-decoration: none;
+  background: #090d20; border: 1px solid #394263; border-radius: 12px; padding: 11px 13px; }
+#overview .ov-feedback:hover, #overview .ov-feedback:focus-visible { text-decoration: underline; }
+#overview.is-mobile .ov-feedback { left: max(10px, env(safe-area-inset-left)); }
+#overview.expanded .ov-feedback, #overview.has-card .ov-feedback { display: none; }
 #overview .ov-event { color:#74edff; font-weight:700; display:block; }
 #overview .ov-event[hidden] { display:none; }
 #overview .ov-brand b { color: #fff; font-size: 18px; letter-spacing: -.3px; display: block; }
@@ -116,6 +122,7 @@ const CSS = `
   #overview .ov-top { flex-wrap: wrap; gap: 8px; }
   #overview .ov-brand { flex: 1 1 100%; }
   #overview .ov-brand span { font-size: 11px; }
+  #overview .ov-feedback { font-size: 13px; max-width: calc(100% - 48px); }
   #overview .ov-event { font-size:11px; }
   #overview .ov-brand .ov-high span { display: inline; }
   #overview .ov-high { font-size: 11px; }
@@ -220,6 +227,7 @@ export function mountOverview({ world, manifest, mobile = false, nextMeetup = nu
         <div class="ov-high ov-week" hidden><em>weekly challenge</em> <span></span></div>
         <div class="ov-high ov-top3" hidden><em>highest logo blocks</em> <span></span></div>
         <div class="ov-high ov-far" hidden><em>The Long Haul</em> <span></span></div></div>
+      ${!resume && location.pathname === '/' ? '<a class="ov-feedback" href="https://www.facebook.com/groups/1820076075733910/">Free homepage feedback on Facebook ↗</a>' : ''}
       <div class="ov-actions"><a class="ov-btn alt" href="/directory">directory</a>
         ${resume ? '' : '<a class="ov-btn alt" href="/claim">list yours</a>'}
         ${resume ? '<button class="ov-btn" data-close>Resume walking</button>' : '<button class="ov-btn" data-walk>Walk in</button>'}</div>

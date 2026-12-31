@@ -110,8 +110,15 @@ function sweep(file, html, { urls = null, image = true } = {}) {
   } else {
     check(`${file}: og:url matches the canonical`, og('url') === canonical, og('url'));
   }
-  check(`${file}: og:title matches <title>`, og('title') === title, og('title'));
-  check(`${file}: og:description matches the meta description`, og('description') === description);
+  if (file === 'index.html') {
+    // The search result describes the directory. The social card invites founders to ask for feedback.
+    check('homepage: feedback invitation', /homepage feedback/i.test(og('title')) && /Facebook group/i.test(og('description')));
+    check('homepage: five-second card', og('image') === `${ORIGIN}/og/homepage-test.jpg` && /5-second/.test(og('image:alt')));
+    check('homepage: directory search metadata', /directory/i.test(title) && /directory/i.test(description));
+  } else {
+    check(`${file}: og:title matches <title>`, og('title') === title, og('title'));
+    check(`${file}: og:description matches the meta description`, og('description') === description);
+  }
   const img = og('image');
   check(`${file}: og:image is absolute on ${ORIGIN}`, img.startsWith(`${ORIGIN}/`), img);
   if (!image) return;

@@ -218,8 +218,7 @@ function shareImage(p, alt) {
   const img = pictureOf(p);
   return img ? { url: `${ORIGIN}${img}`, alt } : null;
 }
-// The city's own card (public/og/city.jpg, the one index.html carries): the
-// picture for a page that is about more than one listing.
+// Directory and listing fallback. The homepage has a separate feedback card.
 const CITY_IMAGE = { url: `${ORIGIN}/og/city.jpg`, type: 'image/jpeg', width: 1200, height: 630,
   alt: 'The otra.city map at night: glowing roads, lit shopfront lots in category colours, and the stadium.' };
 
@@ -478,7 +477,7 @@ const SHARE_HEAD = [
   // the picture and everything said about it (type, size, alt) go together:
   // the city's size on a listing's picture is a lie an unfurler acts on
   [/<meta property="og:image" content="[^"]*">(?:\s*<meta property="og:image:[a-z]+" content="[^"]*">)*/g,
-    (v) => (v.image ? imageTags(v.image) : null)],
+    (v) => imageTags(v.image)],
 ];
 
 export function renderShare(slug, manifest, shell) {
@@ -491,12 +490,11 @@ export function renderShare(slug, manifest, shell) {
       `Walk up to it at ${p.address} in otra.city — no account needed.`,
     canonical: `${ORIGIN}/lot/${p.lot}`,
     url: `${ORIGIN}/s/${p.slug}`,
-    image: shareImage(p, `${p.name} at ${p.address}, otra.city, at night`),
+    image: shareImage(p, `${p.name} at ${p.address}, otra.city, at night`) || CITY_IMAGE,
   };
   let html = shell;
   for (const [re, make] of SHARE_HEAD) {
     const tag = make(v);
-    if (tag === null) continue;                       // no picture of its own: the city's stays
     if ((html.match(re) || []).length !== 1) return null;
     html = html.replace(re, () => tag);               // a function, so a `$` in a name is a `$`
   }
