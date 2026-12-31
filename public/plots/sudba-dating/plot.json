@@ -1,0 +1,58 @@
+{
+  "slug": "sudba-dating",
+  "name": "Sudba Dating",
+  "url": "https://sudba-dating.perkysage32768.chatgpt.site/",
+  "builder": "Sudba Dating",
+  "description": "Interest-based dating for adults 18+ in five languages. Use a nickname, match through mutual likes and send up to three free messages a day across chats.",
+  "category": "other",
+  "pricing": "freemium",
+  "tagline": "Interest-based dating for adults 18+ in five languages. Use a nickname",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.jpg"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.jpg"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 3.426,
+      "depth": 0.35
+    }
+  ],
+  "color": "#5438fa",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "step",
+    "pictures": "og:image",
+    "logo": "monogram",
+    "accent": "city",
+    "design": {
+      "massing": "step",
+      "mirror": false,
+      "windows": "pair",
+      "scheme": "paper",
+      "neon": "corner",
+      "sign": "plate",
+      "secondary": "complement",
+      "interior": "shop",
+      "setback": 0,
+      "height": 3.6,
+      "offset": true,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "tower",
+      "roof": "none",
+      "spin": false
+    }
+  }
+}
