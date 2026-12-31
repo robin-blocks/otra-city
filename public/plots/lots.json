@@ -1,10 +1,11 @@
 {
   "comment": "the land registry: which plot holds which lot. The lots themselves come from city/map.json (platted into city/lots.json by scripts/build-map.mjs); this maps a plot's slug to its lot id. scripts/build-manifest.mjs writes an entry when a plot is first placed and never moves it afterwards — a plot keeps its address forever.",
-  "allocationRevision": "ba8b6f917f01862fe08cc0e31cf6f55b6d7490349766d3e4bf484c9d606a5a54",
+  "allocationRevision": "010107b08999076760151a33351173045dea2b7305cf2879d5453df7d955f0a6",
   "lots": {
     "4dgsx": "boulevard-4",
     "a100-cards": "central-plaza-10",
     "aback-jobs": "sw-west-1",
+    "aback-tools": "boulevard-end-west-end-2-north-end-east-4",
     "agent-cost-guard": "north-2",
     "agent-hallway": "boulevard-end-south-6",
     "agentscan": "ne-north-13",
@@ -562,6 +563,11 @@
       "z": 120.5,
       "yaw": 0
     },
+    "boulevard-end-west-end-2-north-end-east-4": {
+      "x": -206,
+      "z": 120.5,
+      "yaw": 0
+    },
     "boulevard-end-west-end-2-north-end-east-6": {
       "x": -194,
       "z": 120.5,
@@ -1017,6 +1023,7 @@
     "4dgsx": "2026-09-02T11:41:44.000Z",
     "a100-cards": "2026-12-20T10:43:37.000Z",
     "aback-jobs": "2026-12-28T12:30:56.766Z",
+    "aback-tools": "2026-12-31T23:56:05.504Z",
     "agent-cost-guard": "2026-11-29T22:37:31.000Z",
     "agent-hallway": "2026-11-27T18:18:53.000Z",
     "agentscan": "2026-12-21T19:14:01.748Z",

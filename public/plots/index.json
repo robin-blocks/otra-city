@@ -794,6 +794,124 @@
       "reel": "/openings/aback-jobs-1e4a06fa9cd2.mp4"
     },
     {
+      "slug": "aback-tools",
+      "name": "Aback Tools",
+      "url": "https://abacktools.com",
+      "builder": "Aback Group",
+      "description": "Free online tools for PDFs, images, data, text, audio and video that run in your browser. Over 3,000 tools, no sign-up, nothing to install.",
+      "about": "Aback Tools is a free website with more than 3,000 online tools. Convert, compress and edit images and PDFs, format and validate JSON, SQL, CSV and other data, trim audio and video, work with text, and use calculators for maths, money and dates.\n\nThe tools run in your browser, so files stay on your device by default. A few document conversions can use the server for a better result: you choose it, and the file is deleted right after. There is no account and nothing to install. Paid for by ads and sponsors.",
+      "category": "productivity",
+      "pricing": "free",
+      "tags": [
+        "online-tools",
+        "pdf",
+        "image-converter",
+        "json",
+        "productivity"
+      ],
+      "changelog": false,
+      "tagline": "Free online tools for PDFs, images, data, text",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.733,
+          "depth": 0.35
+        },
+        {
+          "type": "blinker",
+          "node": "beacon",
+          "on": 1.1,
+          "off": 0.9
+        }
+      ],
+      "color": "#fa6038",
+      "logo_block": {
+        "icon": {
+          "palette": [
+            "#009af9"
+          ],
+          "rows": [
+            "......000000............",
+            "....0000000000..........",
+            "..0000000000000.........",
+            "..00000000000000........",
+            ".00000......0000........",
+            ".0000.......00000.......",
+            ".............0000.......",
+            "............00000.......",
+            ".....000000000000..000..",
+            "...0000000000000000000..",
+            "..000000000.00000...00..",
+            ".00000.......0000.......",
+            "00000.......00000.....0.",
+            "0000........000000000000",
+            "0000........00000....000",
+            "00000......000000.......",
+            "000000...00000000.......",
+            ".0000000000000000..00...",
+            "..000000000..0000000.0..",
+            "....00000..........00..."
+          ]
+        },
+        "from": "logo",
+        "url": "https://abacktools.com/aback-ai-only-logo-1280-no-bg.png",
+        "theme": "#009af9"
+      },
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "arcade",
+        "pictures": "og:image",
+        "logo": "monogram",
+        "logo_url": "https://abacktools.com/aback-ai-only-logo-1280-no-bg.png",
+        "accent": "city",
+        "design": {
+          "massing": "arcade",
+          "mirror": true,
+          "windows": "slits",
+          "scheme": "night",
+          "neon": "columns",
+          "sign": "lightbox",
+          "secondary": "complement",
+          "interior": "shop",
+          "setback": 1.5,
+          "height": 4.3,
+          "offset": false,
+          "canopy": true,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "mast",
+          "spin": true
+        }
+      },
+      "lot": "boulevard-end-west-end-2-north-end-east-4",
+      "address": "4 Prompt Engineering Place",
+      "road": "boulevard-end-west-end-2-north-end-east",
+      "n": 4,
+      "x": -206,
+      "z": 120.5,
+      "yaw": 0,
+      "glb": "/plots/aback-tools/plot.glb",
+      "base": "/plots/aback-tools/",
+      "poster": "/posters/aback-tools-2aa6db135a29.webp",
+      "card": "/posters/aback-tools-2aa6db135a29.jpg",
+      "notice": null
+    },
+    {
       "slug": "agent-cost-guard",
       "name": "AgentCostGuard",
       "url": "https://github.com/rwachtendorff/agent-cost-guard",
@@ -16846,16 +16964,6 @@
       "z": 57.5,
       "yaw": 3.141592653589793,
       "claim": "https://otra.city/claim?lot=ne-east-13"
-    },
-    {
-      "lot": "boulevard-end-west-end-2-north-end-east-4",
-      "address": "4 Prompt Engineering Place",
-      "road": "boulevard-end-west-end-2-north-end-east",
-      "n": 4,
-      "x": -206,
-      "z": 120.5,
-      "yaw": 0,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-end-east-4"
     },
     {
       "lot": "boulevard-end-west-end-2-north-end-east-5",
