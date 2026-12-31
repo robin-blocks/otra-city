@@ -14,6 +14,10 @@ on:
     paths:
       - 'public/plots/**'
       - 'scripts/render-posters.mjs'
+      - 'scripts/build-manifest.mjs'
+      - 'scripts/check-lot-merge.mjs'
+      - 'scripts/refresh-plot.sh'
+      - 'scripts/refresh-plot.test.mjs'
       - 'lib/poster-paths.mjs'
       - 'scripts/rebuild-shopfronts.mjs'
       - 'lib/template-shop.mjs'
@@ -35,6 +39,10 @@ on:
     paths:
       - 'public/plots/**'
       - 'scripts/render-posters.mjs'
+      - 'scripts/build-manifest.mjs'
+      - 'scripts/check-lot-merge.mjs'
+      - 'scripts/refresh-plot.sh'
+      - 'scripts/refresh-plot.test.mjs'
       - 'lib/poster-paths.mjs'
       - 'scripts/rebuild-shopfronts.mjs'
       - 'lib/template-shop.mjs'
@@ -65,6 +73,7 @@ jobs:
           # check out the PR branch itself (not the detached merge ref) so the
           # lot assignment can be committed onto it before merging
           ref: ${{ github.event.pull_request.head.ref || github.ref }}
+          fetch-depth: 64
 
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
@@ -92,6 +101,7 @@ jobs:
         run: node scripts/linkedin-alert.mjs --from "${{ github.event.before }}" --to "${{ github.sha }}"
 
       - run: npm ci
+      - run: node --test scripts/refresh-plot.test.mjs
 
       # which diffs count as a new plot, and what GA4 is sent (no network)
       - run: node --test scripts/ga-plot-added-check.mjs
@@ -175,22 +185,30 @@ jobs:
         run: |
           pr=${{ github.event.pull_request.number }}
           head="$GITHUB_HEAD_REF"
+          slug=${head#plot/}
+          slug=${slug%-*}
+          git config user.name otra-city-bot
+          git config user.email bot@otra.city
           for attempt in 1 2 3 4; do
-            # Concurrent PRs can add different JSON keys for the same lot
-            # without a Git merge conflict. Recheck on each merge attempt.
-            gh api "repos/${{ github.repository }}/contents/public/plots/lots.json?ref=main" \
-              -H 'Accept: application/vnd.github.raw+json' > "$RUNNER_TEMP/main-lots.json"
+            git fetch --no-tags --depth=64 origin main
+            latest=$(git rev-parse FETCH_HEAD)
+            previous=$(git rev-parse HEAD)
+            bash scripts/refresh-plot.sh "$slug" "$latest"
+            git show "$latest:public/plots/lots.json" > "$RUNNER_TEMP/main-lots.json"
             node scripts/check-lot-merge.mjs "$RUNNER_TEMP/main-lots.json"
-            gh pr merge "$pr" --squash || true
+            if [[ "$previous" != "$(git rev-parse HEAD)" ]]; then
+              git push origin "HEAD:refs/heads/$head"
+            fi
+            gh pr merge "$pr" --squash --match-head-commit "$(git rev-parse HEAD)" || true
             if [ "$(gh pr view "$pr" --json state --jq .state)" = "MERGED" ]; then
               gh api -X DELETE "repos/${{ github.repository }}/git/refs/heads/$head" || true
               echo "merged; branch $head deleted"
               # A new plot (not a resubmission) is a GA4 `plot_added` event:
               # the one place a bot merge can be counted, since it starts no
               # push run. It never fails this step.
-              node scripts/ga-plot-added.mjs --from "${{ github.event.pull_request.base.sha }}" --to HEAD --via auto-merge || true
+              node scripts/ga-plot-added.mjs --from "$latest" --to HEAD --via auto-merge || true
               # ...and a shop with a LinkedIn page opens a linkedin-lead issue
-              node scripts/linkedin-alert.mjs --from "${{ github.event.pull_request.base.sha }}" --to HEAD || true
+              node scripts/linkedin-alert.mjs --from "$latest" --to HEAD || true
               # A lot was just taken. The merge was made with GITHUB_TOKEN, so
               # no push workflow follows it — but a dispatch does run, and
               # city-growth decides whether the district needs a road now.
@@ -198,8 +216,7 @@ jobs:
               gh workflow run city-growth.yml --ref main || echo "::warning::could not dispatch city-growth"
               # Bot merges start no push workflow. Film preparation is independent
               # and waits for the final address to be served in production.
-              slug=${head#plot/}
-              gh workflow run opening-film.yml --ref main -f slug="${slug%-*}" || echo "::warning::could not dispatch opening film"
+              gh workflow run opening-film.yml --ref main -f slug="$slug" || echo "::warning::could not dispatch opening film"
               exit 0
             fi
             echo "merge attempt $attempt did not land; retrying"; sleep 15

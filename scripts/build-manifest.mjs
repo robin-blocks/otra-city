@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { reelPath } from '../lib/reel-path.mjs';
 // Merge the plat (city/lots.json), the land registry (plots/lots.json) and
 // every accepted plot.json into the street manifest the client fetches
@@ -155,9 +156,14 @@ for (const id of Object.keys(frozen)) if (!holder.has(id)) delete frozen[id];   
 // Keep the original assignment time across edits and moves. Existing plots
 // were seeded from git log --first-parent --diff-filter=A on their plot.json.
 const now = new Date().toISOString();
+// Two concurrent allocations can touch disjoint JSON keys. Make them
+// change one common line so Git cannot merge a stale assignment between
+// the final check and the squash. The losing PR refreshes and revalidates.
+const assignments = Object.fromEntries(slugs.map(s => [s, assigned[s]]));
 writeFileSync(registryPath, JSON.stringify({
   comment: registry.comment,
-  lots: Object.fromEntries(Object.keys(assigned).sort().map((s) => [s, assigned[s]])),
+  allocationRevision: createHash('sha256').update(JSON.stringify(assignments)).digest('hex'),
+  lots: assignments,
   placed: Object.fromEntries(Object.keys(frozen).sort().map((id) => [id, frozen[id]])),
   listedAt: Object.fromEntries(slugs.map((slug) => [slug, registry.listedAt?.[slug] ?? now])),
 }, null, 2) + '\n');
