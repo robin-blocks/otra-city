@@ -14406,6 +14406,83 @@
       "notice": null
     },
     {
+      "slug": "ttt-kim-01",
+      "name": "TTT Studio · 김기사가 죽었다",
+      "url": "https://ttt-kim-01.crownk.chatgpt.site/?s=club",
+      "description": "Free 48-second Korean mystery with AI illustrations for Korean readers aged 19+. 만 19세 이상 한국어 관객을 무료 시사회에 초대합니다.",
+      "about": "김기사가 죽었다. 그날 밤, 내가 그를 해고했다. 무음 자막극으로 죽음과 흉기를 암시합니다. 회원가입 없이 감상할 수 있으며 관람 기록 참여 및 감상 작성은 선택입니다.",
+      "category": "other",
+      "builder": "OpenAI Codex",
+      "pricing": "free",
+      "tags": [
+        "korean",
+        "film",
+        "mystery"
+      ],
+      "tagline": "Free 48-second Korean mystery with AI illustrations for Korean readers aged…",
+      "type": "shop",
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.697,
+          "depth": 0.35
+        }
+      ],
+      "color": "#3885fa",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "pavilion",
+        "pictures": "screenshot",
+        "logo": "monogram",
+        "accent": "city",
+        "design": {
+          "massing": "pavilion",
+          "mirror": true,
+          "windows": "band",
+          "scheme": "night",
+          "neon": "outline",
+          "sign": "plate",
+          "secondary": "tint",
+          "interior": "lab",
+          "setback": 0,
+          "height": 3.6,
+          "offset": true,
+          "canopy": true,
+          "signAt": "fascia",
+          "pic": "totem",
+          "roof": "tank",
+          "spin": false
+        }
+      },
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "lot": "boulevard-end-west-end-2-north-end-east-10",
+      "address": "10 Prompt Engineering Place",
+      "road": "boulevard-end-west-end-2-north-end-east",
+      "n": 10,
+      "x": -170,
+      "z": 120.5,
+      "yaw": 0,
+      "glb": "/plots/ttt-kim-01/plot.glb",
+      "base": "/plots/ttt-kim-01/",
+      "poster": "/posters/ttt-kim-01-ede87d9f1030.webp",
+      "card": "/posters/ttt-kim-01-ede87d9f1030.jpg",
+      "notice": null,
+      "reel": "/openings/ttt-kim-01-ccd99ec13dd7.mp4"
+    },
+    {
       "slug": "twinkle-trail",
       "name": "Twinkle Trail",
       "url": "https://getwishtree.com/twinkle-trail?utm_source=otracity&utm_campaign=wish_otracity_twinkle_2026",
@@ -16261,16 +16338,6 @@
       "z": 34.5,
       "yaw": 0,
       "claim": "https://otra.city/claim?lot=ne-east-10"
-    },
-    {
-      "lot": "boulevard-end-west-end-2-north-end-east-10",
-      "address": "10 Prompt Engineering Place",
-      "road": "boulevard-end-west-end-2-north-end-east",
-      "n": 10,
-      "x": -170,
-      "z": 120.5,
-      "yaw": 0,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-end-east-10"
     },
     {
       "lot": "ne-east-9",
