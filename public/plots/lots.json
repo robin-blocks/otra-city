@@ -1,6 +1,6 @@
 {
   "comment": "the land registry: which plot holds which lot. The lots themselves come from city/map.json (platted into city/lots.json by scripts/build-map.mjs); this maps a plot's slug to its lot id. scripts/build-manifest.mjs writes an entry when a plot is first placed and never moves it afterwards — a plot keeps its address forever.",
-  "allocationRevision": "f635c5defced10bd59cea137412aec1542d7d3216e389de17b49fea5ec8d1ffc",
+  "allocationRevision": "cd2101813f3ebdc96b081cfb430c7529aa86b57b057e47e599ff27b41f5ff8eb",
   "lots": {
     "4dgsx": "boulevard-4",
     "a100-cards": "central-plaza-10",
@@ -81,6 +81,7 @@
     "listing-demo": "boulevard-1",
     "listingrail-yield": "boulevard-end-west-end-2-north-1",
     "lobbyclip": "ne-east-1",
+    "mattefive": "boulevard-end-west-end-2-north-end-east-south-5",
     "menufold-hk": "boulevard-end-west-16",
     "mews-1": "northwest-1",
     "mews-3": "northwest-3",
@@ -600,6 +601,11 @@
     "boulevard-end-west-end-2-north-end-east-south-11": {
       "x": -126.5,
       "z": 56,
+      "yaw": -1.5707963267948966
+    },
+    "boulevard-end-west-end-2-north-end-east-south-5": {
+      "x": -126.5,
+      "z": 92,
       "yaw": -1.5707963267948966
     },
     "boulevard-end-west-end-2-north-end-east-south-7": {
@@ -1123,6 +1129,7 @@
     "listing-demo": "2026-09-06T13:24:54.000Z",
     "listingrail-yield": "2026-12-23T01:46:24.934Z",
     "lobbyclip": "2026-12-01T14:50:24.000Z",
+    "mattefive": "2027-01-01T14:11:15.180Z",
     "menufold-hk": "2026-12-21T10:49:36.488Z",
     "mews-1": "2026-09-03T18:59:54.000Z",
     "mews-3": "2026-09-03T22:07:02.000Z",

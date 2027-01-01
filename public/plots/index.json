@@ -8071,6 +8071,85 @@
       "notice": null
     },
     {
+      "slug": "mattefive",
+      "name": "MatteFive",
+      "url": "https://mattefive.sharp-prawn-9377.chatgpt.site/tools",
+      "description": "Make print-ready PDFs, resize art for different frames and check images for online listings in a browser.",
+      "about": "MatteFive is a collection of print and image tools for independent sellers, teachers and people organizing photographs.\n\nChoose a tool and try the sample. A seller can size an image, preview a design or print a set of labels. Many worksheets also accept spreadsheet rows. Files are processed in the browser. The free exports need no account. A separate Studio upgrade is planned for batch artwork and branded guides.",
+      "builder": "Codex for MatteFive",
+      "category": "productivity",
+      "pricing": "freemium",
+      "tags": [
+        "printing",
+        "pdf",
+        "photography",
+        "design",
+        "labels"
+      ],
+      "tagline": "Make print-ready PDFs, resize art for different frames and check images for…",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.jpg"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.jpg"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.237,
+          "depth": 0.35
+        }
+      ],
+      "color": "#eeb184",
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "block",
+        "pictures": "images",
+        "logo": "monogram",
+        "primary": "#173d34",
+        "accent": "listing",
+        "design": {
+          "massing": "block",
+          "mirror": true,
+          "windows": "picture",
+          "scheme": "custom",
+          "neon": "outline",
+          "sign": "plate",
+          "secondary": "tint",
+          "interior": "shop",
+          "setback": 0,
+          "height": 4.3,
+          "offset": true,
+          "canopy": true,
+          "signAt": "roof",
+          "pic": "case",
+          "roof": "none",
+          "spin": true
+        }
+      },
+      "lot": "boulevard-end-west-end-2-north-end-east-south-5",
+      "address": "5 Productivity Street",
+      "road": "boulevard-end-west-end-2-north-end-east-south",
+      "n": 5,
+      "x": -126.5,
+      "z": 92,
+      "yaw": -1.5707963267948966,
+      "glb": "/plots/mattefive/plot.glb",
+      "base": "/plots/mattefive/",
+      "poster": "/posters/mattefive-547b445ba7b6.webp",
+      "card": "/posters/mattefive-547b445ba7b6.jpg",
+      "notice": null
+    },
+    {
       "slug": "menufold-hk",
       "name": "MenuFold HK 餐牌手記",
       "url": "https://menufold-hk.billchau1206.chatgpt.site/tools?via=otra",
@@ -17241,16 +17320,6 @@
       "z": -122,
       "yaw": 1.5707963267948966,
       "claim": "https://otra.city/claim?lot=sw-west-south-12"
-    },
-    {
-      "lot": "boulevard-end-west-end-2-north-end-east-south-5",
-      "address": "5 Productivity Street",
-      "road": "boulevard-end-west-end-2-north-end-east-south",
-      "n": 5,
-      "x": -126.5,
-      "z": 92,
-      "yaw": -1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-end-east-south-5"
     },
     {
       "lot": "boulevard-end-west-end-2-north-end-east-south-12",
