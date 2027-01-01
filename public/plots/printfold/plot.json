@@ -5,8 +5,6 @@
   "url": "https://printfold-studio-25.aware-bay-1835.chatgpt.site/?src=otra",
   "category": "productivity",
   "pricing": "free",
-  "description": "Crop printable wall art into five frame ratios in your browser. Our free beta previews each crop and exports a batch of JPEGs in one ZIP.",
-  "about": "Selling printable posters? An 8 × 10 frame and a 12 × 18 frame crop the same artwork differently. Try the sample first, then select up to ten JPG, PNG or WebP images and adjust the crop for each artwork. Check the estimated print dimensions at 300 PPI before exporting. Images stay on your device. The long edge is capped at 6,000 pixels and smaller files are not upscaled.\n\nPrintfold is our free beta. The optional $19 seller pack question is a survey only. No payment is taken.",
   "tags": [
     "printable-art",
     "batch-crop",
@@ -15,7 +13,9 @@
     "print-sizes"
   ],
   "changelog": false,
-  "tagline": "Crop printable wall art into five frame ratios in your browser",
+  "description": "Will an 8 × 10 crop cut off your signature? Try our free Printfold beta. Preview five frame ratios and export up to ten artworks in one ZIP.",
+  "about": "A 3600 × 5400 px poster fits a 12 × 18 inch frame at 300 PPI. To fill an 8 × 10 frame, a centered 4:5 crop keeps 3600 × 4500 px and trims 450 px from both the top and bottom. Check your signature before you list the print.\n\nOpen our free beta and compare the 2:3 and 4:5 sample previews. For your own art, adjust the crop position and check all five ratios before downloading. Images stay in your browser. JPEGs never upscale and the long edge is limited to 6000 px.\n\nWould separate ZIPs per artwork and a printable size sheet save you time? Answer the optional US$19 one-time price survey on the tool page. No payment or reservation.",
+  "tagline": "Will an 8 × 10 crop cut off your signature? Try our free Printfold beta",
   "type": "shop",
   "anims": [
     {
@@ -25,20 +25,21 @@
       "depth": 0.35
     }
   ],
-  "color": "#fab338",
+  "color": "#eae6dc",
   "template": {
     "id": "shopfront",
     "version": 3,
     "variant": "arcade",
-    "pictures": "screenshot",
+    "pictures": "none",
     "logo": "monogram",
-    "accent": "city",
+    "primary": "#184938",
+    "accent": "listing",
     "design": {
       "massing": "arcade",
       "mirror": false,
       "windows": "picture",
-      "scheme": "paper",
-      "neon": "none",
+      "scheme": "custom",
+      "neon": "outline",
       "sign": "marquee",
       "secondary": "tint",
       "interior": "gallery",
@@ -51,17 +52,5 @@
       "roof": "tank",
       "spin": false
     }
-  },
-  "media": {
-    "pictures": [
-      {
-        "node": "pic_1",
-        "file": "media/pic-1.png"
-      },
-      {
-        "node": "pic_2",
-        "file": "media/pic-1.png"
-      }
-    ]
   }
 }
