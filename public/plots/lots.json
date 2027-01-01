@@ -1,6 +1,6 @@
 {
   "comment": "the land registry: which plot holds which lot. The lots themselves come from city/map.json (platted into city/lots.json by scripts/build-map.mjs); this maps a plot's slug to its lot id. scripts/build-manifest.mjs writes an entry when a plot is first placed and never moves it afterwards — a plot keeps its address forever.",
-  "allocationRevision": "6ca349cfb11189fa4bd6b50ddd396000338f7fdaa76fb0be91bc1d6bfa58603d",
+  "allocationRevision": "f635c5defced10bd59cea137412aec1542d7d3216e389de17b49fea5ec8d1ffc",
   "lots": {
     "4dgsx": "boulevard-4",
     "a100-cards": "central-plaza-10",
@@ -148,6 +148,7 @@
     "subtext-phrasebook": "boulevard-end-south-7",
     "sudba-dating": "boulevard-end-west-end-2-north-end-east-6",
     "supplier-statement-review-csv": "boulevard-end-west-18",
+    "tallydiff": "boulevard-end-west-end-2-north-end-east-south-7",
     "tam-kaleye-calendar": "boulevard-end-west-end-2-north-12",
     "tambola-press": "central-plaza-4",
     "tapefold": "boulevard-end-west-21",
@@ -599,6 +600,11 @@
     "boulevard-end-west-end-2-north-end-east-south-11": {
       "x": -126.5,
       "z": 56,
+      "yaw": -1.5707963267948966
+    },
+    "boulevard-end-west-end-2-north-end-east-south-7": {
+      "x": -126.5,
+      "z": 80,
       "yaw": -1.5707963267948966
     },
     "boulevard-end-west-end-2-north-end-east-south-9": {
@@ -1184,6 +1190,7 @@
     "subtext-phrasebook": "2026-11-23T03:59:24.000Z",
     "sudba-dating": "2026-12-31T17:18:32.934Z",
     "supplier-statement-review-csv": "2026-12-22T08:37:29.015Z",
+    "tallydiff": "2027-01-01T07:43:47.012Z",
     "tam-kaleye-calendar": "2026-12-25T09:58:56.754Z",
     "tambola-press": "2026-12-19T10:55:46.000Z",
     "tapefold": "2026-12-22T19:38:43.675Z",
