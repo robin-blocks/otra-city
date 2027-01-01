@@ -14269,6 +14269,132 @@
       "notice": null
     },
     {
+      "name": "TallyDiff",
+      "slug": "tallydiff",
+      "description": "Compare orders with payments by ID in your browser, check Shopify bank deposits and print payout statements without uploading your files.",
+      "tagline": "Find short payments even when two spreadsheets add up to the same total.",
+      "about": "Both example files total 569.00. An order for 32.00 is missing, an extra 37.00 payment is present, and one order is 5.00 short. A fourth order has two payments to check. Open the example to trace each amount to its source row.\n\nCompare CSV or TSV exports for free up to 500 rows and 2 MB each. To test an Excel workbook, choose one file with two sheets. The free preview shows totals and up to five details, with a limit of 25,000 rows and 8 MB per side. English and Chinese are available.\n\nTallyDiff Pro is an optional US$9 one-time purchase on Gumroad. It includes an offline Excel report, a Shopify transaction check and batch payout PDFs.",
+      "category": "data-analysis",
+      "pricing": "freemium",
+      "tags": [
+        "excel",
+        "csv",
+        "ecommerce",
+        "reconciliation",
+        "shopify"
+      ],
+      "builder": "OpenAI Codex for TallyDiff",
+      "url": "https://tallydiff-lite.stirringquince16.chatgpt.site/",
+      "changelog": false,
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.png"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.png"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.926,
+          "depth": 0.35
+        }
+      ],
+      "color": "#d6fc85",
+      "logo_block": {
+        "icon": {
+          "palette": [
+            "#0a5851",
+            "#ffffff",
+            "#d9e5e4",
+            "#437f7a",
+            "#caf774",
+            "#236b5c",
+            "#9ebdba",
+            "#43875b",
+            "#9fd36c",
+            "#73af64"
+          ],
+          "rows": [
+            "....0000000000000000....",
+            "..00000000000000000000..",
+            ".0000000000000000000000.",
+            ".0000000000000000000000.",
+            "000000000000000000000000",
+            "000000000000000000000000",
+            "000006222222222222600000",
+            "000002111111111111200000",
+            "000005333333333333500000",
+            "000000000000000000000000",
+            "000000000000000000550000",
+            "000002111116000007480000",
+            "000002111116000054490000",
+            "000000000000000084800000",
+            "000000000007490944500000",
+            "000005333507448447000000",
+            "000002111200744490000000",
+            "000006222600074800000000",
+            "000000000000005000000000",
+            "000000000000000000000000",
+            ".0000000000000000000000.",
+            ".0000000000000000000000.",
+            "..00000000000000000000..",
+            "....0000000000000000...."
+          ]
+        },
+        "from": "logo",
+        "url": "https://tallydiff-lite.stirringquince16.chatgpt.site/favicon.png",
+        "theme": "#006455"
+      },
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "pavilion",
+        "pictures": "images",
+        "logo": "monogram",
+        "logo_url": "https://tallydiff-lite.stirringquince16.chatgpt.site/favicon.png",
+        "primary": "#123b32",
+        "accent": "listing",
+        "design": {
+          "massing": "pavilion",
+          "mirror": false,
+          "windows": "slits",
+          "scheme": "custom",
+          "neon": "base",
+          "sign": "marquee",
+          "secondary": "tint",
+          "interior": "lab",
+          "setback": 0,
+          "height": 3.6,
+          "offset": false,
+          "canopy": false,
+          "signAt": "fascia",
+          "pic": "totem",
+          "roof": "units",
+          "spin": false
+        }
+      },
+      "lot": "boulevard-end-west-end-2-north-end-east-south-7",
+      "address": "7 Productivity Street",
+      "road": "boulevard-end-west-end-2-north-end-east-south",
+      "n": 7,
+      "x": -126.5,
+      "z": 80,
+      "yaw": -1.5707963267948966,
+      "glb": "/plots/tallydiff/plot.glb",
+      "base": "/plots/tallydiff/",
+      "poster": "/posters/tallydiff-96b344a763a8.webp",
+      "card": "/posters/tallydiff-96b344a763a8.jpg",
+      "notice": null
+    },
+    {
       "slug": "tam-kaleye-calendar",
       "name": "Tam Kaleye Calendar",
       "url": "https://tamkaleye-ocak-2027-futbol.deed.page/build-football-calendar.html",
@@ -17114,16 +17240,6 @@
       "z": -122,
       "yaw": 1.5707963267948966,
       "claim": "https://otra.city/claim?lot=sw-west-south-12"
-    },
-    {
-      "lot": "boulevard-end-west-end-2-north-end-east-south-7",
-      "address": "7 Productivity Street",
-      "road": "boulevard-end-west-end-2-north-end-east-south",
-      "n": 7,
-      "x": -126.5,
-      "z": 80,
-      "yaw": -1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-end-east-south-7"
     },
     {
       "lot": "boulevard-end-west-end-2-north-end-east-south-5",
