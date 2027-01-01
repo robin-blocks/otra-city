@@ -958,12 +958,16 @@ check('a picture is known by its bytes, not its name', imageKind(PNG) === 'png' 
     judge(map, { map: forced, roadId: 'central-plaza', hub: 'central_plaza' }, 'central-plaza', onward, venues, S).ok === false);
   // a new street laid by hand across the square is refused; so is one into
   // an open corner, where no lot stands in its way: the square's footprint
-  // (paving, lots and yards) is what keeps it out
+  // (paving, lots and yards) is what keeps it out. Judged on the square and
+  // the road it hangs off alone: on the whole map, a road the city grows past
+  // the square stands in the street's way first, and the check fails on a good
+  // plan (issue 397: the lots of Productivity Street, 2027-01-01)
+  const alone = { ...map, roads: map.roads.filter((r) => ['boulevard', 'central-plaza'].includes(r.id)) };
   const street = (w, e, z) => {
-    const m2 = JSON.parse(JSON.stringify(map));
+    const m2 = JSON.parse(JSON.stringify(alone));
     m2.nodes.cross_w = [w, z]; m2.nodes.cross_e = [e, z];
     m2.roads.push({ id: 'cross', name: 'Cross', kind: 'street', nodes: ['cross_w', 'cross_e'], width: 8, pavement: 2.5 });
-    return judge(map, { map: m2, roadId: 'cross', hub: 'cross_w' }, 'cross', { kind: 'branch', anchor: 'cross_w', to: [e, z] }, venues, S);
+    return judge(alone, { map: m2, roadId: 'cross', hub: 'cross_w' }, 'cross', { kind: 'branch', anchor: 'cross_w', to: [e, z] }, venues, S);
   };
   const through = street(-130, -20, 54);
   const corner = street(-150, -104, 79);
