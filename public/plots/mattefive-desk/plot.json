@@ -1,0 +1,67 @@
+{
+  "slug": "mattefive-desk",
+  "name": "MatteFive Desk",
+  "url": "https://mattefive-desk.sharp-prawn-9377.chatgpt.site/",
+  "description": "Compare project costs, organize lesson times and check business spreadsheets with browser calculators and printable reports.",
+  "about": "MatteFive Desk helps independent businesses work through specific pricing and planning questions. Enter quantities, change a rate or import a list. A print shop can compare filament costs and a teacher can assign available time slots, flag conflicts and reconcile prepaid lessons.\n\nThe calculators and file exports work without a sign-in. The optional Pro edition adds named local projects and customer-facing quotes. Checkout is pending verification.",
+  "builder": "Codex for MatteFive",
+  "category": "data-analysis",
+  "pricing": "freemium",
+  "tags": [
+    "calculators",
+    "costing",
+    "scheduling",
+    "csv",
+    "small-business"
+  ],
+  "tagline": "Compare project costs, organize lesson times and check business spreadsheets…",
+  "type": "shop",
+  "media": {
+    "pictures": [
+      {
+        "node": "pic_1",
+        "file": "media/pic-1.jpg"
+      },
+      {
+        "node": "pic_2",
+        "file": "media/pic-1.jpg"
+      }
+    ]
+  },
+  "anims": [
+    {
+      "type": "pulse",
+      "node": "lintel",
+      "period": 3.334,
+      "depth": 0.35
+    }
+  ],
+  "color": "#f4bf78",
+  "template": {
+    "id": "shopfront",
+    "version": 3,
+    "variant": "step",
+    "pictures": "images",
+    "logo": "monogram",
+    "primary": "#142f3c",
+    "accent": "listing",
+    "design": {
+      "massing": "step",
+      "mirror": false,
+      "windows": "pair",
+      "scheme": "custom",
+      "neon": "columns",
+      "sign": "plate",
+      "secondary": "warm",
+      "interior": "lounge",
+      "setback": 0.75,
+      "height": 3.6,
+      "offset": false,
+      "canopy": false,
+      "signAt": "fascia",
+      "pic": "tower",
+      "roof": "none",
+      "spin": false
+    }
+  }
+}
