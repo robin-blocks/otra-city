@@ -117,6 +117,10 @@
     "boulevard-end-west-end-2-north_end_east": [
       -138,
       132
+    ],
+    "boulevard-end-west-end-2-north_end_east_south": [
+      -138,
+      36
     ]
   },
   "roads": [
@@ -705,6 +709,35 @@
         "stop_m": 10
       },
       "comment": "grown by lib/city-growth.mjs on 2026-12-30 for prompt-tools, productivity, data-analysis, other (0 free lots left). Its id is positional (it leaves boulevard-end-west-end-2-north_end heading east) and permanent; rename it freely."
+    },
+    {
+      "id": "boulevard-end-west-end-2-north-end-east-south",
+      "name": "Productivity Street",
+      "categories": [
+        "prompt-tools",
+        "productivity",
+        "data-analysis",
+        "other"
+      ],
+      "kind": "street",
+      "nodes": [
+        "boulevard-end-west-end-2-north_end_east",
+        "boulevard-end-west-end-2-north_end_east_south"
+      ],
+      "width": 8,
+      "pavement": 2.5,
+      "dashes": true,
+      "lamps_every": 12,
+      "lit": true,
+      "lots": {
+        "sides": [
+          "left",
+          "right"
+        ],
+        "from_m": 16,
+        "stop_m": 10
+      },
+      "comment": "grown by lib/city-growth.mjs on 2027-01-01 for prompt-tools, productivity, data-analysis, other (2 free lots left). Its id is positional (it leaves boulevard-end-west-end-2-north_end_east heading south) and permanent; rename it freely."
     }
   ],
   "roundabouts": [
@@ -790,6 +823,15 @@
     {
       "id": "boulevard-end-west-end-2-north_end",
       "at": "boulevard-end-west-end-2-north_end",
+      "island_r": 3,
+      "outer_r": 8,
+      "pavement": 2.5,
+      "lamps": 4,
+      "lit": true
+    },
+    {
+      "id": "boulevard-end-west-end-2-north_end_east",
+      "at": "boulevard-end-west-end-2-north_end_east",
       "island_r": 3,
       "outer_r": 8,
       "pavement": 2.5,

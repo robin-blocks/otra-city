@@ -382,6 +382,29 @@
         "data-analysis",
         "other"
       ]
+    },
+    {
+      "id": "boulevard-end-west-end-2-north-end-east-south",
+      "name": "Productivity Street",
+      "lots": [
+        "boulevard-end-west-end-2-north-end-east-south-1",
+        "boulevard-end-west-end-2-north-end-east-south-3",
+        "boulevard-end-west-end-2-north-end-east-south-4",
+        "boulevard-end-west-end-2-north-end-east-south-5",
+        "boulevard-end-west-end-2-north-end-east-south-6",
+        "boulevard-end-west-end-2-north-end-east-south-7",
+        "boulevard-end-west-end-2-north-end-east-south-8",
+        "boulevard-end-west-end-2-north-end-east-south-9",
+        "boulevard-end-west-end-2-north-end-east-south-10",
+        "boulevard-end-west-end-2-north-end-east-south-11",
+        "boulevard-end-west-end-2-north-end-east-south-12"
+      ],
+      "categories": [
+        "prompt-tools",
+        "productivity",
+        "data-analysis",
+        "other"
+      ]
     }
   ],
   "lots": [
@@ -16962,6 +16985,96 @@
       "claim": "https://otra.city/claim?lot=sw-west-south-12"
     },
     {
+      "lot": "boulevard-end-west-end-2-north-end-east-south-11",
+      "address": "11 Productivity Street",
+      "road": "boulevard-end-west-end-2-north-end-east-south",
+      "n": 11,
+      "x": -126.5,
+      "z": 56,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-end-east-south-11"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-north-end-east-south-9",
+      "address": "9 Productivity Street",
+      "road": "boulevard-end-west-end-2-north-end-east-south",
+      "n": 9,
+      "x": -126.5,
+      "z": 68,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-end-east-south-9"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-north-end-east-south-7",
+      "address": "7 Productivity Street",
+      "road": "boulevard-end-west-end-2-north-end-east-south",
+      "n": 7,
+      "x": -126.5,
+      "z": 80,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-end-east-south-7"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-north-end-east-south-5",
+      "address": "5 Productivity Street",
+      "road": "boulevard-end-west-end-2-north-end-east-south",
+      "n": 5,
+      "x": -126.5,
+      "z": 92,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-end-east-south-5"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-north-end-east-south-12",
+      "address": "12 Productivity Street",
+      "road": "boulevard-end-west-end-2-north-end-east-south",
+      "n": 12,
+      "x": -149.5,
+      "z": 56,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-end-east-south-12"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-north-end-east-south-3",
+      "address": "3 Productivity Street",
+      "road": "boulevard-end-west-end-2-north-end-east-south",
+      "n": 3,
+      "x": -126.5,
+      "z": 104,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-end-east-south-3"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-north-end-east-south-10",
+      "address": "10 Productivity Street",
+      "road": "boulevard-end-west-end-2-north-end-east-south",
+      "n": 10,
+      "x": -149.5,
+      "z": 68,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-end-east-south-10"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-north-end-east-south-8",
+      "address": "8 Productivity Street",
+      "road": "boulevard-end-west-end-2-north-end-east-south",
+      "n": 8,
+      "x": -149.5,
+      "z": 80,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-end-east-south-8"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-north-end-east-south-1",
+      "address": "1 Productivity Street",
+      "road": "boulevard-end-west-end-2-north-end-east-south",
+      "n": 1,
+      "x": -126.5,
+      "z": 116,
+      "yaw": -1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-end-east-south-1"
+    },
+    {
       "lot": "se-south-5",
       "address": "5 Local Models Mews",
       "road": "se-south",
@@ -16970,6 +17083,16 @@
       "z": -86,
       "yaw": -1.5707963267948966,
       "claim": "https://otra.city/claim?lot=se-south-5"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-north-end-east-south-6",
+      "address": "6 Productivity Street",
+      "road": "boulevard-end-west-end-2-north-end-east-south",
+      "n": 6,
+      "x": -149.5,
+      "z": 92,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-end-east-south-6"
     },
     {
       "lot": "se-south-12",
@@ -16990,6 +17113,16 @@
       "z": -98,
       "yaw": -1.5707963267948966,
       "claim": "https://otra.city/claim?lot=se-south-7"
+    },
+    {
+      "lot": "boulevard-end-west-end-2-north-end-east-south-4",
+      "address": "4 Productivity Street",
+      "road": "boulevard-end-west-end-2-north-end-east-south",
+      "n": 4,
+      "x": -149.5,
+      "z": 104,
+      "yaw": 1.5707963267948966,
+      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-end-east-south-4"
     },
     {
       "lot": "ne-north-10",
