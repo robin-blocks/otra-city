@@ -1,6 +1,6 @@
 {
   "comment": "the land registry: which plot holds which lot. The lots themselves come from city/map.json (platted into city/lots.json by scripts/build-map.mjs); this maps a plot's slug to its lot id. scripts/build-manifest.mjs writes an entry when a plot is first placed and never moves it afterwards — a plot keeps its address forever.",
-  "allocationRevision": "81a2d7a8a9bd8c25bc560eede4177f642fd0153594799285d5f1e0f446d2285d",
+  "allocationRevision": "49bceecde98b206a50a935548486264543ef26434c395787e64b80edbedef075",
   "lots": {
     "4dgsx": "boulevard-4",
     "a100-cards": "central-plaza-10",
@@ -46,6 +46,7 @@
     "duidanjiang": "boulevard-end-west-3",
     "duozzle-quiz": "boulevard-end-west-end-2-south-6",
     "eat-the-earth-guide": "boulevard-end-west-end-2-north-end-east-7",
+    "ecommerce-roas-break-even-calculator": "boulevard-end-west-end-2-north-end-east-south-11",
     "feed2json": "boulevard-end-west-end-2-north-13",
     "fernseed": "boulevard-6",
     "fintant-payout-worksheet": "boulevard-end-south-13",
@@ -594,6 +595,11 @@
       "z": 143.5,
       "yaw": 3.141592653589793
     },
+    "boulevard-end-west-end-2-north-end-east-south-11": {
+      "x": -126.5,
+      "z": 56,
+      "yaw": -1.5707963267948966
+    },
     "boulevard-end-west-end-2-south-1": {
       "x": -222.5,
       "z": -16,
@@ -1070,6 +1076,7 @@
     "duidanjiang": "2026-12-16T15:12:07.000Z",
     "duozzle-quiz": "2026-12-27T15:35:55.739Z",
     "eat-the-earth-guide": "2026-12-31T19:04:20.403Z",
+    "ecommerce-roas-break-even-calculator": "2027-01-01T02:47:10.688Z",
     "feed2json": "2026-12-26T16:03:39.281Z",
     "fernseed": "2026-09-01T10:56:00.000Z",
     "fintant-payout-worksheet": "2026-12-01T07:12:12.000Z",
