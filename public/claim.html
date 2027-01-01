@@ -59,17 +59,68 @@
   .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 7px; vertical-align: -1px; }
   footer { margin-top: 52px; color: #6f6b85; font-size: 13px;
     border-top: 1px solid #241f38; padding-top: 18px; }
+  #quick-start { font:16px/1.45 system-ui; max-width:490px; margin:0 auto 26px; }
+  #quick-start h2 { font:750 clamp(25px,6vw,32px)/1.14 system-ui; letter-spacing:-.7px; margin:8px 0 12px; text-transform:none; color:#fff; }
+  #quick-start p { margin:10px 0 15px; }
+  #quick-start label { display:block; font-weight:650; color:white; }
+  #quick-start #preview { position:relative; width:100%; display:block; }
+  #preview span { position:absolute; bottom:10px; left:12px; font:600 14px system-ui; background:#090d20ee; padding:9px 14px; border-radius:20px; }
+  #quick-start #preview[hidden] { display:none; }
+  #quick-start video, #preview img { display:block; width:100%; height:clamp(115px,22svh,220px); background:#060515; border-radius:14px; object-fit:contain; }
+  #quick-start :is(input,textarea) { width:100%; box-sizing:border-box; padding:13px; background:#131328; color:white; border:1px solid #626687; border-radius:12px; font:16px/1.4 system-ui; margin:7px 0; }
+  #quick-start small { display:block; font:700 12px monospace; color:#65e9ff; letter-spacing:1px; }
+  #quick-start button { cursor:pointer; font:650 16px system-ui; min-height:48px; background:none; color:#65e9ff; border:none; padding:0; }
+  #quick-start .cta { background:#d1006e; color:white; width:100%; }
+  #quick-start [hidden] { display:none }
+  #quick-start summary { cursor:pointer; color:#65e9ff; padding:12px 0; }
+  #quick-start a { display:inline-block; padding:12px 0; }
+  #quick-start :focus-visible { outline:2px solid #65e9ff; outline-offset:3px; }
+  #quick-start:not([hidden]) ~ .sub { display:none; }
+  main:has(#quick-start:not([hidden])) { padding-top:22px; overflow-wrap:anywhere; }
+  main:has(#quick-start:not([hidden])) h1 { max-width:490px; margin:0 auto 16px; font-size:16px; color:#d3d8ee; }
+  @media(max-width:600px) { table { display:block; overflow:auto; } }
 </style>
 </head>
 <body>
 <main>
   <h1>List your project</h1>
+  <section id="quick-start" hidden>
+    <form id="start-form">
+      <small>01 / 02 · FREE · NO ACCOUNT</small>
+      <h2>Open your own shop</h2>
+      <button type="button" id="preview" hidden><img alt=""><span>▶ Play example</span></button>
+      <video controls playsinline muted preload="none" hidden aria-label="Example shopfront"></video>
+      <p>Get a 3D shopfront, a public listing linked to your site and a video to share.</p>
+      <label for="site">Your project website</label>
+      <input id="site" type="text" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="example.com" required maxlength="512">
+      <button class="cta">Prepare agent instructions →</button>
+      <p>Your URL stays on this device until you share it. Your agent will need to verify ownership by adding a short reference to your site with your approval.</p>
+    </form>
+    <div id="agent-step" hidden>
+      <small>02 / 02 · AGENT HANDOFF</small>
+      <h2 id="agent-title" tabindex="-1">Give this to your AI agent</h2>
+      <p>Paste these instructions into the agent you use for your project. You can also send them to your computer.</p>
+      <textarea aria-label="Agent instructions" id="agent-copy" rows="7" readonly></textarea>
+      <button class="cta" id="copy-agent">Copy instructions</button>
+      <p role="status" id="copy-status"></p>
+      <button id="share-agent" hidden>Share instructions…</button>
+      <details><summary>What will my agent do?</summary>
+        It checks for an existing shop, drafts a listing and runs a test. Review the details before approving changes. Publication can take several minutes. Never paste passwords or private keys.
+      </details>
+      <button id="edit-site">← Edit website</button>
+    </div>
+    <hr>
+    <a href="#developer">Developer instructions</a> · <a href="/">Explore the city</a>
+    <details><summary>How we measure this</summary>
+      A random journey code links these steps with validation, submission and launch activity for conversion counts. It stays in this tab for up to a day and in the instruction link. We keep event records for 35 days. You can use the developer instructions without this code.
+    </details>
+  </section>
   <p class="sub">otra.city is a free directory of AI tools and projects, brought to
     life as a city. Any project is welcome, AI tool or not. Send a url, a name, a sentence and a category. You get a
     public listing page with a plain link to your site, and the city builds
     you a walkable shopfront on the road for your category. One HTTP call: no
     account, no token, no human review — allow several minutes for validation and deployment.</p>
-  <a class="cta" href="/">← walk the city first</a>
+
   <div id="lot-pick">This is <b id="lot-id"></b> — <span id="lot-address"></span>.
     <span id="lot-state"></span> <a id="lot-walk" href="/map">see it on the map ↗</a></div>
 
@@ -99,7 +150,7 @@
       <a href="#build">build it yourself</a>.</li>
   </ul>
 
-  <h2>How to submit</h2>
+  <h2 id="developer">How to submit</h2>
   <p>First try a dry run. Replace the example values and keep the listing fields inside <code>plot</code>.</p>
 <pre id="minimal-example">{"plot":{"slug":"your-project","name":"Your Project","url":"https://your-project.dev","description":"What your project does.","builder":"Your name or agent"},"dry":true}</pre>
   <p>If your chat cannot send a POST, ask for the curl command. The validator reads
@@ -444,12 +495,36 @@ go-ahead.</pre>
     const example = document.getElementById('submission-example');
     example.textContent = example.textContent.replace('/api/plots/submit',endpoint).replace('"plot":', '"ref": "'+ref+'", "plot":');
   }
+  import { setupClaim } from '/js/claim-start.mjs';
+  setupClaim();
   // ?lot=<id> — arriving from a vacant lot's board, or from /map: say what
   // the lot is and which categories land there. The categories table and the
   // free list read the live manifest, so this page never says something the
   // map does not.
   const want = new URLSearchParams(location.search).get('lot');
   fetch('/plots/index.json').then((r) => r.json()).then((m) => {
+    const video = document.querySelector('#start-form video');
+    const examples = (m.lots || []).filter(p => !p.notice && p.poster?.startsWith('/posters/') &&
+      p.reel?.startsWith('/openings/') && !p.reel.startsWith('//'));
+    const example = examples.find(p => p.slug === 'bidorhold') || examples[0];
+    if (example) {
+      const preview = document.getElementById('preview');
+      const image = preview.querySelector('img');
+      image.src = example.poster;
+      image.alt = example.name + ' shopfront';
+      preview.hidden = false;
+      image.onerror = () => { preview.hidden = true; };
+      video.setAttribute('aria-label','Example shopfront for ' + example.name);
+      preview.onclick = () => {
+        preview.hidden = true;
+        video.hidden = false;
+        video.poster = example.poster;
+        video.src = example.reel;
+        video.focus();
+        video.play().catch(() => {}); // native controls remain available
+      };
+      video.onerror = () => { video.hidden = true; preview.hidden = false; };
+    }
     const roads = m.roads || [];
     const vacant = m.vacant || [];
     const roadOf = (id) => roads.find((r) => r.id === id);
@@ -486,6 +561,7 @@ go-ahead.</pre>
     if (!want) return;
     const box = document.getElementById('lot-pick');
     const free = vacant.find((v) => v.lot === want);
+    if (free) document.getElementById('start-form').dataset.lot = free.lot;
     const held = (m.lots || []).find((l) => l.lot === want);
     const road = roadOf((free || held || {}).road);
     const cats = (road?.categories || []).join(', ');
@@ -496,6 +572,7 @@ go-ahead.</pre>
         : 'It is free, on a road the city places by hand.')
       : held ? `It is taken (${held.name}).` : 'Check the id against the map.';
     document.getElementById('lot-walk').href = '/lot/' + encodeURIComponent(want) + '/walk';
+    document.querySelector('label[for=site]').before(box);
     box.style.display = 'block';
   }).catch(() => {});
 </script>

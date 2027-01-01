@@ -1,3 +1,4 @@
+import { recordStart, startId } from '../lib/onboarding.mjs';
 import { cityStore } from '../lib/city-store.mjs';
 import { issueHandoff } from '../lib/marketing.mjs';
 import { proofFor } from '../lib/owner.mjs';
@@ -1055,15 +1056,18 @@ export function otherProjects() {
   };
 }
 
-function submitUrl(ref) {
-  return ORIGIN + '/api/plots/submit' + (ref ? '?ref=' + ref : '');
+function submitUrl(ref, start) {
+  const url = new URL('/api/plots/submit', ORIGIN);
+  if (ref) url.searchParams.set('ref',ref);
+  if (startId(start)) url.searchParams.set('start',start);
+  return url.href;
 }
 
-export function submissionContract(ref = null) {
+export function submissionContract(ref = null, start = null) {
   return {
     what: 'otra.city lists your project for free, AI tool or not: a public listing page with a plain link to your site, ' +
       'and a walkable shopfront the city builds on the road for your category. One POST, no account, no human review.',
-    submit: { method: 'POST', url: submitUrl(ref), content_type: 'application/json' },
+    submit: { method: 'POST', url: submitUrl(ref,start), content_type: 'application/json' },
     steps: [
       'Put your permalink on the page at plot.url, as plain text or a link: otra.city/s/<slug> (the badge at ' +
         `${ORIGIN}/badge/<slug>.svg is the same proof). This is the one rule that rejects most submissions.`,
@@ -1163,12 +1167,13 @@ export default async function handler(req, res) {
     res.end();
     return;
   }
+  const start = req[INTERNAL] ? null : startId(new URL(req.url || '/', 'http://x').searchParams.get('start'));
   if (req.method === 'GET' || req.method === 'HEAD') {
     const ref = refTag(req);
     res.setHeader('cache-control', 'no-store');
     logAttempt(req, { outcome: 'contract', method: req.method, ref });
     res.statusCode = 200;
-    res.end(req.method === 'HEAD' ? undefined : JSON.stringify(submissionContract(ref), null, 2));
+    res.end(req.method === 'HEAD' ? undefined : JSON.stringify(submissionContract(ref,start), null, 2));
     return;
   }
   if (req.method !== 'POST') {
@@ -1510,6 +1515,11 @@ export default async function handler(req, res) {
     if (ref && upgrade?.body) upgrade.body.ref = ref;
     const tracking = !dry && !req[INTERNAL] && (accepted || held)
       ? await issueHandoff(cityStore(),plot.slug) : null;
+    if (start && result.ownership?.mode !== 'update') {
+      const step = accepted ? (dry ? 'listing_validated' : 'submitted')
+        : pending ? (held && !dry ? 'pending' : 'proof_needed') : 'validation_failed';
+      await recordStart(cityStore(), start, step, Date.now(), tracking?.id);
+    }
     // New lots are predictions until the merge. Avoid giving an owner a
     // caption or agent walk-in link pointing to a concurrent winner.
     const stableLot = result.lot?.mode === 'kept' ? result.lot.lot : null;
@@ -1520,7 +1530,7 @@ export default async function handler(req, res) {
       // true when the only thing missing is the permalink on your page; with
       // `pending_listing` set the city is holding it and will publish it
       pending,
-      submit_url: submitUrl(ref),
+      submit_url: submitUrl(ref,start),
       handoff: accepted && !dry ? {
         status_url: statusUrl,
         next: 'Keep the full status_url including its query. The proposed lot may change. When live:true, follow owner_handoff.next and give the owner the launch link. Use the final address. Do not post automatically.',

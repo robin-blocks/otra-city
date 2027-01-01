@@ -1,3 +1,4 @@
+import { welcome, startCSS, noteStart } from './onboarding.mjs';
 import { discoveryCSS, mountDiscovery } from './discovery.mjs';
 import { carryReferral } from './referral.mjs';
 // The front door, and the pause map: the city from above, at night, the way a
@@ -214,7 +215,7 @@ export function mountOverview({ world, manifest, mobile = false, nextMeetup = nu
 
   // --- DOM -------------------------------------------------------------------
   const style = document.createElement('style');
-  style.textContent = CSS + discoveryCSS;
+  style.textContent = CSS + discoveryCSS + startCSS;
   document.head.appendChild(style);
   const root = document.createElement('div');
   root.id = 'overview';
@@ -244,6 +245,8 @@ export function mountOverview({ world, manifest, mobile = false, nextMeetup = nu
   const canvas = root.querySelector('canvas');
   const ctx = canvas.getContext('2d');
   const card = root.querySelector('.ov-card');
+  const shops = manifest.lots.filter(p => p.url && p.slug && !isCity(p) && !p.notice && p.name !== 'Listing withdrawn' && plat.lots[p.lot]);
+  let intro;
   const menu = root.querySelector('.ov-menu');
   function expand(open) {
     root.classList.toggle('expanded', open);
@@ -256,7 +259,20 @@ export function mountOverview({ world, manifest, mobile = false, nextMeetup = nu
     links.className = 'ov-links';
     links.append(...root.querySelectorAll('.ov-actions a'));
     root.querySelector('.ov-brand').append(links);
+    if (!resume && !focus && location.pathname === '/' && !new URLSearchParams(location.search).has('map')) {
+      intro = welcome(root, shops.length, draw);
+      carryReferral(intro.sheet);
+      intro.marker.onclick = () => openCard(plat.lots[intro.marker.dataset.lot]);
+      intro.help.onclick = () => {
+        expand(false);
+        intro.show();
+        intro.sheet.querySelector('a').focus();
+        draw();
+      };
+    }
     menu.onclick = () => {
+      intro?.hide('dismissed');
+      root.classList.remove('exploring');
       collapseDiscovery();
       if (card.classList.contains('on')) closeCard();
       expand(!root.classList.contains('expanded'));
@@ -550,6 +566,27 @@ export function mountOverview({ world, manifest, mobile = false, nextMeetup = nu
     };
     if (hover && hover !== selected && plat.lots[hover]) outline(plat.lots[hover], 'rgba(255,255,255,.14)', 'rgba(255,255,255,.7)', 1.5);
     if (selected && plat.lots[selected]) outline(plat.lots[selected], null, '#ffffff', 2.5);
+    if (intro && (root.classList.contains('welcoming') || root.classList.contains('exploring'))) {
+      // Pick a real visible shop near the upper centre, even after a pan.
+      let best = Infinity, target;
+      for (const shop of shops) {
+        const lot = plat.lots[shop.lot];
+        const [x,y] = P(lot.x,lot.z);
+        if (x < 25 || x > W-25 || y < 86 || y > H*.55) continue;
+        const distance = Math.hypot(x-W*.42,y-H*.34);
+        if (distance < best) { best = distance; target = lot; }
+      }
+      intro.marker.hidden = !target;
+      if (target) {
+        outline(target,'#ffffff30','#fff',3);
+        const [x,y] = P(target.x,target.z);
+        const marker = intro.marker;
+        marker.dataset.lot = target.id;
+        marker.setAttribute('aria-label','View ' + held.get(target.id).name);
+        marker.style.left = Math.max(75,Math.min(W-75,x)) + 'px';
+        marker.style.top = (y - 6*view.s) + 'px';
+      }
+    }
     drawSupplies(ctx, P);
     // everyone else in the city: a dot in the colour they wear
     const dots = dotsNow();
@@ -578,8 +615,7 @@ export function mountOverview({ world, manifest, mobile = false, nextMeetup = nu
   }
 
   // --- the card --------------------------------------------------------------
-  const collapseDiscovery = mountDiscovery(root,
-    manifest.lots.filter(p => p.url && p.slug && !isCity(p) && !p.notice && p.name !== 'Listing withdrawn' && plat.lots[p.lot]),
+  const collapseDiscovery = mountDiscovery(root, shops,
     (p,mode) => {
       const lot=plat.lots[p.lot];
       view.s=Math.max(6,view.s);
@@ -590,6 +626,8 @@ export function mountOverview({ world, manifest, mobile = false, nextMeetup = nu
     });
   if (mobile) root.querySelector('.discover input').placeholder = 'Search or tap a building on the map';
   function openCard(lot) {
+    intro?.hide('explore_selected');
+    root.classList.remove('exploring');
     collapseDiscovery();
     selected = lot.id;
     const p = held.get(lot.id);
@@ -616,6 +654,17 @@ export function mountOverview({ world, manifest, mobile = false, nextMeetup = nu
         <div class="ov-row">${go()}
           ${href && !isCity(p) ? `<a class="ov-link" href="${esc(href)}" target="_blank" rel="noopener" data-follow="${esc(p.slug)}">Visit website ↗ · ${esc(host)}</a>` : ''}
           <a class="ov-link" href="/lot/${esc(lot.id)}">listing page</a></div>`;
+      if (mobile && !resume && href && !isCity(p)) {
+        body.insertAdjacentHTML('beforeend','<a class="shop-start" href="/claim">Get your free shopfront →</a>');
+        const outbound = body.querySelector('[data-follow]');
+        outbound.className = 'ov-btn';
+        outbound.textContent = 'Visit website ↗';
+        outbound.setAttribute('aria-label','Visit website ' + host);
+        outbound.parentElement.prepend(outbound);
+        const walk = body.querySelector('[data-enter]');
+        walk.classList.add('alt');
+        walk.textContent = 'Walk here';
+      }
       carryReferral(body);
     } else {
       img.innerHTML = '';
@@ -632,6 +681,7 @@ export function mountOverview({ world, manifest, mobile = false, nextMeetup = nu
     card.querySelector('.ov-content').scrollTop = 0;
     draw();
     // a visit to that shop, counted for its owner (js/footfall.js)
+    if (intro && shops.includes(p)) noteStart('shop_opened');
     if (p && !isCity(p)) onVisit?.(p.slug, 'opened');
   }
   function closeCard() { root.classList.remove('has-card'); selected = null; card.classList.remove('on'); draw(); }
@@ -786,14 +836,15 @@ export function mountOverview({ world, manifest, mobile = false, nextMeetup = nu
     const b = e.target.closest('[data-enter]'); if (b) { enter(b.dataset.enter); return; }
     const w = e.target.closest('[data-walkto]');
     if (w) { const lot = plat.lots[w.dataset.walkto]; close(); if (lot) onWalk?.(lot, { run: e.shiftKey }); return; }
-    const f = e.target.closest('[data-follow]'); if (f) { onVisit?.(f.dataset.follow, 'followed'); return; }
+    const f = e.target.closest('[data-follow]'); if (f) { if (intro) noteStart('project_website_visited'); onVisit?.(f.dataset.follow, 'followed'); return; }
     if (e.target.closest('[data-walk]')) { enter(null); return; }
     if (e.target.closest('[data-close]')) { close(); return; }
     if (e.target.closest('.ov-x')) closeCard();
   });
   const onKey = (e) => {
     if (e.key !== 'Escape') return;
-    if (root.classList.contains('expanded')) expand(false);
+    if (root.classList.contains('welcoming')) intro.sheet.querySelector('.dismiss').click();
+    else if (root.classList.contains('expanded')) expand(false);
     else if (card.classList.contains('on')) closeCard();
     else if (resume) close();
   };

@@ -1,3 +1,4 @@
+import { browserSteps, recordStart, startId } from '../lib/onboarding.mjs';
 // POST /api/footfall?slug=<slug>&kind=passed|opened|followed — one visit to a
 // shop, sent by the 3D city (navigator.sendBeacon) and by the listing page's
 // outbound link (<a ping>). Always answers 204: a beacon has nobody to read an
@@ -114,6 +115,16 @@ export default async function handler(req, res, { store = cityStore(), manifest 
     const slug = (url.searchParams.get('slug') || '').toLowerCase();
     const kind = url.searchParams.get('kind') || '';
     const ua = String(req.headers['user-agent'] || '');
+    if (params.has('start')) {
+      const step = params.get('step');
+      const id = startId(params.get('start'));
+      if (store && id && browserSteps.includes(step) && OURS.test(req.headers.origin || '') &&
+          fromTheCity(req.headers) && !isBot(ua) && !overLimit(addressOf(req),now)) {
+        await recordStart(store,id,step,now);
+      }
+      res.end();
+      return;
+    }
     if (!store || (!KINDS.includes(kind) && !actions.includes(kind)) || isBot(ua) || !fromTheCity(req.headers)) { res.end(); return; }
     const live = (manifest || MANIFEST()).lots?.some((l) => l.slug === slug);
     if (!live) { res.end(); return; }

@@ -10,7 +10,7 @@
     "dev": "node scripts/serve-public.mjs",
     "presence": "node server/presence.mjs",
     "api": "node scripts/dev-api.mjs",
-    "api:check": "node --test scripts/city-growth.test.mjs scripts/directory-report.test.mjs scripts/launch-pack.test.mjs scripts/marketing.test.mjs scripts/weekly.test.mjs && node scripts/api-check.mjs",
+    "api:check": "node --test scripts/city-growth.test.mjs scripts/directory-report.test.mjs scripts/launch-pack.test.mjs scripts/marketing.test.mjs scripts/onboarding.test.mjs scripts/weekly.test.mjs && node scripts/api-check.mjs",
     "telemetry": "node scripts/telemetry.mjs",
     "manifest": "node scripts/build-manifest.mjs",
     "map": "node scripts/build-map.mjs",

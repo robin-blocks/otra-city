@@ -193,6 +193,13 @@ const postRaw = async (body, type) => {
     check(source + ' gives a working dry run after filling in the site and slug',
       sample.dry === true && retry.json.accepted === true);
   }
+  const start = 'abcdef'.repeat(4);
+  const query = '?ref=reddit&start=' + start;
+  const guide = await (await fetch(api.origin + '/api/plots/submit' + query)).json();
+  const validation = await post({ ...minimal, plot: { ...minimal.plot, slug: SLUG, url: plot.url } }, query);
+  check('mobile journey survives the agent guide and validation retry',
+    guide.submit.url.endsWith(query) && validation.json.submit_url === guide.submit.url && validation.json.accepted &&
+    (await cityStore().list('marketing/v1/')).some(path=>path.endsWith('/_start/'+start+'/listing_validated')));
   const schema = JSON.parse(readFileSync(join(root, 'public/openapi.json'))).components.schemas.Listing;
   check('contract and OpenAPI require a description or tagline',
     JSON.stringify(submissionContract().body.plot.required_one_of) === '["description","tagline"]' &&
