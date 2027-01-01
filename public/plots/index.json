@@ -15934,6 +15934,139 @@
       "notice": null
     },
     {
+      "slug": "wearly-closet",
+      "name": "Wearly",
+      "url": "https://wearly-closet-studio.consideratemint16.chatgpt.site/",
+      "description": "One pair of jeans, three places to go. Plan outfits in Korean with photos of your own clothes.",
+      "about": "한강 산책, 전시회, 데이트. 같은 청바지에 뭘 바꿔 입으면 될까? 샘플 옷장에서 줄무늬 티, 셔츠와 재킷, 크림색 니트를 매치한 세 가지 코디를 비교해 보세요. 내 옷 사진을 올린 뒤 자주 입는 한 벌을 고정하고 다른 옷을 조합해 볼 수도 있어요.\n\nTry the sample wardrobe or add photos of your own clothes. Pick one item to keep and enter an occasion or mood to see what goes with it. The interface is in Korean. No sign-up or download needed.",
+      "category": "productivity",
+      "pricing": "free",
+      "tags": [
+        "outfits",
+        "wardrobe",
+        "fashion",
+        "korean",
+        "styling"
+      ],
+      "builder": "OpenAI Codex",
+      "tagline": "내 옷으로 코디하기 · Plan outfits from your closet",
+      "type": "shop",
+      "media": {
+        "pictures": [
+          {
+            "node": "pic_1",
+            "file": "media/pic-1.jpg"
+          },
+          {
+            "node": "pic_2",
+            "file": "media/pic-1.jpg"
+          }
+        ]
+      },
+      "anims": [
+        {
+          "type": "pulse",
+          "node": "lintel",
+          "period": 2.988,
+          "depth": 0.35
+        }
+      ],
+      "color": "#ffd861",
+      "logo_block": {
+        "icon": {
+          "palette": [
+            "#455bf7"
+          ],
+          "rows": [
+            "..........0000..........",
+            ".........000000.........",
+            "........000..000........",
+            "........00....00........",
+            "........00....00........",
+            "..............00...00...",
+            ".............000..0000..",
+            "...........0000..000000.",
+            "...........000.....00...",
+            "..........000......00...",
+            "........0000000.........",
+            ".......0000.00000.......",
+            ".....0000.....00000.....",
+            "...00000........0000....",
+            "..0000............0000..",
+            ".000...............0000.",
+            "000..................00.",
+            "000..................00.",
+            "00000000000000000000000.",
+            ".000000000000000000000.."
+          ]
+        },
+        "from": "logo",
+        "url": "https://wearly-closet-studio.consideratemint16.chatgpt.site/assets/wearly.png",
+        "theme": "#ffffff"
+      },
+      "template": {
+        "id": "shopfront",
+        "version": 3,
+        "variant": "gable",
+        "pictures": "images",
+        "logo": "voxel",
+        "logo_url": "https://wearly-closet-studio.consideratemint16.chatgpt.site/assets/wearly.png",
+        "mark": [
+          ".........####.........",
+          "........######........",
+          ".......###..###.......",
+          ".......##....##.......",
+          ".......##....##...#...",
+          "............###..###..",
+          "...........###..#####.",
+          "..........###....###..",
+          "..........##......#...",
+          "........#####.....#...",
+          ".......########.......",
+          ".....####...####......",
+          "...#####......####....",
+          "..####..........####..",
+          ".###.............####.",
+          "###................###",
+          "##.................###",
+          "#####################.",
+          ".###################.."
+        ],
+        "primary": "#354eff",
+        "accent": "listing",
+        "design": {
+          "massing": "gable",
+          "mirror": true,
+          "windows": "grid",
+          "scheme": "custom",
+          "neon": "eave",
+          "sign": "marquee",
+          "secondary": "tint",
+          "interior": "lounge",
+          "setback": 0.75,
+          "height": 3.4,
+          "offset": false,
+          "canopy": true,
+          "signAt": "fascia",
+          "pic": "case",
+          "roof": "logo",
+          "spin": true
+        }
+      },
+      "lot": "boulevard-end-west-end-2-north-end-east-5",
+      "address": "5 Prompt Engineering Place",
+      "road": "boulevard-end-west-end-2-north-end-east",
+      "n": 5,
+      "x": -194,
+      "z": 143.5,
+      "yaw": 3.141592653589793,
+      "glb": "/plots/wearly-closet/plot.glb",
+      "base": "/plots/wearly-closet/",
+      "poster": "/posters/wearly-closet-cca7b0ef6743.webp",
+      "card": "/posters/wearly-closet-cca7b0ef6743.jpg",
+      "notice": null
+    },
+    {
       "slug": "xianshe-first-screen",
       "name": "First Screen by Xianshe",
       "url": "https://xianshe-first-screen.deed.page/",
@@ -16966,16 +17099,6 @@
       "z": 57.5,
       "yaw": 3.141592653589793,
       "claim": "https://otra.city/claim?lot=ne-east-13"
-    },
-    {
-      "lot": "boulevard-end-west-end-2-north-end-east-5",
-      "address": "5 Prompt Engineering Place",
-      "road": "boulevard-end-west-end-2-north-end-east",
-      "n": 5,
-      "x": -194,
-      "z": 143.5,
-      "yaw": 3.141592653589793,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-end-east-5"
     },
     {
       "lot": "boulevard-end-west-end-2-north-end-east-3",

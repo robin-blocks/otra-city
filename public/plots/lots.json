@@ -1,6 +1,6 @@
 {
   "comment": "the land registry: which plot holds which lot. The lots themselves come from city/map.json (platted into city/lots.json by scripts/build-map.mjs); this maps a plot's slug to its lot id. scripts/build-manifest.mjs writes an entry when a plot is first placed and never moves it afterwards — a plot keeps its address forever.",
-  "allocationRevision": "010107b08999076760151a33351173045dea2b7305cf2879d5453df7d955f0a6",
+  "allocationRevision": "81a2d7a8a9bd8c25bc560eede4177f642fd0153594799285d5f1e0f446d2285d",
   "lots": {
     "4dgsx": "boulevard-4",
     "a100-cards": "central-plaza-10",
@@ -164,6 +164,7 @@
     "videosays": "west-3",
     "videowatermarkremover-app": "ne-east-5",
     "vps-quote-check": "central-plaza-8",
+    "wearly-closet": "boulevard-end-west-end-2-north-end-east-5",
     "xianshe-first-screen": "se-south-6",
     "xiaodou-field-guide": "boulevard-end-south-17",
     "xiaoshengyi-toolbox": "south-4",
@@ -567,6 +568,11 @@
       "x": -206,
       "z": 120.5,
       "yaw": 0
+    },
+    "boulevard-end-west-end-2-north-end-east-5": {
+      "x": -194,
+      "z": 143.5,
+      "yaw": 3.141592653589793
     },
     "boulevard-end-west-end-2-north-end-east-6": {
       "x": -194,
@@ -1182,6 +1188,7 @@
     "videosays": "2026-12-07T07:52:42.000Z",
     "videowatermarkremover-app": "2026-12-20T16:08:37.000Z",
     "vps-quote-check": "2026-12-20T04:58:31.000Z",
+    "wearly-closet": "2027-01-01T00:40:10.502Z",
     "xianshe-first-screen": "2026-12-28T13:57:26.242Z",
     "xiaodou-field-guide": "2026-12-02T15:57:41.000Z",
     "xiaoshengyi-toolbox": "2026-11-15T10:33:14.000Z",
