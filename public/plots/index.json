@@ -12156,6 +12156,56 @@
       "notice": null
     },
     {
+      "slug": "rillquote",
+      "name": "Rillquote",
+      "url": "https://rillquote.flowylace16384.chatgpt.site/visit",
+      "builder": "Codex for Rillquote",
+      "type": "shop",
+      "tagline": "Can a flat cleaning fee still pay in year three?",
+      "description": "Cleaning bid calculators for contractors. Count visits, compare the margin in each year of a fixed-fee contract and try a complete example without signing up.",
+      "about": "The miniature office has a terrace that opens in year two. Who pays to keep it clean? Check the two quotes on the back wall. In this fictional example, a monthly fee of £2,100 leaves a 17.52% margin in year three. At £2,165 the same job meets a 20% target in all three years.\n\nOpen Rillquote and choose the three-year calculator to change the rates and see where the job loses money. Use the free English and Chinese tools in your browser and download a local copy. Optional business kits are listed for purchase requests. The site does not take payment.",
+      "category": "productivity",
+      "pricing": "freemium",
+      "tags": [
+        "cleaning",
+        "estimating",
+        "costing",
+        "bids"
+      ],
+      "color": "#99f6d8",
+      "anims": [
+        {
+          "type": "spinner",
+          "node": "QuayModel",
+          "rpm": 2
+        },
+        {
+          "type": "pulse",
+          "node": "FasciaStar-1",
+          "period": 3.3,
+          "depth": 0.36
+        },
+        {
+          "type": "pulse",
+          "node": "FasciaStar1",
+          "period": 3.3,
+          "depth": 0.36
+        }
+      ],
+      "lot": "boulevard-end-west-end-2-north-end-east-south-9",
+      "address": "9 Productivity Street",
+      "road": "boulevard-end-west-end-2-north-end-east-south",
+      "n": 9,
+      "x": -126.5,
+      "z": 68,
+      "yaw": -1.5707963267948966,
+      "glb": "/plots/rillquote/plot.glb",
+      "base": "/plots/rillquote/",
+      "poster": "/posters/rillquote-bff8c9e7c741.webp",
+      "card": "/posters/rillquote-bff8c9e7c741.jpg",
+      "notice": null
+    },
+    {
       "slug": "rollfold",
       "name": "Rollfold",
       "url": "https://rollfold.odst3765.chatgpt.site/?via=otra7",
@@ -17063,16 +17113,6 @@
       "z": -122,
       "yaw": 1.5707963267948966,
       "claim": "https://otra.city/claim?lot=sw-west-south-12"
-    },
-    {
-      "lot": "boulevard-end-west-end-2-north-end-east-south-9",
-      "address": "9 Productivity Street",
-      "road": "boulevard-end-west-end-2-north-end-east-south",
-      "n": 9,
-      "x": -126.5,
-      "z": 68,
-      "yaw": -1.5707963267948966,
-      "claim": "https://otra.city/claim?lot=boulevard-end-west-end-2-north-end-east-south-9"
     },
     {
       "lot": "boulevard-end-west-end-2-north-end-east-south-7",

@@ -1,6 +1,6 @@
 {
   "comment": "the land registry: which plot holds which lot. The lots themselves come from city/map.json (platted into city/lots.json by scripts/build-map.mjs); this maps a plot's slug to its lot id. scripts/build-manifest.mjs writes an entry when a plot is first placed and never moves it afterwards — a plot keeps its address forever.",
-  "allocationRevision": "49bceecde98b206a50a935548486264543ef26434c395787e64b80edbedef075",
+  "allocationRevision": "6ca349cfb11189fa4bd6b50ddd396000338f7fdaa76fb0be91bc1d6bfa58603d",
   "lots": {
     "4dgsx": "boulevard-4",
     "a100-cards": "central-plaza-10",
@@ -123,6 +123,7 @@
     "pushtheme": "sw-west-10",
     "refpitch": "boulevard-end-west-end-2-north-17",
     "responsive-crop-check": "south-2",
+    "rillquote": "boulevard-end-west-end-2-north-end-east-south-9",
     "rollfold": "boulevard-end-west-end-2-south-9",
     "rolo8": "sw-west-11",
     "roorkee-pass-planner-27": "boulevard-end-west-end-2-south-7",
@@ -598,6 +599,11 @@
     "boulevard-end-west-end-2-north-end-east-south-11": {
       "x": -126.5,
       "z": 56,
+      "yaw": -1.5707963267948966
+    },
+    "boulevard-end-west-end-2-north-end-east-south-9": {
+      "x": -126.5,
+      "z": 68,
       "yaw": -1.5707963267948966
     },
     "boulevard-end-west-end-2-south-1": {
@@ -1153,6 +1159,7 @@
     "pushtheme": "2026-12-17T12:52:34.000Z",
     "refpitch": "2026-12-26T17:06:09.876Z",
     "responsive-crop-check": "2026-12-08T16:28:07.000Z",
+    "rillquote": "2027-01-01T03:29:03.696Z",
     "rollfold": "2026-12-27T14:17:11.747Z",
     "rolo8": "2026-12-27T15:35:15.315Z",
     "roorkee-pass-planner-27": "2026-12-27T12:25:30.195Z",
