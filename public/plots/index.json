@@ -1977,108 +1977,38 @@
       "changelog": false,
       "tagline": "Track construction retainage by contract, payment and due date.",
       "type": "shop",
+      "color": "#123eff",
       "media": {
+        "screens": [
+          {
+            "node": "screen_1",
+            "file": "media/tour.mp4"
+          }
+        ],
         "pictures": [
           {
             "node": "pic_1",
-            "file": "media/pic-1.webp"
+            "file": "media/summary.webp"
           },
           {
             "node": "pic_2",
-            "file": "media/pic-2.webp"
+            "file": "media/contract.webp"
           }
         ]
       },
       "anims": [
         {
+          "type": "spinner",
+          "node": "tower",
+          "rpm": 2.4
+        },
+        {
           "type": "pulse",
-          "node": "lintel",
-          "period": 2.614,
-          "depth": 0.35
+          "node": "trim",
+          "period": 3.8,
+          "depth": 0.38
         }
       ],
-      "color": "#ffffff",
-      "logo_block": {
-        "icon": {
-          "palette": [
-            "#123eff",
-            "#fdfdff",
-            "#385dff",
-            "#e0e6ff",
-            "#617fff",
-            "#879dff",
-            "#bbc7ff"
-          ],
-          "rows": [
-            "...000000000000000000...",
-            "..000000000000000000000.",
-            ".0000000000000000000000.",
-            "000000000000000000000000",
-            "000000000000000000000000",
-            "000000000000000000000000",
-            "000000000000000000000000",
-            "000000000000002220000000",
-            "000000005336041132000000",
-            "000000021112211125335000",
-            "000000231142311441130000",
-            "000000311503115211120000",
-            "000006116061160311400000",
-            "000051130511326115000000",
-            "000411124113251160000000",
-            "000222221114411320000000",
-            "000000022220000000000000",
-            "000000000000000000000000",
-            "000000000000000000000000",
-            "000000000000000000000000",
-            "000000000000000000000000",
-            ".0000000000000000000000.",
-            ".0000000000000000000000.",
-            "...000000000000000000..."
-          ]
-        },
-        "from": "logo",
-        "url": "https://aktrezerv.demoson.chatgpt.site/favicon.ico"
-      },
-      "template": {
-        "id": "shopfront",
-        "version": 3,
-        "variant": "gable",
-        "pictures": "images",
-        "logo": "voxel",
-        "logo_url": "https://aktrezerv.demoson.chatgpt.site/favicon.ico",
-        "mark": [
-          ".......####..#####....",
-          "......####..#####.....",
-          ".....#####.#####.####.",
-          "....#####..####.#####.",
-          "....####..####..####..",
-          "...####..####..####...",
-          "..####..####..####....",
-          ".####..#####.####.....",
-          "#####.#####.#####.....",
-          "......####..####......"
-        ],
-        "primary": "#123eff",
-        "accent": "listing",
-        "design": {
-          "massing": "gable",
-          "mirror": false,
-          "windows": "pair",
-          "scheme": "custom",
-          "neon": "eave",
-          "sign": "lightbox",
-          "secondary": "analog",
-          "interior": "shop",
-          "setback": 0.75,
-          "height": 3.4,
-          "offset": false,
-          "canopy": false,
-          "signAt": "fascia",
-          "pic": "case",
-          "roof": "logo",
-          "spin": false
-        }
-      },
       "lot": "boulevard-end-west-end-2-north-end-east-south-3",
       "address": "3 Productivity Street",
       "road": "boulevard-end-west-end-2-north-end-east-south",
@@ -2088,10 +2018,9 @@
       "yaw": -1.5707963267948966,
       "glb": "/plots/aktrezerv/plot.glb",
       "base": "/plots/aktrezerv/",
-      "poster": "/posters/aktrezerv-ac718ca7d12d.webp",
-      "card": "/posters/aktrezerv-ac718ca7d12d.jpg",
-      "notice": null,
-      "reel": "/openings/aktrezerv-2600d4075935.mp4"
+      "poster": "/posters/aktrezerv-90ab5e90956d.webp",
+      "card": "/posters/aktrezerv-90ab5e90956d.jpg",
+      "notice": null
     },
     {
       "slug": "aoojplay",
