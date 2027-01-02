@@ -1133,7 +1133,7 @@ export function submissionContract(ref = null, start = null) {
       415: 'the body was not sent as application/json',
     },
     after: {
-      launch_pack: 'Once live, show owner_handoff and launch_pack from status_url, including the poster and video maker. Sharing is optional. Never post automatically.',
+      launch_pack: 'Once live, offer owner_handoff.introductions first after the shop link. Then show owner_handoff and launch_pack from status_url, including the poster and video maker. Sharing is optional. Never post automatically.',
       status: `${ORIGIN}/api/plots/<slug>`,
       publication: 'After a real submission poll the exact status_url including its query. Keep the query private. Only live:true confirms publication. For awaiting-backlink, give the owner the note. For stalled, review the failure. For validating or deploying, wait and check again.',
       listing: `${ORIGIN}/lot/<lot id>`,
@@ -1533,7 +1533,7 @@ export default async function handler(req, res) {
       submit_url: submitUrl(ref,start),
       handoff: accepted && !dry ? {
         status_url: statusUrl,
-        next: 'Keep the full status_url including its query. The proposed lot may change. When live:true, follow owner_handoff.next and give the owner the launch link. Use the final address. Do not post automatically.',
+        next: 'Keep the full status_url including its query. The proposed lot may change. When live:true, follow owner_handoff.next, offer optional introductions first and give the owner the launch link. Use the final address. Do not post automatically.',
       } : null,
       proof: result.backlink?.missing && SLUG_RE.test(plot.slug || '') ?
         { ...proofFor(plot.slug, plot.url, held?.expires), status_url: statusUrl, ...(!held || body.dry === true ? { verify:null, expires:null } : {}) } : null,
@@ -1560,7 +1560,7 @@ export default async function handler(req, res) {
       badge: SLUG_RE.test(plot.slug || '') ? badgeSnippets(plot.slug) : null,
       // for the project's owner, once it is in: a line to post, whose link
       // previews as this listing rather than as the city (api/pages.mjs)
-      launch_pack_note: accepted && !dry ? 'Wait for live:true at status_url. Offer its launch_pack to the owner for optional sharing. Use the final address there.' : null,
+      launch_pack_note: accepted && !dry ? 'Wait for live:true at status_url. Offer owner_handoff.introductions first after the shop link, then its launch_pack to the owner for optional sharing. Use the final address there.' : null,
       share: accepted && SLUG_RE.test(plot.slug || '') ? shareLine(plot, stableLot, tracking?.share) : null,
       // and, for whoever the agent is working for: the rule on listing more
       // than one project, which nothing else in the response states

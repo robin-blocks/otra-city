@@ -1,3 +1,4 @@
+import {introductions,contacts} from '../lib/introductions.mjs';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {cityStore} from '../lib/city-store.mjs';
@@ -40,15 +41,18 @@ export default async function handler(req,res) {
       const hash=createHash('sha256').update(String(req.headers.authorization||'').replace(/^Bearer /,'')).digest('hex');
       if(hash!==config.cronHash)return reply(403,'Forbidden');
       const result=await sweep(ctx);
+      await contacts(ctx,'cleanup');
       res.statusCode=result.failed?502:200;
       return res.end(JSON.stringify(result));
     }
     const input=req.body;
-    if(!input||typeof input!=='object'||JSON.stringify(input).length>1024)return reply(400,'Invalid request.');
-    const result=await (input.action==='subscribe'?register(ctx,input):change(ctx,input));
+    const intro=input?.flow==='introductions';
+    if(!input||typeof input!=='object'||JSON.stringify(input).length>(intro?3072:1024))return reply(400,'Invalid request.');
+    const handle=intro ? introductions : input.action==='subscribe' ? register : change;
+    const result=await handle(ctx,input);
     return reply(result.status,result.message);
   }catch(e){
-    console.error('Weekly reports unavailable',e.name,e.$metadata?.httpStatusCode);
-    return reply(503,'Weekly reports are temporarily unavailable. Please try again later.');
+    console.error('Email service unavailable',e.name,e.$metadata?.httpStatusCode);
+    return reply(503,'Email services are temporarily unavailable. Please try again later.');
   }
 }

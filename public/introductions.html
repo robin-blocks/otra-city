@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'">
+<title>Open to introductions | otra.city</title>
+<link rel="icon" href="/favicon.svg">
+<style>
+*{box-sizing:border-box}
+body{background:#09071a;color:#f9f7ff;font:17px/1.55 system-ui;margin:0}
+main{max-width:570px;padding:clamp(20px,5vw,36px);margin:6vh auto}
+a{color:#60f1ed}header a{text-decoration:none;color:white;font-size:22px;font-weight:850;letter-spacing:-.05em}
+header img{vertical-align:middle;margin-right:10px}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.08;letter-spacing:-.04em;margin:42px 0 12px;overflow-wrap:anywhere}
+p,footer{color:#c4bbd9}form{border:1px solid #44395f;background:#17122b;border-radius:18px;padding:22px;margin:26px 0}
+input[type=email]{background:#0a0817;color:white;border:1px solid #9388ad;border-radius:9px;padding:12px;font:inherit;width:100%;margin:6px 0 14px}
+label{display:flex;align-items:baseline;gap:9px;font-size:16px}
+input[type=checkbox]{accent-color:#55eee6;flex-shrink:0;width:16px;height:16px;margin:0}
+button{font:inherit;font-weight:700;background:#60f1ed;border:0;border-radius:28px;color:#100b20;width:100%;padding:12px;cursor:pointer}
+button:disabled{opacity:.55}footer{font-size:14px}#message{color:#72f8d8}
+#shop{color:#60f1ed;font-weight:650;overflow-wrap:anywhere;margin:28px 0 0}
+h1{margin-top:12px}
+fieldset{border:0;margin:0 0 18px;padding:0;min-width:0}
+legend{padding:0;margin-bottom:10px;font-weight:650}
+textarea{display:block;resize:vertical;width:100%;font:inherit;color:white;background:#0a0817;border:1px solid #9388ad;border-radius:9px;padding:10px;margin:6px 0 16px}
+#preferences label{margin-bottom:8px}
+#preferences label[for]{display:block}
+button:hover{background:#a8fff8}
+</style>
+<main>
+<header><a href="/"><img src="/favicon.svg" width="32" height="32" alt="">otra.city</a></header>
+<p id="shop"></p>
+<h1>Open to introductions</h1>
+<p id="intro">Meet founders who could become partners or collaborators. We’ll email you when we see a fit. You both decide before we share contact details.</p>
+<form hidden>
+<div id="signup" hidden>
+<label for="email">Your email</label>
+<input type="email" id="email" maxlength="254" autocomplete="email" placeholder="you@example.com">
+<label><input type="checkbox" id="agree">I represent this shop and agree that Otra can email me about introductions.</label>
+<p>We’ll send a link to confirm within 24 hours. You can add preferences then or stop anytime.</p>
+</div>
+<div id="preferences" hidden>
+<fieldset><legend>What interests you? (optional)</legend>
+<label><input type="checkbox" value="customers">Customers</label>
+<label><input type="checkbox" value="integrations">Integrations</label>
+<label><input type="checkbox" value="collaborations">Collaborations</label>
+<label><input type="checkbox" value="cross-promotion">Cross-promotion</label>
+<label><input type="checkbox" value="feedback">Feedback</label>
+</fieldset>
+<label for="offer">What do you offer? (optional)</label>
+<textarea id="offer" rows="2" maxlength="160" placeholder="We help independent cafés take online orders."></textarea>
+<label for="looking">Who would you like to meet? (optional)</label>
+<textarea id="looking" rows="2" maxlength="160" placeholder="Founders building loyalty apps for cafés."></textarea>
+</div>
+<button type="submit">Send confirmation link</button>
+</form>
+<p id="message" role="status"></p>
+<noscript>Enable JavaScript to manage introductions.</noscript>
+<footer><a id="back" href="/directory">Shop directory</a> &nbsp; <a href="/about#introductions">How we use email</a></footer>
+</main>
+<script type="module" src="/js/introductions.mjs"></script>
+</html>

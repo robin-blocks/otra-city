@@ -95,7 +95,10 @@ test('status waits for the manifest and uses the final deployed lot', async t =>
   assert.equal(published.verification.complete,true);
   assert.match(published.badge.note,/badge is optional/);
   assert.doesNotMatch(published.badge.note,/Paste/);
-  assert.match(published.owner_handoff.next,/first reply.*scout three nearby shops.*approval/);
+  const handoff=published.owner_handoff;
+  assert.equal(handoff.introductions.signup_url,'https://otra.city/introductions.html?shop=tester&via=agent');
+  assert.ok(handoff.follow_up.includes(handoff.introductions.signup_url));
+  assert.match(published.owner_handoff.next,/first reply.*Open to introductions.*Never collect email.*scout three nearby shops.*approval/);
   assert.equal(published.launch_pack.pack_url,published.lot_url+'#launch');
   lots = [{ ...lot, name:'Listing withdrawn' }];
   assert.equal((await read()).launch_pack,null);
@@ -215,7 +218,8 @@ test('portable owner summary is escaped, uses the public pack and handles missin
   assert.match(page,/data-copy="owner-summary".*Copy owner handoff/);
   const summary = page.match(/<textarea id="owner-summary"[^>]*>([\s\S]*?)<\/textarea>/)[1];
   assert.match(summary,/verification is complete/);
-  assert.match(summary,/scout three nearby shops/);
+  assert.match(summary,/Open to introductions.*introductions.html\?shop=tester&amp;via=agent[\s\S]*Launch pack[\s\S]*scout three nearby shops/);
+  assert.match(page,/introductions.html\?shop=tester&amp;via=shop/);
   assert.match(summary,/tester-123456789abc.mp4/);
   assert.match(summary,/tester-123.webp/);
   assert.ok(summary.includes('&lt;script&gt;'));

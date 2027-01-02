@@ -180,7 +180,10 @@ Your own shop's place is `news.challenge` at
   its own slug, its own permalink on the page at its url, the same call.
 
 - Poll the exact status_url including its query until live:true. If GET /api/plots/<slug> includes
-  launch_pack, attach owner_handoff.video.mp4 with video.caption if ready.
+  launch_pack, lead with the live shop link and offer owner_handoff.introductions.message
+  and its signup_url privately as the first optional next step. Only the owner
+  may enter their email and confirm. Never collect email in chat or plot files.
+  Then attach owner_handoff.video.mp4 with video.caption if ready.
   Follow asset redirects and give the owner owner_handoff.launch unchanged.
   Only after presenting the pack, optionally POST once without a body to
   owner_handoff.acknowledge_url if present. Never send chat content.

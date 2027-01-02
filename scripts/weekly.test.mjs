@@ -1,3 +1,4 @@
+import {introductions,contacts,reviewContact} from '../lib/introductions.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtempSync,rmSync} from 'node:fs';
@@ -112,4 +113,61 @@ test('handoff cohort freezes eligibility, caps at 40 and uses exact seven-day wi
   const r=await run(end);
   assert.deepEqual([r.cohort,r.mature,r.pending,r.agent,r.shop,r.unknown,r.any],[40,1,39,1,1,0,1]);
   assert.equal((await run(end+1)).agentRate,1/40);
+});
+
+const requestIntro={...input,action:'request',via:'agent'};
+const stopToken=ctx=>ctx.mail[0].text.match(/#stop=([a-f0-9.]+)/)[1];
+
+test('introductions are separate, require permission, confirmation and private review, and can be stopped',async t=>{
+  const ctx=await setup(t);
+  for(const bad of [{consent:false},{email:'oops'},{slug:'missing'}])
+    assert.equal((await introductions(ctx,{...requestIntro,...bad})).status,400);
+  await Promise.all([introductions(ctx,requestIntro),introductions(ctx,requestIntro)]);
+  assert.equal(ctx.mail.length,1);
+  const token=ctx.mail[0].token;
+  assert.deepEqual(await contacts(ctx,'review'),[]);
+  assert.equal((await change(ctx,{action:'confirm',token})).status,400);
+  assert.equal((await introductions(ctx,{action:'stop',token})).status,400);
+  const confirm={action:'confirm',token,interests:['feedback'],offer:'Help',looking:'Founders'};
+  for(const bad of [{interests:['other']},{offer:'x'.repeat(161)}])
+    assert.equal((await introductions(ctx,{...confirm,...bad})).status,400);
+  assert.equal((await introductions(ctx,confirm)).status,200);
+  assert.equal((await introductions(ctx,{...confirm,offer:'overwrite'})).status,400);
+  assert.deepEqual(await contacts(ctx,'ready'),[]);
+  const [r]=await contacts(ctx,'review');
+  assert.deepEqual([r.offer,r.looking,r.interests,r.via,r.email],['Help','Founders',['feedback'],'agent',input.email]);
+  await reviewContact(ctx,r.id,r.review,'approve');
+  assert.equal((await contacts(ctx,'ready')).length,1);
+  assert.deepEqual(await ctx.store.list('reports/shops/'),[]);
+  ctx.now+=86400001;
+  await introductions(ctx,requestIntro);
+  assert.doesNotMatch(ctx.mail[1].text,/#confirm=/);
+  assert.equal((await introductions(ctx,{action:'stop',token:stopToken(ctx)})).status,200);
+  assert.deepEqual(await contacts(ctx,'ready'),[]);
+  assert.equal(await ctx.store.read('introductions/v1/'+r.id+'.json'),'{}');
+  await introductions(ctx,requestIntro);
+  await introductions(ctx,{action:'confirm',token:ctx.mail[2].token});
+  await assert.rejects(reviewContact(ctx,r.id,r.review,'approve'));
+  assert.equal((await introductions(ctx,{action:'stop',token:stopToken(ctx)})).status,400);
+  const [fresh]=await contacts(ctx,'review');
+  await reviewContact(ctx,fresh.id,fresh.review,'reject');
+  assert.deepEqual(await contacts(ctx,'review'),[]);
+});
+
+test('introductions handle delivery failures, expiry and shop changes',async t=>{
+  const ctx=await setup(t);
+  await assert.rejects(introductions({...ctx,send:async()=>{throw Error('offline')}},requestIntro));
+  await introductions(ctx,requestIntro);
+  const confirm={action:'confirm',token:ctx.mail[0].token};
+  ctx.now+=86400000;
+  assert.equal((await introductions(ctx,confirm)).status,400);
+  await contacts(ctx,'cleanup');
+  const [path]=await ctx.store.list('introductions/');
+  assert.equal(await ctx.store.read(path),'{}');
+  await introductions(ctx,requestIntro);
+  await introductions(ctx,{action:'confirm',token:ctx.mail[1].token});
+  ctx.shops[0].url='https://other.example';
+  assert.deepEqual(await contacts(ctx,'review'),[]);
+  await contacts(ctx,'cleanup');
+  assert.equal(await ctx.store.read(path),'{}');
 });

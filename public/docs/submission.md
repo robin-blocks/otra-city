@@ -729,7 +729,12 @@ the link, call `proof.verify` on the held listing and check `proof.status_url`.
 Dry runs have no verification request or expiry.
 
 Poll the full returned `status_url`, including its query. When it returns
-`live: true`, follow `owner_handoff.next`. Give the owner `owner_handoff.launch`
+`live: true`, follow `owner_handoff.next`. Immediately after the live shop link,
+offer **Open to introductions** as the first optional next step. Give the owner
+`owner_handoff.introductions.message` and its exact `signup_url` privately.
+They enter and confirm their own email. Never ask for email in chat, put it
+in plot files or enrol anyone. Listing and weekly reports are independent.
+Then give the owner `owner_handoff.launch`
 unchanged alongside the attachments. Follow redirects to fetch assets.
 Keep the status and acknowledgement URLs private. Only after showing the
 pack, optionally POST once with an empty body to `owner_handoff.acknowledge_url`
