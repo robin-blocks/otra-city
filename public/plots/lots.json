@@ -1,6 +1,6 @@
 {
   "comment": "the land registry: which plot holds which lot. The lots themselves come from city/map.json (platted into city/lots.json by scripts/build-map.mjs); this maps a plot's slug to its lot id. scripts/build-manifest.mjs writes an entry when a plot is first placed and never moves it afterwards — a plot keeps its address forever.",
-  "allocationRevision": "d590dee8ef0942ff8932432cad311fffedca3fc814371e59cd59b504020b43cd",
+  "allocationRevision": "66e4d0786b7260c2b39c63377420dd63832cd6540ffede9980b027f3ca1f9e81",
   "lots": {
     "4dgsx": "boulevard-4",
     "a100-cards": "central-plaza-10",
@@ -16,6 +16,7 @@
     "ai-room-makeover": "east-2",
     "ai-tool-lab": "boulevard-end-south-1",
     "aicost": "sw-west-6",
+    "aktrezerv": "boulevard-end-west-end-2-north-end-east-south-3",
     "aoojplay": "ne-north-8",
     "archive-9": "boulevard-12",
     "autocat": "north-4",
@@ -609,6 +610,11 @@
       "z": 56,
       "yaw": 1.5707963267948966
     },
+    "boulevard-end-west-end-2-north-end-east-south-3": {
+      "x": -126.5,
+      "z": 104,
+      "yaw": -1.5707963267948966
+    },
     "boulevard-end-west-end-2-north-end-east-south-5": {
       "x": -126.5,
       "z": 92,
@@ -1070,6 +1076,7 @@
     "ai-room-makeover": "2026-09-25T17:55:30.000Z",
     "ai-tool-lab": "2026-10-21T06:26:44.000Z",
     "aicost": "2026-12-17T21:55:19.000Z",
+    "aktrezerv": "2027-01-02T15:42:19.705Z",
     "aoojplay": "2026-12-20T15:26:50.000Z",
     "archive-9": "2026-09-01T10:56:00.000Z",
     "autocat": "2026-12-08T18:15:16.000Z",
